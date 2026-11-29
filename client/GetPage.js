@@ -117,13 +117,9 @@ export default class GetPage extends View {
 							new Meta({
 								tag: 'p',
 								append: [
-									'makes an instance on the newest release with Fabric, and plays it. Each mod here has the ender add line that puts it in one. The game plays offline until you sign in, and signing in to Microsoft needs an app registration of your own; ',
-									new Link({
-										href: 'https://github.com/fatlard1993/ender-launcher#accounts',
-										target: '_blank',
-										textContent: 'its readme says how',
-									}),
-									'.',
+									'makes an instance on the newest release with Fabric, and plays it. Each mod here has the ender add line that puts it in one. The game plays offline until you sign in to Microsoft, in Settings or with ',
+									new Command({ code: 'ender account add' }),
+									', with nothing to set up first.',
 								],
 							}),
 							new SectionLabel({ level: 2, textContent: 'On other systems' }),
