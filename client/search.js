@@ -543,7 +543,12 @@ export const PACK_SORTS = {
 	name: 'Name',
 };
 
-export const PACK_FORMATS = { ender: 'ender pack', packwiz: 'packwiz', mrpack: '.mrpack' };
+export const PACK_FORMATS = {
+	ender: 'ender pack',
+	packwiz: 'packwiz',
+	mrpack: '.mrpack',
+	'curseforge-instance': 'CurseForge instance',
+};
 
 /** How much of a pack comes from where the index reads it. */
 export const PACK_JARS = { indexed: 'Every mod in the index', found: 'Every jar found' };

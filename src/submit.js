@@ -79,12 +79,12 @@ export const submitPack = async (body, { scratch, crawl = crawlPack, withheld = 
 
 	if (withheldFor !== undefined) return { listed: false, say: `${line} is withheld from the index: ${withheldFor}` };
 
-	const pack = await crawl(line, { scratch });
+	const pack = await crawl(line, { scratch, asked: true });
 
 	if (!pack) {
 		return {
 			listed: false,
-			say: `${line} holds no pack: the index reads an ender.pack.json or a packwiz pack.toml at the root of its default branch, a gist's ender.pack.json, or a .mrpack in its newest release. Edit the issue once it has one and it is read again.`,
+			say: `${line} holds no pack: the index reads an ender.pack.json, a packwiz pack.toml or a CurseForge minecraftinstance.json at the root of its default branch, a gist's ender.pack.json, or a .mrpack in its newest release. Edit the issue once it has one and it is read again.`,
 		};
 	}
 

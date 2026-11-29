@@ -2,6 +2,7 @@ import { mkdir, rm } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 
 import { readEntryJson } from 'ender-launcher/archive';
+import { CURSEFORGE_INSTANCE, curseforgeInstance } from 'ender-launcher/curseforgeInstance';
 import { ENDER_PACK, parseEnderPack } from 'ender-launcher/enderPack';
 import { packwizMetafiles, packwizPack } from 'ender-launcher/packwiz';
 
@@ -250,8 +251,38 @@ const authored = (name, file, parse) => {
 	}
 };
 
-/** The formats read from the head of a pack's default branch: an ender pack, and a packwiz pack with its mods. */
-const readHeadFormats = async (name, read) => {
+/** The topics a repository of .mrpack releases goes by; a release's files cannot be searched for. */
+export const PACK_TOPICS = ['minecraft-modpack', 'mrpack', 'packwiz'];
+
+/**
+ * Whether a repository's CurseForge instance file is read as its pack: only when a player listed it or its topics say
+ * it is a modpack, as a great many repositories keep one for a player's own game.
+ */
+export const readsInstanceOf = (repo, { asked = false } = {}) =>
+	asked || (repo.topics ?? []).some(topic => PACK_TOPICS.includes(topic));
+
+/** A CurseForge instance file as the index keeps a pack: each mod, resource and shader pack by its CurseForge project. */
+const instanceFormat = instance => ({
+	...(instance.name ? { name: instance.name } : {}),
+	...(instance.author ? { author: instance.author } : {}),
+	minecraft: instance.minecraft,
+	loader: instance.loader.type,
+	...(instance.loader.version ? { loaderVersion: instance.loader.version } : {}),
+	mods: instance.installs.map(install => ({
+		...(install.name ? { name: install.name } : {}),
+		...(install.fileName ? { file: install.fileName } : {}),
+		...(install.kind === 'mods' ? {} : { kind: install.kind }),
+		...(install.optional ? { optional: true } : {}),
+		curseforge: install.project,
+		...(install.sha1 ? { sha1: install.sha1 } : {}),
+	})),
+});
+
+/**
+ * The formats read from the head of a pack's default branch: an ender pack, a packwiz pack with its mods, and, when
+ * `instance` allows it, a CurseForge instance file.
+ */
+const readHeadFormats = async (name, read, { instance = false } = {}) => {
 	const formats = {};
 	const enderSource = await read(name, ENDER_PACK);
 	const ender = enderSource === undefined ? undefined : authored(name, ENDER_PACK, () => parseEnderPack(enderSource));
@@ -275,12 +306,21 @@ const readHeadFormats = async (name, read) => {
 		};
 	}
 
+	const instanceSource = instance ? await read(name, CURSEFORGE_INSTANCE) : undefined;
+	const found =
+		instanceSource === undefined
+			? undefined
+			: authored(name, CURSEFORGE_INSTANCE, () => curseforgeInstance(instanceSource));
+
+	if (found) formats['curseforge-instance'] = instanceFormat(found);
+
 	return formats;
 };
 
-const headFormatsOf = ({ formats: { ender, packwiz } = {} }) => ({
+const headFormatsOf = ({ formats: { ender, packwiz, 'curseforge-instance': instance } = {} }) => ({
 	...(ender ? { ender } : {}),
 	...(packwiz ? { packwiz } : {}),
+	...(instance ? { 'curseforge-instance': instance } : {}),
 });
 
 /**
@@ -298,6 +338,7 @@ export const crawlPack = async (
 		repository = github.repository,
 		releases = github.releases,
 		read = fileAt,
+		asked = false,
 	},
 ) => {
 	const gistId = name.match(GIST_LINE)?.[1];
@@ -315,7 +356,7 @@ export const crawlPack = async (
 	const formats =
 		recorded?.pushed !== undefined && recorded.pushed === repo.pushed_at
 			? headFormatsOf(recorded)
-			: await readHeadFormats(name, read);
+			: await readHeadFormats(name, read, { instance: readsInstanceOf(repo, { asked }) });
 
 	const found = mrpackRelease(await releases(name));
 
@@ -523,6 +564,7 @@ export const packDemand = (packs, modrinthIds = {}) => {
 const INSTALL = {
 	ender: pack => `ender import ${pack.host === 'gist' ? `gist:${pack.repo.split('/').at(-1)}` : `gh:${pack.repo}`}`,
 	packwiz: pack => `ender import gh:${pack.repo}`,
+	'curseforge-instance': pack => `ender import gh:${pack.repo}`,
 	mrpack: (pack, format) => `ender import ${format.url}`,
 };
 
@@ -547,7 +589,9 @@ export const buildPacks = (packs, entries, records, modrinthIds = {}) => {
 	return packs
 		.map(pack => {
 			const [kind, format] =
-				['ender', 'packwiz', 'mrpack'].map(name => [name, pack.formats[name]]).find(([, found]) => found) ?? [];
+				['ender', 'packwiz', 'mrpack', 'curseforge-instance']
+					.map(name => [name, pack.formats[name]])
+					.find(([, found]) => found) ?? [];
 
 			if (!format) return undefined;
 

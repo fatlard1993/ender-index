@@ -15,6 +15,7 @@ import {
 	gistPack,
 	packDemand,
 	packPage,
+	readsInstanceOf,
 	zipEntryByRanges,
 } from '../src/packs';
 
@@ -467,6 +468,110 @@ describe('a pack read again', () => {
 		expect((await crawling('2026-10-29T00:00:00Z', read)).formats).toEqual({
 			ender: { format: 1, minecraft: '1.21.1', loader: 'fabric', mods: [{ spec: 'sodium' }] },
 		});
+	});
+});
+
+describe('a CurseForge instance kept in a repository', () => {
+	const instance = JSON.stringify({
+		name: 'All of Fabric 7',
+		gameVersion: '1.20.1',
+		baseModLoader: { type: 4, forgeVersion: '0.16.0' },
+		installedAddons: [
+			{
+				addonID: 790626,
+				name: 'ModernFix',
+				categoryClassID: 6,
+				installedFile: { id: 5676012, fileName: 'modernfix.jar', hashes: [{ type: 1, value: 'CD9D' }] },
+			},
+			{
+				addonID: 457570,
+				name: 'Faithful',
+				categoryClassID: 12,
+				fileNameOnDisk: 'faithful.zip.disabled',
+				installedFile: { id: 5100000, fileName: 'faithful.zip', hashes: [] },
+			},
+		],
+	});
+	const quiet = { projectsByHash: async () => new Map(), projectsById: async () => new Map() };
+	const crawling = ({ topics = [], asked } = {}) => {
+		const asks = [];
+		const read = async (name, path) => {
+			asks.push(path);
+
+			return path === 'minecraftinstance.json' ? instance : undefined;
+		};
+
+		return {
+			asks,
+			pack: crawlPack('team/aof7', {
+				scratch: tmpdir(),
+				modrinth: quiet,
+				repository: async () => ({ full_name: 'team/aof7', pushed_at: '2026-10-01T00:00:00Z', topics }),
+				releases: async () => [],
+				read,
+				asked,
+			}),
+		};
+	};
+
+	test('is read only for a repository a player listed or whose topics call it a modpack', () => {
+		expect(readsInstanceOf({ topics: [] })).toBe(false);
+		expect(readsInstanceOf({ topics: ['minecraft'] })).toBe(false);
+		expect(readsInstanceOf({ topics: ['minecraft-modpack'] })).toBe(true);
+		expect(readsInstanceOf({ topics: [] }, { asked: true })).toBe(true);
+		expect(readsInstanceOf({})).toBe(false);
+	});
+
+	test('becomes its mods, resource and shader packs by CurseForge project, with the sha1 Modrinth is asked by', async () => {
+		const { pack } = crawling({ topics: ['minecraft-modpack'] });
+
+		expect((await pack).formats).toEqual({
+			'curseforge-instance': {
+				name: 'All of Fabric 7',
+				minecraft: '1.20.1',
+				loader: 'fabric',
+				loaderVersion: '0.16.0',
+				mods: [
+					{ name: 'ModernFix', file: 'modernfix.jar', curseforge: '790626', sha1: 'cd9d' },
+					{ name: 'Faithful', file: 'faithful.zip', kind: 'resourcepacks', optional: true, curseforge: '457570' },
+				],
+			},
+		});
+	});
+
+	test('is read for a repository a player listed, whatever its topics', async () => {
+		const { pack } = crawling({ asked: true });
+
+		expect(Object.keys((await pack).formats)).toEqual(['curseforge-instance']);
+	});
+
+	test('is never asked for in a repository discovery found by name alone', async () => {
+		const { asks, pack } = crawling();
+
+		expect(await pack).toBeUndefined();
+		expect(asks).not.toContain('minecraftinstance.json');
+	});
+
+	test('is listed after every other format a pack has, and installed from its repository', () => {
+		const format = { name: 'AOF7', minecraft: '1.20.1', loader: 'fabric', mods: [] };
+		const [alone, beside] = buildPacks(
+			[
+				{ repo: 'team/aof7', host: 'github', formats: { 'curseforge-instance': format } },
+				{
+					repo: 'team/both',
+					host: 'github',
+					formats: {
+						'curseforge-instance': format,
+						packwiz: { name: 'Wiz', minecraft: '1.20.1', loader: 'fabric', mods: [] },
+					},
+				},
+			],
+			[],
+			[],
+		);
+
+		expect(alone).toMatchObject({ name: 'AOF7', install: 'ender import gh:team/aof7' });
+		expect(beside.name).toBe('Wiz');
 	});
 });
 

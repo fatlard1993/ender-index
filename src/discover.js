@@ -17,7 +17,7 @@ import { DONATIONS, donationsByMod } from './funding';
 import { searchCode, searchRepositories } from './github';
 import * as gitlab from './gitlab';
 import { modrinthSources, renamedSources } from './modrinth';
-import { releasedByPacks } from './packs';
+import { PACK_TOPICS, releasedByPacks } from './packs';
 
 /** Where each loader keeps its metadata in a source tree. Finding one is how a repository says it is a mod. */
 export const MANIFESTS = [
@@ -76,9 +76,6 @@ const searchWaiting = async (query, page) => {
 
 /** How a pack at a repository's root is found: its ender pack, or packwiz's pack.toml, which names packwiz. */
 export const PACK_FILES = ['filename:ender.pack.json', 'filename:pack.toml packwiz'];
-
-/** The topics a repository of .mrpack releases goes by; a release's files cannot be searched for. */
-export const PACK_TOPICS = ['minecraft-modpack', 'mrpack', 'packwiz'];
 
 /** Repository search allows thirty requests a minute. */
 const REPOSITORY_PAUSE = 2100;

@@ -59,6 +59,19 @@ describe('a submitted pack', () => {
 		expect(empty.listed).toBe(false);
 		expect(empty.say).toStartWith('p/empty holds no pack');
 	});
+
+	test('is read as a player asked for it, so a CurseForge instance file in it counts as its pack', async () => {
+		const asked = [];
+
+		await submitPack(form('p/forged'), {
+			crawl: async (line, options) => {
+				asked.push(options.asked);
+			},
+			withheld: async () => new Map(),
+		});
+
+		expect(asked).toEqual([true]);
+	});
 });
 
 describe('a submitted mod', () => {

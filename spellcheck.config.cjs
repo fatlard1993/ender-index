@@ -63,6 +63,7 @@ module.exports = {
 		'metafiles',
 		'microsoft',
 		'minecraft',
+		'minecraftinstance',
 		'minmax',
 		'modid',
 		'modpack',

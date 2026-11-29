@@ -1075,6 +1075,7 @@ const crawlPacks = async ({ deadline, scratch, parallel }) => {
 	const fromModrinth = allFromModrinth.filter(kept);
 	const ages = await agesOf([...found, ...fromModrinth]);
 	const lines = crawlOrder(found, fromModrinth, line => ages.get(line));
+	const asked = new Set(await readLines(SUBMITTED_PACKS));
 
 	if (lines.length > 0) {
 		const orphans = orphanedPacks(await packFiles(), lines.map(packRecordPath));
@@ -1092,7 +1093,7 @@ const crawlPacks = async ({ deadline, scratch, parallel }) => {
 		beforeWait: () => github.saveCache(),
 		crawlRepo: async name => {
 			const recorded = await readJson(packRecordPath(name));
-			const pack = await crawlPack(name, { recorded, scratch: join(scratch, 'packs') });
+			const pack = await crawlPack(name, { recorded, scratch: join(scratch, 'packs'), asked: asked.has(name) });
 
 			if (pack) await writeJson(packRecordPath(name), pack);
 			else if (recorded) await rm(packRecordPath(name), { force: true });
