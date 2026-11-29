@@ -162,7 +162,7 @@ describe('an open page', () => {
 		let asked = 0;
 		const timer = local.keepAlive(() => ++asked, 20);
 
-		await new Promise(resolve => setTimeout(resolve, 70));
+		await settle(() => asked >= 2);
 		clearInterval(timer);
 
 		expect(asked).toBeGreaterThanOrEqual(2);
