@@ -6,8 +6,66 @@
 	"archived": false,
 	"license": "GPL-3.0",
 	"created": "2026-07-01T07:47:17Z",
-	"pushed": "2026-11-15T03:07:53Z",
+	"pushed": "2026-11-29T07:25:03Z",
 	"releases": [
+		{
+			"tag": "v2.1.1",
+			"published": "2026-11-29T06:59:00Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 807427065,
+					"name": "BetterTacticalPresentation-2.1.1.jar",
+					"url": "https://github.com/Flydefeima/Better-Tactical-Presentation/releases/download/v2.1.1/BetterTacticalPresentation-2.1.1.jar",
+					"size": 237336,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "bd8a021e7a325229e33f1bc6181c54b97d0914e5dd65e6d2b7b72fb170a1ffc6",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "btp",
+							"version": "2.1.1",
+							"name": "Better Tactical Presentation",
+							"description": "Adds a toggle key for the tilt gun mechanic in TACZ.",
+							"environment": "*",
+							"depends": [
+								"tacz",
+								"forge"
+							],
+							"dependsVersions": {
+								"tacz": "[1.2.0,1.3.0)",
+								"forge": "[47,)"
+							},
+							"suggests": [
+								"taczlabs",
+								"playeranimator",
+								"cloth_config"
+							]
+						}
+					],
+					"icon": "9ed4cc5d16afeafc8031735e44d800ffec084740ed01204cbd3eaf542f6ba1a6.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 53,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "[中文](#cn) | [English](#en)\n\n---\n\n<a id=\"cn\"></a>\n## 中文版本\n\n> 本次 GitHub Release 汇总 2.1.0 与 2.1.1 的更新内容，版本号按 **v2.1.1** 发布。\n\n### 功能：全新倍率提示 HUD\n\n新增全新的倍率提示 HUD，带背景贴图、滑入与堆叠动画，并可在 Cloth 配置界面中自由调节位置、大小与透明度。不开镜切倍率现在支持全部据枪触发模式，并通过新 HUD 给出清晰反馈。\n\n**配置说明**  \n通过 Cloth Config 可调节 HUD 位置、大小与透明度；代码中可见相关字段包括 `BTPHudConfig.enableZoomHintHud`、`zoomHintXPosition`、`zoomHintYPosition`、`zoomHintTextScale`、`zoomHintBgScale`、`zoomHintBgAlpha`、`zoomHintDuration` 等。\n\n**实现原理**  \n`ZoomHintOverlay` 维护最多 3 条消息。新消息插入队首，并加速旧消息生命周期，使其提前淡出；渲染时按索引做重叠堆叠与透明度衰减，使用 `easeOutCubic` 完成淡入/淡出与上下滑动，消息宽度按文本自适应，避免旧消息撑大后续消息尺寸。\n\n```java\n// 新消息插队，并加速旧提示淡出\nfor (HudMessage existing : activeMessages) {\n    existing.life += 8;\n    existing.life = Math.min(existing.life, BTPHudConfig.zoomHintDuration - 1);\n}\nactiveMessages.add(0, new HudMessage(msg));\n```\n\n```java\n// 堆叠透明度：最新 100%，次旧约 45%，最旧约 10%\nfloat stackAlpha = switch (i) {\n    case 0 -> 1.0f;\n    case 1 -> 0.45f;\n    default -> 0.1f;\n};\n```\n\n---\n\n### 功能：据枪后坐力控制\n\n新增据枪后坐力控制：据枪时后坐力降低，实现方式与散布降低一致。\n\n**配置字段**\n- `BTPConfig.tiltRecoilMultiplier`\n\n**实现原理**  \n`GunRecoilMixin` 在 `GunRecoil.genPitchSplineFunction` / `genYawSplineFunction` 的 `HEAD` 处修改传入的 `modifier`。仅在 `TiltController.isTilting()` 为 true 时乘以 `tiltRecoilMultiplier`；倍率接近 1.0 时直接跳过，避免无意义计算。\n\n```java\nprivate static float btp$applyMultiplier(float modifier) {\n    if (!TiltController.isTilting()) {\n        return modifier;\n    }\n    double mult = BTPConfig.tiltRecoilMultiplier;\n    if (Math.abs(mult - 1.0) < 0.0001) {\n        return modifier;\n    }\n    return (float) (modifier * mult);\n}\n```\n\n---\n\n### 功能：第三人称战术据枪回退与步枪手臂旋转修正\n\n为未安装 PlayerAnimator 的环境添加第三人称战术据枪回退：现在会使用 TaCZ 自带的瞄准姿势，而不是丰富的动画。调整步枪第三人称手臂旋转机制，使战术据枪时左手能更自然地贴合护木；手枪第三人称动画恢复原有手感。\n\n**实现原理**  \n`TiltAdjust` 中，POSITION 分支仅对步枪 `leftArm` 生效：左手绕 `rightArm` 握把枢轴旋转，pitch 先 clamp 到 `[-MAX_UP_RAD, +MAX_DOWN_RAD]`，超限后位置冻结在边界。ROTATION 分支中，手枪直接 `composeParentPitch(pitchRadians)`，不应用系数和超限分段；步枪按方向乘系数，超限后保持到达限制时的旋转量，再叠加超限部分的原始 pitch 增量。\n\n```java\n// POSITION：仅步枪左手绕右手枢轴旋转\nif (type == TransformType.POSITION && \"leftArm\".equals(partName) && isRifle) {\n    float limitedPitch = Mth.clamp(pitchRadians, -MAX_UP_RAD, MAX_DOWN_RAD);\n    Vec3f gunPivot = super.get3DTransform(\"rightArm\", type, tickDelta,\n            RIFLE_LEFT_ARM_PIVOT_FALLBACK);\n    return rotateAroundPivot(animated, gunPivot, limitedPitch);\n}\n```\n\n```java\n// 手枪：保持原始行为，无系数、无超限分段\nif (!isRifle) {\n    return composeParentPitch(animated, pitchRadians);\n}\n```\n\n---\n\n### 修复\n\n- 修复多人游戏问题：远程玩家疾跑视觉撕裂、新进入玩家无法看到据枪动画、离线玩家数据导致内存泄漏。\n- 修复交互问题：NONE 模式松开按键能正确恢复瞄准；绑定鼠标按键不再导致 GUI 拖拽卡死；切换空手后按键逻辑不再颠倒。\n- 修复长按模式下鼠标释放事件被其他模组拦截时，短按无法正常切换瞄准状态的问题。\n- 修复 DEFAULT 模式下切换物品并松开右键后，可能残留瞄准状态的问题。（GitHub Issue #3）\n- 修复动画表现问题：匍匐站起过渡动画正常播放；按 V 键不再锁死据枪状态；游戏暂停或系统时间跳变不再导致动画闪烁。\n- 修复手枪第三人称动画表现，手枪已恢复原有的动画手感。\n- 修复部分细节问题。\n\n---\n\n### 变更\n\n- 倍率提示文本改为“瞄具倍率 [数值]倍”。\n- 优化第三人称动画随视角的表现。\n\n---\n\n<a id=\"en\"></a>\n## English Version\n\n> This GitHub Release summarizes the 2.1.0 and 2.1.1 updates. Version number: **v2.1.1**.\n\n### Feature: New Magnification Hint HUD\n\nAdded a brand-new magnification hint HUD with a background texture, slide-in and stacking animations, and adjustable position, size and opacity via Cloth Config. Switching zoom without aiming now works in every tilt-trigger mode, with clear feedback from the new HUD.\n\n**Config Notes**  \nHUD position, size and opacity are adjustable via Cloth Config. Relevant fields visible in code include `BTPHudConfig.enableZoomHintHud`, `zoomHintXPosition`, `zoomHintYPosition`, `zoomHintTextScale`, `zoomHintBgScale`, `zoomHintBgAlpha`, `zoomHintDuration`, etc.\n\n**How It Works**  \n`ZoomHintOverlay` keeps up to 3 messages. New messages are inserted at index 0, and existing messages have their life advanced so they fade out sooner. Rendering uses stacked positions, per-index alpha attenuation, and `easeOutCubic` for fade/slide. Width adapts to text so older messages no longer inflate later messages.\n\n```java\n// Insert new message and speed up older messages' fade-out\n\n..."
+		},
 		{
 			"tag": "v2.0.2",
 			"published": "2026-11-15T03:07:54Z",
