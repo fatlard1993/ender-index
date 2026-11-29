@@ -432,6 +432,14 @@ describe('an ask already made', () => {
 });
 
 describe("the site's listing", () => {
+	let restore;
+
+	beforeAll(() => {
+		restore = browser();
+	});
+
+	afterAll(() => restore());
+
 	test('is read from beside the pages where the build put one, and from the index where it did not', async () => {
 		const { INDEX } = await import('../client/search');
 		const { firstListing } = await import('../client/data');
