@@ -398,6 +398,7 @@ describe('the instances page', () => {
 	const posted = () => sent.filter(([method, address]) => method === 'POST' && address.endsWith('api/instances'));
 
 	beforeAll(async () => {
+		responses['/api/ender'] = { version: '0.2.0' };
 		responses['/api/instances'] = [{ name: 'survival', type: 'client', minecraft: '26.3', loader: { type: 'fabric' } }];
 		responses['/api/jobs'] = [];
 		responses['version_manifest_v2.json'] = { versions: [{ id: '26.3', type: 'release' }] };
