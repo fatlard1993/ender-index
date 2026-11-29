@@ -108,7 +108,9 @@ describe('the players panel', () => {
 		card.elem.remove();
 	});
 
-	test('offers each instance the active player or one of its own, showing the one it has', () => {
+	test('offers each instance the active player or one of its own, showing the one it has', async () => {
+		await local.local.refreshPlayers();
+
 		const [choice] = panel.playerChoice({ name: 'suite', account: 'Kid_2' });
 		const options = [...choice.elem.querySelectorAll('option')].map(option => [option.value, option.label]);
 
@@ -743,6 +745,8 @@ describe('a jar ender held back', () => {
 	});
 
 	test('is trusted even when ender web has nothing it can run to install it, which is said as that, not a failure', async () => {
+		responses['/api/trust'] = { trusted: hash };
+
 		const original = globalThis.fetch;
 
 		globalThis.fetch = async (address, options = {}) =>
