@@ -504,10 +504,12 @@ describe('the instances page', () => {
 		const page = await mount();
 
 		try {
-			buttonNamed('New instance').click();
-			await settle(() => openDialog());
+			const focused = () => document.activeElement?.getAttribute('placeholder');
 
-			expect(document.activeElement?.getAttribute('placeholder')).toBe('gh:owner/repo');
+			buttonNamed('New instance').click();
+			await settle(() => focused() === 'gh:owner/repo');
+
+			expect(focused()).toBe('gh:owner/repo');
 		} finally {
 			page.destroy();
 		}
