@@ -1,7 +1,7 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { afterEach, describe, expect, setSystemTime, test } from 'bun:test';
+import { afterEach, describe, expect, setSystemTime, spyOn, test } from 'bun:test';
 
 import {
 	DATA,
@@ -343,11 +343,13 @@ describe('a request', () => {
 		});
 		const url = `http://localhost:${server.port}/`;
 
+		const said = spyOn(console, 'error').mockImplementation(() => {});
+		const held = () => said.mock.calls.some(([line]) => line.includes('answered 429'));
+
 		try {
 			const first = fetchSteady(url, undefined, { pauses: [0, 0] });
 
-			while (times.length === 0) await Bun.sleep(5);
-			await Bun.sleep(50);
+			while (!held()) await Bun.sleep(5);
 
 			const second = await fetchSteady(url, undefined, { pauses: [0, 0] });
 
@@ -356,6 +358,7 @@ describe('a request', () => {
 			expect(times).toHaveLength(3);
 			expect(Math.min(times[1], times[2]) - times[0]).toBeGreaterThanOrEqual(950);
 		} finally {
+			said.mockRestore();
 			server.stop();
 		}
 	});

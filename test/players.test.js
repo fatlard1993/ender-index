@@ -687,9 +687,11 @@ describe('a source build ender held for changed build scripts', () => {
 
 		const asked = confirmHeldBuilds(failed);
 
-		await Bun.sleep(20);
+		const newest = () => [...document.querySelectorAll('dialog')].at(-1);
 
-		const dialog = [...document.querySelectorAll('dialog')].at(-1);
+		await settle(() => newest()?.textContent.includes('onerror'));
+
+		const dialog = newest();
 
 		expect(dialog.textContent).toContain('<img src=x onerror="alert(1)">');
 		expect(dialog.querySelector('pre img, pre script')).toBeNull();
