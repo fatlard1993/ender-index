@@ -20,10 +20,13 @@ import { ownerName } from 'ender-launcher/support';
 
 import { collection } from './collection';
 import { collectButton, installControls, instancePicker } from './controls';
-import { loadListing, loadThemes, loadVersions } from './data';
+import { loadListing, loadModrinthIds, loadThemes, loadVersions } from './data';
+import { weave } from './elsewhere';
+import { asEntry, listedKeys, modrinthCard, modrinthHits, notIndexed } from './modrinthSearch';
 import { local } from './local';
 import {
 	BUILT_FROM_SOURCE,
+	asksElsewhere,
 	AVOIDABLE,
 	avoidLabel,
 	LEVELS,
@@ -431,6 +434,9 @@ export default class SearchPage extends View {
 		let versions = [];
 		let shown = PAGE_SIZE;
 		let ranked = [];
+		// What Modrinth found for the search it was asked, as entries the ranking weaves in, once it answers
+		let elsewhere = { asked: undefined, entries: [] };
+		let listed;
 		const open = new Set();
 
 		const results = new Stack({ append: new EmptyState({ loading: true, title: 'Loading the index' }) });
@@ -447,7 +453,13 @@ export default class SearchPage extends View {
 
 			results.content(
 				ranked.length > 0
-					? ranked.slice(0, shown).map(found => resultCard(found, versions, state, entries, open, pickTheme))
+					? ranked
+							.slice(0, shown)
+							.map(found =>
+								found.entry.modrinth
+									? modrinthCard(found.entry.modrinth)
+									: resultCard(found, versions, state, entries, open, pickTheme),
+							)
 					: new EmptyState({
 							icon: 'magnifying-glass',
 							title: 'No mods match',
@@ -464,21 +476,53 @@ export default class SearchPage extends View {
 
 			history.replaceState(null, '', `${location.pathname}${writeQuery(state)}${location.hash}`);
 
-			ranked = refine(rank(entries, state.query, state), {
-				...state,
-				starredKeys: state.starred ? local.starred : undefined,
-			});
+			const weaving = asksElsewhere(state);
+			const asked = modrinthQuestion();
+
+			ranked = refine(
+				rank(weaving && elsewhere.asked === asked ? weave(entries, elsewhere.entries) : entries, state.query, state),
+				{
+					...state,
+					starredKeys: state.starred ? local.starred : undefined,
+				},
+			);
 
 			const bestOrder = state.query.trim() ? 'best match first' : 'most relied on first';
 			const order = state.sort === 'best' ? bestOrder : SORTS[state.sort].toLowerCase();
+			const fromModrinth = ranked.filter(found => found.entry.modrinth).length;
 
 			status.content([
 				...removable('author', `by ${state.author?.replace(/^github:/, '')}`, 'Show every author again'),
 				...removable('tag', `themed ${state.tag}`, 'Show every theme again'),
-				`${count(ranked.length)} of ${count(entries.length)} indexed repositories, ${order}`,
+				`${count(ranked.length - fromModrinth)} of ${count(entries.length)} indexed repositories${fromModrinth > 0 ? ` and ${count(fromModrinth)} from Modrinth` : ''}, ${order}`,
+				...(state.elsewhere && state.query.trim() && !weaving
+					? [new Meta({ textContent: ': Modrinth is left out while a sort or filter only the index can answer is on' })]
+					: []),
 			]);
 			draw();
+
+			if (weaving && elsewhere.asked !== asked) askModrinth(asked);
 		};
+
+		/** The question Modrinth is asked for this search: its words, game version and loader. */
+		function modrinthQuestion() {
+			return JSON.stringify([state.query.trim(), state.minecraft, state.loader]);
+		}
+
+		/** Modrinth asked a pause after the typing stops, its answer woven in only while it is still the question. */
+		const askModrinth = debounce(asked => {
+			if (asked !== modrinthQuestion()) return;
+
+			Promise.all([modrinthHits(state.query, state), loadModrinthIds()])
+				.then(([hits, ids]) => {
+					if (this.signal.aborted || asked !== modrinthQuestion()) return;
+
+					listed ??= listedKeys(entries);
+					elsewhere = { asked, entries: notIndexed(hits, ids, listed).map(hit => asEntry(hit, state)) };
+					render();
+				})
+				.catch(() => {});
+		}, 300);
 
 		/** A filter set from a link, shown with the count and taken off from there. */
 		function removable(key, label, tooltip) {
@@ -633,8 +677,23 @@ export default class SearchPage extends View {
 			if (state.starred) render();
 		};
 
+		const elsewhereChip = new Button({
+			variant: 'chip',
+			icon: 'magnifying-glass',
+			textContent: 'Modrinth too',
+			tooltip:
+				"Weave in what Modrinth's search finds that the index has not got, set apart as not scanned, while no filter only the index can answer is on",
+			pressed: state.elsewhere,
+			onPointerPress: () => {
+				state.elsewhere = !state.elsewhere;
+				elsewhereChip.options.pressed = state.elsewhere;
+				restart();
+			},
+		});
+
 		const avoiding = new Row({
 			append: [
+				elsewhereChip,
 				supporting,
 				starring,
 				new Meta({ textContent: 'Hide what' }),

@@ -67,6 +67,16 @@ export const loadThemes = () => {
 	return themes;
 };
 
+let modrinthIds;
+
+/** Each Modrinth project id to the repository its source link names, as repos.txt names one; fetched once. */
+export const loadModrinthIds = () => {
+	modrinthIds ??= loadJson(`${INDEX}/modrinth-ids.json`);
+	modrinthIds.catch(() => (modrinthIds = undefined));
+
+	return modrinthIds;
+};
+
 /** The packs the index lists, fetched once; none before a crawl has listed any. */
 export const loadPacks = () => {
 	packs ??= fetch(`${INDEX}/packs.json`).then(async response => {

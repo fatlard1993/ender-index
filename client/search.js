@@ -65,6 +65,7 @@ export const readQuery = search => {
 		author: authorOf(params.get('author')),
 		tag: params.get('tag')?.trim().toLowerCase() || undefined,
 		starred: params.get('starred') === '1',
+		elsewhere: params.get('elsewhere') !== '0',
 	};
 };
 
@@ -81,6 +82,7 @@ export const writeQuery = ({
 	author,
 	tag,
 	starred,
+	elsewhere = true,
 }) => {
 	const params = new URLSearchParams();
 
@@ -96,11 +98,42 @@ export const writeQuery = ({
 	if (author) params.set('author', author.replace(/^github:/, ''));
 	if (tag) params.set('tag', tag);
 	if (starred) params.set('starred', '1');
+	if (!elsewhere) params.set('elsewhere', '0');
 
 	const written = params.toString();
 
 	return written ? `?${written}` : '';
 };
+
+/**
+ * Whether a search weaves in what other sites find: only for words typed and the best match first, and only while every
+ * filter on is one they answer too. What a jar's code can reach, its side, its theme, its author and whether it takes
+ * support are the index's to say of the jars it scanned, and other sites' mods are not among them.
+ */
+export const asksElsewhere = ({
+	query,
+	sort = 'best',
+	side,
+	released,
+	host,
+	avoid = [],
+	support,
+	author,
+	tag,
+	starred,
+	elsewhere = true,
+}) =>
+	elsewhere &&
+	Boolean(query?.trim()) &&
+	sort === 'best' &&
+	!side &&
+	!released &&
+	!host &&
+	avoid.length === 0 &&
+	!support &&
+	!author &&
+	!tag &&
+	!starred;
 
 const DAY = 24 * 60 * 60 * 1000;
 
