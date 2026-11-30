@@ -6,7 +6,7 @@
 	"archived": false,
 	"license": "NOASSERTION",
 	"created": "2026-10-28T00:45:36Z",
-	"pushed": "2026-11-18T05:37:11Z",
+	"pushed": "2026-11-18T06:31:22Z",
 	"releases": [
 		{
 			"tag": "v1.0.0-alpha.5",
@@ -14,13 +14,13 @@
 			"prerelease": true,
 			"assets": [
 				{
-					"id": 762076860,
+					"id": 762219380,
 					"name": "fabricated-apotheosis-1.0.0-alpha.5.jar",
 					"url": "https://github.com/GlitchSlayed/FabricatedApotheosis/releases/download/v1.0.0-alpha.5/fabricated-apotheosis-1.0.0-alpha.5.jar",
-					"size": 14096145,
-					"downloads": 1,
+					"size": 14136908,
+					"downloads": 8,
 					"inspection": 2,
-					"sha256": "c15698d4f89b315ff4ac6cc35e2a05ced57627b2cb1f4da567e1a9edd17c7c7f",
+					"sha256": "ec1250e1f78c3fcde5a1ef603a4f38c86136ad7ea6309a117cbc1e884371afc4",
 					"mods": [
 						{
 							"loader": "fabric",
@@ -37,9 +37,17 @@
 								"fabric-api",
 								"yet_another_config_lib_v3"
 							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"minecraft": "~26.3",
+								"java": ">=25"
+							},
 							"provides": [
 								"yet_another_config_lib_v3"
 							],
+							"bundled": {
+								"yet_another_config_lib_v3": "3.9.6+26.3-fabric"
+							},
 							"suggests": [
 								"modmenu",
 								"jei",
@@ -333,7 +341,8 @@
 						"shaders": true
 					},
 					"scan": {
-						"classes": 1729,
+						"version": 3,
+						"classes": 1734,
 						"jars": [
 							"META-INF/jars/yet-another-config-lib-3.9.6+26.3-fabric.jar",
 							"META-INF/jars/yet-another-config-lib-3.9.6+26.3-fabric.jar!META-INF/jars/common-image-3.12.0.jar",
@@ -348,18 +357,21 @@
 						"capabilities": {
 							"exec": {
 								"META-INF/jars/yet-another-config-lib-3.9.6+26.3-fabric.jar!META-INF/jars/common-io-3.12.0.jar!com/twelvemonkeys/io/FileSystem.class": [
-									"java/lang/Runtime.exec"
+									"java/lang/Runtime.exec in exec"
 								]
 							},
 							"network": {
 								"META-INF/jars/yet-another-config-lib-3.9.6+26.3-fabric.jar!META-INF/jars/common-lang-3.12.0.jar!com/twelvemonkeys/util/service/ServiceRegistry.class": [
-									"java/net/URL.openStream"
+									"java/net/URL.openStream in registerSPIs"
 								],
 								"META-INF/jars/yet-another-config-lib-3.9.6+26.3-fabric.jar!META-INF/jars/imageio-core-3.12.0.jar!com/twelvemonkeys/imageio/stream/URLImageInputStreamSpi.class": [
-									"java/net/URL.openStream"
+									"java/net/URL.openStream in createInputStreamInstance"
 								]
 							}
 						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
 						"hosts": {
 							"gist.github.com": [
 								"dev/shadowsoffire/placebo/config/Configuration.class"
@@ -399,7 +411,14 @@
 							]
 						},
 						"unreadable": []
-					}
+					},
+					"replaced": [
+						{
+							"id": 762076860,
+							"sha256": "c15698d4f89b315ff4ac6cc35e2a05ced57627b2cb1f4da567e1a9edd17c7c7f",
+							"until": "2026-11-30T00:37:02.320Z"
+						}
+					]
 				}
 			],
 			"notes": "## Fabricated Apotheosis `1.0.0-alpha.5` (Minecraft 26.3 Fabric)\n\n### Highlights\n- **Mixin, Duck & Gameplay Parity**:\n  - Fixed Mixin transformation on `Entity` by extracting thread-scoped death drop capture to `EntityDropCapture`.\n  - Added common and client Mixin coverage (`DamageSourceExtension`, `AttributeInstanceExt`, `CachedObjectSource`, `SmithingMenuMixin`, gem crushing on `AnvilBlockMixin`, crossbow skeletons on `AbstractSkeletonMixin`, trident `EnchantmentMixin`, `WandererSpawnerMixin`, `EnderDragonFightMixin`, `WitherSkullBlockMixin`, `MHFMixinLivingEntity`, `HudMixin`, `GuiRendererMixin`, `GuiGraphicsExtractorMixin`, `ItemStackRenderStateMixin`, `LevelRendererMixin`, `EntityRendererMixin`, `AbstractSkeletonRendererMixin`, `MultiPlayerGameModeMixin`).\n  - Wired Omnetic, Radial (with block-outline & crumbling sync), Telepathic block drops, Anti-Gravity arrows, boss beams, item comparison tooltips, `/apotheosis debug` weights command, Jade boss provider (`AdventureServerDataProvider` / `AdventureClientProvider`), JEI `StoneformingCategory`, and 8 JEI crafting/infusion extensions.\n- **Datapacks, Brewing & 26.3 Reload Fixes**:\n  - Fixed `RarityRegistry` `HashBiMap` collision during server reload (`this.holder(entry.getKey())`).\n  - Enforced `DynamicTagManager` ordering after all `DynamicRegistry` instances via `ResourceLoader.addListenerOrdering`, cleanly resolving all 10 `placebo:gear_sets` tags.\n  - Updated `gem_entity_drops.json` and `gem_entity_drops_from_real_players.json` to Minecraft 26.3 `LootItemCondition` (`\"type\"`) and `EntityPredicate` (`\"apotheosis:is_monster\": {}`) schemas.\n  - Added `ApothDataMapsLoader`, `LootCategoryOverridesPayload`, 173 26.3 `minecraft:brewing` recipes, missing tags/loot tables/paintings/trades/localizations, and atomic reload rollback guards in `DynamicRegistry` and `EnchantmentInfoLoader`.\n- **Config Sync & Hardening**:\n  - Unconditional module initialization with runtime `enable*` event gating and `ApotheosisConfig.syncModuleConfigs()`.\n  - Connected remaining config consumers (`negativeArmorFactor`, `knowledgeMultiplier`, `maxBookshelfRange`, `sculkShelfParticles`, `detailedSpawnerTooltips`, spawner delay limits, attribute deltas).\n  - Hardened `stillValid` checks, `GemCaseMenu` input capacity/validity, `EnchLibraryTile` unresolved enchantment preservation, `EnchantmentHelperMixin` slot filtering, and `try/finally` state guards.\n\n### Verification\n- **`./gradlew test --rerun-tasks`** (`fabric-loader-junit` Mixin-transformed JVM): **92/92 passed**, 0 failures, 0 skipped.\n- **`./gradlew build`**: Succeeded cleanly (`verifyNoDuplicateClasses` & `validateAccessWidener` passed; clean of reference/upstream trees).\n- **`./gradlew runServer --args=\"--nogui\"`**: Booted in `0.241s` with 0 datapack/tag/loot-modifier/mixin errors.\n- **Automated Client Singleplayer Join (OpenGL 4.6 Mesa 26.2.6)**:\n  - Dev client (`./gradlew --no-daemon runClient --args=\"--quickPlaySingleplayer AutoTestWorld\"`): launched and joined cleanly (`CRASH_SEEN=False`).\n  - Prism Launcher `\"26.3 testing\"` (`sodium 0.9.3-beta.5+mc26.3`, `immediatelyfast 1.17.1+26.3`, `jade 26.3.5+fabric`, `lithium`, `c2me`, `ferritecore`, `entityculling`, `modmenu`, `enchdesc`): loaded `ApotheosisJadePlugin` and joined singleplayer test world cleanly (`CRASH_SEEN=False`).\n- Interactive UI/visual rendering walkthroughs, Vulkan backend execution, and multi-client multiplayer sessions were not tested here and remain for manual in-game testing."
@@ -1168,21 +1187,18 @@
 			"from": "owner-repositories"
 		}
 	],
-	"fundingChecked": "2026-11-18T05:49:57.613Z",
 	"pictures": [],
-	"picturesChecked": "2026-11-18T05:49:57.613Z",
 	"contributors": {
-		"commits": 30,
+		"commits": 31,
 		"more": 0,
 		"people": [
 			{
 				"login": "GlitchSlayed",
-				"commits": 30,
+				"commits": 31,
 				"name": "Vansh Datta",
 				"funding": []
 			}
 		]
 	},
-	"contributorsChecked": "2026-11-18T05:49:57.613Z",
 	"history": 1
 }

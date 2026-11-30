@@ -1,0 +1,113 @@
+{
+	"repo": "ZQwyb/M1B-GPUWorldGen",
+	"host": "github",
+	"description": "在手机的 GPU 上跑 Minecraft Java 版的世界生成噪声。我的世界模组开发仓库，抖音同步发布整合包 | 爱发电：https://afdian.com/a/zq1627",
+	"stars": 3,
+	"archived": false,
+	"license": "MIT",
+	"created": "2026-10-29T10:12:57Z",
+	"pushed": "2026-11-27T08:47:24Z",
+	"releases": [
+		{
+			"tag": "v0.16.0",
+			"published": "2026-11-04T08:06:13Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 708747820,
+					"name": "m1b-gpuworldgen-0.16.0.jar",
+					"url": "https://github.com/ZQwyb/M1B-GPUWorldGen/releases/download/v0.16.0/m1b-gpuworldgen-0.16.0.jar",
+					"size": 148717,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "387661f4fa32b403e1b9ec52ebc2c3ceec848785fc9f3c47fbd88644d81ef927",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "m1b-gpuworldgen",
+							"version": "0.16.0",
+							"name": "M1B-GPUWorldGen",
+							"description": "M1B-GPUWorldGen — mobile GPU world generation adapter for Minecraft Java Edition. Uses Java FFM to drive GLES (MobileGlues) fragment shaders on Adreno GPUs, replicating MC PerlinNoise with double-double precision (<1e-6), verified against the real world generator.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.16.0",
+								"minecraft": "~26.3",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d3556880a7a371589f86bbd19396e1671700e952f831bee08f6a04a0d0d3d716.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 19,
+						"jars": [],
+						"capabilities": {
+							"native": {
+								"com/gpuworldgen/gl/GlComputeRunner.class": [
+									"java/lang/foreign/Linker.nativeLinker in <init>",
+									"java/lang/foreign/SymbolLookup.libraryLookup in initResources",
+									"java/lang/foreign/Linker.downcallHandle in bind0"
+								],
+								"com/gpuworldgen/opencl/DlopenProbe.class": [
+									"java/lang/System.load in probeOne",
+									"java/lang/System.loadLibrary in probeOne"
+								],
+								"com/gpuworldgen/opencl/OpenCLNative.class": [
+									"java/lang/foreign/Linker.nativeLinker in <init>",
+									"java/lang/foreign/SymbolLookup.libraryLookup in <init>",
+									"java/lang/foreign/Linker.downcallHandle in bind"
+								],
+								"com/gpuworldgen/opencl/VulkanDetector.class": [
+									"java/lang/foreign/Linker.nativeLinker in <init>",
+									"java/lang/foreign/SymbolLookup.libraryLookup in <init>",
+									"java/lang/foreign/Linker.downcallHandle in bind"
+								],
+								"com/gpuworldgen/vulkan/VulkanCompute.class": [
+									"java/lang/foreign/Linker.nativeLinker in <init>",
+									"java/lang/foreign/SymbolLookup.libraryLookup in <init>",
+									"java/lang/foreign/Linker.downcallHandle in bind"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## M1B-GPUWorldGen v0.16.0\n\nB 路线第一阶段：**`addToVolume` 体素批量接管探针**（只观察，不改任何世界生成行为）。\n\n### 这版做了什么\n\n- 新增 `PerlinNoiseVolumeProbeMixin`，挂在 MC 26.3 的 `PerlinNoise.addToVolume` HEAD 上，\n  记录：单块形状（`sizeX×sizeY×sizeZ` 与 step）、块基点、`xzScale/yScale/amplitude`、调用线程。\n- 不 cancel、不改 buffer、不碰 GL —— 与 v0.15.4 一样稳定，**零行为变化**。\n\n### 为什么要探针\n\n前几版已经用真机数据把逐点 GPU 路径的成本模型量清楚了：\n\n- 每次 draw 固定开销约 **0.9 ms**，每值边际约 **61 ns**；\n- 同一台手机 CPU 单线程只要 **67 ns/值**。\n\n所以逐点接管在 MobileGlues 的「FBO + 回读」模型下赢不了 CPU。MC 26.3 的\n`addToVolume` 一次覆盖整块体素（典型 98304 格），是唯一能把固定开销摊薄的入口。\n但它在世界生成线程执行、GL 上下文在渲染线程，可行性取决于单块尺寸与调用频率——\n这就是本版要收集的数据。\n\n### 安装\n\n1. 需要 Minecraft **26.3** + Fabric Loader **0.20.1** + **Java 25**；\n2. 渲染后端选 **OpenGLES / MobileGL**（不要 DirectVulkan）；\n3. 把 jar 放入 `mods/`（**不要**与旧版本共存，包名相同）；\n4. 进世界后 `latest.log` 里搜 `GPUWorldGen`。\n\n### 已知限制\n\n逐点接管的命中率长期偏低（历史最好 0.42%）——这是架构问题，不是参数问题，\n详见 `docs/ARCHITECTURE.md` 的成本模型推导。\n\nMIT License · © 2026 ZQ-斩情"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 30,
+		"more": 0,
+		"people": [
+			{
+				"login": "ZQwyb",
+				"commits": 30,
+				"name": "ZQ斩情",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

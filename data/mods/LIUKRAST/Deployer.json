@@ -5,8 +5,219 @@
 	"archived": false,
 	"license": "MIT",
 	"created": "2025-08-28T07:59:22Z",
-	"pushed": "2026-11-28T19:55:09Z",
+	"pushed": "2026-11-30T15:21:34Z",
 	"releases": [
+		{
+			"tag": "1.1.0",
+			"published": "2026-11-30T15:21:35Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 813235668,
+					"name": "deployer-1.1.0.jar",
+					"url": "https://github.com/LIUKRAST/Deployer/releases/download/1.1.0/deployer-1.1.0.jar",
+					"size": 2087298,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "6f6c91106aef65840bbfcb01eb68671ccbb246e37cdfe042ef50a5b93e48d91b",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "deployer",
+							"version": "1.1.0",
+							"name": "Deployer",
+							"description": "A library mod to simplify create addon creation on several aspects",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"create",
+								"compat_manager",
+								"constants_manager"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.265,)",
+								"minecraft": "[1.21.1]",
+								"create": "[6.0.10,)",
+								"compat_manager": "[1.0.10,2.0.0)",
+								"constants_manager": "[1.1.0,2.0.0)"
+							},
+							"suggests": [
+								"create_factory_logistics"
+							],
+							"breaks": [
+								"fluidlogistics"
+							],
+							"breaksVersions": {
+								"fluidlogistics": "(,1.3.3)"
+							}
+						}
+					],
+					"icon": "5f5806c318d1247e4851f3a8d9b38da5d1ee41a55d7aa20bdd947aaf5c26f474.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 1301,
+						"jars": [
+							"META-INF/jarjar/compat_manager-1.21.1-1.0.10.jar",
+							"META-INF/jarjar/compat_manager-1.21.1-1.0.10.jar!META-INF/jarjar/mixinextras-neoforge-0.5.0.jar",
+							"META-INF/jarjar/constants_manager-1.21.1-1.1.0.jar",
+							"META-INF/jarjar/mixinextras-neoforge-0.5.5.jar"
+						],
+						"capabilities": {
+							"network": {
+								"net/liukrast/deployer/lib/client/Capes.class": [
+									"java/net/http/HttpClient.sendAsync in requestCapeId, downloadTexture",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"META-INF/jarjar/compat_manager-1.21.1-1.0.10.jar!META-INF/jarjar/mixinextras-neoforge-0.5.0.jar!com/llamalad7/mixinextras/utils/MixinAPVersion.class": [
+									"java/net/URL.openStream in findBootstrapClass"
+								],
+								"META-INF/jarjar/mixinextras-neoforge-0.5.5.jar!com/llamalad7/mixinextras/utils/MixinAPVersion.class": [
+									"java/net/URL.openStream in findBootstrapClass"
+								]
+							},
+							"unsafe": {
+								"META-INF/jarjar/compat_manager-1.21.1-1.0.10.jar!META-INF/jarjar/mixinextras-neoforge-0.5.0.jar!com/llamalad7/mixinextras/utils/ClassGenUtils.class": [
+									"sun/misc/Unsafe in <clinit>"
+								],
+								"META-INF/jarjar/mixinextras-neoforge-0.5.5.jar!com/llamalad7/mixinextras/utils/ClassGenUtils.class": [
+									"sun/misc/Unsafe in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.liukrast.net": [
+								"net/liukrast/deployer/lib/client/Capes.class"
+							],
+							"liukrast.net": [
+								"net/liukrast/deployer/lib/client/Capes.class"
+							],
+							"github.com": [
+								"META-INF/jarjar/compat_manager-1.21.1-1.0.10.jar!META-INF/jarjar/mixinextras-neoforge-0.5.0.jar!com/llamalad7/mixinextras/lib/gson/internal/TroubleshootingGuide.class",
+								"META-INF/jarjar/mixinextras-neoforge-0.5.5.jar!com/llamalad7/mixinextras/lib/gson/internal/TroubleshootingGuide.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Changes\n- Fixed a client crash (`NoClassDefFoundError: dev/ryanhcode/sable/sublevel/SubLevel`) when gauge connections render without Sable installed (#29)\n- Bundles Compat Manager 1.0.10, which fixes a startup crash with mods built against Compat Manager 1.0.4 or older\n- Our libraries are now required within their major version (Compat Manager 1.x, Constants Manager 1.x), so a future 2.0 bundled by another mod gives a clear error instead of a crash\n- Gauges update their targets through a queue instead of a recursive call: a gauge notified several times before it updates updates once, and long chains no longer risk a stack overflow. Targets are still updated within the same tick\n- Loops of gauges run as a steady 20 Hz clock: a gauge reached again by its own update updates on the next tick. Before, a loop updated up to `factoryPanelMaxCyclesPerTick` times in a tick and then stopped until the next lazy tick (about half a second). Gauges fed by a loop follow it in the same tick\n- Gauges reading blocks through extra connections (levers, buttons, signs and other blocks registered by addons) update as soon as the block changes, instead of up to half a second later\n- Using a wrench on a gauge also cycles the bending of the arrows coming from blocks read through extra connections, like Create already does for redstone links. This works on Create's Factory Gauge too\n- Lines of extra connections (for example from a sign to a String Gauge) and of links show the dots of their connection type\n- Buttons (every block extending the vanilla button) can be connected to gauges like levers, as redstone or number sources. Now that gauges update right away, they no longer miss short presses\n- Right-clicking a connection from a lever or another block read through extra connections with a wrench switches its connection type, like for gauges and links, instead of removing it\n\nFor developers\n- `PanelConnection.notifySource(level, pos)` now updates the panels reading the block at `pos` right away. Deployer already calls it when a block changes its state and updates its neighbours, or emits a game event; call it after changes that do neither, like a block entity changing its contents\n- `DeployerDataComponents` is now `DeployerDataComponentTypes`, named after the registry it fills. The old class is deprecated for removal in 2.0 and points to the same holders\n- Requires Constants Manager 1.1.0 (bundled). `DeployerLanguageProvider` now extends its `LanguageHelper`, which holds the language helpers (`addPrefixed`, `addReplaced`, `autoName`, `createPonder`, `addShiftSummary`, `addRepetitive`) without depending on Deployer, Create or a mod loader. Existing providers need no change\n- `MinecraftHelpers.CreativeTabs.createMainTab` is deprecated for removal in 2.0: use `Constants.createMainTab` from Constants Manager\n- `PanelConnection.readsFrom(source, converter)` lets a connection read its values from panels and links that only output `source`, for example a reset connection that reads from every redstone output, Create's redstone links included. These derived connections come after the connections two panels share directly, so existing default connections don't change; players switch to them with a wrench. Derived connections also read levers and the other blocks of extra connections through the listener of their source (`findListener`). Also new: `canReadFrom`, `canReadFromAny`, `readFrom`, `convert`\n- `AbstractPanelBehaviour.isBulbLit()` decides when the bulb glows. By default it glows like on Create's Factory Gauge, so existing gauges look the same\n- Everything from 1.0 keeps working"
+		},
+		{
+			"tag": "1.0.2",
+			"published": "2026-11-29T20:00:10Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 809683897,
+					"name": "deployer-1.0.2.jar",
+					"url": "https://github.com/LIUKRAST/Deployer/releases/download/1.0.2/deployer-1.0.2.jar",
+					"size": 2073632,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "c77462e0f353cb3e4df5ef748a46a644b5a3794ed2737032aa4c20a2bf817053",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "deployer",
+							"version": "1.0.2",
+							"name": "Deployer",
+							"description": "A library mod to simplify create addon creation on several aspects",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"create",
+								"compat_manager",
+								"constants_manager"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.265,)",
+								"minecraft": "[1.21.1]",
+								"create": "[6.0.10,)",
+								"constants_manager": "[1.0.0,2.0.0)"
+							},
+							"suggests": [
+								"create_factory_logistics"
+							],
+							"breaks": [
+								"fluidlogistics"
+							],
+							"breaksVersions": {
+								"fluidlogistics": "(,1.3.3)"
+							}
+						}
+					],
+					"icon": "5f5806c318d1247e4851f3a8d9b38da5d1ee41a55d7aa20bdd947aaf5c26f474.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 1295,
+						"jars": [
+							"META-INF/jarjar/constants_manager-1.21.1-1.0.0.jar",
+							"META-INF/jarjar/mixinextras-neoforge-0.5.5.jar",
+							"META-INF/jarjar/compat_manager-1.21.1-1.0.9.jar",
+							"META-INF/jarjar/compat_manager-1.21.1-1.0.9.jar!META-INF/jarjar/mixinextras-neoforge-0.5.0.jar"
+						],
+						"capabilities": {
+							"network": {
+								"net/liukrast/deployer/lib/client/Capes.class": [
+									"java/net/http/HttpClient.sendAsync in requestCapeId, downloadTexture",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"META-INF/jarjar/mixinextras-neoforge-0.5.5.jar!com/llamalad7/mixinextras/utils/MixinAPVersion.class": [
+									"java/net/URL.openStream in findBootstrapClass"
+								],
+								"META-INF/jarjar/compat_manager-1.21.1-1.0.9.jar!META-INF/jarjar/mixinextras-neoforge-0.5.0.jar!com/llamalad7/mixinextras/utils/MixinAPVersion.class": [
+									"java/net/URL.openStream in findBootstrapClass"
+								]
+							},
+							"unsafe": {
+								"META-INF/jarjar/mixinextras-neoforge-0.5.5.jar!com/llamalad7/mixinextras/utils/ClassGenUtils.class": [
+									"sun/misc/Unsafe in <clinit>"
+								],
+								"META-INF/jarjar/compat_manager-1.21.1-1.0.9.jar!META-INF/jarjar/mixinextras-neoforge-0.5.0.jar!com/llamalad7/mixinextras/utils/ClassGenUtils.class": [
+									"sun/misc/Unsafe in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.liukrast.net": [
+								"net/liukrast/deployer/lib/client/Capes.class"
+							],
+							"liukrast.net": [
+								"net/liukrast/deployer/lib/client/Capes.class"
+							],
+							"github.com": [
+								"META-INF/jarjar/mixinextras-neoforge-0.5.5.jar!com/llamalad7/mixinextras/lib/gson/internal/TroubleshootingGuide.class",
+								"META-INF/jarjar/compat_manager-1.21.1-1.0.9.jar!META-INF/jarjar/mixinextras-neoforge-0.5.0.jar!com/llamalad7/mixinextras/lib/gson/internal/TroubleshootingGuide.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Fixes\n- The client crashed when gauge connections rendered without Sable installed (`NoClassDefFoundError: dev/ryanhcode/sable/sublevel/SubLevel`), for example when holding a wrench near connected Factory Gauges (#29)"
+		},
 		{
 			"tag": "1.0.1",
 			"published": "2026-11-28T14:38:29Z",
@@ -17,7 +228,7 @@
 					"name": "deployer-1.0.1.jar",
 					"url": "https://github.com/LIUKRAST/Deployer/releases/download/1.0.1/deployer-1.0.1.jar",
 					"size": 2072945,
-					"downloads": 1,
+					"downloads": 2,
 					"inspection": 2,
 					"sha256": "f8bfc677e49f4f9c2d4208bc51df2844ad8c9552e28e302b8192b07b4c74a607",
 					"mods": [
