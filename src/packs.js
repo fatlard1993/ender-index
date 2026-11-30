@@ -6,6 +6,7 @@ import { CURSEFORGE_INSTANCE, curseforgeInstance } from 'ender-launcher/cursefor
 import { ENDER_PACK, parseEnderPack } from 'ender-launcher/enderPack';
 import { packwizMetafiles, packwizPack } from 'ender-launcher/packwiz';
 
+import * as curseforgeApi from './curseforge';
 import { fetchSteady, limitedBy } from './fetch';
 import * as github from './github';
 import { lineOf, projectsByHash, projectsById } from './modrinth';
@@ -238,6 +239,33 @@ export const describeMods = async (mods, { projectsByHash: byHash, projectsById:
 };
 
 /**
+ * What CurseForge knows of a pack's mods Modrinth does not have, written onto each by its CurseForge project: its name,
+ * summary, icon and source. CurseForge not answering, or no key to ask it with, leaves them as the pack named them.
+ */
+export const describeCurseforge = async (mods, { projectsById: byId }) => {
+	const unknown = mods.filter(mod => mod.curseforge && !mod.modrinth);
+
+	if (unknown.length === 0) return;
+
+	try {
+		const described = await byId(unknown.map(mod => mod.curseforge));
+
+		for (const mod of unknown) {
+			const project = described.get(mod.curseforge);
+
+			if (!project) continue;
+
+			if (project.title) mod.title = project.title;
+			if (project.summary) mod.summary = project.summary;
+			if (project.icon) mod.icon = project.icon;
+			if (project.source) mod.source ??= project.source;
+		}
+	} catch (error) {
+		console.error(`CurseForge did not describe a pack's mods :: ${error.message}`);
+	}
+};
+
+/**
  * A file the pack's author wrote, parsed, or undefined when it does not parse: that is the pack's to fix, not a crawl
  * that failed, so it is said by name and the pack is read for what else it has.
  */
@@ -335,6 +363,7 @@ export const crawlPack = async (
 		recorded,
 		scratch,
 		modrinth = { projectsByHash, projectsById },
+		curseforge = { projectsById: curseforgeApi.projectsById },
 		repository = github.repository,
 		releases = github.releases,
 		read = fileAt,
@@ -395,10 +424,10 @@ export const crawlPack = async (
 
 	if (Object.keys(formats).length === 0) return undefined;
 
-	await describeMods(
-		Object.values(formats).flatMap(format => format.mods.filter(mod => typeof mod === 'object')),
-		modrinth,
-	);
+	const described = Object.values(formats).flatMap(format => format.mods.filter(mod => typeof mod === 'object'));
+
+	await describeMods(described, modrinth);
+	await describeCurseforge(described, curseforge);
 
 	return {
 		repo: repo.full_name ?? name,
@@ -519,6 +548,10 @@ export const whereFrom = (mod, modrinthIds = {}) => {
 	};
 };
 
+/** What a pack's page shows of a mod Modrinth does not have, from what CurseForge said of it to the crawl. */
+const shownFromCurseforge = mod =>
+	modrinthOf(mod) ? {} : { ...(mod.summary ? { summary: mod.summary } : {}), ...(mod.icon ? { icon: mod.icon } : {}) };
+
 /** A resource or shader pack an ender pack lists, as whereFrom reads a pack's mod. */
 const assetAsMod = entry => (entry.source === 'url' ? { url: entry.url } : { [entry.source]: entry.id });
 
@@ -612,7 +645,13 @@ export const buildPacks = (packs, entries, records, modrinthIds = {}) => {
 
 					return key
 						? { name, key, ...offered(mod) }
-						: { name, ...(mod.file ? { file: mod.file } : {}), ...whereFrom(mod, modrinthIds), ...offered(mod) };
+						: {
+								name,
+								...(mod.file ? { file: mod.file } : {}),
+								...whereFrom(mod, modrinthIds),
+								...shownFromCurseforge(mod),
+								...offered(mod),
+							};
 				});
 			// Resource and shader packs: an ender pack's own lists, and the ones a packwiz pack or an mrpack lists among its files
 			const extras = [
@@ -622,6 +661,7 @@ export const buildPacks = (packs, entries, records, modrinthIds = {}) => {
 						kind: mod.kind,
 						name: mod.title ?? mod.name ?? mod.file,
 						...whereFrom(mod, modrinthIds),
+						...shownFromCurseforge(mod),
 						...offered(mod),
 					})),
 				...['resourcepacks', 'shaderpacks'].flatMap(kind =>

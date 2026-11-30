@@ -147,11 +147,12 @@ const publishedAs = mod => {
 
 /**
  * Something a pack installs, in a few lines as an instance's card shows it: its picture, name and what it is about,
- * from the index where the index has it and else from Modrinth (modrinthProjects.js), with the pack's own words for an
- * optional one; whether it is a resource or shader pack and whether it is optional; where its jar comes from; and where
+ * from the index where the index has it, else from Modrinth (modrinthProjects.js), else from what CurseForge told the
+ * crawl, with the pack's own words for an optional one; whether it is a resource or shader pack and whether it is optional; where its jar comes from; and where
  * to read more and its source.
  */
-export const entryCard = (mod, { project, indexed } = {}) => {
+export const entryCard = (mod, { project: asked, indexed } = {}) => {
+	const project = asked ?? (mod.icon || mod.summary ? { icon: mod.icon, description: mod.summary } : undefined);
 	const kind = indexed ? 'indexed' : mod.jar;
 	const readMore = readMoreOf(publishedAs(mod), indexed, mod.kind);
 	const about = mod.description ?? (indexed ? aboutOf(indexed)?.text : project?.description);
@@ -297,7 +298,9 @@ const modsPanel = (pack, byKey) => {
 		const outside = pack.mods.filter(
 			mod =>
 				!mod.key &&
-				fits(`${mod.name} ${mod.file ?? ''} ${projectOf(mod)?.title ?? ''} ${projectOf(mod)?.description ?? ''}`),
+				fits(
+					`${mod.name} ${mod.file ?? ''} ${mod.summary ?? ''} ${projectOf(mod)?.title ?? ''} ${projectOf(mod)?.description ?? ''}`,
+				),
 		);
 		const sourced = outside.filter(mod => mod.source);
 		const noSource = outside.filter(mod => !mod.source);

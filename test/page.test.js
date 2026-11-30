@@ -550,6 +550,21 @@ describe('a pack page', () => {
 		expect(entryCard({ name: 'Lone', jar: 'none' }).elem.textContent).toContain('Lone');
 	});
 
+	test('a CurseForge mod shows the picture and summary CurseForge gave the crawl', async () => {
+		const { entryCard } = await import('../client/PackPage');
+		const card = entryCard({
+			name: 'Just Enough Items',
+			jar: 'none',
+			curseforge: '238222',
+			summary: 'View items and recipes',
+			icon: 'https://media.forgecdn.net/jei.png',
+		}).elem;
+
+		expect(card.querySelector('img').getAttribute('src')).toBe('https://media.forgecdn.net/jei.png');
+		expect(card.textContent).toContain('View items and recipes');
+		expect(card.textContent).toContain('Read more on CurseForge');
+	});
+
 	test('a CurseForge mod links its page there, by its number or, for a resource or shader pack, by its kind', async () => {
 		const { entryCard } = await import('../client/PackPage');
 		const hrefOf = mod => entryCard(mod).elem.querySelector('a')?.getAttribute('href');

@@ -10,6 +10,7 @@ import { RateLimited } from '../src/fetch';
 import {
 	buildPacks,
 	crawlPack,
+	describeCurseforge,
 	describeMods,
 	fileAt,
 	gistPack,
@@ -173,6 +174,112 @@ describe('the pack listing', () => {
 			projectsById: async () => new Map(),
 		});
 		expect(kept).toEqual([{ file: 'd.jar', sha1: 'ddd' }]);
+	});
+
+	test('are told by CurseForge where Modrinth has not got them, and left as named when CurseForge does not answer', async () => {
+		const mods = [
+			{ name: 'jei', file: 'jei.jar', curseforge: '238222' },
+			{ name: 'Both', file: 'b.jar', curseforge: '1', modrinth: 'BBB', title: 'Both Mod' },
+			{ name: 'Sourced', file: 's.jar', curseforge: '2', source: 'https://github.com/own/s' },
+		];
+		const asked = [];
+
+		await describeCurseforge(mods, {
+			projectsById: async ids => {
+				asked.push(...ids);
+
+				return new Map([
+					[
+						'238222',
+						{
+							title: 'Just Enough Items',
+							summary: 'View items and recipes',
+							icon: 'https://media.forgecdn.net/jei.png',
+							source: 'https://github.com/mezz/JustEnoughItems',
+						},
+					],
+					['2', { title: 'Sourced', source: 'https://github.com/other/s' }],
+				]);
+			},
+		});
+
+		expect(asked).toEqual(['238222', '2']);
+		expect(mods).toEqual([
+			{
+				name: 'jei',
+				file: 'jei.jar',
+				curseforge: '238222',
+				title: 'Just Enough Items',
+				summary: 'View items and recipes',
+				icon: 'https://media.forgecdn.net/jei.png',
+				source: 'https://github.com/mezz/JustEnoughItems',
+			},
+			{ name: 'Both', file: 'b.jar', curseforge: '1', modrinth: 'BBB', title: 'Both Mod' },
+			{ name: 'Sourced', file: 's.jar', curseforge: '2', source: 'https://github.com/own/s', title: 'Sourced' },
+		]);
+
+		const kept = [{ name: 'k', curseforge: '3' }];
+
+		await describeCurseforge(kept, {
+			projectsById: async () => {
+				throw new Error('CurseForge 503');
+			},
+		});
+		expect(kept).toEqual([{ name: 'k', curseforge: '3' }]);
+	});
+
+	test("shows what CurseForge said of a mod on its pack's page, and nothing of it for one Modrinth has", () => {
+		const [pack] = buildPacks(
+			[
+				{
+					repo: 'p/cf',
+					host: 'github',
+					formats: {
+						packwiz: {
+							mods: [
+								{
+									name: 'jei',
+									file: 'jei.jar',
+									curseforge: '238222',
+									title: 'Just Enough Items',
+									summary: 'View items and recipes',
+									icon: 'https://media.forgecdn.net/jei.png',
+								},
+								{
+									name: 'Look',
+									file: 'l.zip',
+									kind: 'resourcepacks',
+									curseforge: '9',
+									icon: 'https://media.forgecdn.net/l.png',
+								},
+								{
+									name: 'On both',
+									file: 'o.jar',
+									curseforge: '4',
+									modrinth: 'oo',
+									icon: 'https://media.forgecdn.net/o.png',
+								},
+							],
+						},
+					},
+				},
+			],
+			entries,
+			records,
+		);
+
+		expect(pack.mods[0]).toEqual({
+			name: 'Just Enough Items',
+			file: 'jei.jar',
+			jar: 'none',
+			curseforge: '238222',
+			summary: 'View items and recipes',
+			icon: 'https://media.forgecdn.net/jei.png',
+		});
+		expect(pack.mods[1]).not.toHaveProperty('icon');
+		expect(pack.extras).toEqual([
+			{ kind: 'resourcepacks', name: 'Look', jar: 'none', curseforge: '9', icon: 'https://media.forgecdn.net/l.png' },
+		]);
 	});
 
 	test('counts the packs using each repository, once a pack however often it names it, for the crawl to read first', () => {
