@@ -58,6 +58,7 @@ const KINDS = [
 	{ id: 'indexed', label: 'in the index', color: 'success' },
 	{ id: 'link', label: 'from their own link', color: 'accent' },
 	{ id: 'modrinth', label: 'from Modrinth', color: 'warning' },
+	{ id: 'curseforge', label: 'from CurseForge', color: 'orange' },
 	{ id: 'none', label: 'no jar found', color: 'danger' },
 ];
 
@@ -126,12 +127,18 @@ const coverage = mods => {
 const JARS = {
 	indexed: 'in the index',
 	modrinth: 'jar from Modrinth',
+	curseforge: 'jar from CurseForge',
 	link: 'jar from its own link',
 	none: 'no jar found',
 };
 
 /** JARS, for a resource or shader pack, which is a zip rather than a jar. */
-const FILES = { modrinth: 'from Modrinth', link: 'from its own link', none: 'no file found' };
+const FILES = {
+	modrinth: 'from Modrinth',
+	curseforge: 'from CurseForge',
+	link: 'from its own link',
+	none: 'no file found',
+};
 
 const KIND_WORDS = { resourcepacks: 'resource pack', shaderpacks: 'shader pack' };
 

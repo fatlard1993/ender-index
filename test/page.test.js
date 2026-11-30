@@ -550,6 +550,31 @@ describe('a pack page', () => {
 		expect(entryCard({ name: 'Lone', jar: 'none' }).elem.textContent).toContain('Lone');
 	});
 
+	test("warns of a pack's mods from Modrinth or CurseForge apart from those nothing can fetch", async () => {
+		const { packWarnings } = await import('../client/packs');
+		const said = pack =>
+			packWarnings(pack)
+				.map(warning => warning.elem.textContent)
+				.join('\n');
+
+		expect(said({ fromModrinth: 2, fromCurseforge: 3, missing: 1 })).toContain('3 of its mods come from CurseForge');
+		expect(said({ fromModrinth: 2, fromCurseforge: 3, missing: 1 })).toContain('2 of its mods come from Modrinth');
+		expect(said({ missing: 1 })).toContain('1 of its mods have no jar the index can find');
+		expect(said({ fromCurseforge: 3 })).not.toContain('cannot install');
+		expect(said({ missing: 1 })).not.toContain('key');
+	});
+
+	test("a CurseForge mod's card says its jar comes from CurseForge", async () => {
+		const { entryCard } = await import('../client/PackPage');
+
+		expect(entryCard({ name: 'JEI', jar: 'curseforge', curseforge: '238222' }).elem.textContent).toContain(
+			'jar from CurseForge',
+		);
+		expect(
+			entryCard({ name: 'Look', kind: 'resourcepacks', jar: 'curseforge', curseforge: '9' }).elem.textContent,
+		).toContain('resource pack · from CurseForge');
+	});
+
 	test('a CurseForge mod shows the picture and summary CurseForge gave the crawl', async () => {
 		const { entryCard } = await import('../client/PackPage');
 		const card = entryCard({

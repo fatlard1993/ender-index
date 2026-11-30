@@ -522,8 +522,8 @@ const matcher = (entries, records, modrinthIds) => {
 
 /**
  * Where a mod the index has not got comes from, as far as anyone says: its source (a release it downloads from, a spec
- * naming a repository, or the source its Modrinth project links), where its jar is (Modrinth, another link, or nowhere
- * a client can fetch without a key, as for CurseForge), and the Modrinth or CurseForge project it is.
+ * naming a repository, or the source its Modrinth project links), where its jar is (Modrinth, CurseForge, another
+ * link, or nowhere to be found), and the Modrinth or CurseForge project it is.
  */
 export const whereFrom = (mod, modrinthIds = {}) => {
 	const project = modrinthOf(mod);
@@ -538,6 +538,7 @@ export const whereFrom = (mod, modrinthIds = {}) => {
 	let jar = 'none';
 
 	if (project) jar = 'modrinth';
+	else if (curseforge) jar = 'curseforge';
 	else if (mod.url || released) jar = 'link';
 
 	return {
@@ -613,7 +614,7 @@ const facesOf = entries =>
 /**
  * The pack listing, and each pack's page: each pack repository once, by the format its mods are best told in, with
  * each mod the index has, and for the rest, where its source and its jar are. A pack is said to take mods from
- * Modrinth, and to name some with no jar to be found, by counts the listing carries.
+ * Modrinth or CurseForge, and to name some with no jar to be found, by counts the listing carries.
  */
 export const buildPacks = (packs, entries, records, modrinthIds = {}) => {
 	const match = matcher(entries, records, modrinthIds);
@@ -696,6 +697,7 @@ export const buildPacks = (packs, entries, records, modrinthIds = {}) => {
 				matched,
 				faces: facesOf(matched.map(key => byKey.get(key))),
 				fromModrinth: others.filter(mod => mod.jar === 'modrinth').length,
+				fromCurseforge: others.filter(mod => mod.jar === 'curseforge').length,
 				unsourced: others.filter(mod => !mod.source).length,
 				missing: others.filter(mod => mod.jar === 'none').length,
 				install: INSTALL[kind](pack, format),

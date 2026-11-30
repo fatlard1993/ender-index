@@ -29,21 +29,26 @@ export const packFace = (pack, size) =>
 	});
 
 /**
- * What a player should know before installing a pack: how many of its mods come from Modrinth rather than from where
- * their source is, and how many have no jar to be found at all.
+ * What a player should know before installing a pack: how many of its mods come from Modrinth or CurseForge rather
+ * than from where their source is, and how many have no jar to be found at all.
  */
 export const packWarnings = pack => [
-	...(pack.fromModrinth > 0
-		? [
-				new Warning({
-					textContent: `${count(pack.fromModrinth)} of its mods come from Modrinth: the index has no jar of theirs from their source, so the jar is the one their author put on Modrinth.`,
-				}),
-			]
-		: []),
+	...[
+		[pack.fromModrinth, 'Modrinth'],
+		[pack.fromCurseforge, 'CurseForge'],
+	].flatMap(([from, site]) =>
+		from > 0
+			? [
+					new Warning({
+						textContent: `${count(from)} of its mods come from ${site}: the index has no jar of theirs from their source, so the jar is the one their author put on ${site}.`,
+					}),
+				]
+			: [],
+	),
 	...(pack.missing > 0
 		? [
 				new Warning({
-					textContent: `${count(pack.missing)} of its mods have no jar the index can find, as CurseForge serves its files only to a client with a key of its own: ender import cannot install those.`,
+					textContent: `${count(pack.missing)} of its mods have no jar the index can find: the pack names no Modrinth or CurseForge project and no link for them, so ender import cannot install those.`,
 				}),
 			]
 		: []),

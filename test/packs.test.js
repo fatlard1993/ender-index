@@ -103,6 +103,7 @@ describe('the pack listing', () => {
 								{ name: 'Closed', file: 'c.jar', modrinth: 'cl' },
 								{ name: 'Fresh', file: 'f.jar', url: 'https://github.com/q/fresh/releases/download/v1/f.jar' },
 								{ name: 'Keyed', file: 'k.jar', curseforge: '238222' },
+								{ name: 'Nowhere', file: 'n.jar' },
 							],
 						},
 					},
@@ -125,9 +126,10 @@ describe('the pack listing', () => {
 			{ name: 'Elsewhere', file: 'e.jar', source: 'https://git.sr.ht/~a/e', jar: 'modrinth', modrinth: 'el' },
 			{ name: 'Closed', file: 'c.jar', jar: 'modrinth', modrinth: 'cl' },
 			{ name: 'Fresh', file: 'f.jar', source: 'https://github.com/q/fresh', jar: 'link' },
-			{ name: 'Keyed', file: 'k.jar', jar: 'none', curseforge: '238222' },
+			{ name: 'Keyed', file: 'k.jar', jar: 'curseforge', curseforge: '238222' },
+			{ name: 'Nowhere', file: 'n.jar', jar: 'none' },
 		]);
-		expect(pack).toMatchObject({ count: 6, fromModrinth: 3, unsourced: 2, missing: 1 });
+		expect(pack).toMatchObject({ count: 7, fromModrinth: 3, fromCurseforge: 1, unsourced: 3, missing: 1 });
 	});
 
 	test("are told by Modrinth, by a mod's link or else its file's SHA-1, and left as named when Modrinth does not answer", async () => {
@@ -271,14 +273,20 @@ describe('the pack listing', () => {
 		expect(pack.mods[0]).toEqual({
 			name: 'Just Enough Items',
 			file: 'jei.jar',
-			jar: 'none',
+			jar: 'curseforge',
 			curseforge: '238222',
 			summary: 'View items and recipes',
 			icon: 'https://media.forgecdn.net/jei.png',
 		});
 		expect(pack.mods[1]).not.toHaveProperty('icon');
 		expect(pack.extras).toEqual([
-			{ kind: 'resourcepacks', name: 'Look', jar: 'none', curseforge: '9', icon: 'https://media.forgecdn.net/l.png' },
+			{
+				kind: 'resourcepacks',
+				name: 'Look',
+				jar: 'curseforge',
+				curseforge: '9',
+				icon: 'https://media.forgecdn.net/l.png',
+			},
 		]);
 	});
 
@@ -408,10 +416,10 @@ describe('the pack listing', () => {
 			description: 'Zoom with C',
 			default: true,
 		});
-		expect(ender.mods[2]).toEqual({ name: 'cf:jei@4712', jar: 'none', curseforge: 'jei' });
+		expect(ender.mods[2]).toEqual({ name: 'cf:jei@4712', jar: 'curseforge', curseforge: 'jei' });
 		expect(ender.extras).toEqual([
 			{ kind: 'resourcepacks', name: 'faithful-32x', jar: 'modrinth', modrinth: 'faithful-32x', optional: true },
-			{ kind: 'resourcepacks', name: 'stay-true', jar: 'none', curseforge: 'stay-true' },
+			{ kind: 'resourcepacks', name: 'stay-true', jar: 'curseforge', curseforge: 'stay-true' },
 			{ kind: 'shaderpacks', name: 'https://example.com/s.zip', jar: 'link' },
 		]);
 		expect(wiz).toMatchObject({ loaderVersion: '0.20.0', count: 1 });
