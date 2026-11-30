@@ -22,6 +22,7 @@ import { collection } from './collection';
 import { collectButton, installControls, instancePicker } from './controls';
 import { loadListing, loadModrinthIds, loadThemes, loadVersions } from './data';
 import { weave } from './elsewhere';
+import * as curseforge from './curseforgeSearch';
 import { asEntry, listedKeys, modrinthCard, modrinthHits, notIndexed } from './modrinthSearch';
 import { local } from './local';
 import {
@@ -434,9 +435,10 @@ export default class SearchPage extends View {
 		let versions = [];
 		let shown = PAGE_SIZE;
 		let ranked = [];
-		// What Modrinth found for the search it was asked, as entries the ranking weaves in, once it answers
-		let elsewhere = { asked: undefined, entries: [] };
+		// What Modrinth and CurseForge found for the search they were asked, as entries the ranking weaves in
+		let elsewhere = { asked: undefined, modrinth: [], curseforge: [] };
 		let listed;
+		let established;
 		const open = new Set();
 
 		const results = new Stack({ append: new EmptyState({ loading: true, title: 'Loading the index' }) });
@@ -448,18 +450,19 @@ export default class SearchPage extends View {
 			onPointerPress: () => showMore(),
 		});
 
+		const cardOf = found => {
+			if (found.entry.modrinth) return modrinthCard(found.entry.modrinth);
+			if (found.entry.curseforge) return curseforge.curseforgeCard(found.entry.curseforge);
+
+			return resultCard(found, versions, state, entries, open, pickTheme);
+		};
+
 		const draw = () => {
 			if (entries === undefined) return;
 
 			results.content(
 				ranked.length > 0
-					? ranked
-							.slice(0, shown)
-							.map(found =>
-								found.entry.modrinth
-									? modrinthCard(found.entry.modrinth)
-									: resultCard(found, versions, state, entries, open, pickTheme),
-							)
+					? ranked.slice(0, shown).map(cardOf)
 					: new EmptyState({
 							icon: 'magnifying-glass',
 							title: 'No mods match',
@@ -477,10 +480,14 @@ export default class SearchPage extends View {
 			history.replaceState(null, '', `${location.pathname}${writeQuery(state)}${location.hash}`);
 
 			const weaving = asksElsewhere(state);
-			const asked = modrinthQuestion();
+			const asked = elsewhereQuestion();
 
 			ranked = refine(
-				rank(weaving && elsewhere.asked === asked ? weave(entries, elsewhere.entries) : entries, state.query, state),
+				rank(
+					weaving && elsewhere.asked === asked ? weave(entries, elsewhere.modrinth, elsewhere.curseforge) : entries,
+					state.query,
+					state,
+				),
 				{
 					...state,
 					starredKeys: state.starred ? local.starred : undefined,
@@ -490,38 +497,60 @@ export default class SearchPage extends View {
 			const bestOrder = state.query.trim() ? 'best match first' : 'most relied on first';
 			const order = state.sort === 'best' ? bestOrder : SORTS[state.sort].toLowerCase();
 			const fromModrinth = ranked.filter(found => found.entry.modrinth).length;
+			const fromCurseforge = ranked.filter(found => found.entry.curseforge).length;
+			const fromElsewhere = [
+				...(fromModrinth > 0 ? [`${count(fromModrinth)} from Modrinth`] : []),
+				...(fromCurseforge > 0 ? [`${count(fromCurseforge)} from CurseForge`] : []),
+			];
 
 			status.content([
 				...removable('author', `by ${state.author?.replace(/^github:/, '')}`, 'Show every author again'),
 				...removable('tag', `themed ${state.tag}`, 'Show every theme again'),
-				`${count(ranked.length - fromModrinth)} of ${count(entries.length)} indexed repositories${fromModrinth > 0 ? ` and ${count(fromModrinth)} from Modrinth` : ''}, ${order}`,
+				`${count(ranked.length - fromModrinth - fromCurseforge)} of ${count(entries.length)} indexed repositories${fromElsewhere.map(said => ` and ${said}`).join('')}, ${order}`,
 				...(state.elsewhere && state.query.trim() && !weaving
-					? [new Meta({ textContent: ': Modrinth is left out while a sort or filter only the index can answer is on' })]
+					? [
+							new Meta({
+								textContent:
+									': Modrinth and CurseForge are left out while a sort or filter only the index can answer is on',
+							}),
+						]
 					: []),
 			]);
 			draw();
 
-			if (weaving && elsewhere.asked !== asked) askModrinth(asked);
+			if (weaving && elsewhere.asked !== asked) askElsewhere(asked);
 		};
 
-		/** The question Modrinth is asked for this search: its words, game version and loader. */
-		function modrinthQuestion() {
+		/** The question Modrinth and CurseForge are asked for this search: its words, game version and loader. */
+		function elsewhereQuestion() {
 			return JSON.stringify([state.query.trim(), state.minecraft, state.loader]);
 		}
 
-		/** Modrinth asked a pause after the typing stops, its answer woven in only while it is still the question. */
-		const askModrinth = debounce(asked => {
-			if (asked !== modrinthQuestion()) return;
+		/**
+		 * Modrinth and CurseForge asked a pause after the typing stops, their answers woven in only while it is still the
+		 * question; either not answering leaves the other's.
+		 */
+		const askElsewhere = debounce(asked => {
+			if (asked !== elsewhereQuestion()) return;
 
-			Promise.all([modrinthHits(state.query, state), loadModrinthIds()])
-				.then(([hits, ids]) => {
-					if (this.signal.aborted || asked !== modrinthQuestion()) return;
+			Promise.all([
+				Promise.all([modrinthHits(state.query, state), loadModrinthIds()]).catch(() => [[], {}]),
+				curseforge.curseforgeNamed(state.query).catch(() => undefined),
+			]).then(([[hits, ids], named]) => {
+				if (this.signal.aborted || asked !== elsewhereQuestion()) return;
 
-					listed ??= listedKeys(entries);
-					elsewhere = { asked, entries: notIndexed(hits, ids, listed).map(hit => asEntry(hit, state)) };
-					render();
-				})
-				.catch(() => {});
+				listed ??= listedKeys(entries);
+				established ??= curseforge.establishedNames(entries);
+
+				const found = notIndexed(hits, ids, listed);
+				const kept =
+					named && curseforge.fitsAsked(named, state) && !curseforge.shownAlready(named, established, hits)
+						? [curseforge.asEntry(named, state)]
+						: [];
+
+				elsewhere = { asked, modrinth: found.map(hit => asEntry(hit, state)), curseforge: kept };
+				render();
+			});
 		}, 300);
 
 		/** A filter set from a link, shown with the count and taken off from there. */
@@ -680,9 +709,9 @@ export default class SearchPage extends View {
 		const elsewhereChip = new Button({
 			variant: 'chip',
 			icon: 'magnifying-glass',
-			textContent: 'Modrinth too',
+			textContent: 'Modrinth and CurseForge too',
 			tooltip:
-				"Weave in what Modrinth's search finds that the index has not got, set apart as not scanned, while no filter only the index can answer is on",
+				"Weave in what Modrinth's search finds, and the CurseForge mod a search names, that the index has not got, set apart as not scanned, while no filter only the index can answer is on",
 			pressed: state.elsewhere,
 			onPointerPress: () => {
 				state.elsewhere = !state.elsewhere;
