@@ -17,7 +17,7 @@ import { DONATIONS, donationsByMod } from './funding';
 import { searchCode, searchRepositories } from './github';
 import * as gitlab from './gitlab';
 import { modrinthSources, renamedSources } from './modrinth';
-import { PACK_TOPICS, releasedByPacks } from './packs';
+import { MODRINTH_PACKS, MODRINTH_PACK_DOWNLOADS, PACK_TOPICS, modrinthPackLines, releasedByPacks } from './packs';
 
 /** Where each loader keeps its metadata in a source tree. Finding one is how a repository says it is a mod. */
 export const MANIFESTS = [
@@ -335,8 +335,15 @@ export const modrinthStep = async () => {
 			sorted([...modpacks.sources.values()].filter(line => !ownPacks.has(repositoryKey(line)))),
 			"# Packs known only from a Modrinth modpack's source link; crawled after every pack found on its host.",
 		);
+		const listedModpacks = sorted(modrinthPackLines(modpacks.listed));
+
+		await writeList(
+			MODRINTH_PACKS,
+			listedModpacks,
+			`# Modrinth modpacks downloaded ${MODRINTH_PACK_DOWNLOADS} times or more, listed from Modrinth itself; crawled last.`,
+		);
 		console.log(
-			`Modrinth :: ${mods.sources.size} mods and ${modpacks.sources.size} modpacks link a source the index crawls`,
+			`Modrinth :: ${mods.sources.size} mods and ${modpacks.sources.size} modpacks link a source the index crawls; ${listedModpacks.length} modpacks are listed from Modrinth`,
 		);
 	} catch (error) {
 		console.error(`Modrinth sources :: ${error.message}; discovery went on without them`);

@@ -5,15 +5,18 @@ import { join } from 'node:path';
 import { describe, expect, setSystemTime, test } from 'bun:test';
 import { packsFrom } from '../src/discover';
 
-import { orphanedPacks } from '../src/crawl';
+import { orphanedPacks, packRecordPath } from '../src/crawl';
 import { RateLimited } from '../src/fetch';
 import {
+	MODRINTH_PACK_DOWNLOADS,
 	buildPacks,
+	crawlModrinthPack,
 	crawlPack,
 	describeCurseforge,
 	describeMods,
 	fileAt,
 	gistPack,
+	modrinthPackLines,
 	packDemand,
 	packPage,
 	readsInstanceOf,
@@ -717,5 +720,122 @@ describe('pack records no list names', () => {
 
 	test("keep the listed line's own file on a disk that does not tell case apart, where it reads back in another case", () => {
 		expect(orphanedPacks(['p/a/storm.json'], ['p/a/Storm.json'])).toEqual([]);
+	});
+});
+
+describe('a modpack listed from Modrinth itself', () => {
+	const quiet = { projectsByHash: async () => new Map(), projectsById: async () => new Map() };
+	const mrpack = {
+		name: 'Cobbled',
+		minecraft: '1.21.1',
+		loader: 'fabric',
+		tag: '2.0',
+		asset: 'version-2',
+		url: 'https://cdn.modrinth.com/data/P/versions/2/cobbled.mrpack',
+		shape: 2,
+		mods: [{ file: 'sodium.jar', url: 'https://cdn.modrinth.com/data/AANobbMI/versions/x/sodium.jar' }],
+	};
+	const project = (extra = {}) => ({
+		slug: 'cobbled',
+		description: 'Pokemon and more',
+		downloads: 50_000,
+		updated: '2026-11-01T00:00:00Z',
+		icon_url: 'https://cdn.modrinth.com/data/P/icon.png',
+		source_url: 'https://github.com/maker/cobbled',
+		...extra,
+	});
+	const crawling = (options = {}) =>
+		crawlModrinthPack('modrinth:maker/cobbled', {
+			scratch: tmpdir(),
+			modrinth: quiet,
+			curseforge: { projectsById: async () => new Map() },
+			project: project(),
+			versions: async () => {
+				throw new Error('asked for its versions');
+			},
+			...options,
+		});
+
+	test('is each modpack downloaded often enough, by its author and slug, whatever source it links', () => {
+		expect(
+			modrinthPackLines([
+				{ slug: 'big', author: 'maker', downloads: MODRINTH_PACK_DOWNLOADS, line: 'maker/big' },
+				{ slug: 'small', author: 'maker', downloads: MODRINTH_PACK_DOWNLOADS - 1 },
+				{ slug: 'odd slug', author: 'maker', downloads: MODRINTH_PACK_DOWNLOADS },
+				{ slug: 'linked', author: 'team', downloads: 1e6, line: 'codeberg:team/linked' },
+			]),
+		).toEqual(['modrinth:maker/big', 'modrinth:team/linked']);
+	});
+
+	test('is kept as recorded without asking for its versions while Modrinth has not updated it', async () => {
+		const recorded = { repo: 'maker/cobbled', host: 'modrinth', pushed: project().updated, formats: { mrpack } };
+
+		expect(await crawling({ recorded })).toEqual({
+			repo: 'maker/cobbled',
+			host: 'modrinth',
+			description: 'Pokemon and more',
+			downloads: 50_000,
+			pushed: '2026-11-01T00:00:00Z',
+			picture: 'https://cdn.modrinth.com/data/P/icon.png',
+			source: 'maker/cobbled',
+			formats: { mrpack },
+		});
+	});
+
+	test('takes the newest version carrying a .mrpack once updated, keeping a file already read', async () => {
+		const asked = [];
+		const pack = await crawling({
+			recorded: { pushed: '2026-01-01T00:00:00Z', formats: { mrpack } },
+			project: project({ updated: '2026-11-20T00:00:00Z' }),
+			versions: async slug => {
+				asked.push(slug);
+
+				return [
+					{ id: 'version-3', files: [{ filename: 'cobbled-server.zip', primary: true }] },
+					{
+						id: 'version-2',
+						version_number: '2.0',
+						files: [{ filename: 'cobbled.mrpack', primary: true, size: 10, url: mrpack.url }],
+					},
+				];
+			},
+		});
+
+		expect(asked).toEqual(['cobbled']);
+		expect(pack.pushed).toBe('2026-11-20T00:00:00Z');
+		expect(pack.formats.mrpack).toBe(mrpack);
+	});
+
+	test('is gone once Modrinth no longer has it, or no version carries a .mrpack', async () => {
+		expect(await crawling({ project: undefined })).toBeUndefined();
+		expect(
+			await crawling({ project: project({ updated: 'later' }), versions: async () => [{ id: 'v', files: [] }] }),
+		).toBeUndefined();
+	});
+
+	test('is listed as from Modrinth and installed from its .mrpack, unless its source is a pack listed from there', () => {
+		const modrinthPack = {
+			repo: 'maker/cobbled',
+			host: 'modrinth',
+			downloads: 50_000,
+			picture: 'https://cdn.modrinth.com/data/P/icon.png',
+			source: 'maker/cobbled',
+			formats: { mrpack },
+		};
+		const [listed] = buildPacks([modrinthPack], [], []);
+
+		expect(listed).toMatchObject({
+			host: 'modrinth',
+			repo: 'maker/cobbled',
+			downloads: 50_000,
+			picture: 'https://cdn.modrinth.com/data/P/icon.png',
+			install: `ender import ${mrpack.url}`,
+		});
+		expect(packPage(listed)).toBe('modrinth.com/maker/cobbled');
+		expect(packRecordPath('modrinth:maker/cobbled')).toEndWith('packs/modrinth.com/maker/cobbled.json');
+
+		const fromSource = { repo: 'Maker/Cobbled', host: 'github', stars: 3, formats: { mrpack } };
+
+		expect(buildPacks([modrinthPack, fromSource], [], []).map(pack => pack.host)).toEqual(['github']);
 	});
 });

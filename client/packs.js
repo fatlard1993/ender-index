@@ -21,12 +21,30 @@ const Mosaic = styled.Component(
 	`,
 );
 
-/** A pack's picture: the faces the listing picked from its mods, two by two. */
+/** A pack's picture: its own, when Modrinth shows one, and otherwise the faces the listing picked from its mods, two by two. */
 export const packFace = (pack, size) =>
-	new Mosaic({
-		style: { width: `${size}px`, height: `${size}px` },
-		append: (pack.faces ?? []).map(face => avatar(pictureUrl(face, size), size / 2 - 1)),
-	});
+	pack.picture
+		? avatar(pack.picture, size)
+		: new Mosaic({
+				style: { width: `${size}px`, height: `${size}px` },
+				append: (pack.faces ?? []).map(face => avatar(pictureUrl(face, size), size / 2 - 1)),
+			});
+
+/** Where a pack is kept, as a link names it: a repository by its name, a Modrinth modpack as on Modrinth. */
+export const packHome = pack => (pack.host === 'modrinth' ? 'on Modrinth' : pack.repo);
+
+/** A modpack read from Modrinth, set apart from the packs read from their source, as Modrinth's mods are in a search. */
+export const ON_MODRINTH = { border: `1px dashed ${theme.colors.border}`, backgroundColor: 'transparent' };
+
+const onModrinthChip = pack =>
+	pack.host === 'modrinth'
+		? [
+				new Chip({
+					textContent: 'On Modrinth, not from source',
+					tooltip: `Read from the .mrpack its author put on Modrinth: ${pack.source ? 'the repository it links holds no pack the index can read' : 'it links no source the index reads'}, so what it installs is what that file says`,
+				}),
+			]
+		: [];
 
 /**
  * What a player should know before installing a pack: how many of its mods come from Modrinth or CurseForge rather
@@ -55,13 +73,18 @@ export const packWarnings = pack => [
 ];
 
 export const packChips = pack => [
+	...onModrinthChip(pack),
 	...pack.formats.map(format => new Chip({ textContent: PACK_FORMATS[format] ?? format })),
 	...(pack.minecraft ? [new Chip({ textContent: `Minecraft ${pack.minecraft}` })] : []),
 	...(pack.loader && pack.loader !== 'vanilla' ? [new Chip({ textContent: LOADERS[pack.loader] ?? pack.loader })] : []),
 ];
 
 export const packStats = pack =>
-	[pack.stars !== undefined && `${count(pack.stars)} stars`, pack.pushed && `last pushed ${date(pack.pushed)}`]
+	[
+		pack.stars !== undefined && `${count(pack.stars)} stars`,
+		pack.downloads !== undefined && `${count(pack.downloads)} downloads on Modrinth`,
+		pack.pushed && `${pack.host === 'modrinth' ? 'last updated' : 'last pushed'} ${date(pack.pushed)}`,
+	]
 		.filter(Boolean)
 		.join(' · ');
 
@@ -73,7 +96,7 @@ export const installRow = (pack, ...beside) =>
 /** A pack in a list: what it is, how much of it the index has, what to know before installing it, and how. */
 export const packCard = pack =>
 	new Card(
-		{},
+		pack.host === 'modrinth' ? { style: ON_MODRINTH } : {},
 		new Row({
 			style: { flexWrap: 'nowrap', alignItems: 'flex-start', gap: theme.space.md },
 			append: [
@@ -84,7 +107,7 @@ export const packCard = pack =>
 						new Row({
 							append: [
 								new Link({ href: packPath(pack), append: new Title({ textContent: pack.name }) }),
-								new Link({ href: repositoryUrl(pack), target: '_blank', textContent: pack.repo }),
+								new Link({ href: repositoryUrl(pack), target: '_blank', textContent: packHome(pack) }),
 								new Meta({ textContent: packStats(pack) }),
 							],
 						}),

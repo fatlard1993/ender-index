@@ -464,7 +464,8 @@ export default class PackPage extends View {
 										href: repositoryUrl(pack),
 										target: '_blank',
 										textContent:
-											pack.host === 'gist' ? `a gist of ${owner}'s` : `${pack.repo} on ${HOSTS[pack.host] ?? 'GitHub'}`,
+											{ gist: `a gist of ${owner}'s`, modrinth: 'Its page on Modrinth' }[pack.host] ??
+											`${pack.repo} on ${HOSTS[pack.host] ?? 'GitHub'}`,
 									}),
 									new Link({
 										href: `${hrefOf(ROUTES.packs)}${writePackQuery({ query: owner })}`,
@@ -496,7 +497,8 @@ export default class PackPage extends View {
 					stat(count(pack.count), 'mods'),
 					stat(count(pack.matched.length), 'in the index'),
 					...(pack.stars === undefined ? [] : [stat(count(pack.stars), 'stars')]),
-					...(pack.pushed ? [stat(date(pack.pushed), 'last pushed')] : []),
+					...(pack.downloads === undefined ? [] : [stat(count(pack.downloads), 'downloads on Modrinth')]),
+					...(pack.pushed ? [stat(date(pack.pushed), pack.host === 'modrinth' ? 'last updated' : 'last pushed')] : []),
 				],
 			}),
 			coverage(pack.mods),

@@ -84,7 +84,7 @@ export default class PacksPage extends View {
 					new Meta({
 						tag: 'p',
 						textContent:
-							'Modpacks kept in repositories, as an ender pack, a packwiz pack or .mrpack releases. ender import installs any of them; what a pack names is resolved against the index where it can be.',
+							'Modpacks kept in repositories, as an ender pack, a packwiz pack or .mrpack releases, and the most downloaded on Modrinth, outlined, read from the .mrpack there. ender import installs any of them; what a pack names is resolved against the index where it can be.',
 					}),
 					new Row({
 						append: [

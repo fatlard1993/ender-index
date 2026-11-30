@@ -9,6 +9,7 @@ import { packwizMetafiles, packwizPack } from 'ender-launcher/packwiz';
 import * as curseforgeApi from './curseforge';
 import { fetchSteady, limitedBy } from './fetch';
 import * as github from './github';
+import * as modrinthApi from './modrinth';
 import { lineOf, projectsByHash, projectsById } from './modrinth';
 import { optsOut } from './optOut';
 import { rawUrl } from './raw';
@@ -348,6 +349,127 @@ const readHeadFormats = async (name, read, { instance = false } = {}) => {
 	return formats;
 };
 
+/**
+ * A .mrpack as the index keeps it: the one recorded, while it is the same file read in the same shape, and otherwise
+ * its index read again, with where it was found. A record read before it kept resource and shader packs and optional
+ * files is read again, once.
+ */
+const mrpackOf = async (asset, recorded, scratch, found) => {
+	const kept = recorded?.formats?.mrpack;
+
+	if (kept?.asset === found.asset && kept.shape === MRPACK_SHAPE) return kept;
+
+	const index = await readMrpack(asset, scratch);
+	const dependencies = index.dependencies ?? {};
+	const loader = Object.keys(MRPACK_LOADERS).find(key => dependencies[key]);
+
+	return {
+		name: index.name,
+		version: index.versionId,
+		minecraft: dependencies.minecraft,
+		loader: loader ? MRPACK_LOADERS[loader] : 'vanilla',
+		...found,
+		...(dependencies[loader] ? { loaderVersion: dependencies[loader] } : {}),
+		shape: MRPACK_SHAPE,
+		mods: (index.files ?? [])
+			.filter(file => /^(mods|resourcepacks|shaderpacks)\//.test(file.path ?? ''))
+			.map(file => ({
+				file: basename(file.path),
+				url: file.downloads?.[0],
+				...(file.path.startsWith('mods/') ? {} : { kind: file.path.split('/')[0] }),
+				...(file.env?.client === 'optional' ? { optional: true } : {}),
+				...(file.hashes?.sha1 ? { sha1: file.hashes.sha1.toLowerCase() } : {}),
+			})),
+	};
+};
+
+/** What Modrinth and CurseForge say of every mod a pack's formats name, written onto each. */
+const describeAll = async (formats, modrinth, curseforge) => {
+	const described = Object.values(formats).flatMap(format => format.mods.filter(mod => typeof mod === 'object'));
+
+	await describeMods(described, modrinth);
+	await describeCurseforge(described, curseforge);
+};
+
+/** The Modrinth modpacks listed from Modrinth itself, one pack line each, as discovery writes them. */
+export const MODRINTH_PACKS = 'modrinth-modpacks.txt';
+
+/** A pack line naming a Modrinth modpack by its author and slug, as discovery lists one: `modrinth:author/slug`. */
+export const MODRINTH_LINE = /^modrinth:([\w-]+)\/([\w.-]+)$/;
+
+/**
+ * The fewest downloads a modpack on Modrinth needs to be listed from there: the long tail of packs made for a few
+ * friends would outnumber every other pack many times over, and each is a listing every visitor downloads.
+ */
+export const MODRINTH_PACK_DOWNLOADS = 10_000;
+
+/**
+ * The Modrinth modpacks the index lists from Modrinth itself, as pack lines: each downloaded at least
+ * MODRINTH_PACK_DOWNLOADS times, whatever source it links, since a linked repository holding no pack the crawl can read
+ * would otherwise leave it out. One whose repository is a pack the index lists is left out of the listing by buildPacks.
+ */
+export const modrinthPackLines = listed =>
+	listed
+		.filter(project => (project.downloads ?? 0) >= MODRINTH_PACK_DOWNLOADS)
+		.map(({ author, slug }) => `modrinth:${author}/${slug}`)
+		.filter(line => MODRINTH_LINE.test(line));
+
+/**
+ * A Modrinth modpack as the index keeps it: what Modrinth says of it, and its newest version's .mrpack, read only when
+ * Modrinth has updated it since. Undefined when Modrinth has it no more, or its newest version carries no .mrpack.
+ * `project` is what Modrinth said of it, asked with the rest at once.
+ */
+export const crawlModrinthPack = async (
+	line,
+	{
+		recorded,
+		scratch,
+		project,
+		versions = modrinthApi.versionsOf,
+		modrinth = { projectsByHash, projectsById },
+		curseforge = { projectsById: curseforgeApi.projectsById },
+	},
+) => {
+	const [, author, slug] = line.match(MODRINTH_LINE);
+
+	if (project === undefined) return undefined;
+
+	const shown = {
+		repo: `${author}/${slug}`,
+		host: 'modrinth',
+		description: project.description || undefined,
+		downloads: project.downloads,
+		pushed: project.updated,
+		...(project.icon_url ? { picture: project.icon_url } : {}),
+		...(project.source_url && lineOf(project.source_url) ? { source: lineOf(project.source_url) } : {}),
+	};
+
+	if (recorded?.pushed === project.updated && recorded.formats?.mrpack?.shape === MRPACK_SHAPE)
+		return { ...shown, formats: recorded.formats };
+
+	const newest = (await versions(slug)).find(version =>
+		version.files?.some(file => file.filename?.endsWith('.mrpack')),
+	);
+	const file =
+		newest?.files.find(found => found.primary && found.filename.endsWith('.mrpack')) ??
+		newest?.files.find(found => found.filename.endsWith('.mrpack'));
+
+	if (!file) return undefined;
+
+	const formats = {
+		mrpack: await mrpackOf(
+			{ id: newest.id, name: file.filename, size: file.size, browser_download_url: file.url },
+			recorded,
+			scratch,
+			{ tag: newest.version_number, asset: newest.id, url: file.url },
+		),
+	};
+
+	await describeAll(formats, modrinth, curseforge);
+
+	return { ...shown, formats };
+};
+
 const headFormatsOf = ({ formats: { ender, packwiz, 'curseforge-instance': instance } = {} }) => ({
 	...(ender ? { ender } : {}),
 	...(packwiz ? { packwiz } : {}),
@@ -392,45 +514,16 @@ export const crawlPack = async (
 
 	const found = mrpackRelease(await releases(name));
 
-	if (found) {
-		const kept = recorded?.formats?.mrpack;
-
-		// A record read before it kept resource and shader packs and optional files is read again, once
-		if (kept?.asset === found.asset.id && kept.shape === MRPACK_SHAPE) formats.mrpack = kept;
-		else {
-			const index = await readMrpack(found.asset, scratch);
-			const dependencies = index.dependencies ?? {};
-			const loader = Object.keys(MRPACK_LOADERS).find(key => dependencies[key]);
-
-			formats.mrpack = {
-				name: index.name,
-				version: index.versionId,
-				minecraft: dependencies.minecraft,
-				loader: loader ? MRPACK_LOADERS[loader] : 'vanilla',
-				tag: found.release.tag_name,
-				asset: found.asset.id,
-				url: found.asset.browser_download_url,
-				...(dependencies[loader] ? { loaderVersion: dependencies[loader] } : {}),
-				shape: MRPACK_SHAPE,
-				mods: (index.files ?? [])
-					.filter(file => /^(mods|resourcepacks|shaderpacks)\//.test(file.path ?? ''))
-					.map(file => ({
-						file: basename(file.path),
-						url: file.downloads?.[0],
-						...(file.path.startsWith('mods/') ? {} : { kind: file.path.split('/')[0] }),
-						...(file.env?.client === 'optional' ? { optional: true } : {}),
-						...(file.hashes?.sha1 ? { sha1: file.hashes.sha1.toLowerCase() } : {}),
-					})),
-			};
-		}
-	}
+	if (found)
+		formats.mrpack = await mrpackOf(found.asset, recorded, scratch, {
+			tag: found.release.tag_name,
+			asset: found.asset.id,
+			url: found.asset.browser_download_url,
+		});
 
 	if (Object.keys(formats).length === 0) return undefined;
 
-	const described = Object.values(formats).flatMap(format => format.mods.filter(mod => typeof mod === 'object'));
-
-	await describeMods(described, modrinth);
-	await describeCurseforge(described, curseforge);
+	await describeAll(formats, modrinth, curseforge);
 
 	return {
 		repo: repo.full_name ?? name,
@@ -469,8 +562,13 @@ export const gistPack = async (body, { read = url => fetchSteady(url).then(respo
 	};
 };
 
-/** Where a pack's page is kept: a repository's by its name, a gist's under gist/ beside them. */
-export const packPage = pack => (pack.host === 'gist' ? `gist/${pack.repo}` : pack.repo);
+/**
+ * Where a pack's page is kept: a repository's by its name, a gist's under gist/ and a Modrinth modpack's under
+ * modrinth.com/ beside them, a dotted directory no GitHub owner can have.
+ */
+const PAGE_DIRECTORIES = { gist: 'gist/', modrinth: 'modrinth.com/' };
+
+export const packPage = pack => `${PAGE_DIRECTORIES[pack.host] ?? ''}${pack.repo}`;
 
 const RELEASE = /^https:\/\/github\.com\/([^/]+\/[^/]+)\/releases\/download\//;
 
@@ -617,13 +715,16 @@ const facesOf = entries =>
 /**
  * The pack listing, and each pack's page: each pack repository once, by the format its mods are best told in, with
  * each mod the index has, and for the rest, where its source and its jar are. A pack is said to take mods from
- * Modrinth or CurseForge, and to name some with no jar to be found, by counts the listing carries.
+ * Modrinth or CurseForge, and to name some with no jar to be found, by counts the listing carries. A Modrinth modpack
+ * whose source is a pack repository the index lists is that pack, shown from its source.
  */
 export const buildPacks = (packs, entries, records, modrinthIds = {}) => {
 	const match = matcher(entries, records, modrinthIds);
 	const byKey = new Map(entries.map(entry => [`${entry.host ?? 'github'}:${entry.repo}`, entry]));
+	const fromSource = new Set(packs.filter(pack => pack.host === 'github').map(pack => pack.repo.toLowerCase()));
 
 	return packs
+		.filter(pack => pack.host !== 'modrinth' || !fromSource.has(pack.source?.toLowerCase()))
 		.map(pack => {
 			const [kind, format] =
 				['ender', 'packwiz', 'mrpack', 'curseforge-instance']
@@ -686,6 +787,9 @@ export const buildPacks = (packs, entries, records, modrinthIds = {}) => {
 				name: format.name ?? pack.repo.split('/').at(-1),
 				description: pack.description,
 				stars: pack.stars,
+				...(pack.downloads === undefined ? {} : { downloads: pack.downloads }),
+				...(pack.picture ? { picture: pack.picture } : {}),
+				...(pack.source ? { source: pack.source } : {}),
 				pushed: pack.pushed,
 				formats: Object.keys(pack.formats),
 				minecraft: format.minecraft,

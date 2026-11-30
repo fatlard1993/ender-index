@@ -127,7 +127,8 @@ export const donationsOf = projects => {
 };
 
 /** Modrinth's lines as their hosts now name them, by the renames the crawl found. */
-export const renamedSources = ({ sources, ids, donations }, renamed) => ({
+export const renamedSources = ({ sources, ids, donations, ...rest }, renamed) => ({
+	...rest,
 	sources: new Map([...sources].map(([slug, line]) => [slug, renamed(line)])),
 	ids: new Map([...ids].map(([id, line]) => [id, renamed(line)])),
 	donations: new Map([...donations].map(([line, links]) => [renamed(line), links])),
@@ -136,7 +137,8 @@ export const renamedSources = ({ sources, ids, donations }, renamed) => ({
 /**
  * Every Modrinth project of a type whose source is on a host the index crawls, by its slug and by its id, each to the
  * repos.txt line of its source, and the donation links each line's project, or its owner, gives; read page by page at
- * the pace Modrinth allows. Takes about eight minutes for its mods.
+ * the pace Modrinth allows; and every project listed, with its source's line, its slug, downloads and author. Takes
+ * about eight minutes for its mods.
  */
 export const modrinthSources = async ({ type = 'mod', pause = PAUSE, pages = Infinity } = {}) => {
 	const sources = new Map();
@@ -151,6 +153,7 @@ export const modrinthSources = async ({ type = 'mod', pause = PAUSE, pages = Inf
 		await Bun.sleep(pause);
 
 		const asked = found.hits.map(hit => hit.project_id);
+		const authors = new Map(found.hits.map(hit => [hit.project_id, hit.author]));
 
 		if (asked.length === 0) break;
 
@@ -175,6 +178,9 @@ export const modrinthSources = async ({ type = 'mod', pause = PAUSE, pages = Inf
 
 			projects.push({
 				line,
+				slug: project.slug,
+				downloads: project.downloads,
+				author: authors.get(project.id),
 				owner: owners.get(project.team),
 				links: donationLinks((project.donation_urls ?? []).map(donation => donation.url)),
 			});
@@ -183,5 +189,42 @@ export const modrinthSources = async ({ type = 'mod', pause = PAUSE, pages = Inf
 		await Bun.sleep(pause);
 	}
 
-	return { sources, ids, donations: donationsOf(projects) };
+	return {
+		sources,
+		ids,
+		donations: donationsOf(projects),
+		listed: projects.map(({ line, slug, downloads, author }) => ({ line, slug, downloads, author })),
+	};
+};
+
+let nextAsk = 0;
+
+/** Waits its turn, so the crawl's questions keep to Modrinth's pace however many are asked at once. */
+const paced = async pause => {
+	const at = Math.max(Date.now(), nextAsk);
+
+	nextAsk = at + pause;
+	await Bun.sleep(at - Date.now());
+};
+
+/** Each of these projects as Modrinth describes it, asked by slug: slug -> project, for those Modrinth has. */
+export const projectsBySlug = async (slugs, { pause = PAUSE } = {}) => {
+	const found = new Map();
+
+	for (let start = 0; start < slugs.length; start += PAGE) {
+		await paced(pause);
+
+		const asked = encodeURIComponent(JSON.stringify(slugs.slice(start, start + PAGE)));
+
+		for (const project of await get(`/projects?ids=${asked}`)) found.set(project.slug, project);
+	}
+
+	return found;
+};
+
+/** A project's versions, newest first. */
+export const versionsOf = async (slug, { pause = PAUSE } = {}) => {
+	await paced(pause);
+
+	return get(`/project/${encodeURIComponent(slug)}/version`);
 };

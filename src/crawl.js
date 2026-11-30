@@ -11,6 +11,7 @@ import * as codeberg from './codeberg';
 import { fetchSteady, RateLimited } from './fetch';
 import * as github from './github';
 import * as gitlab from './gitlab';
+import * as modrinthApi from './modrinth';
 import { ASSETS, detailsQuery, repoOf } from './graphqlRepos';
 import { OPTED_OUT, optedOutOn, optsOut } from './optOut';
 import { COUNTS_EVERY, readChecks, writeChecks } from './checks';
@@ -21,7 +22,16 @@ import { buildProviders, providersText } from './providers';
 import { readWithheld, withheldReason } from './withheld';
 import { UNSOURCED_KEPT, reachingUnsourced, releaseOf, unsourcedClasses } from './sourced';
 import { HISTORY, PAGE, PAGES, holdCounts, updateRecord, vanish } from './record';
-import { GIST_LINE, buildPacks, crawlPack, packDemand, packPage } from './packs';
+import {
+	GIST_LINE,
+	MODRINTH_LINE,
+	MODRINTH_PACKS,
+	buildPacks,
+	crawlModrinthPack,
+	crawlPack,
+	packDemand,
+	packPage,
+} from './packs';
 import { buildSearch, latestAssets, themesOf } from './search';
 import { contributorsOf } from './contributors';
 import {
@@ -890,7 +900,12 @@ export const REPO_LIMIT = 15 * 60 * 1000;
 const HOST_NAMES = { ...HOST_TITLES, gist: 'Gist' };
 
 /** The host whose rate limit a line is read under. */
-const limitedBy = line => (GIST_LINE.test(line) ? 'gist' : parseLine(line).host);
+const limitedBy = line => {
+	if (GIST_LINE.test(line)) return 'gist';
+	if (MODRINTH_LINE.test(line)) return 'modrinth';
+
+	return parseLine(line).host;
+};
 
 class TookTooLong extends Error {}
 
@@ -1019,7 +1034,8 @@ export const SUBMITTED_PACKS = 'submitted-packs.txt';
 /** Each pack's page: the listing's entry, and every mod it names with where it comes from. */
 const PACK_PAGES = join(DATA, 'pack-pages');
 
-export const packRecordPath = name => join(PACKS, `${name.replace(GIST_LINE, 'gist/$1')}.json`);
+export const packRecordPath = name =>
+	join(PACKS, `${name.replace(GIST_LINE, 'gist/$1').replace(MODRINTH_LINE, 'modrinth.com/$1/$2')}.json`);
 
 /**
  * The most of a crawl's time packs are read in, before the mods take the rest: a backlog of mods would otherwise spend
@@ -1027,13 +1043,17 @@ export const packRecordPath = name => join(PACKS, `${name.replace(GIST_LINE, 'gi
  */
 const PACK_SHARE = 1 / 6;
 
-/** The pack repositories the crawl reads: those found or submitted, and those known only from Modrinth. */
+/**
+ * The packs the crawl reads: the repositories found or submitted, those known only from a Modrinth modpack's source
+ * link, and the Modrinth modpacks listed from Modrinth itself.
+ */
 const readPackLines = async () => {
 	const onGitHub = line => !line.includes(':') || GIST_LINE.test(line);
 
 	return {
 		found: [...new Set([...(await readLines('packs.txt')), ...(await readLines(SUBMITTED_PACKS))])].filter(onGitHub),
 		fromModrinth: (await readLines('modrinth-packs.txt')).filter(onGitHub),
+		onModrinth: (await readLines(MODRINTH_PACKS)).filter(line => MODRINTH_LINE.test(line)),
 	};
 };
 
@@ -1062,23 +1082,26 @@ export const orphanedPacks = (files, kept) => {
 };
 
 /**
- * Read each pack repository once, before the mods and within PACK_SHARE of the time budget: those found on GitHub before any
- * known only from Modrinth, and within each the one GitHub was least recently asked about first. A repository with no
- * pack left loses its record, and so does one no list names any more. Packs are read from GitHub alone, where nearly all
- * of them are kept.
+ * Read each pack once, before the mods and within PACK_SHARE of the time budget: the repositories found on GitHub before
+ * any known only from Modrinth, within each the one GitHub was least recently asked about first, and last the modpacks
+ * listed from Modrinth itself. A pack with nothing left to read loses its record, and so does one no list names any
+ * more.
  */
 const crawlPacks = async ({ deadline, scratch, parallel }) => {
 	const withheld = await readWithheld(DATA);
 	const kept = line => withheldReason(withheld, line) === undefined;
-	const { found: allFound, fromModrinth: allFromModrinth } = await readPackLines();
+	const { found: allFound, fromModrinth: allFromModrinth, onModrinth: allOnModrinth } = await readPackLines();
 	const found = allFound.filter(kept);
 	const fromModrinth = allFromModrinth.filter(kept);
+	const onModrinth = allOnModrinth.filter(kept);
 	const ages = await agesOf([...found, ...fromModrinth]);
-	const lines = crawlOrder(found, fromModrinth, line => ages.get(line));
+	const projects = await modrinthPacksNamed(onModrinth);
+	const listed = [...crawlOrder(found, fromModrinth, line => ages.get(line)), ...onModrinth];
+	const lines = projects ? listed : listed.filter(line => !MODRINTH_LINE.test(line));
 	const asked = new Set(await readLines(SUBMITTED_PACKS));
 
 	if (lines.length > 0) {
-		const orphans = orphanedPacks(await packFiles(), lines.map(packRecordPath));
+		const orphans = orphanedPacks(await packFiles(), listed.map(packRecordPath));
 
 		await Promise.all(orphans.map(file => rm(file, { force: true })));
 
@@ -1093,12 +1116,34 @@ const crawlPacks = async ({ deadline, scratch, parallel }) => {
 		beforeWait: () => github.saveCache(),
 		crawlRepo: async name => {
 			const recorded = await readJson(packRecordPath(name));
-			const pack = await crawlPack(name, { recorded, scratch: join(scratch, 'packs'), asked: asked.has(name) });
+			const pack = MODRINTH_LINE.test(name)
+				? await crawlModrinthPack(name, {
+						recorded,
+						scratch: join(scratch, 'packs'),
+						project: projects.get(name.match(MODRINTH_LINE)[2]),
+					})
+				: await crawlPack(name, { recorded, scratch: join(scratch, 'packs'), asked: asked.has(name) });
 
 			if (pack) await writeJson(packRecordPath(name), pack);
 			else if (recorded) await rm(packRecordPath(name), { force: true });
 		},
 	});
+};
+
+/**
+ * What Modrinth says of each modpack listed from it, by slug, asked a hundred at a time: a pack unchanged since it was
+ * read is then kept without another question. When Modrinth cannot be asked, none is, and each keeps its record.
+ */
+const modrinthPacksNamed = async lines => {
+	if (lines.length === 0) return new Map();
+
+	try {
+		return await modrinthApi.projectsBySlug(lines.map(line => line.match(MODRINTH_LINE)[2]));
+	} catch (error) {
+		console.error(`Modrinth packs :: ${error.message}; each is read again next crawl`);
+
+		return undefined;
+	}
 };
 
 const packFiles = async () =>
@@ -1242,7 +1287,11 @@ export const crawl = async ({ only, rescan: rescanMode = process.env.CRAWL_RESCA
 	const { changed, steady } = only
 		? { changed: new Set(), steady: new Map() }
 		: await checkReleases({
-				lines: uniqueRepositories([...found, ...fromModrinth, ...Object.values(await readPackLines()).flat()]),
+				lines: uniqueRepositories([
+					...found,
+					...fromModrinth,
+					...(await readPackLines().then(({ found: packs, fromModrinth: linked }) => [...packs, ...linked])),
+				]),
 				until: Math.min(deadline, started + minutes * CHECK_SHARE * 60_000),
 			});
 	const noJars = only ? {} : await readNoJars();

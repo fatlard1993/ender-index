@@ -182,7 +182,10 @@ const SITES = {
 	gist: 'https://gist.github.com',
 };
 
-export const repositoryUrl = entry => `${SITES[entry.host ?? 'github']}/${entry.repo}`;
+export const repositoryUrl = entry =>
+	entry.host === 'modrinth'
+		? `https://modrinth.com/modpack/${entry.repo.split('/').at(-1)}`
+		: `${SITES[entry.host ?? 'github']}/${entry.repo}`;
 
 /** Where a repository named as repos.txt names one, `owner/repo` on GitHub or `host:owner/repo`, can be read. */
 export const lineUrl = line => {
@@ -635,8 +638,12 @@ export const packFits = (pack, { query = '', minecraft, loader, format, jars }) 
 	);
 };
 
+/** Among packs with as many stars, those read from their source come first, then Modrinth's by their downloads. */
 const PACK_ORDERS = {
-	stars: (a, b) => (b.stars ?? 0) - (a.stars ?? 0),
+	stars: (a, b) =>
+		(b.stars ?? 0) - (a.stars ?? 0) ||
+		(a.host === 'modrinth') - (b.host === 'modrinth') ||
+		(b.downloads ?? 0) - (a.downloads ?? 0),
 	indexed: (a, b) => b.matched.length - a.matched.length,
 	pushed: (a, b) => (b.pushed ?? '').localeCompare(a.pushed ?? ''),
 	mods: (a, b) => b.count - a.count,
