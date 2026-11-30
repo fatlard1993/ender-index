@@ -58,6 +58,9 @@ const packwizMods = async (name, index, read) => {
 		if (source === undefined) continue;
 
 		const mod = Bun.TOML.parse(source);
+
+		if (typeof mod.filename !== 'string' || mod.filename === '') continue;
+
 		const kind = ['resourcepacks', 'shaderpacks'].find(folder => metafiles[at].startsWith(`${folder}/`));
 
 		mods.push({

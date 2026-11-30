@@ -573,6 +573,21 @@ describe('a pack read again', () => {
 		expect(asked).toContain('pack.toml');
 	});
 
+	test('lists no mod for a metafile that names no file, as an empty one in its index', async () => {
+		const files = {
+			'pack.toml': 'name = "Greg"\n[index]\nfile = "index.toml"\n[versions]\nminecraft = "1.20.1"\nforge = "47.3.0"\n',
+			'index.toml':
+				'[[files]]\nfile = "mods/sodium.pw.toml"\nmetafile = true\n[[files]]\nfile = "mods/empty.pw.toml"\nmetafile = true\n',
+			'mods/sodium.pw.toml': 'name = "Sodium"\nfilename = "sodium.jar"\n',
+			'mods/empty.pw.toml': '',
+		};
+		const read = async (name, path) => files[path];
+
+		expect((await crawling('2026-10-29T00:00:00Z', read)).formats.packwiz.mods).toEqual([
+			{ name: 'Sodium', file: 'sodium.jar' },
+		]);
+	});
+
 	test('is read for what else it has when a file its author wrote does not parse, rather than failing the crawl', async () => {
 		const files = {
 			'ender.pack.json': JSON.stringify({ minecraft: '1.21.1', loader: 'fabric', mods: ['sodium'] }),
