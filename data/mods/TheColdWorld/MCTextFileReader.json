@@ -6,8 +6,87 @@
 	"archived": false,
 	"license": "GPL-3.0",
 	"created": "2023-09-17T07:34:41Z",
-	"pushed": "2026-08-28T10:38:32Z",
+	"pushed": "2026-11-30T11:20:05Z",
 	"releases": [
+		{
+			"tag": "autobuild-26.2-2",
+			"published": "2026-12-01T15:08:48Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 817937101,
+					"name": "textfilereader-1.2.0.jar",
+					"url": "https://github.com/TheColdWorld/MCTextFileReader/releases/download/autobuild-26.2-2/textfilereader-1.2.0.jar",
+					"size": 281611,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "ec7a467bff5248d84ae3a809c06d8c4e21e1ea63b1711a5a91cef21b14120cbc",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "textfilereader",
+							"version": "1.2.0",
+							"name": "TextFileReader",
+							"description": "A mod that can read out-of-game files in game (fabric only)",
+							"minecraft": "~26.2",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.2",
+								"java": ">=25"
+							},
+							"provides": [
+								"dev_dirs_directories"
+							],
+							"bundled": {
+								"dev_dirs_directories": "26"
+							},
+							"suggests": [
+								"fabric-resource-loader-v1",
+								"modmenu"
+							]
+						}
+					],
+					"icon": "fff65d7cd48b6beff969939f9e6c856109bab666361706c5d332ad7cde23d9bf.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 122,
+						"jars": [
+							"META-INF/jars/directories-26.jar"
+						],
+						"capabilities": {
+							"exec": {
+								"META-INF/jars/directories-26.jar!dev/dirs/Util.class": [
+									"java/lang/ProcessBuilder.<init> in runCommands",
+									"java/lang/ProcessBuilder.start in runCommands"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"modrinth.com": [
+								"cn/thecoldworld/textfilereader/commands/CommandRegistries.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "> [!WARNING]\n> **This mod is still under active refactoring, and many features are unfinished.**\n> Expect incomplete behavior, missing features, and breaking changes between builds.\n> Do not use these builds on production servers.\n\n\n\nAdd chunked text transfer and the in-game file browser\n- replace ReturnTextPacket and TextReadGUIPacket with a chunked\n  clientbound protocol: TextTransferStartPacket, TextTransferChunkPacket\n  and TextTransferFailedPacket\n- stream ciphertext from the TextFileReader-Transfer daemon thread, paced\n  by the new FileTransferConfig (MaxPacketChunkKb, MaxChunksPerPlayerPerTick)\n- reassemble and decrypt on the client through TextChunkAssembler and\n  TextTransferHandle; fail pending transfers when the connection closes\n- report permission, missing-file and read errors as translated reasons\n  instead of a null payload\n- add FileListScreen with scope tabs, search, refresh and a file action menu\n- add TextReadScreen and TextReadWidget: a virtualized read-only view with\n  line numbers, selection and copy, following download -> parse -> ready\n- open the browser with a new keybind and add the client FileReadConfig\n  for the reader tab width\n- verify the GCM tag at end of stream in EncryptInstance.openDecryptingStream\n- add en_us and zh_cn strings for the screens, menus and transfer states\n- add unit tests for TextChunkAssembler, TextDocument, the decrypting stream\n  and the new configs; smoke-test the browser and reader in the client\n  GameTest\n- install the GameTest native dependencies before building in CI and attach\n  the rebuilt jars to the GitHub release"
+		},
 		{
 			"tag": "autobuild-26.2-1",
 			"published": "2026-11-30T11:20:05Z",
@@ -100,7 +179,7 @@
 					"name": "TextFileReader-1.0.9.jar",
 					"url": "https://github.com/TheColdWorld/MCTextFileReader/releases/download/autobuild18/TextFileReader-1.0.9.jar",
 					"size": 155352,
-					"downloads": 2,
+					"downloads": 3,
 					"inspection": 2,
 					"sha256": "9eaaeae9c5ebce04c8a14b65017762e038f7abc4a0ba6caf5d36db2ddbb05aea",
 					"mods": [
@@ -152,7 +231,7 @@
 					"name": "TextFileReader-1.0.9.jar",
 					"url": "https://github.com/TheColdWorld/MCTextFileReader/releases/download/17/TextFileReader-1.0.9.jar",
 					"size": 142368,
-					"downloads": 5,
+					"downloads": 6,
 					"inspection": 2,
 					"sha256": "f6b7679cd0e00f045e320e35d4ef2649975198183ff69440953b6595b72d16ff",
 					"mods": [
@@ -203,7 +282,7 @@
 					"name": "TextFileReader-1.0.9-1.20.2.jar",
 					"url": "https://github.com/TheColdWorld/MCTextFileReader/releases/download/prerelease1-1.20.2/TextFileReader-1.0.9-1.20.2.jar",
 					"size": 125702,
-					"downloads": 5,
+					"downloads": 6,
 					"inspection": 2,
 					"sha256": "01c7df10129df9fc46dc4471d13da7e0cf34c5daf1373eebf1e7dc62e90bcc77",
 					"mods": [
@@ -302,7 +381,7 @@
 					"name": "TextFileReader-1.0.8-1.20.1.jar",
 					"url": "https://github.com/TheColdWorld/MCTextFileReader/releases/download/Release-1.0.8-1.20.1/TextFileReader-1.0.8-1.20.1.jar",
 					"size": 59125,
-					"downloads": 5,
+					"downloads": 6,
 					"inspection": 2,
 					"sha256": "c3e3d9952f66f325bf28f26272a8a5475f5ad5cc5481423d0cb0b1eb938df1d1",
 					"mods": [

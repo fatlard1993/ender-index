@@ -9,6 +9,150 @@
 	"pushed": "2026-11-28T16:38:24Z",
 	"releases": [
 		{
+			"tag": "v0.6.1",
+			"published": "2026-12-01T17:48:28Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 818541077,
+					"name": "pure-metal-0.6.1-neoforge.jar",
+					"url": "https://github.com/imCinq/pure-metal/releases/download/v0.6.1/pure-metal-0.6.1-neoforge.jar",
+					"size": 673781,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "ea9a6263f1f3c4b1489d973f59edb694b6b49301d9339a2fe88fc79f770aa28a",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "puremetal",
+							"version": "0.6.1",
+							"name": "Pure Metal",
+							"description": "A native Metal renderer for Minecraft on Apple Silicon Macs. Same visuals as vanilla, rendered through Metal instead of OpenGL. Works with Sodium. Terrain LOD for extra FPS at long render distances, plus optional Render Scale.",
+							"minecraft": "[26.3,26.4)",
+							"environment": "client",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[26.3,)",
+								"minecraft": "[26.3,26.4)"
+							}
+						}
+					],
+					"icon": "e19c8e4726b2080579e855f0f9fa9586f896c3dc60accc579d4c195b674f4593.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 210,
+						"jars": [],
+						"capabilities": {
+							"native": {
+								"io/github/imcinq/puremetal/backend/MetalNative.class": [
+									"java/lang/foreign/SymbolLookup.libraryLookup in load",
+									"java/lang/foreign/Linker.nativeLinker in fn",
+									"java/lang/foreign/Linker.downcallHandle in fn"
+								]
+							},
+							"exec": {
+								"io/github/imcinq/puremetal/bench/UserBench.class": [
+									"java/lang/ProcessBuilder.<init> in sysctl",
+									"java/lang/ProcessBuilder.redirectErrorStream in sysctl",
+									"java/lang/ProcessBuilder.start in sysctl"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"github.com": [
+								"io/github/imcinq/puremetal/scale/SodiumStarWidget.class"
+							]
+						},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 818541078,
+					"name": "pure-metal-0.6.1.jar",
+					"url": "https://github.com/imCinq/pure-metal/releases/download/v0.6.1/pure-metal-0.6.1.jar",
+					"size": 674719,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "fb00f96ef1448b63c14e95f6baea78653a14bd246f78a26682b6821ab87cf5bd",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "puremetal",
+							"version": "0.6.1",
+							"name": "Pure Metal",
+							"description": "A native Metal renderer for Minecraft on Apple Silicon Macs. Same visuals as vanilla, rendered through Metal instead of OpenGL. Works with Sodium. Terrain LOD for extra FPS at long render distances, plus optional Render Scale.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.0",
+								"minecraft": "26.3",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"sodium"
+							]
+						}
+					],
+					"icon": "e19c8e4726b2080579e855f0f9fa9586f896c3dc60accc579d4c195b674f4593.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 208,
+						"jars": [],
+						"capabilities": {
+							"native": {
+								"io/github/imcinq/puremetal/backend/MetalNative.class": [
+									"java/lang/foreign/SymbolLookup.libraryLookup in load",
+									"java/lang/foreign/Linker.nativeLinker in fn",
+									"java/lang/foreign/Linker.downcallHandle in fn"
+								]
+							},
+							"exec": {
+								"io/github/imcinq/puremetal/bench/UserBench.class": [
+									"java/lang/ProcessBuilder.<init> in sysctl",
+									"java/lang/ProcessBuilder.redirectErrorStream in sysctl",
+									"java/lang/ProcessBuilder.start in sysctl"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"github.com": [
+								"io/github/imcinq/puremetal/scale/SodiumStarWidget.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Fixes\n- Fixed a native Metal buffer memory leak that could cause RAM and swap usage to grow unboundedly over long play sessions, especially with Distant Horizons and Sodium ([#6](https://github.com/imCinq/pure-metal/issues/6)).\n- Render Scale below 100% now keeps the main target's depth-stencil format instead of replacing it with a depth-only target, fixing stencil crashes and missing stencil effects for NeoForge mods. MetalFX Temporal now works on depth-stencil targets on both Metal 3 and Metal 4, and mid-frame resizes triggered by mods no longer leave mismatched render targets.\n- Fixed a Metal 4 shutdown race where a presentation callback could run after the surface was torn down, and hardened shutdown when the GPU fails to allocate a drain command buffer.\n- Fixed first-launch startup recovery, OpenGL crash attribution, and saving Pure Metal settings on fresh profiles where the `config/` directory does not exist yet.\n- Fixed depth/stencil-only render passes with unused color attachment slots receiving `0x0` dimensions, dropped obsolete deferred Render Scale upscales when a color clear overwrites them, and ordered pending clears ahead of the HDR Highlights world mask pass.\n- Deduplicated native depth-stencil state caching across different stencil reference values and fixed a rare depth-state leak on failed pipeline creation.\n\n## Improvements\n- The GPU buffer pool now expires idle buffers during gameplay and evicts the oldest unused entries when full, keeping memory usage steadier and preventing one-off buffer sizes (such as from Distant Horizons) from starving common sizes of pooling.\n\n## Downloads\n- **Fabric:** `pure-metal-0.6.1.jar`\n- **NeoForge:** `pure-metal-0.6.1-neoforge.jar`\n\n## Requirements\n- Apple Silicon Mac, macOS 14 or newer (macOS 15 or newer for Fast Terrain, macOS 26 for Metal 4)\n- Minecraft 26.3 with Fabric Loader 0.19+ or NeoForge 26.3, Java 25 (ARM64 / Apple Silicon build)\n- Sodium is optional; Iris and shader packs are not supported."
+		},
+		{
 			"tag": "v0.6.0",
 			"published": "2026-11-27T15:27:16Z",
 			"prerelease": false,
