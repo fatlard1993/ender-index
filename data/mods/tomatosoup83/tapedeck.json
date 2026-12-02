@@ -7,35 +7,93 @@
 	"license": "MIT",
 	"created": "2026-11-01T10:41:37Z",
 	"pushed": "2026-11-19T09:33:53Z",
-	"releases": [],
-	"source": {
-		"commit": "ebf95d317682a5d40feaea7e92ca7186ed4a4ad0",
-		"committed": "2026-11-19T03:28:54Z",
-		"minecraft": "26.3",
-		"loader": "fabric",
-		"mods": [
+	"releases": [
+		{
+			"tag": "v0.1.0",
+			"published": "2026-11-19T09:33:53Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 767067165,
+					"name": "tapedeck-0.1.0.jar",
+					"url": "https://github.com/tomatosoup83/tapedeck/releases/download/v0.1.0/tapedeck-0.1.0.jar",
+					"size": 57081,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "7b714a036d81144ba6addb79e3ea6af548a98dacb0a3235b815d02c1eed13231",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "tapedeck",
+							"version": "0.1.0",
+							"name": "Tapedeck",
+							"description": "Shows the track currently playing on your HUD: Apple Music on macOS, any MPRIS player on Linux.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"minecraft": "~26.3",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 17,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/tapedeck/music/AppleMusicSource.class": [
+									"java/lang/ProcessBuilder.<init> in startChild",
+									"java/lang/ProcessBuilder.redirectErrorStream in startChild",
+									"java/lang/ProcessBuilder.start in startChild"
+								],
+								"dev/tapedeck/music/MprisSource.class": [
+									"java/lang/ProcessBuilder.<init> in startMonitor, run",
+									"java/lang/ProcessBuilder.redirectErrorStream in startMonitor",
+									"java/lang/ProcessBuilder.start in startMonitor, run"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "First public build of Tapedeck — a client-side Fabric mod that shows the track currently playing on your Minecraft HUD.\n\n## What it does\n\n- **macOS** — reads Apple Music through a long-lived JXA `osascript` process; a supervisor thread watches for the Music app and restarts the bridge if it disappears.\n- **Linux** — mirrors any MPRIS-capable player over D-Bus via `busctl monitor`, with an automatic polling fallback when the bus forbids monitoring.\n- When several players are on the bus, one is elected: `Playing` beats `Paused` beats `Stopped`, then your `priority` list, then bus name. The incumbent is kept while tied, so the panel cannot flap.\n- Green border while playing, amber while paused. Fades in and out as tracks come and go, and renders only metadata so it never blocks the frame.\n\n## Install\n\n1. Install **Fabric Loader 0.19.5+** for **Minecraft 26.3**.\n2. Drop [Fabric API](https://modrinth.com/mod/fabric-api) into your `mods` folder.\n3. Drop `tapedeck-0.1.0.jar` into your `mods` folder.\n\nRequires **Java 25**. macOS or Linux only — on Windows the mod loads and shows no panel.\n\n## Usage\n\n```\n/tapedeck                  show state and size, plus usage\n/tapedeck toggle           hide or show the HUD (saved)\n/tapedeck size <percent>   resize the panel (50-200)\n```\n\n**F8** toggles the HUD by default. Rebind it under **Options -> Controls -> Tapedeck**.\n\n`config/tapedeck.properties` is written with commented defaults on first launch and covers priority, ignore rules, poll/resync intervals, mode, HUD size and visibility.\n\n## Notes\n\n- **macOS:** the first time the mod talks to Music, macOS shows an automation consent dialog. The grant attaches to whatever launched the JVM (Terminal, IntelliJ, Prism Launcher), so switching launchers means re-granting it in **System Settings -> Privacy & Security -> Automation**.\n- **Linux:** `scripts/mpris-probe.sh` prints exactly what the bridge sees and is the fastest way to file a useful bug report.\n- Text only for now — no album art and no transport controls.\n\n## Build\n\n```bash\n./gradlew build   # jar lands in build/libs/\n```\n\n**SHA-256** of `tapedeck-0.1.0.jar`:\n\n```\n7b714a036d81144ba6addb79e3ea6af548a98dacb0a3235b815d02c1eed13231\n```"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 2,
+		"more": 0,
+		"people": [
 			{
-				"loader": "fabric",
-				"id": "tapedeck",
-				"version": "0.1.0",
-				"name": "Tapedeck",
-				"description": "Shows the track currently playing on your HUD: Apple Music on macOS, any MPRIS player on Linux.",
-				"minecraft": "~26.3",
-				"environment": "client",
-				"depends": [
-					"fabricloader",
-					"minecraft",
-					"java",
-					"fabric-api"
-				],
-				"dependsVersions": {
-					"fabricloader": ">=0.19.5",
-					"minecraft": "~26.3",
-					"java": ">=25"
-				},
-				"provides": []
+				"login": "tomatosoup83",
+				"commits": 2,
+				"name": "honganh21",
+				"funding": []
 			}
-		],
-		"checked": "2026-11-30"
-	}
+		]
+	},
+	"history": 1
 }
