@@ -1,0 +1,466 @@
+{
+	"repo": "lilDorito/AirTacticalArsenal-WarZone",
+	"host": "github",
+	"description": "Unofficial milsim fork of Air Tactical Arsenal by Synarsis: Shahed, Orlan, Iskander, radar and sirens, with SuperbWarfare / AshVehicles support. Non-commercial.",
+	"stars": 1,
+	"archived": false,
+	"license": "NOASSERTION",
+	"created": "2026-09-28T13:55:28Z",
+	"pushed": "2026-11-03T23:13:19Z",
+	"forkOf": "Synarsis/AirTacticalArsenal",
+	"releases": [
+		{
+			"tag": "1.3.3-warzone",
+			"published": "2026-10-28T17:38:38Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 692673674,
+					"name": "air-tactical-arsenal-1.3.3-warzone.jar",
+					"url": "https://github.com/lilDorito/AirTacticalArsenal-WarZone/releases/download/1.3.3-warzone/air-tactical-arsenal-1.3.3-warzone.jar",
+					"size": 3467908,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "13f4297e9142d8077f19c8cb24524f52c1686f4eb16a3eadd64efb3f82595b6c",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "ata",
+							"version": "1.3.3-warzone",
+							"name": "Air Tactical Arsenal WarZone",
+							"description": "Adds tactical drones, missiles, radar systems and alert sirens to Minecraft.\nUnofficial fork of \"Air Tactical Arsenal by Synarsis\", adapted by lilDorito for the WarZone milsim modpack.\nNot affiliated with or endorsed by Synarsis. Non-commercial use only - see LICENSE.",
+							"minecraft": "[1.20.1,1.21)",
+							"environment": "*",
+							"depends": [
+								"forge",
+								"minecraft",
+								"geckolib"
+							],
+							"dependsVersions": {
+								"forge": "[47.2,)",
+								"minecraft": "[1.20.1,1.21)",
+								"geckolib": "[4.4.9,)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Heavy UAV Launcher",
+								"Iskander-M Missile",
+								"Light UAV Launcher",
+								"Missile Link Cable",
+								"Orlan-10 Recon Drone",
+								"Paint Spray Can",
+								"Paint Stand",
+								"Shahed-136 Drone",
+								"UAV Tablet"
+							],
+							"block": [
+								"Air Defense Radar",
+								"Alert Siren",
+								"Loading Hatch",
+								"Missile Launchpad",
+								"Missile Targeting Terminal"
+							],
+							"entity": [
+								"Heavy UAV Launcher",
+								"Iskander-M Ballistic Missile",
+								"Light UAV Launcher",
+								"Orlan-10 Recon UAV",
+								"Paint Stand",
+								"Shahed-136 UAV"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 317,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## 1.3.3-warzone\n\n### Strike drone cameras\n- The camera of a strike drone works like a seeker. The mouse turns the camera as usual; there is no crosshair,\n  only a small dot in the middle. Click to dive on what is under the dot, or hold a mouse button and move the\n  mouse to draw a box from the middle (the view holds still while you draw). A box around one person, mob or\n  vehicle follows that target as it moves, leading it; anything else aims at the ground under the middle of the\n  box. The left button dives, the right button circles over the point or follows the target. Draw a new box at\n  any time and the drone goes there instead; the dive starts at once, even while the drone is still climbing.\n- R calls off the dive or the circling and sends the drone back along its route. Space frees the camera from the\n  target, the wheel zooms, Left Alt leaves.\n- The chosen box stays on the target with its distance (red for a dive, yellow for circling).\n- Squares and boxes are placed with the exact view the frame was drawn with, so they sit on the targets on every\n  drone, fast ones included.\n- Drone cameras now see much further: the chunks and the people, mobs and vehicles around the drone are sent out\n  to at least 16 chunks (256 blocks), or to your render distance if it is higher, up to 32. The minimum is\n  `droneCameraChunkRadius` in `ata-common.toml` (16-32). New chunks are streamed nearest first: the server asks\n  for them in the background with its own chunk tickets (never waiting on a load) and sends 8 per tick, and your\n  game applies them a few per frame within a small time budget, so flying into new ground no longer makes the\n  picture hitch.\n- The drone camera moves smoothly every frame: the server sends the drone's position every tick stamped with\n  the server tick, and the camera plays it back on a steady clock 100 ms behind, so late or bunched-up updates\n  and short server hitches no longer make it speed up, jerk or snap back. Recon drones get the same.\n- People, mobs and vehicles seen through a drone camera are updated every tick when they move (before: every\n  3 ticks), so moving targets and the camera following them no longer judder.\n- The ground seen through a drone camera is kept apart from the ground around you. Your own area stays loaded\n  the whole time, so leaving the camera no longer reloads it and the world around you is there at once.\n- A box drawn where there is no loaded ground (the sky, or terrain too far away) now sends the drone that way:\n  the left button flies it there, the right button flies it there and then circles. The camera shows\n  \"FLYING TO SELECTED DIRECTION\" or \"LOITERING · flying there\" instead of \"ATTACKING\".\n- Drones, vehicles and mobs seen through a drone camera now show their current state: before, their synced data\n  (a drone's heading and dive angle, flight phase, damage, a vehicle's state) stayed as it was when they first\n  came into view, so other drones never pitched down in a dive and flew sideways to where they faced. The\n  camera drone's own state is kept in sync the same way, so the camera's status line no longer stays on\n  \"ATTACKING\" or \"LOITERING\" after you give the drone another order.\n- A box drawn where your camera shows no ground always sends the drone that way, even if there is loaded ground\n  out of your sight; it also frees the camera from the previous target.\n- Circling a new point (right button) restarts the loiter clock.\n- Banking a steered drone (A/D) rolls and turns the camera smoothly every frame instead of in 20 steps a second.\n- The camera no longer jumps ahead for a moment when the drone you fly passes the edge of the area around you\n  (the game drops and re-adds the drone there); this was most visible on fast steered drones. R no longer\n  locks the camera onto the ground while you steer a drone by hand.\n- When the drone you watch is destroyed, crashes or hits its target, the camera no longer drops you out at once:\n\n..."
+		},
+		{
+			"tag": "1.3.2-warzone",
+			"published": "2026-10-23T14:20:06Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 669352256,
+					"name": "air-tactical-arsenal-1.3.2-warzone.jar",
+					"url": "https://github.com/lilDorito/AirTacticalArsenal-WarZone/releases/download/1.3.2-warzone/air-tactical-arsenal-1.3.2-warzone.jar",
+					"size": 3229383,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "cc674fa92edc7484750af5f1fb4fb703c793b033806820e9660b972d0eb8c93c",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "ata",
+							"version": "1.3.2-warzone",
+							"name": "Air Tactical Arsenal WarZone",
+							"description": "Adds tactical drones, missiles, radar systems and alert sirens to Minecraft.\nUnofficial fork of \"Air Tactical Arsenal by Synarsis\", adapted by lilDorito for the WarZone milsim modpack.\nNot affiliated with or endorsed by Synarsis. Non-commercial use only - see LICENSE.",
+							"minecraft": "[1.20.1,1.21)",
+							"environment": "*",
+							"depends": [
+								"forge",
+								"minecraft",
+								"geckolib"
+							],
+							"dependsVersions": {
+								"forge": "[47.2,)",
+								"minecraft": "[1.20.1,1.21)",
+								"geckolib": "[4.4.9,)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Heavy UAV Launcher",
+								"Iskander-M Missile",
+								"Light UAV Launcher",
+								"Missile Link Cable",
+								"Orlan-10 Recon Drone",
+								"Paint Spray Can",
+								"Paint Stand",
+								"Shahed-136 Drone",
+								"UAV Tablet"
+							],
+							"block": [
+								"Air Defense Radar",
+								"Alert Siren",
+								"Loading Hatch",
+								"Missile Launchpad",
+								"Missile Targeting Terminal"
+							],
+							"entity": [
+								"Heavy UAV Launcher",
+								"Iskander-M Ballistic Missile",
+								"Light UAV Launcher",
+								"Orlan-10 Recon UAV",
+								"Paint Stand",
+								"Shahed-136 UAV"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 275,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## 1.3.2-warzone\n\n### Item style and vehicle radar traits\n- Tooltips use one layout: a short description, and controls while holding Shift (launchers, tablet, cable,\n  terminal, radar, paint stand, spray can, Shahed, Orlan, Iskander). The long hint lines are gone. With Superb\n  Warfare WarZone the names are also coloured by type (drones gold, launch and control gear dark aqua, the Iskander\n  red); without it ATA shows the same tooltips itself.\n- Vehicle containers and drone items show their radar traits: the on-board radar (type, range, cone, refresh or\n  sweep) and the stealth signature, for example \"Radar: AESA, 2000 m, ±60°, 4/s\" and \"Stealth: seen at 40%\n  range\". The server sends the vehicle radar data to players when they join and on `/reload`, so datapack\n  changes show too (network protocol 20).\n- Fixed a strike drone's model staying in the air near the crater after it hit: the client now removes the drone\n  as soon as the server does.\n\n### Launch pose and tablet icons\n- A drone now leaves the catapult from exactly where it sat on it, at the rail's own angle (13° on the Heavy UAV\n  Launcher, 9.75° on the Light one), so there is no jump at launch. Add-on drones tell ATA where their model sits\n  on each launcher (`DroneVariants.registerRailMount`); without that they keep the old offset.\n- UAV Tablet: the launcher checkboxes and the route line use the plain ✔ tick, and the return button's arrow is\n  drawn twice as large.\n\n### Recipes\n- The UAV launchers, the UAV Tablet, the Air Defense Radar and the Alert Siren can be crafted (they were\n  creative-only):\n  - Light UAV Launcher: a rail of 2 steel ingots, a piston and 2 iron ingots for legs;\n  - Heavy UAV Launcher: a rail of 2 steel ingots, a sticky piston, 2 iron blocks and a motor;\n  - UAV Tablet: 6 iron ingots, a glass pane, a compass and redstone;\n  - Air Defense Radar: 3 copper ingots, 4 steel ingots, an observer and a redstone block;\n  - Alert Siren: 5 iron ingots, a note block and redstone.\n  Without Superb Warfare, iron ingots replace the steel and a redstone block the motor.\n- A mined Alert Siren drops itself (it dropped nothing).\n\n### Thermal camera and crash sound\n- With Superb Warfare installed (WarZone or upstream, any version that has thermal imaging), N in every drone\n  camera switches Superb Warfare's thermal view instead of ATA's night vision: white-hot picture, warm bodies\n  and vehicles stand out, sky and fog go dark. The HUD shows THERMAL (ТЕПЛОВІЗОР / ТЕПЛОВИЗОР) instead of NVG,\n  and the night-time darkening and daytime NVG wash are off while it's on. Without Superb Warfare, or with a\n  version that has no thermal imaging, N stays night vision. Your own thermal goggles keep working as before.\n- A drone falling after it was hit no longer keeps its steady far-off flight sound: the distant layer now fades,\n  drops in pitch and wobbles together with the close engine sound, as the Shahed's always did.\n\n### Strike camera controls, explosion sound, translations\n- New strike camera controls: hold R to lock a target, then press X to dive on it. The lock is a single\n  sequence: the bar fills once and locks whatever you are aiming at when it fills, so moving the drone or the\n  view no longer restarts it. The camera then stays on the locked point. Pressing X with nothing locked tells\n  you to lock first. Press R again to drop the lock. X is Superb Warfare's lock key, or ATA's own key without it.\n- A strike drone hands your view back before it explodes, so you hear the blast from where you stand, not from\n  inside the drone.\n- ATA's HUD texts (camera controls, phases, route screens) showed in English whatever the game language was.\n  They now follow the selected language again; the Ukrainian and Russian camera hints are fully translated.\n\n### Camera exit and lock-on\n- Leaving a drone camera no longer drops the mobs and items around you into the void: each entity is sent back\n  together with the chunk it stands in, as the chunks come back.\n\n..."
+		},
+		{
+			"tag": "1.3.1-warzone",
+			"published": "2026-10-17T08:52:41Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 650009752,
+					"name": "air-tactical-arsenal-1.3.1-warzone.jar",
+					"url": "https://github.com/lilDorito/AirTacticalArsenal-WarZone/releases/download/1.3.1-warzone/air-tactical-arsenal-1.3.1-warzone.jar",
+					"size": 3172268,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "7b42f89fe08a8023f07097f652563b66c0c5a6b2ac4ddd72eb512c86cb6c8271",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "ata",
+							"version": "1.3.1-warzone",
+							"name": "Air Tactical Arsenal WarZone",
+							"description": "Adds tactical drones, missiles, radar systems and alert sirens to Minecraft.\nUnofficial fork of \"Air Tactical Arsenal by Synarsis\", adapted by lilDorito for the WarZone milsim modpack.\nNot affiliated with or endorsed by Synarsis. Non-commercial use only - see LICENSE.",
+							"minecraft": "[1.20.1,1.21)",
+							"environment": "*",
+							"depends": [
+								"forge",
+								"minecraft",
+								"geckolib"
+							],
+							"dependsVersions": {
+								"forge": "[47.2,)",
+								"minecraft": "[1.20.1,1.21)",
+								"geckolib": "[4.4.9,)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Iskander-M Missile",
+								"Missile Link Cable",
+								"Orlan-10 Recon Drone",
+								"Paint Spray Can",
+								"Paint Stand",
+								"Recon UAV Launcher",
+								"Recon UAV Tablet",
+								"Shahed-136 Drone",
+								"Strike UAV Launcher",
+								"Strike UAV Tablet"
+							],
+							"block": [
+								"Air Defense Radar",
+								"Alert Siren",
+								"Loading Hatch",
+								"Missile Launchpad",
+								"Missile Targeting Terminal"
+							],
+							"entity": [
+								"Iskander-M Ballistic Missile",
+								"Orlan-10 Recon UAV",
+								"Paint Stand",
+								"Recon UAV Launcher",
+								"Shahed-136 UAV",
+								"Strike UAV Launcher"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 246,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## 1.3.1-warzone\n\n### Air Defense Radar alarm\n- The alarm ignores everything belonging to the radar's placer or the placer's scoreboard team: their planes,\n  helicopters and vehicles (anyone aboard), drones, missiles, rockets and shells, also when the shooter is in a\n  vehicle, logged out or in another dimension. Before, a placer without a team counted nothing as friendly, so\n  every friendly missile and plane set the siren off.\n- The alarm stays on until the sky has been clear for 5 seconds. A contact that blinks out for a moment (crossing\n  the minimum altitude, or several contacts coming and going) no longer restarts the siren; once the sky has\n  been clear for 5 seconds, the next contact sets it off again.\n- New **ALARM OUTPUT: ON/OFF** button at the top of the radar's target list turns the redstone output off and on.\n  The placer, their teammates and operators can use it; it is saved with the radar.\n- The siren starts at once when powered again shortly after it stopped. Before, it could stay silent for up to\n  28 seconds, until its previous loop would have ended.\n\n### Radar contacts\n- The radar screen, its target count and the alarm see missiles, drones and aircraft over chunks that aren't\n  loaded (for example a long-range AGM still on its way). Before, only contacts over loaded chunks showed, so two\n  missiles fired a second apart could show as one, or not at all until they were close. Friendly marks on the\n  screen use the same rules as the alarm, for the player looking at it."
+		},
+		{
+			"tag": "1.3.0-warzone",
+			"published": "2026-10-13T15:42:41Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 637572812,
+					"name": "air-tactical-arsenal-1.3.0-warzone.jar",
+					"url": "https://github.com/lilDorito/AirTacticalArsenal-WarZone/releases/download/1.3.0-warzone/air-tactical-arsenal-1.3.0-warzone.jar",
+					"size": 3165147,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "be30200252e6c1d136d1682b4a254e0f8ef1ff9342a7a25dec13dce6695fe63b",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "ata",
+							"version": "1.3.0-warzone",
+							"name": "Air Tactical Arsenal WarZone",
+							"description": "Adds tactical drones, missiles, radar systems and alert sirens to Minecraft.\nUnofficial fork of \"Air Tactical Arsenal by Synarsis\", adapted by lilDorito for the WarZone milsim modpack.\nNot affiliated with or endorsed by Synarsis. Non-commercial use only - see LICENSE.",
+							"minecraft": "[1.20.1,1.21)",
+							"environment": "*",
+							"depends": [
+								"forge",
+								"minecraft",
+								"geckolib"
+							],
+							"dependsVersions": {
+								"forge": "[47.2,)",
+								"minecraft": "[1.20.1,1.21)",
+								"geckolib": "[4.4.9,)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Iskander-M Missile",
+								"Missile Link Cable",
+								"Orlan-10 Recon Drone",
+								"Paint Spray Can",
+								"Paint Stand",
+								"Recon UAV Launcher",
+								"Recon UAV Tablet",
+								"Shahed-136 Drone",
+								"Strike UAV Launcher",
+								"Strike UAV Tablet"
+							],
+							"block": [
+								"Air Defense Radar",
+								"Alert Siren",
+								"Loading Hatch",
+								"Missile Launchpad",
+								"Missile Targeting Terminal"
+							],
+							"entity": [
+								"Iskander-M Ballistic Missile",
+								"Orlan-10 Recon UAV",
+								"Paint Stand",
+								"Recon UAV Launcher",
+								"Shahed-136 UAV",
+								"Strike UAV Launcher"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 245,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## 1.3.0-warzone\n\n### Vehicle radars\n- Fighters, attack helicopters and AA vehicles from SuperbWarfare and AshVehicles get an on-board radar, shown in\n  a small black-and-green panel on the left edge of the screen to everyone aboard. Everything is in ATA; the\n  vehicle mods are unchanged, and it works with the public builds too.\n- Two shapes: AA vehicles get a **round** scope around the vehicle (north up; heading up in the client config),\n  aircraft and helicopters a **cone** spreading out from the nose.\n- Two radar types:\n  - **MSA** (mechanical): a beam sweeps the scope (it turns round on AA vehicles, swings side to side like a\n    windscreen wiper on aircraft). A contact is only updated when the beam passes over it, then fades until the\n    next pass. Ground clutter hides anything flying lower than 30 blocks above the ground (10 for helicopter\n    radars, 20 for AA radars).\n  - **AESA**: no beam; every contact in range updates several times a second, low fliers included.\n- Contacts use the ground radar's classes and colours (PLN, HEL, UAV, MSL), with a short line showing where each\n  is heading. Teammates (same scoreboard team) are hollow squares, others filled squares of the same size. A legend next to the scope shows the radar\n  type and range. Aircraft sitting on the ground aren't shown.\n- Stealth aircraft are seen from shorter range: F-117 and B-2 at 35%, F-22 and YF-23 at 40%, F-35 at 45%, J-20\n  and X-47B at 50%, Su-57 and RAH-66 at 60%. Shaheds are seen at 70% and Orlans at 60%.\n- The server does the scanning, so the radar sees well past view distance, and a modified client can't see more\n  than its radar shows.\n- Starting balance (range in blocks, half-width of the cone, refresh):\n\n  | Vehicles | Radar | Range | Cone | Refresh |\n  |---|---|---|---|---|\n  | F-22, J-20, Su-57, YF-23 | AESA | 2000 | ±60° | 4/s |\n  | F-35A, F-35B | AESA | 1800 | ±60° | 4/s |\n  | JAS 39E Gripen | AESA | 1600 | ±90° | 4/s |\n  | F-2 | AESA | 1500 | ±60° | 3/s |\n  | Su-34 | AESA (PESA) | 1400 | ±55° | 2/s |\n  | B-2 | AESA | 800 | ±45° | 2/s |\n  | F-14 | MSA | 2000 | ±65° | 3 s sweep |\n  | F-15, Su-27, Su-33 | MSA | 1600 | ±60° | 2.5 s |\n  | Eurofighter, F/A-18 | MSA | 1500 | ±60° | 2 s |\n  | F-16, MiG-29 | MSA | 1300 | ±60° | 2 s |\n  | F-4 | MSA | 900 | ±45° | 2.5 s |\n  | AH-64, Ka-52, Mi-28, RAH-66 | MSA | 900 | ±90° | 2 s |\n  | Pantsir | MSA, round | 1500 | | 1.5 s per turn |\n  | Gepard | MSA, round | 1000 | | 2 s per turn |\n  | LAV-AD | MSA, round | 700 | | 2 s per turn |\n\n  No radar: Su-25, A-10, MiG-15, F-117, B-52, C-130, AC-130H/U, V-22, UH-60, MH-60M, AH-6, Reaper, X-47B, Ju-87\n  and the small SBW aircraft.\n- All of it is data in `data/ata/vehicle_radars/`, so a datapack can rebalance it or give radars to other addon\n  vehicles (see the README). `vehicleRadars = false` in `ata-common.toml` turns vehicle radars off.\n- Client settings in `ata-client.toml`: show or hide (also the **I** key, rebindable), position (left centre by\n  default), size (`vehicleRadarPanelSize`, default 73), and heading-up for round scopes.\n\n### Ground radar sweep\n- The Air Defense Radar's sweep line is real now: it turns clockwise once every 4 seconds, and a contact's dot\n  only moves when the line passes over it, then fades until the next pass. A contact that has left is dropped\n  when the line next passes where it was. The target list shows the same, last-swept positions.\n- Teammates of the player looking at the radar (same scoreboard team) show as hollow circles.\n\n### Radar alarm (redstone)\n- The redstone signal now reacts to everything the radar screen shows: SuperbWarfare and AshVehicles aircraft,\n  helicopters and guided missiles (AGMs included) as well as Shaheds, Orlans and the Iskander. It used to react\n  only to Shaheds and the Iskander.\n- It follows the radar's own rules: contacts below `radarMinAltitude` don't count, and the distance is measured\n  across the ground like on the screen.\n\n..."
+		},
+		{
+			"tag": "1.2.0-warzone",
+			"published": "2026-10-12T13:44:06Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 633910909,
+					"name": "air-tactical-arsenal-1.2.0-warzone.jar",
+					"url": "https://github.com/lilDorito/AirTacticalArsenal-WarZone/releases/download/1.2.0-warzone/air-tactical-arsenal-1.2.0-warzone.jar",
+					"size": 3120104,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "f6b0c16609288a90a0585227bb886a7988e92f953d8788cea030d0baa049de5f",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "ata",
+							"version": "1.2.0-warzone",
+							"name": "Air Tactical Arsenal WarZone",
+							"description": "Adds tactical drones, missiles, radar systems and alert sirens to Minecraft.\nUnofficial fork of \"Air Tactical Arsenal by Synarsis\", adapted by lilDorito for the WarZone milsim modpack.\nNot affiliated with or endorsed by Synarsis. Non-commercial use only - see LICENSE.",
+							"minecraft": "[1.20.1,1.21)",
+							"environment": "*",
+							"depends": [
+								"forge",
+								"minecraft",
+								"geckolib"
+							],
+							"dependsVersions": {
+								"forge": "[47.2,)",
+								"minecraft": "[1.20.1,1.21)",
+								"geckolib": "[4.4.9,)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Iskander-M Missile",
+								"Missile Link Cable",
+								"Orlan-10 Recon Drone",
+								"Paint Spray Can",
+								"Paint Stand",
+								"Recon UAV Launcher",
+								"Recon UAV Tablet",
+								"Shahed-136 Drone",
+								"Strike UAV Launcher",
+								"Strike UAV Tablet"
+							],
+							"block": [
+								"Air Defense Radar",
+								"Alert Siren",
+								"Loading Hatch",
+								"Missile Launchpad",
+								"Missile Targeting Terminal"
+							],
+							"entity": [
+								"Iskander-M Ballistic Missile",
+								"Orlan-10 Recon UAV",
+								"Paint Stand",
+								"Recon UAV Launcher",
+								"Shahed-136 UAV",
+								"Strike UAV Launcher"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 227,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## 1.2.0-warzone\n\n### Shot-down drones fall out of the sky\n- Shaheds and Orlans no longer just explode in the air when shot down. Where you hit them decides how they go\n  down:\n  - **engine** (the tail): the engine dies and the drone glides down in a widening turn, trailing smoke;\n  - **wing**: it goes down spinning and burning, in one of three ways picked at random: a flat spin, a\n    corkscrew dive rolling around its flight path, or a steep nose-down plunge rolling around its own axis;\n  - **body or warhead**: it tumbles end over end.\n- Engine and wings have their own share of the drone's health (40% and 30% each), so enough hits on one of them\n  bring it down before the drone's total health runs out.\n- A falling Shahed's warhead explodes when it hits the ground (`shahedCrashDetonation`, default on); a falling\n  Orlan crashes with a small blast, fire, smoke and debris, seen up to 512 blocks and heard up to about 450\n  (SuperbWarfare's explosion sounds when installed, ATA's otherwise).\n- The engine sound follows what happens: it winds down after an engine hit, keeps its normal sound but fades\n  and rises slightly in pitch in a spin, and cuts out in a tumble.\n- A single hit of at least 3 times the drone's max health (a missile or a direct flak burst) still blows it\n  apart in the air (`airburstDamageMultiplier`). Warhead hits at low health can still set the warhead off.\n- Every drone is a little different: each one gets its own random toughness (incoming damage is divided by 1 to\n  2.5) and slightly different engine and wing strength, and it takes 2 to 5 hits before it can start falling at\n  all. Direct hits from SuperbWarfare cannon shells and missile bursts still bring it down at once.\n- A Shahed's warhead sometimes goes off the moment it is shot down: 15% of the time it explodes in the air instead\n  of falling (`shahedShotDetonationChance`).\n- A falling drone takes another 3 to 8 hits (random for each drone) before it gives up: then a Shahed's warhead\n  explodes and an Orlan breaks apart in the air with the same small blast, fire and debris as its ground crash.\n  The Orlan has no warhead, so it never blows up the moment it is shot down.\n- Turn it all off with `droneCrashOnShootdown = false` to get the old mid-air explosion.\n\n### Drones stop circling waypoints\n- A Shahed or Orlan no longer flies a full circle back to a waypoint it has already flown past. After launch it\n  climbs straight for 300 blocks, so a first waypoint closer than that, or two waypoints close together with a\n  sharp turn, used to make it loop back around. It now counts the waypoint as reached and flies on to the next one.\n  A waypoint that really lies behind the launcher is still flown to.\n- A Shahed whose target lies inside its turning circle starts its dive instead of circling the target forever.\n\n### Iskander hits the ground\n- The Iskander could explode in mid-air: it looked for the ground only from 50 blocks above to 100 blocks below the\n  target height setting (`targetYLevel`, default 64), so on superflat worlds, deep valleys and high mountains it\n  found nothing and burst at that height. It now loads the target chunk at launch and takes the real top block at\n  the impact point, after the random miss distance is applied, so it also no longer bursts above a hillside next\n  to the target.\n- The Shahed finds the ground the same way, which is also much cheaper than scanning every block of the column.\n\n### Fair anti-air damage\n- SuperbWarfare anti-air shells and the laser tower delete any projectile they touch, so a single AA shell used to\n  blow a Shahed apart and an Orlan out of the sky. Each touch now deals 15% of the drone's max health\n  (`flakHitDamagePercent`), to a random part of it, so a burst of several hits brings it down, usually falling.\n- Direct hits from other SuperbWarfare cannon shells (AP, HE and the rest) always bring a drone down. Their blast\n  still damages a drone it bursts next to.\n\n### Louder Iskander impact, audible missile kills\n\n..."
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 24,
+		"more": 0,
+		"people": [
+			{
+				"login": "lilDorito",
+				"commits": 20,
+				"funding": []
+			},
+			{
+				"login": "Synarsis",
+				"commits": 4,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}
