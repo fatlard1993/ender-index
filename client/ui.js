@@ -247,6 +247,50 @@ const Places = styled.Component(
 /** Where the index says how to get ender, the launcher that installs what it lists. */
 export const LAUNCHER = hrefOf(ROUTES.get);
 
+/** ender's teals, as the launcher's readme draws its Get ender button. */
+const TEAL = { deep: '#0b4d47', side: '#0e5f55', face: '#127265', top: '#1ba08f', light: '#c8f7ef' };
+
+const ENDER_MARK = `<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="${TEAL.face}" d="M16 2 29 9v14l-13 7-13-7V9z"/><path fill="${TEAL.top}" d="M16 2 29 9l-13 7L3 9z"/><path fill="${TEAL.side}" d="M16 16v14L3 23V9z"/><circle cx="16" cy="9" r="3.2" fill="${TEAL.light}"/></svg>`;
+
+/** The Get ender button the launcher's readme opens on, at a bar's height. */
+const GetEnderLink = styled(
+	Link,
+	({ colors, fontSize, space }) => `
+		display: inline-flex;
+		align-items: center;
+		gap: ${space.xs};
+		padding: 3px ${space.sm} 3px 6px;
+		border: 2px solid ${TEAL.top};
+		border-radius: 10px;
+		background: ${TEAL.deep};
+		color: ${colors.white};
+		font-size: ${fontSize.md};
+		font-weight: 700;
+		line-height: 1.2;
+		white-space: nowrap;
+		text-decoration: none;
+
+		& > svg {
+			width: 24px;
+			height: 24px;
+			flex-shrink: 0;
+		}
+
+		&:hover,
+		&:focus-visible {
+			background: ${TEAL.face};
+			color: ${colors.white};
+		}
+	`,
+);
+
+const getEnderButton = () =>
+	new GetEnderLink({
+		href: LAUNCHER,
+		tooltip: false,
+		innerHTML: `${ENDER_MARK}<span>Get ender</span>`,
+	});
+
 /** Where the index tells mod authors what it reads from their repositories, or one part of that. */
 export const authorsPath = part => hrefOf(part ? routeTo('authorsPart', { part }) : ROUTES.authors);
 
@@ -403,7 +447,7 @@ export const siteBar = (at, ...steps) => {
 				addClass: 'end',
 				style: { marginLeft: 'auto', flexWrap: 'nowrap' },
 				append: [
-					forStrangers(new Link({ variant: 'flat', href: LAUNCHER, textContent: 'Get ender', tooltip: false })),
+					forStrangers(getEnderButton()),
 					new Link({ variant: 'flat', href: REPOSITORY, target: '_blank', textContent: 'GitHub', tooltip: false }),
 				],
 			}),
