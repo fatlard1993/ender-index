@@ -28,7 +28,9 @@ There is nothing to sign up for and nothing to describe twice. A repository is i
 
 ## On your own machine
 
-[Get ender](https://fatlard1993.github.io/ender-index/get), then open the Ender icon, or run:
+<p align="center"><a href="https://fatlard1993.github.io/ender-index/get"><img src="https://raw.githubusercontent.com/fatlard1993/ender-launcher/main/assets/get-ender.svg" alt="Get ender for Windows, macOS and Linux" width="360"></a></p>
+
+Then open the Ender icon, or run:
 
 ```sh
 ender web
