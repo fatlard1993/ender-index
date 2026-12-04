@@ -40,6 +40,13 @@ describe("a repository's own tags", () => {
 		expect(tagNames(tags)).toEqual(['create', 'jei']);
 	});
 
+	test('read a spawn egg as the mob it hatches, not as an egg', () => {
+		const tags = tagsOf({ contents: [{ names: { item: ['Ostrich Spawn Egg', 'Yak Spawn Egg', 'Saddle Bag'] } }] });
+
+		expect(tagNames(tags)).toEqual(['bag', 'mob', 'ostrich', 'saddle', 'yak']);
+		expect(tags.get('mob').whole).toBe(3);
+	});
+
 	test('read a mod it relates to by its id as a singular, so `origins` meets the word `origin`', () => {
 		const tags = tagsOf({ mods: [{ id: 'addon', depends: ['origins'] }], adds: () => true });
 

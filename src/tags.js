@@ -110,15 +110,24 @@ const familyOf = new Map(
 	Object.entries(FAMILIES).flatMap(([family, { members }]) => members.split(' ').map(member => [member, family])),
 );
 
+/** A spawn egg's name, which says a mod adds a mob rather than that it is about eggs. */
+const SPAWN_EGG = /\bspawn[\s_-]*eggs?\b/i;
+
 /**
  * The words of what a mod adds, each with how many of its names use it, with vanilla's sets folded in: two members or
  * more of one are its family, named as often as its members together, and a member alone is itself, as a mod of
- * swords is about swords.
+ * swords is about swords. A spawn egg is the mob it hatches.
  */
 const folded = names => {
 	const spread = new Map();
+	const count = word => spread.set(word, (spread.get(word) ?? 0) + 1);
 
-	for (const name of names) for (const word of new Set(words(name))) spread.set(word, (spread.get(word) ?? 0) + 1);
+	for (const name of names) {
+		const mob = SPAWN_EGG.test(name);
+
+		if (mob) count('mob');
+		for (const word of new Set(words(mob ? name.replace(SPAWN_EGG, ' ') : name))) count(word);
+	}
 
 	const present = Map.groupBy(
 		[...spread.keys()].filter(word => familyOf.has(word)),
