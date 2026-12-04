@@ -82,8 +82,11 @@ export const words = text =>
 		.map(stem)
 		.filter(word => !NOISE.has(word));
 
-/** How much one kind of evidence counts towards a tag: what a jar adds most, a word in one text least. */
-const WEIGHT = { content: 3, relation: 2, topic: 2, text: 1 };
+/**
+ * How much one kind of evidence counts towards a tag: what a jar adds most, a word in one text least. A mod it only
+ * suggests is something it works with, not something it is, so that alone is too little.
+ */
+const WEIGHT = { content: 3, relation: 2, topic: 2, suggestion: 1, text: 1 };
 
 /** The share of what a mod adds whose names must use a word for it to say what the whole mod is about. */
 const SUBJECT = 0.25;
@@ -181,11 +184,15 @@ export const tagsOf = ({ mods = [], contents = [], topics = [], texts = [], adds
 	if (shipped.some(content => content.names?.biome?.length)) back('biome', 'content', ENOUGH);
 	if (shipped.some(content => content.shaders)) back('shader', 'content', ENOUGH);
 
-	const related = new Set(mods.flatMap(mod => [...(mod.depends ?? []), ...(mod.suggests ?? [])]));
 	const own = new Set(mods.map(mod => mod.id));
+	const relied = new Set(mods.flatMap(mod => mod.depends ?? []));
+	const suggested = new Set(mods.flatMap(mod => mod.suggests ?? []).filter(id => !relied.has(id)));
+	const relating = (ids, from) => {
+		for (const id of ids) if (!own.has(id) && !PLATFORM.test(id) && adds(id)) back(stem(id.toLowerCase()), from);
+	};
 
-	for (const id of related)
-		if (!own.has(id) && !PLATFORM.test(id) && adds(id)) back(stem(id.toLowerCase()), 'relation');
+	relating(relied, 'relation');
+	relating(suggested, 'suggestion');
 
 	for (const word of new Set(topics.flatMap(topic => words(topic.replaceAll('-', ' '))))) back(word, 'topic');
 

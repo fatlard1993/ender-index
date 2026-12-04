@@ -34,10 +34,20 @@ describe("a repository's own tags", () => {
 	test('take a mod it needs or suggests only when that mod adds to the game, and never the platform', () => {
 		const tags = tagsOf({
 			mods: [{ id: 'addon', depends: ['create', 'fabric-api', 'cloth-config2'], suggests: ['modmenu', 'jei'] }],
+			texts: ['Works with JEI'],
 			adds: id => ['create', 'jei'].includes(id),
 		});
 
 		expect(tagNames(tags)).toEqual(['create', 'jei']);
+	});
+
+	test('take a mod it only suggests as less than one it needs: not a tag by that alone', () => {
+		const adds = () => true;
+		const suggested = tagsOf({ mods: [{ id: 'addon', suggests: ['hexcasting'] }], adds });
+		const both = tagsOf({ mods: [{ id: 'addon', depends: ['hexcasting'], suggests: ['hexcasting'] }], adds });
+
+		expect(tagNames(suggested)).toEqual([]);
+		expect(both.get('hexcasting').weight).toBe(2);
 	});
 
 	test('read a spawn egg as the mob it hatches, not as an egg', () => {
