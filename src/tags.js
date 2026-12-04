@@ -28,9 +28,12 @@ const NOISE = new Set(
 	overhaul patch test testing level toggle event file hide rate themed bring real`.split(/\s+/),
 );
 
-/** What every mod runs on or is built with, which says nothing of what it is about. */
+/**
+ * What every mod runs on or is built with, which says nothing of what it is about. Most libraries add nothing to the
+ * game and are left out by that; these add a little, as Patchouli adds its book, and are named here.
+ */
 const PLATFORM =
-	/^(minecraft|java|fabricloader|fabric-loader|fabric-api|fabric|quilt_loader|quilted_fabric_api|qsl|forge|neoforge|javafml|fabric-.*-v\d|fabric-language-.*|.*config.*|.*-lib|.*lib|architectury.*|cloth.*|kotlin.*)$/;
+	/^(minecraft|java|fabricloader|fabric-loader|fabric-api|fabric|quilt_loader|quilted_fabric_api|qsl|forge|neoforge|javafml|fabric-.*-v\d|fabric-language-.*|.*config.*|.*-lib|.*lib|architectury.*|cloth.*|kotlin.*|patchouli|bookshelf|framework)$/;
 
 /** Plurals no rule reads right. */
 const IRREGULAR = new Map(

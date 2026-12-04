@@ -33,9 +33,11 @@ describe("a repository's own tags", () => {
 
 	test('take a mod it needs or suggests only when that mod adds to the game, and never the platform', () => {
 		const tags = tagsOf({
-			mods: [{ id: 'addon', depends: ['create', 'fabric-api', 'cloth-config2'], suggests: ['modmenu', 'jei'] }],
+			mods: [
+				{ id: 'addon', depends: ['create', 'fabric-api', 'cloth-config2', 'patchouli'], suggests: ['modmenu', 'jei'] },
+			],
 			texts: ['Works with JEI'],
-			adds: id => ['create', 'jei'].includes(id),
+			adds: id => ['create', 'jei', 'patchouli'].includes(id),
 		});
 
 		expect(tagNames(tags)).toEqual(['create', 'jei']);
