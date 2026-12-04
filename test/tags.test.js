@@ -16,6 +16,21 @@ describe("a repository's own tags", () => {
 		expect(stem('iris')).toBe('iris');
 	});
 
+	test("fold several of one of vanilla's sets into its family, and keep a member alone as itself", () => {
+		const tags = tagsOf({
+			contents: [
+				{
+					names: {
+						block: ['Maple Planks', 'Maple Slab', 'Maple Stairs', 'Light Blue Lamp', 'Red Lamp', 'Dark Oak Crate'],
+						item: ['Ember Sword'],
+					},
+				},
+			],
+		});
+
+		expect(tagNames(tags)).toEqual(['building', 'color', 'crate', 'ember', 'lamp', 'maple', 'sword', 'wood']);
+	});
+
 	test('take a mod it needs or suggests only when that mod adds to the game, and never the platform', () => {
 		const tags = tagsOf({
 			mods: [{ id: 'addon', depends: ['create', 'fabric-api', 'cloth-config2'], suggests: ['modmenu', 'jei'] }],

@@ -86,6 +86,42 @@ const WEIGHT = { content: 3, relation: 2, text: 1 };
 /** Below this a tag is not a repository's: a word once in one text is a mention, not a theme. */
 const ENOUGH = 2;
 
+/**
+ * Vanilla's sets, by the theme a mod adding several of one is about: a wood's planks, slabs and doors in every colour
+ * name a dozen members and are one thing. With them comes what their members' names leave behind, as light blue and
+ * dark oak leave light and dark.
+ */
+const FAMILIES = {
+	color: {
+		members: 'white orange magenta yellow lime pink gray grey cyan purple blue brown green red black',
+		with: 'light',
+	},
+	wood: { members: 'oak spruce birch jungle acacia mangrove cherry crimson warped plank stripped', with: 'dark pale' },
+	tool: { members: 'sword axe pickaxe shovel hoe' },
+	armor: { members: 'helmet chestplate legging boot' },
+	building: { members: 'slab stair wall fence door trapdoor button pressure plate' },
+};
+const familyOf = new Map(
+	Object.entries(FAMILIES).flatMap(([family, { members }]) => members.split(' ').map(member => [member, family])),
+);
+
+/**
+ * The words of what a mod adds with vanilla's sets folded in: two members or more of one are its family, and a member
+ * alone is itself, as a mod of swords is about swords.
+ */
+const folded = named => {
+	const present = Map.groupBy(
+		[...named].filter(word => familyOf.has(word)),
+		word => familyOf.get(word),
+	);
+	const families = [...present].filter(([, members]) => members.length > 1).map(([family]) => family);
+	const absorbed = new Set(
+		families.flatMap(family => [...present.get(family), ...(FAMILIES[family].with?.split(' ') ?? [])]),
+	);
+
+	return [...[...named].filter(word => !absorbed.has(word)), ...families];
+};
+
 /** What a jar adds that is a theme by itself, by the data it ships. */
 const SHIPS = { worldgen: 'worldgen', structure: 'structure', dimension: 'dimension', enchantment: 'enchantment' };
 
@@ -109,7 +145,7 @@ export const tagsOf = ({ mods = [], contents = [], texts = [], adds = () => fals
 	const shipped = contents.filter(Boolean);
 	const names = new Set(shipped.flatMap(content => Object.values(content.names ?? {}).flat()));
 
-	for (const word of new Set([...names].flatMap(words))) back(word, 'content');
+	for (const word of folded(new Set([...names].flatMap(words)))) back(word, 'content');
 	for (const data of new Set(shipped.flatMap(content => content.data ?? []))) if (SHIPS[data]) back(SHIPS[data], 'content');
 	if (shipped.some(content => content.names?.biome?.length)) back('biome', 'content');
 	if (shipped.some(content => content.shaders)) back('shader', 'content');
