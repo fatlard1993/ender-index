@@ -73,6 +73,13 @@ export const gameVersionOf = (properties, mods) =>
 		.map(mod => mod.minecraft?.match(/\d+\.\d+(\.\d+)?/)?.[0])
 		.find(Boolean);
 
+/** The topics a repository goes by, as GraphQL answers them; undefined for none. */
+const topicsOf = answer => {
+	const topics = answer.repositoryTopics?.nodes.map(({ topic }) => topic.name) ?? [];
+
+	return topics.length > 0 ? topics : undefined;
+};
+
 /** A settings file that reaches outside the repository builds only beside the checkouts its author keeps. */
 const REACHES_OUT = /\.\.[/\\]|includeBuild/;
 
@@ -83,7 +90,7 @@ const REACHES_OUT = /\.\.[/\\]|includeBuild/;
 export const sourceOf = answer => {
 	const text = key => answer[key]?.text;
 
-	if (optsOut({ topics: answer.repositoryTopics?.nodes.map(({ topic }) => topic.name) })) {
+	if (optsOut({ topics: topicsOf(answer) })) {
 		return { why: 'opts out of the index' };
 	}
 	if (answer.isArchived) return { why: 'archived' };
@@ -140,6 +147,7 @@ export const sourceRecord = (answer, source, checked) => ({
 	license: answer.licenseInfo?.spdxId ?? undefined,
 	created: answer.createdAt,
 	pushed: answer.pushedAt,
+	topics: topicsOf(answer),
 	releases: [],
 	source: { ...source, checked },
 });

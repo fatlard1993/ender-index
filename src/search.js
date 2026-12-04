@@ -299,6 +299,7 @@ export const themesOf = records => {
 					tagsOf({
 						mods,
 						contents: assets.map(asset => asset.content),
+						topics: record.topics,
 						texts: [
 							record.description,
 							record.readmeSummary,

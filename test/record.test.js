@@ -55,6 +55,22 @@ describe('a repository record', () => {
 		expect(events.map(event => event.type)).toEqual(['new']);
 	});
 
+	test('keeps the topics its repository goes by, and none when it has none', async () => {
+		const { inspect } = inspector();
+		const releases = [release('1.0', [asset('mod-1.0.jar', 1)])];
+		const topical = await updateRecord({
+			record: undefined,
+			repo: { ...repo, topics: ['airships', 'create-addon'] },
+			releases,
+			now: '2026-10-23T00:00:00Z',
+			inspect,
+		});
+		const bare = await update(undefined, releases, inspect);
+
+		expect(topical.record.topics).toEqual(['airships', 'create-addon']);
+		expect('topics' in JSON.parse(JSON.stringify(bare.record))).toBe(false);
+	});
+
 	test("keeps a release's notes as its author last wrote them, and none for a release without", async () => {
 		const noted = body => ({ ...release('1.0', [asset('mod.jar', 1)]), body });
 		const first = await update(undefined, [noted('Fixed\r\n- boats sinking')], inspector().inspect);

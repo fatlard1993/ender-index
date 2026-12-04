@@ -76,6 +76,13 @@ describe("a repository's own tags", () => {
 		});
 	});
 
+	test('take the words of the topics it goes by, and none of the ones that say nothing', () => {
+		const tags = tagsOf({ topics: ['airships', 'minecraft-mod', 'fabric'] });
+
+		expect(tagNames(tags)).toEqual(['airship']);
+		expect(tags.get('airship').from).toEqual(new Set(['topic']));
+	});
+
 	test('take a word only when more than one of its texts uses it, and no word that says nothing', () => {
 		const tags = tagsOf({ texts: ['Backpacks for everyone', 'A simple mod that adds backpacks', 'Fabric mod'] });
 

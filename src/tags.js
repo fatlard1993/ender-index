@@ -81,7 +81,7 @@ export const words = text =>
 		.filter(word => !NOISE.has(word));
 
 /** How much one kind of evidence counts towards a tag: what a jar adds most, a word in one text least. */
-const WEIGHT = { content: 3, relation: 2, text: 1 };
+const WEIGHT = { content: 3, relation: 2, topic: 2, text: 1 };
 
 /** Below this a tag is not a repository's: a word once in one text is a mention, not a theme. */
 const ENOUGH = 2;
@@ -127,12 +127,12 @@ const SHIPS = { worldgen: 'worldgen', structure: 'structure', dimension: 'dimens
 
 /**
  * A repository's own tags, each with how strongly its jars and texts back it and where that came from: the names of
- * what its jars add, the data they ship, the mods they need or suggest, and the words its texts use more than once.
- * Each is counted once however many jars carry it: a mod built for two loaders says nothing twice.
+ * what its jars add, the data they ship, the mods they need or suggest, the topics it goes by, and the words its texts
+ * use more than once. Each is counted once however many jars carry it: a mod built for two loaders says nothing twice.
  * A mod it needs or suggests is a theme only when `adds` says that mod adds to the game: one that adds nothing is
  * plumbing, which every kind of mod is built on.
  */
-export const tagsOf = ({ mods = [], contents = [], texts = [], adds = () => false }) => {
+export const tagsOf = ({ mods = [], contents = [], topics = [], texts = [], adds = () => false }) => {
 	const tags = new Map();
 	const back = (tag, from, weight = WEIGHT[from]) => {
 		const kept = tags.get(tag) ?? { weight: 0, from: new Set() };
@@ -154,6 +154,8 @@ export const tagsOf = ({ mods = [], contents = [], texts = [], adds = () => fals
 	const own = new Set(mods.map(mod => mod.id));
 
 	for (const id of related) if (!own.has(id) && !PLATFORM.test(id) && adds(id)) back(stem(id.toLowerCase()), 'relation');
+
+	for (const word of new Set(topics.flatMap(topic => words(topic.replaceAll('-', ' '))))) back(word, 'topic');
 
 	for (const text of new Set(texts.filter(Boolean))) for (const word of new Set(words(text))) back(word, 'text');
 

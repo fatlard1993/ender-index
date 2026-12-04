@@ -73,6 +73,7 @@ const about = (repo, host) => ({
 	created: repo.created_at,
 	pushed: repo.pushed_at,
 	forkOf: repo.parent?.full_name,
+	topics: repo.topics?.length > 0 ? repo.topics : undefined,
 });
 
 /**

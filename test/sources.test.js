@@ -175,3 +175,10 @@ test('a repository known only by its source is listed by it, marked so, with wha
 	expect(entry.targets).toEqual([{ loader: 'fabric', minecraft: '~1.21.4' }]);
 	expect(summarize({ ...sourceRecord(answer(), sourceOf(answer()).source), source: undefined }).latest).toBeUndefined();
 });
+
+test('a repository known only by its source keeps the topics it goes by', () => {
+	const topical = answer({}, { repositoryTopics: { nodes: [{ topic: { name: 'airships' } }] } });
+
+	expect(sourceRecord(topical, sourceOf(topical).source).topics).toEqual(['airships']);
+	expect(sourceRecord(answer(), sourceOf(answer()).source).topics).toBeUndefined();
+});
