@@ -1,0 +1,83 @@
+{
+	"repo": "9000schraubengreutze/freebuff-client",
+	"host": "github",
+	"description": "Freebuff - eigener PvP-Client für Minecraft 26.1.2 (Fabric, Java 25): 127 Module, Crystal- & Mace-PvP, Neon-Modul-Dashboard (Rechts-Shift), Macros, HUD und Profil-Configs.",
+	"stars": 0,
+	"archived": false,
+	"created": "2026-10-06T19:17:56Z",
+	"pushed": "2026-10-06T19:18:13Z",
+	"releases": [
+		{
+			"tag": "v1.0.0",
+			"published": "2026-10-06T19:18:14Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 616427626,
+					"name": "freebuff-1.0.0.jar",
+					"url": "https://github.com/9000schraubengreutze/freebuff-client/releases/download/v1.0.0/freebuff-1.0.0.jar",
+					"size": 359883,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "a9d7f6daddabbdee7a56b2cd2930920420ca3ed0122b8674d53f2153daea83de",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "freebuff",
+							"version": "1.0.0",
+							"name": "Freebuff",
+							"description": "Freebuff - Modern Crystal & Mace PvP client.",
+							"minecraft": "~26.1",
+							"environment": "client",
+							"depends": [
+								"java",
+								"minecraft",
+								"fabricloader"
+							],
+							"dependsVersions": {
+								"java": ">=25",
+								"minecraft": "~26.1",
+								"fabricloader": ">=0.19.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "7e0fdaff5bf69b0b02e289d3a6334f06cd112214dd15b6e224c74905c767a822.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 204,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Freebuff 1.0.0\n\nModern Crystal & Mace PvP client for Minecraft.\n\n## Minecraft-Version\n\n**Minecraft 26.1.2** (fabric.mod.json: `\"minecraft\": \"~26.1\"`)\n\n- Fabric Loader **>= 0.19.0**\n- Java **25** (Temurin/OpenJDK 25)\n- Keine weiteren Mod-Abhängigkeiten nötig (kein fabric-api required)\n\n## Installation\n\n1. Fabric Loader 0.19.0+ für Minecraft 26.1.2 installieren.\n2. `freebuff-1.0.0.jar` in den Ordner `%appdata%\\.minecraft\\mods` kopieren\n   (bzw. `<Profil>/mods` im Modrinth-App-Profil).\n3. Andere Combat-Client-JARs (z. B. meteor-client) aus dem mods-Ordner entfernen –\n   beide beanspruchen dieselben Mixins und würden sich gegenseitig crashen.\n4. Minecraft mit dem **Fabric-Profil** starten.\n5. Im Spiel: **Right Shift** öffnet das ClickGUI, die Panic-Taste ist in den\n   Client-Einstellungen vergeben.\n\n## Inhalt\n\n- **127 Module** in 7 Kategorien (Client, Combat, Movement, Render, Player, World, Misc)\n- Freebuff-Badge auf dem **Startscreen** (Hauptmenü, oben links)\n- Flagship: CrystalAura, MaceAura, KillAura, AutoTotem\n- PvP-Basics: **NoFall** (Movement), **SpawnerESP** und **FreeCam** (Render)\n- ClickGUI als **Neon-Modul-Dashboard** (Sidebar-Navigation, Suche,\n  Kategorie-Chips, Karten-Raster, Slider, Dropdowns, Farb-Picker,\n  Keybind-Capture)\n- **Macros**: Taste → Chat- bzw. Befehlsnachricht, direkt in der GUI angelegt\n- HUD mit Target-Overlay, Notifications, Toasts\n- Profil-basierte Configs (JSON) inkl. Friends-Liste\n\n## Wo finde ich was?\n\n- **Right Shift** öffnet das Dashboard: links Logo, Navigation (Home, Modules,\n  Macros, HUD, Profiles, Settings) und Versions-Footer, oben Suchfeld,\n  Profil-Dropdown und Min/Close, darunter die Kategorie-Chips (All, Combat,\n  Movement, ...) und das Karten-Raster.\n- Ein **Zahnrad** auf einer Karte öffnet die Settings-Leiste rechts, der\n  Schalter links daneben schaltet das Modul an/aus.\n- **BlockESP**, **SpawnerESP**, **StorageESP** und **FreeCam** liegen in der\n  Kategorie **Render**. Alternativ oben `esp`, `spawner` bzw. `free` eingeben –\n  die Suche durchsucht alle Kategorien.\n- **NoFall** liegt in der Kategorie **Movement** (Suche: `nofall`).\n- Der Footer links zeigt den **Server (bzw. „Singleplayer“)** – es gibt keine\n  Test-Mode-Sperre mehr, jedes Modul läuft überall.\n- Das Mausrad scrollt über dem Karten-Raster die Karten und über der offenen\n  Settings-Leiste scrollt diese.\n\n## Changelog 1.0.0\n\n- Fix: **FreeCam fliegt jetzt durch Blöcke.** `Player.tick()` setzt zu jedem\n  Tick-Anfang `noPhysics = isSpectator()` und räumte dadurch die FreeCam-Flagge\n  weg, bevor die Bewegung lief – der Client schob die Kamera wieder aus jeder\n  Wand heraus. Der neue `LocalPlayerMixin` setzt die Flagge erneut am Kopf von\n  `aiStep()`, exakt dort, wo Vanilla die Bewegung berechnet.\n- Neu: **BlockESP und SpawnerESP zeichnen die echte 3D-Outline des Blocks**\n  (plus optionaler Einfärbung, Setting „Fill“, standardmäßig an) statt nur\n  eines Markerpunkts in der Blockmitte – dadurch ist sofort erkennbar, welcher\n  Block gemeint ist.\n- Neu: **NoFall schaltet sich mit dem Fly-Modul automatisch mit** (und wieder\n  aus, sobald Fly aus ist, sofern du es nicht selbst eingeschaltet hattest).\n  Während des Fliegens meldet NoFall dem Server durchgehend `onGround=true`,\n  damit ein abgebrochener Flug nie in Fallschaden umschlägt.\n- Neu: **Startscreen-Logo** – oben links erscheint auf dem Hauptmenü ein\n  kompaktes Freebuff-Badge (Akzent-Kachel mit „F“, Name und Version). Die\n  Kachel endet genau über dem vanilla Minecraft-Logo und überlappt daher nie,\n  unabhängig von der GUI-Skala.\n- Release: **Kein Test-Mode-Lock mehr** – die Multiplayer-Mode-Sperre und der\n  „Test mode“-Footer entfallen ersatzlos. Alle Module (auch paketbasierte wie\n  Blink, PingSpoof, CrystalAura) laufen in Singleplayer, Realms und auf\n  Servern; der Footer zeigt jetzt die Serveradresse bzw. „Singleplayer“.\n- Neu: **NoFall** (Movement) – alle abgehenden Move-Pakete werden zentral so\n\n..."
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 1,
+		"more": 0,
+		"people": [
+			{
+				"login": "9000schraubengreutze",
+				"commits": 1,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

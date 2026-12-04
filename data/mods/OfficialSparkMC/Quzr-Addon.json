@@ -6,8 +6,125 @@
 	"archived": false,
 	"license": "GPL-3.0",
 	"created": "2026-10-05T14:37:45Z",
-	"pushed": "2026-11-25T16:29:15Z",
+	"pushed": "2026-12-04T11:05:38Z",
 	"releases": [
+		{
+			"tag": "26.3-1.0.0",
+			"published": "2026-12-03T12:55:37Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 827282394,
+					"name": "qazr-addons-26.3-1.0.0.jar",
+					"url": "https://github.com/OfficialSparkMC/Quzr-Addon/releases/download/26.3-1.0.0/qazr-addons-26.3-1.0.0.jar",
+					"size": 206468,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "e9e5751166dd2fa03160c2657fb27bb5699f195dbf65cfdb6ea18a7ff0471e66",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "qazr-addons",
+							"version": "1.0.0",
+							"name": "Qazr Addons",
+							"description": "Qazr1234's Meteor addon collection",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"java",
+								"minecraft",
+								"meteor-client"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"java": ">=25",
+								"minecraft": "~26.3"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 64,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Qazr-Addon 1.0.0 — Minecraft **26.3**\n\nMeteor Client addon for **Fabric 26.3** (Meteor Client **26.3-SNAPSHOT**). Drop `qazr-addons-1.0.0.jar` in `mods/`.\n\n## Totem bypass\n- **Single-tick strictly-increasing burst.** `BurstHeights` ascending heights (`kills=want+1`, `totems+3`, `MIN_LETHAL=6`, `Height Step`, `Drain Mode`, `Drain Heights`, `Base/Inc`, `Totems To Pop`, `maxH=worldTop−targetY`) → strictly more damage each hit, beating `hurtResistantTime` + AutoTotem re-equip.\n- **26.3 netcode:** `PacketGuard` inserts `ServerboundClientTickEndPacket` before each position packet, and a burst-end `ServerboundClientTickEndPacket` after, so no `Invalid move player packet received` kick and no hit in the chain is dropped (`moved too quickly`/`moved wrongly` would pop fewer).\n- `detectTotem` + `countTotems`.\n\n## Vanilla 26.3 mechanics\n- `handlePlayerPositionChange`/`handleMovePlayer`: `move()` collides; `moved wrongly`/`isEntityCollidingWithAnythingNew` reject in-rock; per-packet cap + `receivedPositionThisTick` + `ServerboundClientTickEndPacket` (26.3).\n- `damage()` invuln `timeUntilRegen>10` → `applyDamage(amount − lastDamageTaken)`, strictly-greater needed; `timeUntilRegen`/`lastDamageTaken` not reset on `tryUseDeathProtector`; `setHealth(1)` + `applyDeathEffects`.\n- `applyDamage` armor + `modifyAppliedDamage`; `fallDistance>1.5` `canSmashAttack`; mace fall-damage; `ServerboundAttackPacket`.\n\n## Honest limits\n- Pop count not guaranteed; one dropped hit pops fewer; armor/`lastDamageTaken`/`timeUntilRegen`/AutoTotem; `kills` capped by `maxKills`. Verified mechanics, not live pop count.\n- Needs clear space; `Move Step`; anticheat; only where rules allow."
+		},
+		{
+			"tag": "1.21.11-1.0.0",
+			"published": "2026-12-03T12:55:29Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 827279374,
+					"name": "Qazr-Addons-1.21.11-1.0.0.jar",
+					"url": "https://github.com/OfficialSparkMC/Quzr-Addon/releases/download/1.21.11-1.0.0/Qazr-Addons-1.21.11-1.0.0.jar",
+					"size": 203645,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "c9059590b9ca00db468cb91e6106f8eb665916318b057cbe2266762d525d5e9d",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "qazr-addons",
+							"version": "1.0.0",
+							"name": "Qazr Addons",
+							"description": "Meteor Addon",
+							"minecraft": "~1.21.11",
+							"environment": "client",
+							"depends": [
+								"java",
+								"minecraft",
+								"fabricloader",
+								"meteor-client"
+							],
+							"dependsVersions": {
+								"java": ">=21",
+								"minecraft": "~1.21.11",
+								"fabricloader": ">=0.18.6",
+								"meteor-client": ">=0.18.6"
+							},
+							"provides": []
+						}
+					],
+					"icon": "dcf35d2bf1ea3eac2c28560d2bb10a5ce12e393028bed9a4a956be49d7ce0e7c.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 64,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Qazr-Addon 1.0.0 — Minecraft **1.21.11**\n\nMeteor Client addon for **Fabric 1.21.11** (Meteor Client **0.18.6**). Drop `Qazr-Addons-1.0.0.jar` in `mods/`.\n\n## Totem bypass\n- **Single-tick strictly-increasing burst.** `BurstHeights` produces ascending heights (`kills = want + 1`, `totems + 3`, `MIN_LETHAL=6`, `Height Step`, `Drain Mode`, `Drain Heights`, `Base Drain Height`, `Height Increment`, `Totems To Pop`, `maxH = worldTop − targetY`) so every hit deals **strictly more damage than the last**, beating `hurtResistantTime` invuln and target **AutoTotem** re-equip.\n- **`ClientTickEndC2SPacket`** sent after the burst to close 1.21.11 movement batching so no hit in the chain is dropped (`moved too quickly` / `moved wrongly` would pop fewer totems).\n- `detectTotem` + `countTotems`.\n\n## Vanilla 1.21.11 mechanics (verified in bytecode + live server)\n- `damage()`: `if (timeUntilRegen > 10 && !BYPASSES_COOLDOWN) { if (amount <= lastDamageTaken) return; applyDamage(amount - lastDamageTaken); ... }`. Strictly-increasing required; **subsequent hits apply only the difference.**\n- Totem = `tryUseDeathProtector` (`DEATH_PROTECTION`), consume 1, `setHealth(1)`, `applyDeathEffects`; **`timeUntilRegen`/`lastDamageTaken` not reset.**\n- `applyDamage` applies armor + `modifyAppliedDamage` + mace fall-damage bonus; `mace` resets `fallDistance` after hitting.\n- `moved too quickly` `dist² − vel² > 100·packetsThisTick`, per-packet cap `Move Step`; `PlayerLoadedC2SPacket`, `ClientTickEndC2SPacket`. Verified clear ascend+descend → `fall_distance=170.0`.\n- `fallDistance > 1.5` → `canSmashAttack`; damage `+4/f ≤3`, `+12+2(f−3) ≤8`, `+22+(f−8)`.\n\n## Honest limits\n- **Pop count isn't guaranteed.** Popping N totems in one tick needs N strictly-greater killing hits to **all land** in the same tick. Any one dropped hit (`moved too quickly`, `moved wrongly`, in-rock packet, packet flood, armor absorbing the `amount−lastDamageTaken` margin, `timeUntilRegen`, AutoTotem) pops fewer. **`kills` is capped by `maxKills`/headroom.** I verified mechanics, **not a live in-game pop count.**\n- Mace smash needs clear space; `Move Step` may need raising; anticheat servers may kick. Only use where rules allow."
+		},
 		{
 			"tag": "0.1.4",
 			"published": "2026-11-25T16:29:16Z",
