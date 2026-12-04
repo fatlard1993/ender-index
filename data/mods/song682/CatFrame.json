@@ -9,6 +9,92 @@
 	"pushed": "2026-11-21T05:27:37Z",
 	"releases": [
 		{
+			"tag": "v0.11.0",
+			"published": "2026-12-04T16:21:40Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 832950937,
+					"name": "CatFrame-0.11.0-deobf.jar",
+					"url": "https://github.com/song682/CatFrame/releases/download/v0.11.0/CatFrame-0.11.0-deobf.jar",
+					"size": 1625898,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "563d0741dff419cfc137726148f174e4f57ce4ab2e1eab4d71d2fd6b05486af1",
+					"mods": [],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Bingo Plushy",
+								"Bluey Plushy"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 699,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"decok/dfcdvadstf/catframe/resources/builtin/BuiltinResourcePack.class": [
+									"java/net/URL.openConnection in collectDomainsFromAnchor"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 832950940,
+					"name": "CatFrame-0.11.0.jar",
+					"url": "https://github.com/song682/CatFrame/releases/download/v0.11.0/CatFrame-0.11.0.jar",
+					"size": 1646876,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "e9ac053abd22fc77482589bd708a73a159b7cad1776ddd8ee3c37b69e197b0b8",
+					"mods": [],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Bingo Plushy",
+								"Bluey Plushy"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 699,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"decok/dfcdvadstf/catframe/resources/builtin/BuiltinResourcePack.class": [
+									"java/net/URL.openConnection in collectDomainsFromAnchor"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# CatFrame - 0.11.0\n\n## What is changed?\nChange version number from previous to `0.11.0`\n\n### ➕Add:\n    - - VanillaModelManager: registerAllModels adds a step 2b coverage sweep that registers ResidentStateModel (via the existing registerResidentBlockModel) for blocks whose blockstate only exists in ModelManagerDataLoader.stateBlockData, so no block loses coverage after the retired paths are gone.\n- Refactor ItemState display_context into a StringRepresentable DisplayContext enum shared by model selection and rendering. RenderPhase.getDisplayContext() replaces getDisplayKey(); the display_context property now yields the modern vocabulary (e.g. firstperson_righthand) instead of RenderPhase.name(); SelectNode matches on getSerializedName(); a Gson TypeAdapter initializes DisplayContext from its serialized name. Make minecraft:special a registrable decision-tree node via SpecialModelRendererRegistry so a special render is a node rather than an ItemStateModel subclass, and add ModelRegistry.registerItemModel. Update example items JSON to the modern display_context vocabulary.\n- Add\n- Add\n\n### 🔧Fix:\n    - - RenderDispatcher: resolveBlockModel now resolves only through the registered BlockStateModel; renderStateWithCatBlockState (Path 1) and renderStateProviderBlock (Path 3) are deleted. Variant lookup misses now render builtin/missing instead of an invisible block.\n- - ParticleIconResolver: the stateBlockData fallback builds a throwaway ResidentStateModel instead of the deleted StateProviderBlockModel.\n- Dead-code sweep part 3 of the model library. BakedModelCache: drop bulkBake, the BakeRequest carrier, getIconMap and the unread stats getters plus the dead imports. BakingCore: remove the three unreferenced bake overloads, keeping only the iconMap and uvlock entry points. UnbakedModel and ModelJsonUnbakedAdapter: add forceTranslucentTextureVars and rewrite bake so every model attribute is read through the interface accessors instead of direct ModelJson fields, aligning with 26.1.2. AsyncBakePipeline: delete the non-blocking triggerAsyncBake, dispatch, Dispatch and shutdown, drop the write-only Plan.modelCount, and require the progress callback in submitTasks. RenderExecutors.shutdown and the write-only BakeProgressReporter.completedCount are removed too. ModelRegistry: delete registerBlockModel and registerItemModel; the call sites in Models, VanillaModelManager and ModernBlock now write registeredBlockModels directly. The commit also carries the ItemModelGenerator fix that keeps the null cached-sprite early return independent of the debug log flag.\n\n### ❗❗❗Deprecated:\n    - Remove legacy piston sticky constants and strengthen powered rail regression coverage\n- Remove\n- Remove\n\n\n## Notes\nFull Changelog: https://github.com/song682/CatFrame/commits/v0.11.0"
+		},
+		{
 			"tag": "v0.10.13",
 			"published": "2026-11-21T05:27:38Z",
 			"prerelease": true,
