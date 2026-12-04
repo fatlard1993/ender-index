@@ -24,7 +24,8 @@ const NOISE = new Set(
 	provide provides addition change changes disable disables display displays list name names play data enable enables
 	easy easily quick quickly fast faster lightweight useful nice cool fun random certain specific general basic
 	official original another example template current default new standalone multi single able also block blocks
-	item items world worlds entity entities`.split(/\s+/),
+	item items world worlds entity entities related existing reduce prevent plus variant extension module expansion
+	overhaul patch test testing level toggle event file hide rate themed bring real`.split(/\s+/),
 );
 
 /** What every mod runs on or is built with, which says nothing of what it is about. */
@@ -74,6 +75,7 @@ export const words = text =>
 	(
 		String(text ?? '')
 			.toLowerCase()
+			.replaceAll(/quality[\s-]+of[\s-]+life/g, 'qol')
 			.match(/[a-z][a-z\d]{2,}/g) ?? []
 	)
 		.filter(word => !NOISE.has(word))

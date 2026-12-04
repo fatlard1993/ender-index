@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { FEWEST, coalesce, stem, tagsOf } from '../src/tags';
+import { FEWEST, coalesce, stem, tagsOf, words } from '../src/tags';
 
 const tagNames = tags => [...tags.keys()].sort();
 
@@ -74,6 +74,14 @@ describe("a repository's own tags", () => {
 			iris: 'iris',
 			constructor: 'constructor',
 		});
+	});
+
+	test("read quality of life as one word, and none of the words any mod's text might say", () => {
+		expect(words('Food-related HUD tweaks for existing worlds, a quality-of-life patch')).toEqual([
+			'food',
+			'hud',
+			'qol',
+		]);
 	});
 
 	test('take the words of the topics it goes by, and none of the ones that say nothing', () => {

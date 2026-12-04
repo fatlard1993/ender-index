@@ -98,6 +98,7 @@ module.exports = {
 		'polar',
 		'prerelease',
 		'pw',
+		'qol',
 		'quilt',
 		'ratelimit',
 		'readmes',
