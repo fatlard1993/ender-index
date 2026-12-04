@@ -30,6 +30,16 @@ describe("a repository's own tags", () => {
 
 		expect(tagNames(tags)).toEqual(['backpack']);
 	});
+
+	test('count what a mod says once, however many loaders its jars are built for', () => {
+		const jar = { names: { item: ['Zephyr Wand'] }, data: ['worldgen'] };
+		const once = tagsOf({ contents: [jar], texts: ['Zephyr', 'A glider'] });
+		const twice = tagsOf({ contents: [jar, jar], texts: ['Zephyr', 'A glider', 'Zephyr', 'A glider'] });
+
+		expect(tagNames(twice)).toEqual(tagNames(once));
+		expect(twice.get('wand').weight).toBe(once.get('wand').weight);
+		expect(twice.get('worldgen').weight).toBe(once.get('worldgen').weight);
+	});
 });
 
 describe("the index's themes", () => {

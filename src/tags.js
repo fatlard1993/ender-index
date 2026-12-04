@@ -61,6 +61,7 @@ const SHIPS = { worldgen: 'worldgen', structure: 'structure', dimension: 'dimens
 /**
  * A repository's own tags, each with how strongly its jars and texts back it and where that came from: the names of
  * what its jars add, the data they ship, the mods they need or suggest, and the words its texts use more than once.
+ * Each is counted once however many jars carry it: a mod built for two loaders says nothing twice.
  * A mod it needs or suggests is a theme only when `adds` says that mod adds to the game: one that adds nothing is
  * plumbing, which every kind of mod is built on.
  */
@@ -74,23 +75,20 @@ export const tagsOf = ({ mods = [], contents = [], texts = [], adds = () => fals
 		tags.set(tag, kept);
 	};
 
-	for (const content of contents) {
-		if (!content) continue;
+	const shipped = contents.filter(Boolean);
+	const names = new Set(shipped.flatMap(content => Object.values(content.names ?? {}).flat()));
 
-		const named = new Set(Object.values(content.names ?? {}).flatMap(names => names.flatMap(words)));
-
-		for (const word of named) back(word, 'content');
-		for (const data of content.data ?? []) if (SHIPS[data]) back(SHIPS[data], 'content');
-		if (content.names?.biome?.length) back('biome', 'content');
-		if (content.shaders) back('shader', 'content');
-	}
+	for (const word of new Set([...names].flatMap(words))) back(word, 'content');
+	for (const data of new Set(shipped.flatMap(content => content.data ?? []))) if (SHIPS[data]) back(SHIPS[data], 'content');
+	if (shipped.some(content => content.names?.biome?.length)) back('biome', 'content');
+	if (shipped.some(content => content.shaders)) back('shader', 'content');
 
 	const related = new Set(mods.flatMap(mod => [...(mod.depends ?? []), ...(mod.suggests ?? [])]));
 	const own = new Set(mods.map(mod => mod.id));
 
 	for (const id of related) if (!own.has(id) && !PLATFORM.test(id) && adds(id)) back(id.toLowerCase(), 'relation');
 
-	for (const text of texts) for (const word of new Set(words(text))) back(word, 'text');
+	for (const text of new Set(texts.filter(Boolean))) for (const word of new Set(words(text))) back(word, 'text');
 
 	return new Map([...tags].filter(([, { weight }]) => weight >= ENOUGH));
 };
