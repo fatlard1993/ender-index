@@ -4,7 +4,7 @@ import { collectionKey } from './search';
 
 const byStars = (a, b) => (b.stars ?? 0) - (a.stars ?? 0);
 
-/** The least two mods have to share to be called alike: two themes of middling rarity, or one rare one. */
+/** The least two mods have to share to be called alike: two traits of middling rarity, or one rare one. */
 const ALIKE = Math.log(50);
 
 const indexes = new WeakMap();
@@ -31,7 +31,7 @@ const indexOf = listing => {
 	const byTag = new Map();
 
 	for (const entry of listing)
-		for (const tag of new Set(entry.tags ?? [])) {
+		for (const tag of new Set(entry.traits ?? [])) {
 			counts.set(tag, (counts.get(tag) ?? 0) + 1);
 			byTag.set(tag, [...(byTag.get(tag) ?? []), entry]);
 		}
@@ -42,7 +42,7 @@ const indexOf = listing => {
 		byOwner: Map.groupBy(listing, other => ownerOf(other)),
 		needing: reverse('needs'),
 		naming: { suggests: reverse('suggests'), breaks: reverse('breaks'), conflicts: reverse('conflicts') },
-		// How rare each theme is across a listing: one few mods share says more when two do
+		// How rare each trait is across a listing: one few mods share says more when two do
 		rarity: new Map([...counts].map(([tag, count]) => [tag, Math.log(listing.length / count)])),
 		byTag,
 	};
@@ -85,28 +85,28 @@ export const worksWith = (entry, listing) => declared(entry, listing, 'suggests'
 export const clashesWith = (entry, listing) => declared(entry, listing, 'breaks', 'conflicts');
 
 /**
- * Other authors' mods sharing its themes, the rarer the shared themes the closer, and the most starred first among
+ * Other authors' mods sharing its traits, the rarer the shared traits the closer, and the most starred first among
  * equals. Its own author's are listed apart, and `leaving` names the ones already shown elsewhere. Only mods sharing a
- * theme rare enough are looked at: with n themes, one alike shares at least one worth ALIKE / n.
+ * trait rare enough are looked at: with n traits, one alike shares at least one worth ALIKE / n.
  */
 export const similarTo = (entry, listing, { most = 6, leaving = [] } = {}) => {
-	const themes = new Set(entry.tags ?? []);
+	const traits = new Set(entry.traits ?? []);
 
-	if (themes.size === 0) return [];
+	if (traits.size === 0) return [];
 
 	const index = indexOf(listing);
-	const floor = ALIKE / themes.size;
+	const floor = ALIKE / traits.size;
 	const shown = new Set([entry, ...leaving]);
 	const candidates = new Set(
-		[...themes].filter(tag => index.rarity.get(tag) >= floor).flatMap(tag => index.byTag.get(tag) ?? []),
+		[...traits].filter(tag => index.rarity.get(tag) >= floor).flatMap(tag => index.byTag.get(tag) ?? []),
 	);
 
 	return inOrder(index, [...candidates])
 		.filter(other => !shown.has(other) && ownerOf(other) !== ownerOf(entry))
 		.map(other => ({
 			other,
-			score: [...new Set(other.tags ?? [])]
-				.filter(tag => themes.has(tag))
+			score: [...new Set(other.traits ?? [])]
+				.filter(tag => traits.has(tag))
 				.reduce((sum, tag) => sum + index.rarity.get(tag), 0),
 		}))
 		.filter(({ score }) => score >= ALIKE)

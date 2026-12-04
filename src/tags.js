@@ -85,6 +85,9 @@ export const words = text =>
 /** How much one kind of evidence counts towards a tag: what a jar adds most, a word in one text least. */
 const WEIGHT = { content: 3, relation: 2, topic: 2, text: 1 };
 
+/** The share of what a mod adds whose names must use a word for it to say what the whole mod is about. */
+const SUBJECT = 0.25;
+
 /** Below this a tag is not a repository's: a word once in one text is a mention, not a theme. */
 const ENOUGH = 2;
 
@@ -108,20 +111,31 @@ const familyOf = new Map(
 );
 
 /**
- * The words of what a mod adds with vanilla's sets folded in: two members or more of one are its family, and a member
- * alone is itself, as a mod of swords is about swords.
+ * The words of what a mod adds, each with how many of its names use it, with vanilla's sets folded in: two members or
+ * more of one are its family, named as often as its members together, and a member alone is itself, as a mod of
+ * swords is about swords.
  */
-const folded = named => {
+const folded = names => {
+	const spread = new Map();
+
+	for (const name of names) for (const word of new Set(words(name))) spread.set(word, (spread.get(word) ?? 0) + 1);
+
 	const present = Map.groupBy(
-		[...named].filter(word => familyOf.has(word)),
+		[...spread.keys()].filter(word => familyOf.has(word)),
 		word => familyOf.get(word),
 	);
-	const families = [...present].filter(([, members]) => members.length > 1).map(([family]) => family);
-	const absorbed = new Set(
-		families.flatMap(family => [...present.get(family), ...(FAMILIES[family].with?.split(' ') ?? [])]),
-	);
 
-	return [...[...named].filter(word => !absorbed.has(word)), ...families];
+	for (const [family, members] of present) {
+		if (members.length < 2) continue;
+
+		spread.set(
+			family,
+			members.reduce((sum, member) => sum + spread.get(member), 0),
+		);
+		for (const word of [...members, ...(FAMILIES[family].with?.split(' ') ?? [])]) spread.delete(word);
+	}
+
+	return spread;
 };
 
 /** What a jar adds that is a theme by itself, by the data it ships. */
@@ -131,15 +145,19 @@ const SHIPS = { worldgen: 'worldgen', structure: 'structure', dimension: 'dimens
  * A repository's own tags, each with how strongly its jars and texts back it and where that came from: the names of
  * what its jars add, the data they ship, the mods they need or suggest, the topics it goes by, and the words its texts
  * use more than once. Each is counted once however many jars carry it: a mod built for two loaders says nothing twice.
+ * Each also says how much of that backing speaks of the whole mod: a word in what its jars add names a part unless a
+ * quarter of their names use it, and the data and shaders they ship are enough to say a mod is about them but less
+ * than anything its texts, topics or relations say, since a mod about something else ships a little of them too.
  * A mod it needs or suggests is a theme only when `adds` says that mod adds to the game: one that adds nothing is
  * plumbing, which every kind of mod is built on.
  */
 export const tagsOf = ({ mods = [], contents = [], topics = [], texts = [], adds = () => false }) => {
 	const tags = new Map();
-	const back = (tag, from, weight = WEIGHT[from]) => {
-		const kept = tags.get(tag) ?? { weight: 0, from: new Set() };
+	const back = (tag, from, whole = WEIGHT[from]) => {
+		const kept = tags.get(tag) ?? { weight: 0, whole: 0, from: new Set() };
 
-		kept.weight += weight;
+		kept.weight += WEIGHT[from];
+		kept.whole += whole;
 		kept.from.add(from);
 		tags.set(tag, kept);
 	};
@@ -147,15 +165,18 @@ export const tagsOf = ({ mods = [], contents = [], topics = [], texts = [], adds
 	const shipped = contents.filter(Boolean);
 	const names = new Set(shipped.flatMap(content => Object.values(content.names ?? {}).flat()));
 
-	for (const word of folded(new Set([...names].flatMap(words)))) back(word, 'content');
-	for (const data of new Set(shipped.flatMap(content => content.data ?? []))) if (SHIPS[data]) back(SHIPS[data], 'content');
-	if (shipped.some(content => content.names?.biome?.length)) back('biome', 'content');
-	if (shipped.some(content => content.shaders)) back('shader', 'content');
+	for (const [word, spread] of folded(names))
+		back(word, 'content', spread >= names.size * SUBJECT ? WEIGHT.content : 0);
+	for (const data of new Set(shipped.flatMap(content => content.data ?? [])))
+		if (Object.hasOwn(SHIPS, data)) back(SHIPS[data], 'content', ENOUGH);
+	if (shipped.some(content => content.names?.biome?.length)) back('biome', 'content', ENOUGH);
+	if (shipped.some(content => content.shaders)) back('shader', 'content', ENOUGH);
 
 	const related = new Set(mods.flatMap(mod => [...(mod.depends ?? []), ...(mod.suggests ?? [])]));
 	const own = new Set(mods.map(mod => mod.id));
 
-	for (const id of related) if (!own.has(id) && !PLATFORM.test(id) && adds(id)) back(stem(id.toLowerCase()), 'relation');
+	for (const id of related)
+		if (!own.has(id) && !PLATFORM.test(id) && adds(id)) back(stem(id.toLowerCase()), 'relation');
 
 	for (const word of new Set(topics.flatMap(topic => words(topic.replaceAll('-', ' '))))) back(word, 'topic');
 
@@ -173,13 +194,22 @@ export const WIDEST = 0.06;
 /** How much two tags' repositories have to coincide to be one theme under two names. */
 export const TOGETHER = 0.5;
 
-/** The most themes a repository is listed with, its best backed and rarest first. */
-export const THEMES_EACH = 8;
+/** The fewest repositories a theme a mod is listed with is shared by: fewer, and it names a few mods, not a kind. */
+export const BROAD = 25;
+
+/** The most themes a repository is listed with, to show and to filter by: its best backed, and of those the rarest. */
+export const THEMES_EACH = 4;
+
+/** The most traits a repository is given, to find mods alike by: its best backed and rarest. */
+export const TRAITS_EACH = 8;
 
 /**
  * The themes a whole index's tags come down to. A tag shared by too few repositories or too many is dropped; tags
- * whose repositories mostly coincide are one theme, named by the most common of them. Each repository is given its
- * themes, best backed and rarest first, and each theme its other names and how many repositories it has.
+ * whose repositories mostly coincide are one theme, named by the most common of them. Each repository is given two
+ * lists of them. Its tags are themes shared widely enough to be a kind of mod, best backed by what speaks of the whole
+ * mod first: what it is, to show and filter by. Its traits are best backed and rarest first: what tells it apart, to
+ * find the mods most like it. Each theme listed has its other names and how many repositories have it among their
+ * tags, which is what filtering by it shows; one that fewer than FEWEST have there is left out of the list.
  */
 export const coalesce = tagged => {
 	const holders = new Map();
@@ -238,32 +268,49 @@ export const coalesce = tagged => {
 		themes.set(theme, found);
 	}
 
-	const rarity = theme => Math.log(tagged.size / themes.get(theme).holders.size);
+	const size = theme => themes.get(theme).holders.size;
+	const rarity = theme => Math.log(tagged.size / size(theme));
+	const first = (scored, most, order) =>
+		[...scored]
+			.sort(order)
+			.slice(0, most)
+			.map(([theme]) => theme);
 	const each = new Map(
 		[...tagged].map(([key, tags]) => {
-			const scored = new Map();
+			const backing = new Map();
+			const whole = new Map();
+			const strongest = (into, theme, weight) => into.set(theme, Math.max(into.get(theme) ?? 0, weight));
 
-			for (const [tag, { weight }] of tags) {
+			for (const [tag, kept] of tags) {
 				if (!named.has(tag)) continue;
 
-				const theme = themeOf(tag);
-
-				scored.set(theme, Math.max(scored.get(theme) ?? 0, weight * rarity(theme)));
+				strongest(backing, themeOf(tag), kept.weight);
+				strongest(whole, themeOf(tag), kept.whole);
 			}
+
+			const broad = [...whole].filter(([theme, weight]) => weight >= ENOUGH && size(theme) >= BROAD);
 
 			return [
 				key,
-				[...scored]
-					.sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
-					.slice(0, THEMES_EACH)
-					.map(([theme]) => theme),
+				{
+					tags: first(broad, THEMES_EACH, (a, b) => b[1] - a[1] || size(a[0]) - size(b[0]) || a[0].localeCompare(b[0])),
+					traits: first(
+						[...backing].map(([theme, weight]) => [theme, weight * rarity(theme)]),
+						TRAITS_EACH,
+						(a, b) => b[1] - a[1] || a[0].localeCompare(b[0]),
+					),
+				},
 			];
 		}),
 	);
+	const shown = new Map();
+
+	for (const { tags } of each.values()) for (const tag of tags) shown.set(tag, (shown.get(tag) ?? 0) + 1);
 
 	return {
-		themes: [...themes.values()]
-			.map(({ tag, aliases, holders: held }) => ({ tag, aliases, count: held.size }))
+		themes: [...shown]
+			.filter(([, count]) => count >= FEWEST)
+			.map(([tag, count]) => ({ tag, aliases: themes.get(tag).aliases, count }))
 			.sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag)),
 		each,
 	};

@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { FEWEST, coalesce, stem, tagsOf, words } from '../src/tags';
+import { BROAD, FEWEST, coalesce, stem, tagsOf, words } from '../src/tags';
 
 const tagNames = tags => [...tags.keys()].sort();
 
@@ -109,30 +109,67 @@ describe("a repository's own tags", () => {
 });
 
 describe("the index's themes", () => {
-	const holding = (count, tags, from = 'content') =>
-		Array.from({ length: count }, () => new Map(tags.map(tag => [tag, { weight: 3, from: new Set([from]) }])));
+	const backed = (weight, whole = weight) => ({ weight, whole, from: new Set(['content']) });
+	const holding = (count, tags, kept = backed(3)) =>
+		Array.from({ length: count }, () => new Map(tags.map(tag => [tag, kept])));
+	const index = repositories => new Map(repositories.map((tags, at) => [`github:a/${at}`, tags]));
+	const filler = holding(1000, []);
 
 	test('merge the tags whose repositories coincide, named by the commonest, and drop the rare and the everywhere', () => {
-		const repositories = [
-			...holding(6, ['sword', 'pickaxe']),
+		const tagged = index([
+			...holding(BROAD, ['sword', 'pickaxe']),
 			...holding(2, ['sword']),
-			...holding(5, ['backpack']),
+			...holding(BROAD, ['backpack']),
 			...holding(FEWEST - 1, ['unique']),
-			...holding(60, ['shared-by-all']),
-			...holding(300, []),
-		];
-		const tagged = new Map(repositories.map((tags, at) => [`github:a/${at}`, tags]));
+			...filler,
+		]);
 
-		for (const tags of tagged.values()) tags.set('shared-by-all', { weight: 3, from: new Set(['content']) });
+		for (const tags of tagged.values()) tags.set('shared-by-all', backed(3));
 
 		const { themes, each } = coalesce(tagged);
 
 		expect(themes).toEqual([
-			{ tag: 'sword', aliases: ['pickaxe'], count: 8 },
-			{ tag: 'backpack', aliases: [], count: 5 },
+			{ tag: 'sword', aliases: ['pickaxe'], count: BROAD + 2 },
+			{ tag: 'backpack', aliases: [], count: BROAD },
 		]);
-		expect(each.get('github:a/0')).toEqual(['sword']);
-		expect(each.get('github:a/9')).toEqual(['backpack']);
-		expect(each.get('github:a/300')).toEqual([]);
+		expect(each.get('github:a/0')).toEqual({ tags: ['sword'], traits: ['sword'] });
+		expect(each.get(`github:a/${BROAD + 2}`)).toEqual({ tags: ['backpack'], traits: ['backpack'] });
+		expect(each.get(`github:a/${2 * BROAD + 2 + FEWEST}`)).toEqual({ tags: [], traits: [] });
+	});
+
+	test('list as tags what speaks of the whole mod and is a kind of mod, and as traits what is rarest', () => {
+		const mod = new Map([
+			['storage', backed(2)],
+			['stone', backed(3, 0)],
+			['goblet', backed(3)],
+		]);
+		const tagged = index([
+			mod,
+			...holding(BROAD, ['storage'], backed(2)),
+			...holding(BROAD, ['stone']),
+			...holding(FEWEST, ['goblet']),
+			...filler,
+		]);
+		const { each } = coalesce(tagged);
+
+		expect(each.get('github:a/0')).toEqual({ tags: ['storage'], traits: ['goblet', 'stone', 'storage'] });
+	});
+
+	test('count a theme by the repositories listing it among their tags, which is what filtering by it shows', () => {
+		const crowded = new Map([...['a', 'b', 'c', 'd'].map(tag => [tag, backed(6)]), ['storage', backed(2)]]);
+		const themed = listing =>
+			coalesce(
+				index([
+					...holding(listing, ['storage'], backed(2)),
+					...Array.from({ length: BROAD }, () => new Map(crowded)),
+					...['a', 'b', 'c', 'd'].flatMap(tag => holding(BROAD, [tag])),
+					...filler,
+				]),
+			);
+		const { themes, each } = themed(FEWEST);
+
+		expect(each.get(`github:a/${FEWEST}`).tags).toEqual(['a', 'b', 'c', 'd']);
+		expect(themes.find(theme => theme.tag === 'storage').count).toBe(FEWEST);
+		expect(themed(FEWEST - 1).themes.find(theme => theme.tag === 'storage')).toBeUndefined();
 	});
 });

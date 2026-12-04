@@ -465,7 +465,7 @@ const relationsFrom = (entry, listing) =>
 
 /**
  * What it needs and what needs it, what its author or theirs says works with it or does not, and other authors' mods
- * sharing its themes: the empty ones left out.
+ * sharing its traits: the empty ones left out.
  */
 const relatedGroups = (entry, relations) => {
 	const missing = notIndexed(entry);

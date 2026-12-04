@@ -340,9 +340,10 @@ export const buildSearch = (records, themes = themesOf(records), sources = {}, d
 		entry.shares = sharing(entry, entries);
 		entry.author = authorOf(entry, entries);
 
-		const tags = themes.each.get(`${entry.host}:${entry.repo}`);
+		const { tags = [], traits = [] } = themes.each.get(`${entry.host}:${entry.repo}`) ?? {};
 
-		if (tags?.length > 0) entry.tags = tags;
+		if (tags.length > 0) entry.tags = tags;
+		if (traits.length > 0) entry.traits = traits;
 	}
 
 	return relate(entries, listed, sources);

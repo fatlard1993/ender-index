@@ -39,11 +39,11 @@ describe("a mod's neighbours", () => {
 	});
 
 	test("other authors' mods sharing its rarer themes, and none for sharing only a common one", () => {
-		const filler = Array.from({ length: 200 }, (_, at) => entry(`filler/m${at}`, { tags: at < 40 ? ['block'] : [] }));
-		const boats = entry('me/boats', { tags: ['ship', 'sail', 'block'] });
-		const ships = entry('you/ships', { tags: ['ship', 'sail'] });
-		const mine = entry('me/rafts', { tags: ['ship', 'sail'] });
-		const blocky = entry('x/blocky', { tags: ['block'] });
+		const filler = Array.from({ length: 200 }, (_, at) => entry(`filler/m${at}`, { traits: at < 40 ? ['block'] : [] }));
+		const boats = entry('me/boats', { traits: ['ship', 'sail', 'block'] });
+		const ships = entry('you/ships', { traits: ['ship', 'sail'] });
+		const mine = entry('me/rafts', { traits: ['ship', 'sail'] });
+		const blocky = entry('x/blocky', { traits: ['block'] });
 		const listing = [...filler, boats, ships, mine, blocky];
 
 		expect(similarTo(boats, listing)).toEqual([ships]);
@@ -120,13 +120,13 @@ const scanning = {
 		return [...new Set([...named, ...naming])].filter(other => other && other !== entry).toSorted(byStars);
 	},
 	similarTo: (entry, listing, { most = 6, leaving = [] } = {}) => {
-		const themes = new Set(entry.tags ?? []);
+		const themes = new Set(entry.traits ?? []);
 
 		if (themes.size === 0) return [];
 
 		const counts = new Map();
 
-		for (const other of listing) for (const tag of other.tags ?? []) counts.set(tag, (counts.get(tag) ?? 0) + 1);
+		for (const other of listing) for (const tag of other.traits ?? []) counts.set(tag, (counts.get(tag) ?? 0) + 1);
 
 		const rarity = new Map([...counts].map(([tag, count]) => [tag, Math.log(listing.length / count)]));
 		const shown = new Set([entry, ...leaving]);
@@ -135,7 +135,7 @@ const scanning = {
 			.filter(other => !shown.has(other) && ownerOf(other) !== ownerOf(entry))
 			.map(other => ({
 				other,
-				score: (other.tags ?? []).filter(tag => themes.has(tag)).reduce((sum, tag) => sum + rarity.get(tag), 0),
+				score: (other.traits ?? []).filter(tag => themes.has(tag)).reduce((sum, tag) => sum + rarity.get(tag), 0),
 			}))
 			.filter(({ score }) => score >= Math.log(50))
 			.sort((a, b) => b.score - a.score || byStars(a.other, b.other))
@@ -148,11 +148,11 @@ const keys = entries => entries.map(collectionKey);
 
 const mod = (repo, extra = {}) => ({ host: 'github', repo, stars: 1, ...extra });
 const small = [
-	mod('a/lib', { stars: 90, tags: ['tech', 'library'] }),
-	mod('a/app', { stars: 5, needs: ['github:a/lib'], suggests: ['github:b/pal'], tags: ['tech', 'storage'] }),
-	mod('b/pal', { stars: 40, breaks: ['github:c/foe'], tags: ['storage', 'tech'] }),
-	mod('c/foe', { stars: 40, conflicts: ['github:a/app'], tags: ['storage', 'rare'] }),
-	mod('d/kin', { stars: 40, needs: ['github:a/lib', 'github:a/lib'], tags: ['storage', 'rare'] }),
+	mod('a/lib', { stars: 90, traits: ['tech', 'library'] }),
+	mod('a/app', { stars: 5, needs: ['github:a/lib'], suggests: ['github:b/pal'], traits: ['tech', 'storage'] }),
+	mod('b/pal', { stars: 40, breaks: ['github:c/foe'], traits: ['storage', 'tech'] }),
+	mod('c/foe', { stars: 40, conflicts: ['github:a/app'], traits: ['storage', 'rare'] }),
+	mod('d/kin', { stars: 40, needs: ['github:a/lib', 'github:a/lib'], traits: ['storage', 'rare'] }),
 ];
 
 const sameAnswers = (listing, entries) => {

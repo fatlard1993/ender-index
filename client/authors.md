@@ -58,6 +58,7 @@ To be listed now rather than when discovery finds it, [open a List a mod issue](
 Each mod has a page, made from what the repository already holds:
 
 - **The jar's metadata:** its name, description, icon, authors, and the game versions and mods it depends on, which the search filters by.
+- **Its themes:** up to four, shown on its card and offered as a filter, which the index gives it from what its jars add, the mods it builds on, its repository's topics and the words of its name and description. To steer them, give the repository topics that say what the mod is about.
 - **The readme**, rendered as the repository shows it.
 - **Pictures:** on GitHub, up to forty images in the repository outside its source, build and texture folders, and not named `icon`, `logo`, `badge` or `banner`. Players can add screenshots of their own.
 - **What its code reaches.** Each jar is scanned for what it can do beyond the game, like reaching the network or running programs. That is a finding, not a verdict: an update checker reaches the network. You can [explain a finding](#explaining-a-finding) beside it.
