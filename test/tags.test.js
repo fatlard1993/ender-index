@@ -25,6 +25,42 @@ describe("a repository's own tags", () => {
 		expect(tagNames(tags)).toEqual(['create', 'jei']);
 	});
 
+	test('read a mod it relates to by its id as a singular, so `origins` meets the word `origin`', () => {
+		const tags = tagsOf({ mods: [{ id: 'addon', depends: ['origins'] }], adds: () => true });
+
+		expect(tagNames(tags)).toEqual(['origin']);
+	});
+
+	test('read -es plurals, irregular plurals and words ending in s that are no plural', () => {
+		const read = Object.fromEntries(
+			['torches', 'boxes', 'glasses', 'witches', 'axes', 'pickaxes', 'caches', 'leaves', 'wolves', 'berries']
+				.concat(['series', 'chaos', 'atlas', 'canvas', 'christmas', 'ships', 'boss', 'iris', 'constructor'])
+				.map(word => [word, stem(word)]),
+		);
+
+		expect(read).toEqual({
+			torches: 'torch',
+			boxes: 'box',
+			glasses: 'glass',
+			witches: 'witch',
+			axes: 'axe',
+			pickaxes: 'pickaxe',
+			caches: 'cache',
+			leaves: 'leaf',
+			wolves: 'wolf',
+			berries: 'berry',
+			series: 'series',
+			chaos: 'chaos',
+			atlas: 'atlas',
+			canvas: 'canvas',
+			christmas: 'christmas',
+			ships: 'ship',
+			boss: 'boss',
+			iris: 'iris',
+			constructor: 'constructor',
+		});
+	});
+
 	test('take a word only when more than one of its texts uses it, and no word that says nothing', () => {
 		const tags = tagsOf({ texts: ['Backpacks for everyone', 'A simple mod that adds backpacks', 'Fabric mod'] });
 

@@ -31,9 +31,40 @@ const NOISE = new Set(
 const PLATFORM =
 	/^(minecraft|java|fabricloader|fabric-loader|fabric-api|fabric|quilt_loader|quilted_fabric_api|qsl|forge|neoforge|javafml|fabric-.*-v\d|fabric-language-.*|.*config.*|.*-lib|.*lib|architectury.*|cloth.*|kotlin.*)$/;
 
+/** Plurals no rule reads right. */
+const IRREGULAR = new Map(
+	Object.entries({
+		leaves: 'leaf',
+		wolves: 'wolf',
+		shelves: 'shelf',
+		bookshelves: 'bookshelf',
+		knives: 'knife',
+		elves: 'elf',
+		dwarves: 'dwarf',
+		halves: 'half',
+		scarves: 'scarf',
+		thieves: 'thief',
+		mice: 'mouse',
+		geese: 'goose',
+		teeth: 'tooth',
+		children: 'child',
+	}),
+);
+
+/** Words ending in s that are not plurals. */
+const SINGULAR = new Set(
+	`alias asbestos atlas bias biogas canvas chaos christmas cosmos gas kudos lens mars mythos news pathos physics series
+	species thermos`.split(/\s+/),
+);
+
 /** A plural read as its singular, so a mod of `ships` and one of a `ship` share it. */
 export const stem = word => {
+	if (IRREGULAR.has(word)) return IRREGULAR.get(word);
+	if (SINGULAR.has(word)) return word;
 	if (word.length > 4 && word.endsWith('ies')) return `${word.slice(0, -3)}y`;
+	if (word.endsWith('axes')) return word.slice(0, -1);
+	if (word.endsWith('aches')) return word.slice(0, -1);
+	if (word.length > 4 && /(ch|sh|ss|x|zz)es$/.test(word)) return word.slice(0, -2);
 	if (word.length > 3 && /[^siu]s$/.test(word)) return word.slice(0, -1);
 
 	return word;
@@ -86,7 +117,7 @@ export const tagsOf = ({ mods = [], contents = [], texts = [], adds = () => fals
 	const related = new Set(mods.flatMap(mod => [...(mod.depends ?? []), ...(mod.suggests ?? [])]));
 	const own = new Set(mods.map(mod => mod.id));
 
-	for (const id of related) if (!own.has(id) && !PLATFORM.test(id) && adds(id)) back(id.toLowerCase(), 'relation');
+	for (const id of related) if (!own.has(id) && !PLATFORM.test(id) && adds(id)) back(stem(id.toLowerCase()), 'relation');
 
 	for (const text of new Set(texts.filter(Boolean))) for (const word of new Set(words(text))) back(word, 'text');
 
