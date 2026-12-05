@@ -6,6 +6,7 @@ import {
 	EmptyState,
 	Input,
 	Link,
+	Notify,
 	SectionLabel,
 	Select,
 	Tabs,
@@ -449,10 +450,19 @@ const scannerLine = (asset, entry) => {
 /** A host given as a bare address names no one, which is worth seeing apart from a host with a name. */
 const hostLabel = host => (/^\d{1,3}(\.\d{1,3}){3}$/.test(host) ? `${host} (an address, not a name)` : host);
 
-const groupLabel = (label, total) =>
-	new SectionLabel({
-		textContent: total > TILES ? `${label} (${count(total)}, the most starred ${TILES})` : label,
-	});
+/** How each relation's mods are ordered, for a label saying which of them are shown. */
+const ORDERED = { alike: 'the most alike' };
+
+const groupText = (label, total, shown, relation) =>
+	total > shown ? `${label} (${count(total)}, ${ORDERED[relation] ?? 'the most starred'} ${count(shown)})` : label;
+
+/** Every mod of one of a mod's relations, from the listing, fetched only once a player asks to see them all. */
+const everyRelated = async (entry, relation) => {
+	const listing = await loadListing();
+	const own = listing.find(other => collectionKey(other) === collectionKey(entry)) ?? entry;
+
+	return relationsOf(own, listing)[relation];
+};
 
 /** A listing's relations for a mod in the shape its page's data has them: how many, and the mods to show. */
 const relationsFrom = (entry, listing) =>
@@ -463,6 +473,54 @@ const relationsFrom = (entry, listing) =>
 		]),
 	);
 
+/** How many more of a relation's mods each press shows: a mod many need has tens of thousands, too many to draw at once. */
+const MORE_TILES = 120;
+
+/**
+ * A relation's group: its label and first tiles, and where there are more, a button that shows MORE_TILES more of them
+ * each press until every one is shown, the listing fetched at the first press when the page's data holds only the first.
+ */
+const relatedGroup = (entry, relation, label, { count: total, tiles: mods }) => {
+	let shown = Math.min(mods.length, TILES);
+	let grid = tiles(mods);
+	let every;
+	const heading = new SectionLabel({ textContent: groupText(label, total, shown, relation) });
+
+	if (total <= shown) return [heading, ...(mods.length > 0 ? [grid] : [])];
+
+	const remaining = () => `Show ${count(Math.min(MORE_TILES, total - shown))} more of ${count(total)}`;
+	const button = new Button({
+		textContent: remaining(),
+		onPointerPress: async () => {
+			button.options.disabled = true;
+			button.options.textContent = 'Loading';
+
+			try {
+				every ??= mods.length >= total ? mods : await everyRelated(entry, relation);
+				total = every.length;
+				shown = Math.min(shown + MORE_TILES, total);
+
+				const more = tiles(every, shown);
+
+				grid.elem.replaceWith(more.elem);
+				grid = more;
+				heading.elem.textContent = groupText(label, total, shown, relation);
+
+				if (shown >= total) row.elem.remove();
+				else button.options.textContent = remaining();
+			} catch (error) {
+				button.options.textContent = remaining();
+				new Notify({ intent: 'danger', content: `The index's listing did not load: ${error.message}` });
+			}
+
+			button.options.disabled = false;
+		},
+	});
+	const row = new Row({ append: button });
+
+	return [heading, grid, row];
+};
+
 /**
  * What it needs and what needs it, what its author or theirs says works with it or does not, and other authors' mods
  * sharing its traits: the empty ones left out.
@@ -471,18 +529,14 @@ const relatedGroups = (entry, relations) => {
 	const missing = notIndexed(entry);
 
 	return [
-		['What it needs', relations.needs, missing],
-		['What needs it', relations.needed],
-		['Works with', relations.works],
-		['Does not work with', relations.clashes],
-		['Alike in theme', relations.alike],
+		['needs', 'What it needs', missing],
+		['needed', 'What needs it'],
+		['works', 'Works with'],
+		['clashes', 'Does not work with'],
+		['alike', 'Alike in theme'],
 	]
-		.filter(([, { count: total }, more = []]) => total > 0 || more.length > 0)
-		.flatMap(([label, { count: total, tiles: mods }, more = []]) => [
-			groupLabel(label, total),
-			...(mods.length > 0 ? [tiles(mods)] : []),
-			...more,
-		]);
+		.filter(([relation, , more = []]) => relations[relation].count > 0 || more.length > 0)
+		.flatMap(([relation, label, more = []]) => [...relatedGroup(entry, relation, label, relations[relation]), ...more]);
 };
 
 /** Where a mod's own page is, as the site's build wrote it: the page a link to the mod opens at. */

@@ -115,8 +115,11 @@ export const similarTo = (entry, listing, { most = 6, leaving = [] } = {}) => {
 		.map(({ other }) => other);
 };
 
-/** Every relation a mod page shows, in the order it shows them; `alike` leaves out what the others already name. */
-export const relationsOf = (entry, listing) => {
+/**
+ * Every relation a mod page shows, in the order it shows them; `alike` leaves out what the others already name, and
+ * holds the `alike` most alike, every one alike enough by default.
+ */
+export const relationsOf = (entry, listing, { alike = Infinity } = {}) => {
 	const needs = needsOf(entry, listing);
 	const needed = neededBy(entry, listing);
 	const works = worksWith(entry, listing);
@@ -127,7 +130,7 @@ export const relationsOf = (entry, listing) => {
 		needed,
 		works,
 		clashes,
-		alike: similarTo(entry, listing, { leaving: [...needs, ...needed, ...works, ...clashes] }),
+		alike: similarTo(entry, listing, { most: alike, leaving: [...needs, ...needed, ...works, ...clashes] }),
 	};
 };
 
