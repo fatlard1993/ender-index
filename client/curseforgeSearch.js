@@ -72,11 +72,15 @@ const flat = text =>
 
 const slugIn = project => project.urls?.curseforge?.split('/').pop();
 
-/** The mod ids and names established repositories in a listing declare, as flat as `flat` makes a project's. */
+/**
+ * The mod ids and names established repositories in a listing declare, as flat as `flat` makes a project's. One is
+ * established by its stars, or by mods in the index needing it: the index resolves what they need to it, so it is the
+ * mod that id names here however few have starred it.
+ */
 export const establishedNames = entries =>
 	new Set(
 		entries
-			.filter(entry => (entry.stars ?? 0) >= ESTABLISHED)
+			.filter(entry => (entry.stars ?? 0) >= ESTABLISHED || (entry.usedBy ?? 0) > 0)
 			.flatMap(entry => (entry.latest?.mods ?? []).flatMap(mod => [flat(mod.id), flat(mod.name)]))
 			.filter(Boolean),
 	);

@@ -72,14 +72,16 @@ describe('a CurseForge mod a search names, woven into the index', () => {
 		expect(curseforge.fitsAsked(found, { minecraft: '1.19.2' })).toBe(false);
 	});
 
-	test('is left out when an established repository in the index declares it, or Modrinth found it too', () => {
+	test('is left out when an established repository in the index declares it, by its stars or by mods needing it, or Modrinth found it too', () => {
 		const established = curseforge.establishedNames([
 			{ repo: 'mezz/JustEnoughItems', stars: 900, latest: { mods: [{ id: 'jei', name: 'Just Enough Items' }] } },
 			{ repo: 'copy/maps', stars: 0, latest: { mods: [{ id: 'maps', name: 'Maps' }] } },
+			{ repo: 'me/pandorical', stars: 0, usedBy: 73, latest: { mods: [{ id: 'pandorical', name: 'Pandorical' }] } },
 		]);
 
 		expect(curseforge.shownAlready(project('jei', 'Just Enough Items (JEI)'), established)).toBe(true);
 		expect(curseforge.shownAlready(project('maps', 'Maps'), established)).toBe(false);
+		expect(curseforge.shownAlready(project('pandorical', 'Pandorical lib'), established)).toBe(true);
 		expect(
 			curseforge.shownAlready(project('xaeros-minimap', "Xaero's Minimap"), established, [
 				{ slug: 'xaeros-minimap', title: "Xaero's Minimap" },
