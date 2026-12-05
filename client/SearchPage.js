@@ -349,19 +349,24 @@ const resultCard = ({ entry, sharing, unproven, author }, versions, state, entri
 				new Stack({
 					style: { flex: '1', minWidth: '0', overflowWrap: 'anywhere', gap: theme.space.sm },
 					append: [
-						new Row({
+						new Link({
+							href: hrefOf(modPath(entry)),
+							style: { alignSelf: 'flex-start' },
+							append: new Title({ textContent: title }),
+						}),
+						new Meta({
 							append: [
-								new Link({ href: hrefOf(modPath(entry)), append: new Title({ textContent: title }) }),
 								repositoryLinks(entry),
-								new Meta({
-									textContent: [
+								new Component({
+									tag: 'span',
+									textContent: ` · ${[
 										`${count(entry.stars ?? 0)} stars`,
 										entry.downloads === undefined ? '' : `${count(entry.downloads)} downloads`,
 										entry.usedBy ? `used by ${count(entry.usedBy)}` : '',
 										author ? `by the author of ${author}` : '',
 									]
 										.filter(Boolean)
-										.join(' · '),
+										.join(' · ')}`,
 									title:
 										'Downloads are those its host counts for the releases the index read; used by counts the indexed mods that require it',
 								}),
