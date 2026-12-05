@@ -3,6 +3,7 @@ import { basename, join } from 'node:path';
 
 import { readEntryJson } from 'ender-launcher/archive';
 import { CURSEFORGE_INSTANCE, curseforgeInstance } from 'ender-launcher/curseforgeInstance';
+import { CURSEFORGE_MANIFEST, curseforgeManifest } from 'ender-launcher/curseforgeManifest';
 import { ENDER_PACK, parseEnderPack } from 'ender-launcher/enderPack';
 import { packwizMetafiles, packwizPack } from 'ender-launcher/packwiz';
 
@@ -296,10 +297,11 @@ const authored = (name, file, parse) => {
 export const PACK_TOPICS = ['minecraft-modpack', 'mrpack', 'packwiz'];
 
 /**
- * Whether a repository's CurseForge instance file is read as its pack: only when a player listed it or its topics say
- * it is a modpack, as a great many repositories keep one for a player's own game.
+ * Whether a repository's CurseForge files, its instance file and its manifest, are read as its pack: only when a player
+ * listed it or its topics say it is a modpack, as a great many repositories keep an instance file for a player's own
+ * game, and a manifest.json is as often a web app's.
  */
-export const readsInstanceOf = (repo, { asked = false } = {}) =>
+export const readsCurseForgeOf = (repo, { asked = false } = {}) =>
 	asked || (repo.topics ?? []).some(topic => PACK_TOPICS.includes(topic));
 
 /** A CurseForge instance file as the index keeps a pack: each mod, resource and shader pack by its CurseForge project. */
@@ -320,10 +322,24 @@ const instanceFormat = instance => ({
 });
 
 /**
- * The formats read from the head of a pack's default branch: an ender pack, a packwiz pack with its mods, and, when
- * `instance` allows it, a CurseForge instance file.
+ * A CurseForge manifest as the index keeps a pack: each file by its CurseForge project, which says no more of it, so a
+ * resource pack it names is told as a mod.
  */
-const readHeadFormats = async (name, read, { instance = false } = {}) => {
+const manifestFormat = manifest => ({
+	...(manifest.name ? { name: manifest.name } : {}),
+	...(manifest.version ? { version: manifest.version } : {}),
+	...(manifest.author ? { author: manifest.author } : {}),
+	minecraft: manifest.minecraft,
+	loader: manifest.loader.type,
+	...(manifest.loader.version ? { loaderVersion: manifest.loader.version } : {}),
+	mods: manifest.files.map(file => ({ curseforge: file.project, ...(file.optional ? { optional: true } : {}) })),
+});
+
+/**
+ * The formats read from the head of a pack's default branch: an ender pack, a packwiz pack with its mods, and, when
+ * `curseforge` allows it, a CurseForge instance file and a CurseForge manifest.
+ */
+const readHeadFormats = async (name, read, { curseforge = false } = {}) => {
 	const formats = {};
 	const enderSource = await read(name, ENDER_PACK);
 	const ender = enderSource === undefined ? undefined : authored(name, ENDER_PACK, () => parseEnderPack(enderSource));
@@ -347,13 +363,23 @@ const readHeadFormats = async (name, read, { instance = false } = {}) => {
 		};
 	}
 
-	const instanceSource = instance ? await read(name, CURSEFORGE_INSTANCE) : undefined;
+	if (!curseforge) return formats;
+
+	const instanceSource = await read(name, CURSEFORGE_INSTANCE);
 	const found =
 		instanceSource === undefined
 			? undefined
 			: authored(name, CURSEFORGE_INSTANCE, () => curseforgeInstance(instanceSource));
 
 	if (found) formats['curseforge-instance'] = instanceFormat(found);
+
+	const manifestSource = await read(name, CURSEFORGE_MANIFEST);
+	const manifest =
+		manifestSource === undefined
+			? undefined
+			: authored(name, CURSEFORGE_MANIFEST, () => curseforgeManifest(manifestSource));
+
+	if (manifest) formats.curseforge = manifestFormat(manifest);
 
 	return formats;
 };
@@ -494,10 +520,11 @@ export const crawlModrinthPack = async (
 	return { ...shown, formats };
 };
 
-const headFormatsOf = ({ formats: { ender, packwiz, 'curseforge-instance': instance } = {} }) => ({
+const headFormatsOf = ({ formats: { ender, packwiz, 'curseforge-instance': instance, curseforge } = {} }) => ({
 	...(ender ? { ender } : {}),
 	...(packwiz ? { packwiz } : {}),
 	...(instance ? { 'curseforge-instance': instance } : {}),
+	...(curseforge ? { curseforge } : {}),
 });
 
 /**
@@ -534,7 +561,7 @@ export const crawlPack = async (
 	const formats =
 		recorded?.pushed !== undefined && recorded.pushed === repo.pushed_at
 			? headFormatsOf(recorded)
-			: await readHeadFormats(name, read, { instance: readsInstanceOf(repo, { asked }) });
+			: await readHeadFormats(name, read, { curseforge: readsCurseForgeOf(repo, { asked }) });
 
 	const found = mrpackRelease(await releases(name));
 
@@ -727,6 +754,7 @@ const INSTALL = {
 	ender: pack => `ender import ${pack.host === 'gist' ? `gist:${pack.repo.split('/').at(-1)}` : `gh:${pack.repo}`}`,
 	packwiz: pack => `ender import gh:${pack.repo}`,
 	'curseforge-instance': pack => `ender import gh:${pack.repo}`,
+	curseforge: pack => `ender import gh:${pack.repo}`,
 	mrpack: (pack, format) => `ender import ${format.url}`,
 };
 
@@ -754,7 +782,7 @@ export const buildPacks = (packs, entries, records, modrinthIds = {}) => {
 		.filter(pack => pack.host !== 'modrinth' || !fromSource.has(pack.source?.toLowerCase()))
 		.map(pack => {
 			const [kind, format] =
-				['ender', 'packwiz', 'mrpack', 'curseforge-instance']
+				['ender', 'packwiz', 'mrpack', 'curseforge-instance', 'curseforge']
 					.map(name => [name, pack.formats[name]])
 					.find(([, found]) => found) ?? [];
 

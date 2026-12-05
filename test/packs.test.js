@@ -19,7 +19,7 @@ import {
 	modrinthPackLines,
 	packDemand,
 	packPage,
-	readsInstanceOf,
+	readsCurseForgeOf,
 	zipEntryByRanges,
 } from '../src/packs';
 
@@ -626,12 +626,12 @@ describe('a CurseForge instance kept in a repository', () => {
 		],
 	});
 	const quiet = { projectsByHash: async () => new Map(), projectsById: async () => new Map() };
-	const crawling = ({ topics = [], asked } = {}) => {
+	const crawling = ({ topics = [], asked, files = { 'minecraftinstance.json': instance } } = {}) => {
 		const asks = [];
 		const read = async (name, path) => {
 			asks.push(path);
 
-			return path === 'minecraftinstance.json' ? instance : undefined;
+			return files[path];
 		};
 
 		return {
@@ -648,11 +648,11 @@ describe('a CurseForge instance kept in a repository', () => {
 	};
 
 	test('is read only for a repository a player listed or whose topics call it a modpack', () => {
-		expect(readsInstanceOf({ topics: [] })).toBe(false);
-		expect(readsInstanceOf({ topics: ['minecraft'] })).toBe(false);
-		expect(readsInstanceOf({ topics: ['minecraft-modpack'] })).toBe(true);
-		expect(readsInstanceOf({ topics: [] }, { asked: true })).toBe(true);
-		expect(readsInstanceOf({})).toBe(false);
+		expect(readsCurseForgeOf({ topics: [] })).toBe(false);
+		expect(readsCurseForgeOf({ topics: ['minecraft'] })).toBe(false);
+		expect(readsCurseForgeOf({ topics: ['minecraft-modpack'] })).toBe(true);
+		expect(readsCurseForgeOf({ topics: [] }, { asked: true })).toBe(true);
+		expect(readsCurseForgeOf({})).toBe(false);
 	});
 
 	test('becomes its mods, resource and shader packs by CurseForge project, with the sha1 Modrinth is asked by', async () => {
@@ -683,6 +683,51 @@ describe('a CurseForge instance kept in a repository', () => {
 
 		expect(await pack).toBeUndefined();
 		expect(asks).not.toContain('minecraftinstance.json');
+		expect(asks).not.toContain('manifest.json');
+	});
+
+	test("beside a CurseForge manifest, is read with it, the manifest's files each by CurseForge project", async () => {
+		const manifest = JSON.stringify({
+			manifestType: 'minecraftModpack',
+			name: 'All of Fabric 7',
+			version: '3.4.1',
+			author: 'AOF',
+			minecraft: { version: '1.20.1', modLoaders: [{ id: 'fabric-0.16.0', primary: true }] },
+			files: [
+				{ projectID: 790626, fileID: 5676012, required: true },
+				{ projectID: 331936, fileID: 5000000, required: false },
+			],
+			overrides: 'overrides',
+		});
+		const { pack } = crawling({
+			asked: true,
+			files: { 'minecraftinstance.json': instance, 'manifest.json': manifest },
+		});
+
+		const { formats } = await pack;
+
+		expect(Object.keys(formats)).toEqual(['curseforge-instance', 'curseforge']);
+		expect(formats.curseforge).toEqual({
+			name: 'All of Fabric 7',
+			version: '3.4.1',
+			author: 'AOF',
+			minecraft: '1.20.1',
+			loader: 'fabric',
+			loaderVersion: '0.16.0',
+			mods: [{ curseforge: '790626' }, { curseforge: '331936', optional: true }],
+		});
+	});
+
+	test("a web app's manifest.json is no pack, and no fault of the repository's", async () => {
+		const errors = spyOn(console, 'error').mockImplementation(() => {});
+		const { pack } = crawling({
+			asked: true,
+			files: { 'manifest.json': JSON.stringify({ name: 'Site', start_url: '/', icons: [] }) },
+		});
+
+		expect(await pack).toBeUndefined();
+		expect(errors).not.toHaveBeenCalled();
+		errors.mockRestore();
 	});
 
 	test('is listed after every other format a pack has, and installed from its repository', () => {
@@ -705,6 +750,26 @@ describe('a CurseForge instance kept in a repository', () => {
 
 		expect(alone).toMatchObject({ name: 'AOF7', install: 'ender import gh:team/aof7' });
 		expect(beside.name).toBe('Wiz');
+	});
+
+	test('a CurseForge manifest is listed after its instance file, which tells each file more, and installed from its repository', () => {
+		const instanceFormat = { name: 'Instance', minecraft: '1.20.1', loader: 'fabric', mods: [] };
+		const manifestFormat = { name: 'Manifest', minecraft: '1.20.1', loader: 'fabric', mods: [] };
+		const [both, alone] = buildPacks(
+			[
+				{
+					repo: 'team/both',
+					host: 'github',
+					formats: { curseforge: manifestFormat, 'curseforge-instance': instanceFormat },
+				},
+				{ repo: 'team/manifest', host: 'github', formats: { curseforge: manifestFormat } },
+			],
+			[],
+			[],
+		);
+
+		expect(both.name).toBe('Instance');
+		expect(alone).toMatchObject({ name: 'Manifest', install: 'ender import gh:team/manifest' });
 	});
 });
 

@@ -584,6 +584,7 @@ export const PACK_FORMATS = {
 	packwiz: 'packwiz',
 	mrpack: '.mrpack',
 	'curseforge-instance': 'CurseForge instance',
+	curseforge: 'CurseForge manifest',
 };
 
 /** How much of a pack comes from where the index reads it. */
