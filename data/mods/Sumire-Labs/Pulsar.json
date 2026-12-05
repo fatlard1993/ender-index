@@ -9,6 +9,70 @@
 	"pushed": "2026-12-03T18:38:13Z",
 	"releases": [
 		{
+			"tag": "0.7.6-beta",
+			"published": "2026-12-05T15:14:50Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 837135016,
+					"name": "pulsar-0.7.6-beta-mcp.jar",
+					"url": "https://github.com/Sumire-Labs/Pulsar/releases/download/0.7.6-beta/pulsar-0.7.6-beta-mcp.jar",
+					"size": 774988,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "500f97c538ac20d6f799cccbb1a63a33c0f406c4854b7accf33f9f4c4674a129",
+					"mods": [],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 379,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 837135019,
+					"name": "pulsar-0.7.6-beta.jar",
+					"url": "https://github.com/Sumire-Labs/Pulsar/releases/download/0.7.6-beta/pulsar-0.7.6-beta.jar",
+					"size": 782519,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "cad76d8d95b4876dc78c48a5ff9538fd2124e8c693e480099aa3fff1ac016e82",
+					"mods": [],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 379,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### Changed\n\n- Reduce server tick time in modpacks with many machines and loaded dimensions.\n  Fallback polling of TileEntity light sources backs off for sources whose light\n  does not change, and `tileEntityLightSamplesPerTick` and `tileEntityLightBudgetMicros`\n  now apply per server tick, shared by all dimensions, instead of per dimension.\n  Light changes that mods announce are still applied immediately; silent changes\n  may take up to about a second to appear.\n- Send block updates that span several chunks to players in the same tick.\n  Previously chunks were sent one by one as their light finished, so machines\n  switching together (for example GregTech coils) could briefly look out of sync\n  across chunk borders. Ready chunks now wait up to `chunkPacketGroupWaitTicks`\n  (default 4) for touching chunks.\n- Reduce RGB chunk-edge checks by stopping as soon as a mismatch is certain and\n  reading block light filters once per block instead of once per face.\n- Reduce terrain mesh rebuild cost in Forge's `VertexLighterSmoothAo` by reusing\n  sampled opacity and sharing corner occlusion checks between sky and block light.\n  Partial-block face checks now run once per face instead of once per vertex.\n- Reduce allocation when reading chunk light. `Chunk.getLightFor` and\n  `getLightSubtracted` no longer create a callback object on every call.\n- Skip dynamic light lookups during rendering until the world receives its first\n  dynamic light source, reducing terrain rebuild cost when Dynamic Lights are off.\n- Spread initial gameplay-light synchronization for SCALAR clients on RGB_MAX\n  servers across ticks using the same budget as RGB clients.\n\n### Fixed\n\n- Recover chunks whose lighting failed, for example when a mod block throws on a\n  lighting worker. Such a chunk and its neighbours were never sent to players until\n  the area unloaded. Pulsar now relights it after 1, 2 and 4 seconds and, if it still\n  fails, sends its best available light without saving it, like SuperNova.\n- RGB mode: keep skylight under stained glass at the filtered color all the way\n  down, as SuperNova does. Filtered channels used to fade by one level per block\n  below the glass, so rooms under colored glass roofs looked darker and more\n  saturated with depth. Water and other blocks that weaken sky still attenuate it.\n- Preserve sky and block light in empty sections when gameplay queries combine\n  the two light levels and when the server sends a chunk to a client.\n- Send lit chunks at the edge of a player's view and refresh affected sections\n  when a neighbouring chunk later changes their light.\n- Prevent stale sky light across chunk borders on the client after a section\n  update. Sky light received in a section packet now also checks the borders with\n  neighbouring chunks, as restored server chunks already did.\n- Preserve light updates from block edits made during initial lighting, and\n  filter the current tick's mob spawn candidates for pending lighting.\n- Respect the open and closed faces of blocks implementing `FaceLightOcclusion`\n  in SCALAR and RGB. Existing chunks rebuild older cached lighting when loaded.\n- Include empty columns when computing a chunk's minimum height."
+		},
+		{
 			"tag": "0.7.5-beta",
 			"published": "2026-11-28T04:39:58Z",
 			"prerelease": false,
@@ -18,7 +82,7 @@
 					"name": "pulsar-0.7.5-beta-mcp.jar",
 					"url": "https://github.com/Sumire-Labs/Pulsar/releases/download/0.7.5-beta/pulsar-0.7.5-beta-mcp.jar",
 					"size": 742602,
-					"downloads": 0,
+					"downloads": 1,
 					"inspection": 2,
 					"sha256": "dac77715ab4e6f45369d521adbf0cbc6f3e291009b93a942a0676af20a53e71f",
 					"mods": [],
@@ -46,7 +110,7 @@
 					"name": "pulsar-0.7.5-beta.jar",
 					"url": "https://github.com/Sumire-Labs/Pulsar/releases/download/0.7.5-beta/pulsar-0.7.5-beta.jar",
 					"size": 750056,
-					"downloads": 1,
+					"downloads": 5,
 					"inspection": 2,
 					"sha256": "2454e8feac65c577c1fff81c1c4ef4cdb4a7a0a21b79f3b803c2bdaa4dfb5d5a",
 					"mods": [],
@@ -110,7 +174,7 @@
 					"name": "pulsar-0.7.4-beta.jar",
 					"url": "https://github.com/Sumire-Labs/Pulsar/releases/download/0.7.4-beta/pulsar-0.7.4-beta.jar",
 					"size": 740319,
-					"downloads": 5,
+					"downloads": 6,
 					"inspection": 2,
 					"sha256": "2d71ac6403ab44f0b900839eb4032aad73e02c5f2d2555437e2816ffbfcea173",
 					"mods": [],
@@ -302,7 +366,7 @@
 					"name": "pulsar-0.7.1-beta.jar",
 					"url": "https://github.com/Sumire-Labs/Pulsar/releases/download/0.7.1-beta/pulsar-0.7.1-beta.jar",
 					"size": 718414,
-					"downloads": 4,
+					"downloads": 5,
 					"inspection": 2,
 					"sha256": "1ce6ac7e46f23f0bf4f60de0434bae72644b09d049df057449e312a90d632b7e",
 					"mods": [],

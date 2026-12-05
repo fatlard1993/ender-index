@@ -6,8 +6,130 @@
 	"archived": false,
 	"license": "GPL-3.0",
 	"created": "2026-06-07T09:36:17Z",
-	"pushed": "2026-12-03T17:58:10Z",
+	"pushed": "2026-12-05T09:56:49Z",
 	"releases": [
+		{
+			"tag": "2.0.0-fabric-26.1.2-fix",
+			"published": "2026-12-05T09:56:50Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 836143678,
+					"name": "xbob-2.0.0-fabric-26.1.2-fix.jar",
+					"url": "https://github.com/xuanwz11353/CrosshairBobbingMod-Remake/releases/download/2.0.0-fabric-26.1.2-fix/xbob-2.0.0-fabric-26.1.2-fix.jar",
+					"size": 52721,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "bc5ef47f0b9f7778882f374cab51411fa59e24fe60ea2c606a893d1e1e1a436f",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "xbob",
+							"version": "2.0.0+26.1.2-fix",
+							"name": "Crosshair Bobbing Remake",
+							"description": "Make the crosshair follows the view bobbing.",
+							"minecraft": "~26.1",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.18.4",
+								"minecraft": "~26.1",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"dynamiccrosshair"
+							]
+						}
+					],
+					"icon": "790977ab4897cfc6f231c52a81c4e005f28c03978ed17b20d49706e9ee87213a.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 23,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Fabric **26.1.2** fix release.\n\n### Fixed\n\n- Crossbow charging animation. Charge progress was computed from `ItemStack.getUseDuration`, which is a 72000-tick safety cap for crossbows, so the crosshair never spun and just jumped to ~1.8x scale. It now uses `CrossbowItem.getChargeDuration` (25 ticks), giving a full 360 degree spin over the charge and a clean return to the normal crosshair when charged.\n- Added the `xbobGametest` Gradle task (Fabric Client GameTest harness) and a per-tick crossbow charge probe.\n\n### Verified\n\n- Crossbow: progress 0.04 -> 0.28 -> 0.56 -> 0.80 -> 1.00, angle 14 -> 110 -> 221 -> 317 -> 0 deg.\n- DynamicCrosshair 9.12+26.1 still compatible (crosshair inherits the pose, fix-centered path unchanged).\n\n### Requirements\n\n- Minecraft 26.1.2\n- Fabric Loader 0.20.1+\n- Fabric API 0.155.3+26.1.2\n- Java 25\n- Optional: DynamicCrosshair 9.12+26.1, Mod Menu (config screen)"
+		},
+		{
+			"tag": "2.0.0-fabric-26.3",
+			"published": "2026-12-05T09:56:44Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 836143362,
+					"name": "xbob-2.0.0-fabric-26.3.jar",
+					"url": "https://github.com/xuanwz11353/CrosshairBobbingMod-Remake/releases/download/2.0.0-fabric-26.3/xbob-2.0.0-fabric-26.3.jar",
+					"size": 52133,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "751a4155a7e48f6d7f4afe6250cdf380f30fd0cc5f96f7ef002c3deb66525c08",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "xbob",
+							"version": "2.0.0+26.3",
+							"name": "Crosshair Bobbing Remake",
+							"description": "Make the crosshair follows the view bobbing.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.18.4",
+								"minecraft": "~26.3",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"dynamiccrosshair"
+							]
+						}
+					],
+					"icon": "790977ab4897cfc6f231c52a81c4e005f28c03978ed17b20d49706e9ee87213a.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 22,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Fabric **26.3** build.\n\n### Port notes (26.1.2 -> 26.3)\n\n- Crosshair hook moved from `Gui.extractCrosshair` to `Hud.extractCrosshair(GuiGraphicsExtractor, DeltaTracker)`; the bobbing transform is applied through `GuiGraphicsExtractor.pose()` (`Matrix3x2fStack`), so the vanilla crosshair and the DynamicCrosshair overlay bob together.\n- Camera math rebuilt on 26.3 render states: HUD projection from `CameraRenderState.hudFov` + `projectionMatrix`, hurt/bob from `GameRenderer.bobHurt`/`bobView`, distortion from `PlayerRenderState` portal/nausea intensities and `spinningEffectAngle`, item-switch animation from `FirstPersonHandsAndItemsRenderState`.\n- Crossbow charge animation fixed: charge progress now uses `CrossbowItem.getChargeDuration` instead of the 72000-tick `getUseDuration`, so the crosshair spins 0 to 360 degrees during the charge and snaps cleanly to normal when fully charged.\n- **DynamicCrosshair 9.15+26.3 compatible**: with the default config DC inherits the pose; with \"fix centered crosshair\" enabled, xbob rewrites DC's absolute `pose().setTranslation` into a relative translate. The compat mixin is `@Pseudo`, so nothing loads when DC is absent.\n\n### Verified (Fabric Client GameTest, 854x480, GUI scale 2)\n\n- No DynamicCrosshair: idle offset 0.0/0.0, walking peak 5.10/8.76 px, tilt 0.167 deg; bobbing disabled -> 0.0/0.0.\n- DynamicCrosshair 9.15+26.3: max 5.09/8.75 px, DC crosshair follows the pose, fix-centered hook fired 187 times.\n- Crossbow charge sampled every tick: progress 0.04 -> 1.00, spin 0 -> 360 deg, scale returns to 1.0 at full charge.\n\n### Requirements\n\n- Minecraft 26.3\n- Fabric Loader 0.20.1+\n- Fabric API 0.167.0+26.3\n- Java 25\n- Optional: DynamicCrosshair 9.15+26.3, Mod Menu (config screen)"
+		},
 		{
 			"tag": "2.0.0-fabric",
 			"published": "2026-10-23T16:09:42Z",
@@ -18,7 +140,7 @@
 					"name": "xbob-2.0.0-fabric.jar",
 					"url": "https://github.com/xuanwz11353/CrosshairBobbingMod-Remake/releases/download/2.0.0-fabric/xbob-2.0.0-fabric.jar",
 					"size": 51147,
-					"downloads": 3,
+					"downloads": 4,
 					"inspection": 2,
 					"sha256": "fc1dfdb70d502e5a57c97462d990bb8118a7d3d2000084daadc73e870b314035",
 					"mods": [
@@ -70,7 +192,7 @@
 					"name": "xbob-Neoforge-1.9.1.jar",
 					"url": "https://github.com/xuanwz11353/CrosshairBobbingMod-Remake/releases/download/1.9.1-neoforge/xbob-Neoforge-1.9.1.jar",
 					"size": 73438,
-					"downloads": 4,
+					"downloads": 5,
 					"inspection": 2,
 					"sha256": "da94fd6e8095b4383560643ca0ea13901cfaf70cf715a02c087bb0df42b1a16f",
 					"mods": [
@@ -116,7 +238,7 @@
 					"name": "xbob-1.9fix-fabric.jar",
 					"url": "https://github.com/xuanwz11353/CrosshairBobbingMod-Remake/releases/download/1.9fix-fabric/xbob-1.9fix-fabric.jar",
 					"size": 49204,
-					"downloads": 7,
+					"downloads": 8,
 					"inspection": 2,
 					"sha256": "2cd5261aaf6f691a948346af5f6b269e9f723e1c987415d97193dfb371c10717",
 					"mods": [
