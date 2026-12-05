@@ -1,0 +1,439 @@
+{
+	"repo": "TheColdWorld/MCTextFileReader",
+	"host": "github",
+	"description": "A mod that can read out-of-game files in game (fabric only)",
+	"stars": 2,
+	"archived": false,
+	"license": "GPL-3.0",
+	"created": "2023-09-17T07:34:41Z",
+	"pushed": "2026-12-01T15:08:48Z",
+	"releases": [
+		{
+			"tag": "autobuild-26.2-2",
+			"published": "2026-12-01T15:08:48Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 817937101,
+					"name": "textfilereader-1.2.0.jar",
+					"url": "https://github.com/TheColdWorld/MCTextFileReader/releases/download/autobuild-26.2-2/textfilereader-1.2.0.jar",
+					"size": 281611,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "ec7a467bff5248d84ae3a809c06d8c4e21e1ea63b1711a5a91cef21b14120cbc",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "textfilereader",
+							"version": "1.2.0",
+							"name": "TextFileReader",
+							"description": "A mod that can read out-of-game files in game (fabric only)",
+							"minecraft": "~26.2",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.2",
+								"java": ">=25"
+							},
+							"provides": [
+								"dev_dirs_directories"
+							],
+							"bundled": {
+								"dev_dirs_directories": "26"
+							},
+							"suggests": [
+								"fabric-resource-loader-v1",
+								"modmenu"
+							]
+						}
+					],
+					"icon": "fff65d7cd48b6beff969939f9e6c856109bab666361706c5d332ad7cde23d9bf.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 122,
+						"jars": [
+							"META-INF/jars/directories-26.jar"
+						],
+						"capabilities": {
+							"exec": {
+								"META-INF/jars/directories-26.jar!dev/dirs/Util.class": [
+									"java/lang/ProcessBuilder.<init> in runCommands",
+									"java/lang/ProcessBuilder.start in runCommands"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"modrinth.com": [
+								"cn/thecoldworld/textfilereader/commands/CommandRegistries.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "> [!WARNING]\n> **This mod is still under active refactoring, and many features are unfinished.**\n> Expect incomplete behavior, missing features, and breaking changes between builds.\n> Do not use these builds on production servers.\n\n\n\nAdd chunked text transfer and the in-game file browser\n- replace ReturnTextPacket and TextReadGUIPacket with a chunked\n  clientbound protocol: TextTransferStartPacket, TextTransferChunkPacket\n  and TextTransferFailedPacket\n- stream ciphertext from the TextFileReader-Transfer daemon thread, paced\n  by the new FileTransferConfig (MaxPacketChunkKb, MaxChunksPerPlayerPerTick)\n- reassemble and decrypt on the client through TextChunkAssembler and\n  TextTransferHandle; fail pending transfers when the connection closes\n- report permission, missing-file and read errors as translated reasons\n  instead of a null payload\n- add FileListScreen with scope tabs, search, refresh and a file action menu\n- add TextReadScreen and TextReadWidget: a virtualized read-only view with\n  line numbers, selection and copy, following download -> parse -> ready\n- open the browser with a new keybind and add the client FileReadConfig\n  for the reader tab width\n- verify the GCM tag at end of stream in EncryptInstance.openDecryptingStream\n- add en_us and zh_cn strings for the screens, menus and transfer states\n- add unit tests for TextChunkAssembler, TextDocument, the decrypting stream\n  and the new configs; smoke-test the browser and reader in the client\n  GameTest\n- install the GameTest native dependencies before building in CI and attach\n  the rebuilt jars to the GitHub release"
+		},
+		{
+			"tag": "autobuild-26.2-1",
+			"published": "2026-11-30T11:20:05Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 812376108,
+					"name": "textfilereader-1.2.0.jar",
+					"url": "https://github.com/TheColdWorld/MCTextFileReader/releases/download/autobuild-26.2-1/textfilereader-1.2.0.jar",
+					"size": 312695,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "b2ee176e523ab82de92e75b19e32427c70fde9b88542d6137a7a072b191a487f",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "textfilereader",
+							"version": "1.2.0",
+							"name": "TextFileReader",
+							"description": "A mod that can read out-of-game files in game (fabric only)",
+							"minecraft": "~26.2",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-resource-loader-v1"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.2",
+								"java": ">=25"
+							},
+							"provides": [
+								"dev_dirs_directories",
+								"fabric-resource-loader-v1"
+							],
+							"bundled": {
+								"dev_dirs_directories": "26",
+								"fabric-resource-loader-v1": "2.0.13+9edec1269e"
+							},
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "fff65d7cd48b6beff969939f9e6c856109bab666361706c5d332ad7cde23d9bf.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 164,
+						"jars": [
+							"META-INF/jars/directories-26.jar",
+							"META-INF/jars/fabric-resource-loader-v1-2.0.13+9edec1269e.jar"
+						],
+						"capabilities": {
+							"exec": {
+								"META-INF/jars/directories-26.jar!dev/dirs/Util.class": [
+									"java/lang/ProcessBuilder.<init> in runCommands",
+									"java/lang/ProcessBuilder.start in runCommands"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"modrinth.com": [
+								"cn/thecoldworld/textfilereader/commands/CommandRegistries.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "> [!WARNING]\n> **This mod is still under active refactoring, and many features are unfinished.**\n> Expect incomplete behavior, missing features, and breaking changes between builds.\n> Do not use these builds on production servers.\n\n> [!IMPORTANT]\n> **Starting with this version, part of the code is written by an AI agent.**\n> Some code in this release was produced with an AI coding agent. Every change is\n> built and tested by CI before it ships, but the code may differ in style and may\n> contain mistakes a human author would not have made. Please report anything that\n> looks wrong.\n\n\n port to Minecraft 26.2 and rebuild the mod core\n- target Minecraft 26.2 / Loader 0.19.3 / Java 25, drop Yarn mappings\n- replace the JSON packet layer with typed minecraft packets\n- add the permission model, server file store, global/world config\n- add unit tests plus server and client GameTests\n- switch the license from GPL-3.0 to MIT\n- split CI into autobuild-nightly.yaml and autobuild-publish.yaml,\n  publishing to Modrinth through the \"modrinth-publish\" environment"
+		},
+		{
+			"tag": "autobuild18",
+			"published": "2024-01-20T03:19:36Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 146661912,
+					"name": "TextFileReader-1.0.9.jar",
+					"url": "https://github.com/TheColdWorld/MCTextFileReader/releases/download/autobuild18/TextFileReader-1.0.9.jar",
+					"size": 155352,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "9eaaeae9c5ebce04c8a14b65017762e038f7abc4a0ba6caf5d36db2ddbb05aea",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "textfilereader",
+							"version": "1.0.9",
+							"name": "TextFileReader",
+							"description": "A mod that can read out-of-game files in game (fabric only)",
+							"minecraft": "~1.20.4",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 79,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Add /TextFileReader Permission and /TextFileReader Gui<br>Client change serverSetting Support\n\n**Full Changelog**: https://github.com/TheColdWorld/MCTextFileReader/compare/17...autobuild18"
+		},
+		{
+			"tag": "17",
+			"published": "2024-01-07T01:22:37Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 144169166,
+					"name": "TextFileReader-1.0.9.jar",
+					"url": "https://github.com/TheColdWorld/MCTextFileReader/releases/download/17/TextFileReader-1.0.9.jar",
+					"size": 142368,
+					"downloads": 7,
+					"inspection": 2,
+					"sha256": "f6b7679cd0e00f045e320e35d4ef2649975198183ff69440953b6595b72d16ff",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "textfilereader",
+							"version": "1.0.9",
+							"name": "TextFileReader",
+							"description": "A mod that can read out-of-game files in game (fabric only)",
+							"minecraft": "~1.20.4",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 74,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			]
+		},
+		{
+			"tag": "prerelease1-1.20.2",
+			"published": "2023-12-16T00:55:50Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 140943534,
+					"name": "TextFileReader-1.0.9-1.20.2.jar",
+					"url": "https://github.com/TheColdWorld/MCTextFileReader/releases/download/prerelease1-1.20.2/TextFileReader-1.0.9-1.20.2.jar",
+					"size": 125702,
+					"downloads": 7,
+					"inspection": 2,
+					"sha256": "01c7df10129df9fc46dc4471d13da7e0cf34c5daf1373eebf1e7dc62e90bcc77",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "textfilereader",
+							"version": "1.0.9",
+							"name": "TextFileReader",
+							"description": "A mod that can read out-of-game files in game (fabric only)",
+							"minecraft": "1.20.2",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 54,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Rewrite network communication module<br>\nAdd client-side setting screen (can be used by installing [ModMenu](https://modrinth.com/mod/modmenu) mod)<br>\nAdd client-side reading screen<br>\nSeparate client and server side Settings<br>\n\n**Full Changelog**: https://github.com/TheColdWorld/MCTextFileReader/compare/Release-1.0.8-1.20.1...1.0.9-prerelease1-1.20.2"
+		},
+		{
+			"tag": "Release-1.0.8-1.20.2",
+			"published": "2023-10-28T15:24:59Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 132800629,
+					"name": "TextFileReader-1.0.8-1.20.2.jar",
+					"url": "https://github.com/TheColdWorld/MCTextFileReader/releases/download/Release-1.0.8-1.20.2/TextFileReader-1.0.8-1.20.2.jar",
+					"size": 58950,
+					"downloads": 8,
+					"inspection": 2,
+					"sha256": "dbad8fc34ca875825291889fd09aca5ea8911b46efa5b8ecdf6b3e9721694930",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "textfilereader",
+							"version": "1.0.8",
+							"name": "TextFileReader",
+							"description": "A mod that can read out-of-game files in game (fabric only)",
+							"minecraft": "1.20.2",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 19,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Specify the number of lines in the file to read after specifying the player (added in the next version without specifying the player)<br>\n added a new condition for detecting yourself to avoid using 'The command executor is xxx' on yourself<br>\n migrated the code for loading events and synchronizing to files to a new static function<br>\n removed an unnecessary Log<br>\n added a GUI that is still under development <br>\n added a new hotkey to open the GUI<br>\n\n**Full Changelog**: https://github.com/TheColdWorld/MCTextFileReader/compare/Release-1.0.7-1.20.2...Release-1.0.8-1.20.2"
+		},
+		{
+			"tag": "Release-1.0.8-1.20.1",
+			"published": "2023-10-28T15:24:38Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 132800620,
+					"name": "TextFileReader-1.0.8-1.20.1.jar",
+					"url": "https://github.com/TheColdWorld/MCTextFileReader/releases/download/Release-1.0.8-1.20.1/TextFileReader-1.0.8-1.20.1.jar",
+					"size": 59125,
+					"downloads": 7,
+					"inspection": 2,
+					"sha256": "c3e3d9952f66f325bf28f26272a8a5475f5ad5cc5481423d0cb0b1eb938df1d1",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "textfilereader",
+							"version": "1.0.8",
+							"name": "TextFileReader",
+							"description": "A mod that can read out-of-game files in game (fabric only)",
+							"minecraft": "1.20.1",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 19,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Specify the number of lines in the file to read after specifying the player (added in the next version without specifying the player)<br>\n added a new condition for detecting yourself to avoid using 'The command executor is xxx' on yourself<br>\n migrated the code for loading events and synchronizing to files to a new static function<br>\n removed an unnecessary Log<br>\n added a GUI that is still under development <br>\n added a new hotkey to open the GUI<br>\n\n**Full Changelog**: https://github.com/TheColdWorld/MCTextFileReader/compare/Release-1.0.7-1.20.2...Release-1.0.8-1.20.1"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 22,
+		"more": 0,
+		"people": [
+			{
+				"login": "TheColdWorld",
+				"commits": 22,
+				"name": "梦晴",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

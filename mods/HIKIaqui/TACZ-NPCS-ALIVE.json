@@ -1,0 +1,264 @@
+{
+	"repo": "HIKIaqui/TACZ-NPCS-ALIVE",
+	"host": "github",
+	"description": "Original Creator: Corbin Smith. This is a somewhat remade and modified version of the original TACZ NPCS mod, adding some features i needed for a modpack and other things. It was based on a decompiled version of the jar, as the github was not updated. Made for 1.21.1 Neoforge",
+	"stars": 1,
+	"archived": false,
+	"license": "MIT",
+	"created": "2026-10-24T02:51:52Z",
+	"pushed": "2026-11-29T21:13:58Z",
+	"releases": [
+		{
+			"tag": "PolishingUpdate",
+			"published": "2026-11-29T20:35:21Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 809792439,
+					"name": "tacznpcs-2.6.0.jar",
+					"url": "https://github.com/HIKIaqui/TACZ-NPCS-ALIVE/releases/download/PolishingUpdate/tacznpcs-2.6.0.jar",
+					"size": 573496,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "e7b54cc974f63853ef70be23a3476dc2990d8191b0cc6fddd301b8b15845464f",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "tacznpcs",
+							"version": "2.6.0",
+							"name": "TacZ: NPCs",
+							"description": "Player-like NPCs for the TACZ gun mod.",
+							"minecraft": "[1.21.1,1.22)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"tacz",
+								"adm"
+							],
+							"dependsVersions": {
+								"neoforge": "[21,)",
+								"minecraft": "[1.21.1,1.22)",
+								"tacz": "[0,)",
+								"adm": "[0.8.5,0.8.6)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"entity": [
+								"Gunner NPC"
+							]
+						},
+						"data": [
+							"loot_table"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 201,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Followers are now included in the vision and stealth system, so npcs can't end up finding you because they magically know where your friend is.\nUnified all default configs in the code in one big config class to make maintenance easier.\n\nSmarter companions. They will shoot enemies that are tracking you, not wait for it to hit you first.\n\nNpcs may reload their guns while resting, or eat food to heal, depending on their needs.\nAlso, they now have particles and sounds when they are in a conversation with one another.\n\nAnd they now will stop holding their guns while resting, if not reloading.\n\nSome default config changes.\n\nAs always, everything is configurable in the json files."
+		},
+		{
+			"tag": "Vision&StealthUpdate",
+			"published": "2026-11-28T21:36:49Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 806080853,
+					"name": "tacznpcs-2.5.0-visionupdate.jar",
+					"url": "https://github.com/HIKIaqui/TACZ-NPCS-ALIVE/releases/download/Vision%26StealthUpdate/tacznpcs-2.5.0-visionupdate.jar",
+					"size": 543364,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "24532ba9ee946c75353d47336f25d2c634d3653568898d6a2a63026bb61cf356",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "tacznpcs",
+							"version": "2.5.0-visionupdate",
+							"name": "TacZ: NPCs",
+							"description": "Player-like NPCs for the TACZ gun mod.",
+							"minecraft": "[1.21.1,1.22)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"tacz",
+								"adm"
+							],
+							"dependsVersions": {
+								"neoforge": "[21,)",
+								"minecraft": "[1.21.1,1.22)",
+								"tacz": "[0,)",
+								"adm": "[0.8.5,0.8.6)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"entity": [
+								"Gunner NPC"
+							]
+						},
+						"data": [
+							"loot_table"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 189,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Added vision and stealth mechanics to npcs. They now aren't super machines that can know when you are behind them. They also now have to call for their allies when they get hit, instead of those instantly knowing it.\nAnd a lot more :D\n\n\n### More detailed notes:\n\nVision mechanics for npcs. They don't just see around them anymore, they have a cone view based on where they are facing. This means that if you come from behind they don't see you. Because of performance, this is limited to players only. They still use normal finding for mobs and other npcs (And now that i think about it this implies that they can see your follower and end up finding you. Noted.)\nThey also rush to the last point where they saw you when they lose you from their sight, and try to find you around this point. If they find you, they have a new AI task that makes so they can alert nearby allies based on their distance. If the npc is killed before they can allert the ally, the ally is not allerted. This works for both out or before combat situations, and after the npc has lost you from their sight. This makes so npcs can still follow you, even when the majority of them lost you from their sight, but one still sees you and is close (Happens quite a lot tbh).\n\nFaction exposure and retaliation mechanics added. Neutral factions can be picked stealthly, but if you are caught on the act, they will be aggressive until the end of the day, indepedently of your reputation with the faction.\nYou can still kill neutral npcs without much problem. You just have to be cautious.\n\nAnd to prevent missfires being interpreted as assassination attempts, retaliation mechanics were added. Now hits with 5.0 or lower damage are considered non lethal, and will be ignored by allies of the npc. The npc will still kick your ass in similar measure of damage, but then it will stop. Killing the npc ignores this check and will always be considered as hostile."
+		},
+		{
+			"tag": "C2MEcompatUpdate",
+			"published": "2026-10-26T16:20:30Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 678723169,
+					"name": "tacznpcs-2.2.1-hiki.c2me.1.jar",
+					"url": "https://github.com/HIKIaqui/TACZ-NPCS-ALIVE/releases/download/C2MEcompatUpdate/tacznpcs-2.2.1-hiki.c2me.1.jar",
+					"size": 514233,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "a1b1d012b2a4cd69e601c44482c93d084f7b7bb55d4152010e6856d143bf0b16",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "tacznpcs",
+							"version": "2.2.1-hiki.c2me.1",
+							"name": "TacZ: NPCs",
+							"description": "Player-like NPCs for the TACZ gun mod.",
+							"minecraft": "[1.21.1,1.22)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"tacz",
+								"adm"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"entity": [
+								"Gunner NPC"
+							]
+						},
+						"data": [
+							"loot_table"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 179,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Added a lot of new AI changes to NPCs and a lot of new content to NPCs in general. \n\nThey now can follow you and be ordered, including how they engage in combat or how far they follow you.\nTo ask an npc to follow you you need to have at least 50 reputation (By default) with him. \n\nThere is now reputation with each faction. \n\nEnemies or allies are now defined by a faction's reputation with another. Because of that the config files have changed. \n\nAlso, there is now C2ME compatibility with a better handler for chunk loading. \n\n\nAnd guns now can have custom npc use rules.\n\nAs everything else in the mod, you can configure every aspect of almost anything here. Except the C2ME handlers. The old ones needed to go for sure."
+		},
+		{
+			"tag": "minecraft",
+			"published": "2026-10-25T07:25:54Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 674380730,
+					"name": "tacznpcs-2.1.0-hiki.safety.1.jar",
+					"url": "https://github.com/HIKIaqui/TACZ-NPCS-ALIVE/releases/download/minecraft/tacznpcs-2.1.0-hiki.safety.1.jar",
+					"size": 367234,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "cb15990a9ac577193874336a4653ad4900ea4fedb5ff73cacb96a0f42ede54e5",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "tacznpcs",
+							"version": "2.1.0-hiki.safety.1",
+							"name": "TacZ: NPCs",
+							"description": "Player-like NPCs for the TACZ gun mod.",
+							"minecraft": "[1.21.1,1.22)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"tacz",
+								"adm"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"entity": [
+								"Gunner NPC"
+							]
+						},
+						"data": [
+							"loot_table"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 135,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "I should have made a release earlier!"
+		}
+	],
+	"readme": null,
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 28,
+		"more": 0,
+		"people": [
+			{
+				"login": "HIKIaqui",
+				"commits": 28,
+				"name": "HIKI",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}
