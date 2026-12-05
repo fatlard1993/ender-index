@@ -2,7 +2,7 @@ import { randomBytes } from 'node:crypto';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { describe, expect, setSystemTime, test } from 'bun:test';
+import { describe, expect, setSystemTime, spyOn, test } from 'bun:test';
 import { packsFrom } from '../src/discover';
 
 import { orphanedPacks, packRecordPath } from '../src/crawl';
@@ -804,6 +804,45 @@ describe('a modpack listed from Modrinth itself', () => {
 		expect(asked).toEqual(['cobbled']);
 		expect(pack.pushed).toBe('2026-11-20T00:00:00Z');
 		expect(pack.formats.mrpack).toBe(mrpack);
+	});
+
+	test('is said by name and not a failed crawl when its .mrpack does not open, keeping what was read before', async () => {
+		const server = Bun.serve({
+			port: 0,
+			fetch: request =>
+				new URL(request.url).pathname === '/gone.mrpack'
+					? new Response('', { status: 404 })
+					: new Response('not a zip at all'),
+		});
+		const said = spyOn(console, 'error').mockImplementation(() => {});
+		const upload = file => async () => [
+			{
+				id: 'version-3',
+				version_number: '3.0',
+				files: [{ filename: 'cobbled.mrpack', primary: true, size: 16, url: `${server.url}${file}` }],
+			},
+		];
+		const updated = project({ updated: '2026-11-20T00:00:00Z' });
+
+		try {
+			expect(await crawling({ project: updated, versions: upload('corrupt.mrpack') })).toBeUndefined();
+			expect(said.mock.calls.flat().join('\n')).toContain(
+				'unread  modrinth:maker/cobbled .mrpack :: cobbled.mrpack does not open',
+			);
+
+			const kept = await crawling({
+				recorded: { pushed: '2026-01-01T00:00:00Z', formats: { mrpack } },
+				project: updated,
+				versions: upload('corrupt.mrpack'),
+			});
+
+			expect(kept.formats.mrpack).toBe(mrpack);
+			expect(kept.pushed).toBe('2026-11-20T00:00:00Z');
+			await expect(crawling({ project: updated, versions: upload('gone.mrpack') })).rejects.toThrow('answered 404');
+		} finally {
+			said.mockRestore();
+			server.stop(true);
+		}
 	});
 
 	test('is gone once Modrinth no longer has it, or no version carries a .mrpack', async () => {

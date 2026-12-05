@@ -173,6 +173,9 @@ export const zipEntryByRanges = async (url, size, name, { read = bytesOf } = {})
 	throw new Error(`no ${name} in it`);
 };
 
+/** A .mrpack that came down whole and does not open as one: its author's to fix, not a crawl that failed. */
+class Unopened extends Error {}
+
 /** What an mrpack record holds: 2 keeps its resource and shader packs and optional files. */
 const MRPACK_SHAPE = 2;
 
@@ -201,7 +204,13 @@ const readMrpack = async (asset, scratch) => {
 
 		await Bun.write(path, response);
 
-		return await readEntryJson(path, MRPACK_INDEX);
+		const index = await readEntryJson(path, MRPACK_INDEX).catch(error => {
+			throw new Unopened(`${asset.name} does not open: ${error.message}`, { cause: error });
+		});
+
+		if (index === undefined) throw new Unopened(`${asset.name} has no ${MRPACK_INDEX}`);
+
+		return index;
 	} finally {
 		await rm(path, { force: true });
 	}
@@ -352,14 +361,26 @@ const readHeadFormats = async (name, read, { instance = false } = {}) => {
 /**
  * A .mrpack as the index keeps it: the one recorded, while it is the same file read in the same shape, and otherwise
  * its index read again, with where it was found. A record read before it kept resource and shader packs and optional
- * files is read again, once.
+ * files is read again, once. A file that does not open is said by name, as any file a pack's author wrote that does
+ * not parse is, and the one read before it is kept, or none.
  */
-const mrpackOf = async (asset, recorded, scratch, found) => {
+const mrpackOf = async (name, asset, recorded, scratch, found) => {
 	const kept = recorded?.formats?.mrpack;
 
 	if (kept?.asset === found.asset && kept.shape === MRPACK_SHAPE) return kept;
 
-	const index = await readMrpack(asset, scratch);
+	let index;
+
+	try {
+		index = await readMrpack(asset, scratch);
+	} catch (error) {
+		if (!(error instanceof Unopened)) throw error;
+
+		console.error(`unread  ${name} .mrpack :: ${error.message}`);
+
+		return kept;
+	}
+
 	const dependencies = index.dependencies ?? {};
 	const loader = Object.keys(MRPACK_LOADERS).find(key => dependencies[key]);
 
@@ -456,14 +477,17 @@ export const crawlModrinthPack = async (
 
 	if (!file) return undefined;
 
-	const formats = {
-		mrpack: await mrpackOf(
-			{ id: newest.id, name: file.filename, size: file.size, browser_download_url: file.url },
-			recorded,
-			scratch,
-			{ tag: newest.version_number, asset: newest.id, url: file.url },
-		),
-	};
+	const mrpack = await mrpackOf(
+		line,
+		{ id: newest.id, name: file.filename, size: file.size, browser_download_url: file.url },
+		recorded,
+		scratch,
+		{ tag: newest.version_number, asset: newest.id, url: file.url },
+	);
+
+	if (!mrpack) return undefined;
+
+	const formats = { mrpack };
 
 	await describeAll(formats, modrinth, curseforge);
 
@@ -514,12 +538,15 @@ export const crawlPack = async (
 
 	const found = mrpackRelease(await releases(name));
 
-	if (found)
-		formats.mrpack = await mrpackOf(found.asset, recorded, scratch, {
+	const mrpack =
+		found &&
+		(await mrpackOf(name, found.asset, recorded, scratch, {
 			tag: found.release.tag_name,
 			asset: found.asset.id,
 			url: found.asset.browser_download_url,
-		});
+		}));
+
+	if (mrpack) formats.mrpack = mrpack;
 
 	if (Object.keys(formats).length === 0) return undefined;
 
