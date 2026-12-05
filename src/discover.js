@@ -14,7 +14,7 @@ import {
 import * as codeberg from './codeberg';
 import { RateLimited } from './fetch';
 import { DONATIONS, donationsByMod } from './funding';
-import { searchCode, searchRepositories } from './github';
+import { graphql, searchCode, searchRepositories } from './github';
 import * as gitlab from './gitlab';
 import { modrinthSources, renamedSources } from './modrinth';
 import { MODRINTH_PACKS, MODRINTH_PACK_DOWNLOADS, PACK_TOPICS, modrinthPackLines, releasedByPacks } from './packs';
@@ -82,6 +82,146 @@ const REPOSITORY_PAUSE = 2100;
 
 /** The repositories whose found file is at their root, which is where a pack is read from. */
 export const packsFrom = items => items.filter(item => !item.path.includes('/')).map(item => item.repository.full_name);
+
+/**
+ * The repositories that call themselves a modpack, as a CurseForge pack is found: code search passes over a file past
+ * 384 KB, as a pack's minecraftinstance.json of a few hundred mods is, so its file cannot be searched for. A star from
+ * someone keeps out most of the packs kept for one player's own game.
+ */
+export const NAMED_PACKS = 'modpack in:name,description stars:>=1';
+
+/** The CurseForge files a repository that calls itself a modpack is listed for, at its root. */
+export const CURSEFORGE_FILES = ['minecraftinstance.json', 'manifest.json'];
+
+/** The first day a repository can have been made on GitHub, where the search by when they were made starts. */
+const FIRST_DAY = '2008-01-01';
+
+const DAY = 24 * 60 * 60 * 1000;
+
+const dayOf = time => new Date(time).toISOString().slice(0, 10);
+
+/**
+ * Where the search for repositories that call themselves a modpack stands: the day its sweep started, the spans of days
+ * made it has still to search, and, for every sweep after the first, the day a repository must have been pushed to
+ * since to be searched for again.
+ */
+export const NAMED_PACKS_STATE = 'named-packs.json';
+
+/** A sweep over every day a repository can have been made, searching only those pushed to since `pushed` if given. */
+export const namedSweep = (today, pushed) => ({
+	started: dayOf(today),
+	...(pushed ? { pushed } : {}),
+	spans: [[FIRST_DAY, dayOf(today)]],
+});
+
+/**
+ * Search the spans of days the sweep has left, until the deadline, `check` given each span's repositories as it is
+ * searched in full, so what it finds is kept however far the sweep gets. A span matching more than search answers is
+ * split in two at its middle day. The first sweep takes every repository NAMED_PACKS matches, over as many nights as
+ * it needs; once one ends, the next takes those pushed to since the day before it started, a few minutes' worth.
+ */
+export const searchNamedPacks = async ({
+	state,
+	check,
+	deadline,
+	search = searchRepositories,
+	today = Date.now(),
+	sleep = Bun.sleep,
+	log = console.log,
+}) => {
+	const sweep = state.spans.length > 0 ? state : namedSweep(today, dayOf(Date.parse(state.started) - DAY));
+	const spans = [...sweep.spans];
+	const pushed = sweep.pushed ? ` pushed:>=${sweep.pushed}` : '';
+	const found = [];
+
+	try {
+		while (spans.length > 0 && Date.now() < deadline) {
+			const [from, to] = spans[0];
+			const query = `${NAMED_PACKS}${pushed} created:${from}..${to}`;
+			const { items = [], total_count: total } = await search(query, 1);
+
+			await sleep(REPOSITORY_PAUSE);
+
+			if (total > RESULT_CAP && from < to) {
+				const middle = dayOf((Date.parse(from) + Date.parse(to)) / 2);
+
+				spans.splice(0, 1, [from, middle], [dayOf(Date.parse(middle) + DAY), to]);
+
+				continue;
+			}
+
+			const names = items.map(repo => repo.full_name);
+
+			for (let page = 2; (page - 1) * 100 < Math.min(total, RESULT_CAP); ++page) {
+				for (const repo of (await search(query, page)).items ?? []) names.push(repo.full_name);
+
+				await sleep(REPOSITORY_PAUSE);
+			}
+
+			found.push(...(await check(names)));
+			spans.shift();
+		}
+	} catch (error) {
+		if (!(error instanceof RateLimited)) throw error;
+
+		log(`Stopped searching for repositories that call themselves a modpack at the rate limit; ${error.message}`);
+	}
+
+	log(
+		spans.length > 0
+			? `Repositories that call themselves a modpack :: ${spans.length} spans of days left for the next discovery`
+			: `Repositories that call themselves a modpack :: searched${pushed ? ` those pushed to since ${sweep.pushed}` : ' in full'}`,
+	);
+
+	return { state: { ...sweep, spans }, found };
+};
+
+/** Repositories whose root is listed in one GraphQL query: each costs little, as only its root's names are asked for. */
+const ROOTS_BATCH = 50;
+
+/** What one query asks of a repository: the names at the root of its default branch. */
+const ROOT = 'nameWithOwner object(expression: "HEAD:") { ... on Tree { entries { name } } }';
+
+/**
+ * Those of these repositories with a CurseForge file at the root of their default branch, by their names as GitHub has
+ * them. A batch GitHub will not answer, as one holding a repository it has blocked, is asked again in halves, so only
+ * the one it refuses is passed over, said by name; only its rate limit stops the rest.
+ */
+export const withCurseForgeFiles = async (names, { ask = graphql, log = console.log } = {}) => {
+	const found = [];
+	const batches = [];
+
+	for (let start = 0; start < names.length; start += ROOTS_BATCH) batches.push(names.slice(start, start + ROOTS_BATCH));
+
+	while (batches.length > 0) {
+		const batch = batches.shift();
+		const aliased = batch.map((name, at) => {
+			const [owner, repository] = name.split('/');
+
+			return `r${at}: repository(owner: ${JSON.stringify(owner)}, name: ${JSON.stringify(repository)}) { ${ROOT} }`;
+		});
+		let data;
+
+		try {
+			data = await ask(`query { ${aliased.join(' ')} }`);
+		} catch (error) {
+			if (error instanceof RateLimited) throw error;
+
+			if (batch.length === 1) log(`Passed over ${batch[0]} :: ${error.message}`);
+			else batches.unshift(batch.slice(0, batch.length / 2), batch.slice(batch.length / 2));
+
+			continue;
+		}
+
+		for (let at = 0; at < batch.length; ++at) {
+			const repo = data[`r${at}`];
+
+			if (repo?.object?.entries?.some(entry => CURSEFORGE_FILES.includes(entry.name))) found.push(repo.nameWithOwner);
+		}
+	}
+
+	return found;
+};
 
 const sorted = lines => uniqueRepositories(lines).sort((a, b) => a.localeCompare(b));
 
@@ -213,7 +353,10 @@ export const searchSlices = async ({ state, search, deadline, sleep = Bun.sleep,
 const DISCOVERY_MINUTES = 37;
 
 /** What searching GitHub for pack repositories takes, after the topics. */
-const PACKS_MINUTES = 5;
+const PACKS_MINUTES = 8;
+
+/** Of that, what searching for repositories that call themselves a modpack may take, a span of days on from it at most. */
+const NAMED_PACKS_MINUTES = 3;
 
 /**
  * Search each host without code search by topic, until the deadline. A host that rate-limits the search is left for the
@@ -289,7 +432,18 @@ export const discover = async () => {
 
 	console.log('Searching GitHub for pack repositories');
 
-	const packs = sorted([...(await readLines('packs.txt')), ...(await findPacks())]);
+	const known = await readLines('packs.txt');
+	const listed = new Set(known.map(repositoryKey));
+	const named = await searchNamedPacks({
+		state: await readJson(join(DATA, NAMED_PACKS_STATE), namedSweep(Date.now())),
+		check: names => withCurseForgeFiles(names.filter(name => !listed.has(repositoryKey(name)))),
+		deadline: Date.now() + NAMED_PACKS_MINUTES * 60_000,
+	});
+
+	await Bun.write(join(DATA, NAMED_PACKS_STATE), `${JSON.stringify(named.state, null, '\t')}\n`);
+	console.log(`${named.found.length} repositories that call themselves a modpack keep a CurseForge pack at their root`);
+
+	const packs = sorted([...known, ...(await findPacks()), ...named.found]);
 
 	await writeList('packs.txt', packs, '# Pack repositories found on their hosts');
 	console.log(`${packs.length} pack repositories found on their hosts`);

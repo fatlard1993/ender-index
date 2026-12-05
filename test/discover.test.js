@@ -1,6 +1,17 @@
 import { describe, expect, test } from 'bun:test';
 
-import { MANIFESTS, RESULT_CAP, searchSlices, searchTopics, sliceQuery, startingSlices } from '../src/discover';
+import {
+	MANIFESTS,
+	RESULT_CAP,
+	NAMED_PACKS,
+	namedSweep,
+	searchNamedPacks,
+	searchSlices,
+	searchTopics,
+	sliceQuery,
+	startingSlices,
+	withCurseForgeFiles,
+} from '../src/discover';
 import { RateLimited } from '../src/fetch';
 import { releasedByPacks } from '../src/packs';
 
@@ -175,5 +186,147 @@ describe('searching hosts by topic', () => {
 
 		expect(late.asked).toEqual([]);
 		expect(said[0]).toBe('gitlab topics :: out of time from a on; they wait for the next discovery');
+	});
+});
+
+describe('repositories that call themselves a modpack', () => {
+	/** A repository search over repositories made on these days, each its own, answering a page of 100 at a time. */
+	const searchMade = days => {
+		const asked = [];
+		const search = async (query, page) => {
+			const [, from, to] = query.match(/created:(\S+)\.\.(\S+)$/);
+
+			asked.push(`${from}..${to} p${page}`);
+
+			const matching = days.map((day, at) => ({ day, at })).filter(({ day }) => day >= from && day <= to);
+			const items = matching
+				.slice(0, RESULT_CAP)
+				.slice((page - 1) * 100, page * 100)
+				.map(({ at }) => ({ full_name: `o/pack${at}` }));
+
+			return { total_count: matching.length, items };
+		};
+
+		return { search, asked };
+	};
+
+	const sweeping = (search, state, deadline = Date.now() + 60_000) => {
+		const checked = [];
+
+		return {
+			checked,
+			run: searchNamedPacks({
+				state,
+				check: async names => {
+					checked.push(names);
+
+					return names.filter(name => name.endsWith('7'));
+				},
+				deadline,
+				search,
+				today: Date.parse('2026-12-05'),
+				sleep: async () => {},
+				log: () => {},
+			}),
+		};
+	};
+
+	test('are each found in the first sweep, a span of days matching more than search answers split until each answers in full', async () => {
+		const days = [...Array(1500)].map((_, at) => (at < 900 ? '2015-06-01' : '2024-03-01'));
+		const { search, asked } = searchMade(days);
+		const { checked, run } = sweeping(search, namedSweep(Date.parse('2026-12-05')));
+
+		const { state, found } = await run;
+
+		expect(checked.flat()).toHaveLength(1500);
+		expect(found).toHaveLength(150);
+		expect(asked[0]).toBe('2008-01-01..2026-12-05 p1');
+		expect(asked.filter(query => query.endsWith('p1')).length).toBeGreaterThan(2);
+		expect(state).toEqual({ started: '2026-12-05', spans: [] });
+	});
+
+	test('leave the spans the deadline did not reach for the next discovery, keeping what each span searched found', async () => {
+		const { search } = searchMade(['2015-06-01', '2024-03-01']);
+		const start = {
+			started: '2026-12-01',
+			spans: [
+				['2008-01-01', '2019-12-31'],
+				['2020-01-01', '2026-12-01'],
+			],
+		};
+		const { run } = sweeping(search, start, 0);
+
+		expect((await run).state).toEqual(start);
+	});
+
+	test('once a sweep ends, search only those pushed to since the day before it started', async () => {
+		const asked = [];
+		const search = async query => {
+			asked.push(query);
+
+			return { total_count: 0, items: [] };
+		};
+		const { run } = sweeping(search, { started: '2026-12-01', spans: [] });
+
+		const { state } = await run;
+
+		expect(asked).toEqual([`${NAMED_PACKS} pushed:>=2026-11-30 created:2008-01-01..2026-12-05`]);
+		expect(state).toEqual({ started: '2026-12-05', pushed: '2026-11-30', spans: [] });
+	});
+
+	test('are listed for a CurseForge instance file or manifest at their root, by the name GitHub has for them', async () => {
+		const roots = {
+			'o/instance': ['minecraftinstance.json', 'config'],
+			'o/manifest': ['manifest.json', 'overrides'],
+			'o/deeper': ['client'],
+			'o/empty': undefined,
+		};
+		const ask = async query =>
+			Object.fromEntries(
+				[...query.matchAll(/(r\d+): repository\(owner: "([^"]+)", name: "([^"]+)"\)/g)].map(
+					([, alias, owner, name]) => {
+						const entries = roots[`${owner}/${name}`];
+
+						return [
+							alias,
+							{
+								nameWithOwner: `${owner}/${name}`.toUpperCase(),
+								object: entries && { entries: entries.map(entry => ({ name: entry })) },
+							},
+						];
+					},
+				),
+			);
+
+		expect(await withCurseForgeFiles(Object.keys(roots), { ask })).toEqual(['O/INSTANCE', 'O/MANIFEST']);
+	});
+
+	test('are asked about again in halves when GitHub refuses a batch, so only the one it refuses is passed over', async () => {
+		const said = [];
+		const ask = async query => {
+			if (query.includes('"blocked"')) throw new Error('Repository access blocked');
+
+			return Object.fromEntries(
+				[...query.matchAll(/(r\d+): repository\(owner: "([^"]+)", name: "([^"]+)"\)/g)].map(
+					([, alias, owner, name]) => [
+						alias,
+						{ nameWithOwner: `${owner}/${name}`, object: { entries: [{ name: 'manifest.json' }] } },
+					],
+				),
+			);
+		};
+
+		const found = await withCurseForgeFiles(['o/a', 'o/blocked', 'o/b'], { ask, log: line => said.push(line) });
+
+		expect(found).toEqual(['o/a', 'o/b']);
+		expect(said).toEqual(['Passed over o/blocked :: Repository access blocked']);
+	});
+
+	test('stop at the rate limit, which every other batch would meet too', async () => {
+		const ask = async () => {
+			throw new RateLimited('limited', Date.now() + 60_000);
+		};
+
+		await expect(withCurseForgeFiles(['o/a', 'o/b'], { ask })).rejects.toBeInstanceOf(RateLimited);
 	});
 });

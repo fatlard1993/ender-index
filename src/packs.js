@@ -296,13 +296,19 @@ const authored = (name, file, parse) => {
 /** The topics a repository of .mrpack releases goes by; a release's files cannot be searched for. */
 export const PACK_TOPICS = ['minecraft-modpack', 'mrpack', 'packwiz'];
 
+/** How a repository calls itself a modpack in its name or description. */
+export const CALLS_ITSELF_A_MODPACK = /modpack/i;
+
 /**
  * Whether a repository's CurseForge files, its instance file and its manifest, are read as its pack: only when a player
- * listed it or its topics say it is a modpack, as a great many repositories keep an instance file for a player's own
- * game, and a manifest.json is as often a web app's.
+ * listed it, or its topics, name or description say it is a modpack, as a great many repositories keep an instance
+ * file for a player's own game, and a manifest.json is as often a web app's.
  */
 export const readsCurseForgeOf = (repo, { asked = false } = {}) =>
-	asked || (repo.topics ?? []).some(topic => PACK_TOPICS.includes(topic));
+	asked ||
+	(repo.topics ?? []).some(topic => PACK_TOPICS.includes(topic)) ||
+	CALLS_ITSELF_A_MODPACK.test(repo.full_name?.split('/')[1] ?? '') ||
+	CALLS_ITSELF_A_MODPACK.test(repo.description ?? '');
 
 /** A CurseForge instance file as the index keeps a pack: each mod, resource and shader pack by its CurseForge project. */
 const instanceFormat = instance => ({

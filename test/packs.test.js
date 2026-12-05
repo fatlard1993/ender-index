@@ -655,6 +655,15 @@ describe('a CurseForge instance kept in a repository', () => {
 		expect(readsCurseForgeOf({})).toBe(false);
 	});
 
+	test('is read for a repository whose name or description calls it a modpack, and not one only its owner does', () => {
+		expect(readsCurseForgeOf({ full_name: 'team/aof7', description: 'Modpack containing the best of Fabric' })).toBe(
+			true,
+		);
+		expect(readsCurseForgeOf({ full_name: 'me/my-modpack', description: null })).toBe(true);
+		expect(readsCurseForgeOf({ full_name: 'modpack-team/aof7', description: 'Fabric on 1.20' })).toBe(false);
+		expect(readsCurseForgeOf({ full_name: 'me/minecraft', description: 'my game folder' })).toBe(false);
+	});
+
 	test('becomes its mods, resource and shader packs by CurseForge project, with the sha1 Modrinth is asked by', async () => {
 		const { pack } = crawling({ topics: ['minecraft-modpack'] });
 
