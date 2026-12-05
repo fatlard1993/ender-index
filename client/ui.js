@@ -560,7 +560,7 @@ const modTile = other =>
 			append: [
 				avatar(pictureUrl(other, 80), 40),
 				new Stack({
-					style: { minWidth: '0', gap: theme.space.xs },
+					style: { minWidth: '0', overflowWrap: 'anywhere', gap: theme.space.xs },
 					append: [
 						new Title({ textContent: titleOf(other) }),
 						...(aboutOf(other) ? [new Clamped({ textContent: aboutOf(other).text })] : []),

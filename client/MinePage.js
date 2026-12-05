@@ -44,7 +44,7 @@ const modCard = ({ entry, needs }) =>
 			append: [
 				avatar(pictureUrl(entry, 96), 48),
 				new Stack({
-					style: { flex: '1', minWidth: '0', gap: theme.space.sm },
+					style: { flex: '1', minWidth: '0', overflowWrap: 'anywhere', gap: theme.space.sm },
 					append: [
 						new Row({
 							append: [

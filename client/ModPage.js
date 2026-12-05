@@ -1158,7 +1158,7 @@ const contributorCard = ({ entry, person, commits, modsOf }) => {
 					append: [
 						avatar(`https://github.com/${person.login}.png?size=96`, 48),
 						new Stack({
-							style: { flex: '1', minWidth: '0', gap: '0' },
+							style: { flex: '1', minWidth: '0', overflowWrap: 'anywhere', gap: '0' },
 							append: [
 								new Link({
 									href: `https://github.com/${person.login}`,
@@ -1467,7 +1467,7 @@ export default class ModPage extends View {
 				append: [
 					avatar(pictureUrl(entry, 192), 96),
 					new Stack({
-						style: { flex: '1', minWidth: '0', gap: theme.space.sm },
+						style: { flex: '1', minWidth: '0', overflowWrap: 'anywhere', gap: theme.space.sm },
 						append: [
 							new Row({
 								append: [

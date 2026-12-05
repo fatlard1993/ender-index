@@ -178,7 +178,7 @@ export const entryCard = (mod, { project: asked, indexed } = {}) => {
 			append: [
 				avatar(indexed ? pictureUrl(indexed, 80) : project?.icon, 40),
 				new Stack({
-					style: { flex: '1', minWidth: '0', gap: theme.space.xs },
+					style: { flex: '1', minWidth: '0', overflowWrap: 'anywhere', gap: theme.space.xs },
 					append: [
 						new Title({ textContent: indexed ? titleOf(indexed) : (project?.title ?? mod.name) }),
 						...(about ? [new Meta({ textContent: about })] : []),
@@ -456,7 +456,7 @@ export default class PackPage extends View {
 				append: [
 					packFace(pack, 96),
 					new Stack({
-						style: { flex: '1', minWidth: '0', gap: theme.space.sm },
+						style: { flex: '1', minWidth: '0', overflowWrap: 'anywhere', gap: theme.space.sm },
 						append: [
 							new Row({
 								append: [

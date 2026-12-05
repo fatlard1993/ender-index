@@ -35,7 +35,7 @@ export const elsewhereCard = ({ site, page, title, description, icon, downloads,
 			append: [
 				avatar(icon || undefined, 80),
 				new Stack({
-					style: { flex: '1', minWidth: '0', gap: theme.space.sm },
+					style: { flex: '1', minWidth: '0', overflowWrap: 'anywhere', gap: theme.space.sm },
 					append: [
 						new Row({
 							append: [

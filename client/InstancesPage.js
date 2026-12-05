@@ -197,7 +197,7 @@ const itemCard = (item, handlers) => {
 					append: [
 						avatar(item.picture, 40),
 						new Stack({
-							style: { flex: '1', minWidth: '0', gap: theme.space.xs },
+							style: { flex: '1', minWidth: '0', overflowWrap: 'anywhere', gap: theme.space.xs },
 							append: [
 								new Title({ textContent: item.title }),
 								...(item.about ? [new Meta({ textContent: item.about })] : []),
