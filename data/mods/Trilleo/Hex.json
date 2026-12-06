@@ -6,7 +6,7 @@
 	"archived": false,
 	"license": "CC0-1.0",
 	"created": "2026-07-17T03:36:54Z",
-	"pushed": "2026-11-21T15:14:43Z",
+	"pushed": "2026-12-06T08:06:18Z",
 	"topics": [
 		"minecraft",
 		"skyblock",
@@ -14,6 +14,106 @@
 		"utility"
 	],
 	"releases": [
+		{
+			"tag": "v1.12.3",
+			"published": "2026-12-06T08:08:52Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 840060975,
+					"name": "hex-1.12.3.jar",
+					"url": "https://github.com/Trilleo/Hex/releases/download/v1.12.3/hex-1.12.3.jar",
+					"size": 1866400,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "b88101185116caeaf2ddb96844ffc088a357848c0e06d4a81f656a79502d86a6",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "hex",
+							"version": "1.12.3",
+							"name": "Hex",
+							"description": "A Hypixel Skyblock utility mod",
+							"minecraft": "~26.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"fabric-language-kotlin"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.2",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "6689c5795db8ff972dc33db91819e588927c68e14f0b16ea6e922a1cc5c341fe.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 725,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"net/trilleo/sync/TrilleoApi.class": [
+									"java/net/http/HttpClient.send in call",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"net/trilleo/update/UpdateChecker.class": [
+									"java/net/http/HttpClient.send in getJson"
+								],
+								"net/trilleo/update/UpdateDownloader.class": [
+									"java/net/http/HttpClient.send in download"
+								],
+								"net/trilleo/update/UpdateHttp.class": [
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							},
+							"exec": {
+								"net/trilleo/update/UpdateStaging.class": [
+									"java/lang/ProcessBuilder.<init> in spawnWindows, spawnUnix",
+									"java/lang/ProcessBuilder.start in spawnWindows, spawnUnix"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"textures.minecraft.net": [
+								"net/trilleo/itemcustom/ItemCustomizer.class"
+							],
+							"api.trilleo.net": [
+								"net/trilleo/sync/SyncConfig.class",
+								"net/trilleo/sync/SyncSettings.class",
+								"net/trilleo/sync/TrilleoApi.class"
+							],
+							"github.com": [
+								"net/trilleo/sync/TrilleoApi.class",
+								"net/trilleo/update/UpdateChecker.class",
+								"net/trilleo/update/UpdateDownloader.class",
+								"net/trilleo/update/UpdateFeature.class",
+								"net/trilleo/update/UpdateHttp.class"
+							],
+							"api.github.com": [
+								"net/trilleo/update/UpdateChecker.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### New Features\n\n#### Block Highlight\n\n+ Added **Block highlight**: choose block types and every one of them in the loaded world gets a coloured box around\n  it, so a Mithril vein or a gemstone pocket stands out from across a cave.\n    + One rule can name any number of blocks, with its own colour (chroma included), island and range.\n    + Pick blocks in a searchable block picker with icons, or look at a block and press **Add this**, run\n      `/hexa blocks add`, or bind **Highlight Block You Look At**.\n    + **Presets…** adds ready-made rules for Mithril, Titanium, Glacite, Umber, Tungsten, treasure chests, all twelve\n      gemstones and the vanilla ores. `/hexa blocks preset <name>` does the same from chat.\n    + Only blocks with a face open to the world are outlined, and terrain hides the boxes like the blocks themselves.\n      A per-rule **See through walls (X-ray)** switch exists for places where that is allowed — not Hypixel.\n    + Tab settings for the default colour, fill opacity, outline width, how many boxes to draw at once, chroma speed\n      and Skyblock only. Rules are saved in `config/hex/block_highlights.json` and follow config profiles.\n\n### Technical Details\n\n#### Block Highlight\n\n+ New `net.trilleo.blockhighlight` package. `BlockScanner` scans each chunk once on arrival, skipping any 16³ section\n  whose palette cannot hold a wanted block, within a 3 ms budget per tick, nearest chunks first. It rescans only when a\n  fingerprint of the live rules changes, so colour and range sliders never trigger a rescan.\n+ New `ClientLevelMixin` hooks `ClientLevel.sendBlockUpdated`, so the changed block and its six neighbours are judged\n  again on the next tick. Edge blocks of neighbouring chunks are judged again when a chunk loads.\n+ `BlockHighlightRenderer` draws through the game's gizmo shapes, as region previews do, so there is no render code of\n  its own. Boxes are depth tested unless the rule sees through walls.\n+ `Feature` gains `onChunkLoad` / `onChunkUnload`, fed from Fabric's `ClientChunkEvents` in `Features`."
+		},
 		{
 			"tag": "v1.12.2",
 			"published": "2026-11-21T15:16:43Z",

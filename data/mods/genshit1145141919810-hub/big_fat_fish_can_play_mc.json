@@ -5,8 +5,84 @@
 	"archived": false,
 	"license": "MIT",
 	"created": "2026-11-02T08:22:27Z",
-	"pushed": "2026-11-21T01:23:26Z",
+	"pushed": "2026-12-06T00:55:32Z",
 	"releases": [
+		{
+			"tag": "v0.5.0-alpha.2",
+			"published": "2026-12-06T00:46:44Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 838875159,
+					"name": "big-fat-fish-can-play-mc-0.5.0-alpha.2.jar",
+					"url": "https://github.com/genshit1145141919810-hub/big_fat_fish_can_play_mc/releases/download/v0.5.0-alpha.2/big-fat-fish-can-play-mc-0.5.0-alpha.2.jar",
+					"size": 435954,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "1c52080ad20c173d2b777e885ac6b18e00915e08b7803de0aa066152de19c416",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "big_fat_fish_can_play_mc",
+							"version": "0.5.0-alpha.2",
+							"name": "大肥鱼能玩MC",
+							"description": "Big Fat Fish Can Play MC — 一个真实第二个账号的 AI 搭子：聊天、跟随、挖矿、合成、战斗、多步规划。默认接 DeepSeek，任何 OpenAI 兼容端点都能用。",
+							"minecraft": "~1.21.11",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"baritone"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.16.0",
+								"minecraft": "~1.21.11",
+								"java": ">=21",
+								"baritone": ">=1.10.0"
+							},
+							"provides": [],
+							"suggests": [
+								"xaerominimap"
+							]
+						}
+					],
+					"icon": "86ce2ff6edc9b543b080ed4cbaea52121f457d97c51f890bcad47bb76009e7af.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 117,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"io/github/xiaod/deepseekcompanion/chat/LlmClient.class": [
+									"java/net/http/HttpClient.send in send",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.openai.com": [
+								"io/github/xiaod/deepseekcompanion/command/LocalCommandHandler.class"
+							],
+							"api.deepseek.com": [
+								"io/github/xiaod/deepseekcompanion/config/CompanionConfig.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## 0.5.0-alpha.2 ??bug sweep after alpha.1 (1.21.11)\n\n- **Baritone is a hard dependency**: `fabric.mod.json` moved `baritone` from `suggests` to\n  `depends`, so the loader reports a missing Baritone instead of the bot silently losing pathing.\n- **Placing a furnace onto the crafting table opened the table instead of placing.** The\n  top-face candidate scan did not skip interactive blocks; every retry clicked the table and the\n  whole iron chain died with \"PLACE:furnace ??????\". Placement now never targets a block whose\n  right-click opens a GUI.\n- **Hotbar selection is announced to the server immediately** (`Hotbar.select` sends\n  `UpdateSelectedSlotC2SPacket`). Vanilla syncs the slot on the next tick, so \"switch item, then\n  right-click/use/drop in the same tick\" acted on the *previous* item ??observed as a furnace\n  that would not place and as eating that did nothing. All controllers use the helper now.\n- **Model output can no longer crash the client**: `Intent.parse`/`Plan.parse` guard against\n  non-primitive `say`/`act`/`arg` values; `BotBrain.tick`, `ChatCoordinator.onIncoming` and the\n  chat-command mixin catch and log (throttled) any controller exception instead of throwing out\n  of the client tick / off the chat path.\n- **`en_us.json` was invalid for vanilla** (`Skipped language file ??Expected strings to be a\n  string`): it is now a plain ?????nglish map and the `%s` template rules moved to\n  `en_us.rules.json`, which `Lang` loads itself.\n- **Combat engaged from ten blocks away**: the melee branch compared distance against\n  `reach?`; it now compares distance against reach, so the bot walks in and only then swings.\n- **Planner depth budget 6 ??14** (tool-tier chains are genuinely deep: iron pick ??ingot ??raw\n  iron ??iron ore ??stone pick ??cobblestone ??wooden pick ??planks ??log). Notes are capped, fuel\n  subtrees are solved from depth 0, and crafted-only items (planks/sticks/?? are never treated as\n  mineable. Switching wood type no longer consumes the replan budget.\n- **Block-drop mapping prefers the natural block** (bamboo ??`bamboo`, not `bamboo_sapling`), so\n  a bamboo fallback no longer mines a sapling that never generates naturally.\n- **`TaskTracker` no longer declares a mining task finished while Baritone is still mining**\n  (it consults the last Baritone command, `mine` included).\n- **`scan` accepts comma lists**, **`mine`/`use` with a list pick the nearest block**,\n  **`.xd stop` cancels pending placement and an in-progress dig**, **storage remembers which chest\n  got what** (`Memory.noteStash` was never called), and config numbers are clamped on load."
+		},
 		{
 			"tag": "v0.5.0-alpha.1",
 			"published": "2026-11-14T12:29:12Z",
@@ -210,16 +286,17 @@
 	"readmeSummary": "它不是 NPC 生物，也不是假客户端：模组跑在你的第二个正版账号所在的真实客户端里，用普通玩家动作（走、挖、右键、点格子、发聊天）做事，寻路交给 Baritone。你在聊天里喊它，它会回话、跟着你、挖矿砍树、做饭、合成、打架、存箱子；一件事一个动作做不完时，它会自己拆成多步计划。",
 	"funding": [],
 	"pictures": [
+		"docs/9f502e2d769f976bf31d7f42766095a7.png",
 		"docs/char-with-block.png",
 		"docs/promo-maid.png"
 	],
 	"contributors": {
-		"commits": 39,
+		"commits": 41,
 		"more": 0,
 		"people": [
 			{
 				"login": "big-fat-fish",
-				"commits": 39,
+				"commits": 41,
 				"name": "大肥鱼",
 				"funding": []
 			}

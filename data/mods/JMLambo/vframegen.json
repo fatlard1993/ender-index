@@ -6,7 +6,7 @@
 	"archived": false,
 	"license": "MIT",
 	"created": "2026-11-20T03:29:34Z",
-	"pushed": "2026-12-05T02:36:38Z",
+	"pushed": "2026-12-06T11:26:14Z",
 	"topics": [
 		"distant-horizons",
 		"fabric",
@@ -21,6 +21,70 @@
 	],
 	"releases": [
 		{
+			"tag": "v1.0.0-beta.11",
+			"published": "2026-12-06T07:00:38Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 839871517,
+					"name": "vframegen-1.0.0-beta.11+mc26.3.jar",
+					"url": "https://github.com/JMLambo/vframegen/releases/download/v1.0.0-beta.11/vframegen-1.0.0-beta.11%2Bmc26.3.jar",
+					"size": 340837,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "4db3be49970d84ba67db78f21ea23ecf80c0381b291cb2e3f130930c9db2bb48",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vframegen",
+							"version": "1.0.0-beta.11+mc26.3",
+							"name": "VFrameGen",
+							"description": "Frame generation for Minecraft's Vulkan (and OpenGL) renderer: shows generated frames between real ones, built by depth-aware interpolation. Works with Sodium, Iris and Vitrail shader packs, and Distant Horizons. Includes render scale upscaling.",
+							"minecraft": ">=26.3 <26.4-",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"minecraft": ">=26.3 <26.4-",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"cloth-config",
+								"modmenu",
+								"controlify",
+								"sodium"
+							]
+						}
+					],
+					"icon": "45a18aba4a2e4a69e44bbdde5b91695cc909989fa0dbe636c24266c1cddbc5b5.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 68,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "- **Xaero's Minimap**: the waypoint labels drawn in the world (icon, name and distance) now move smoothly in\n  generated frames. They are HUD at the waypoint's place on screen, so they used to stay where the real\n  frame drew them and jump on the next one while the world moved on. A setting turns it off (shown only\n  with Xaero's Minimap installed). Like the minimap, it needs the HUD to be redrawn every frame:\n  with Gnetum's `xaerohud:hud` entry on, the labels keep stepping.\n\n- **Xaero's Minimap**: the map no longer shakes on fast turns. The turn included the map's frame, which\n  turned with it, and the corners the turn uncovers showed the unturned picture as slanted seams: the\n  turn now covers only the picture, and the corners are filled with the picture mirrored back in. The\n  map is also left as it is while debug text (the F3 screen, or the fps line and VFrameGen's line under\n  it) is over it, so that text no longer turns with the map. A large square map that Xaero keeps north\n  locked (it does not rotate) is no longer turned either: the check used a different size than Xaero's. With mods that cache or space out the HUD\n  (Polydium, Gnetum), the map picture in some real frames is older than the camera, so the map is turned\n  only while the real frames' pictures are changing every frame (checked with a small read of the map).\n  Gnetum's `xaerohud:hud` entry and `numberOfPasses` (and Polydium's `xaeroMinimapHudCache`) decide how\n  often the map is redrawn: with them caching it, the map stays still in generated frames.\n\n- **Polydium** (OneClient): frame generation no longer depends on the order the mods load in. Polydium\n  skips vanilla's present call when it shows the frame from its own present thread, and VFrameGen's\n  hook around that call then never ran in setups where VFrameGen's mixin was applied first, so\n  nothing was generated. VFrameGen's hooks around the frame's blit and present now always enclose\n  other mods' wrappers.\n- The **vignette** (darkened screen edges) no longer flickers with Gnetum (OneClient). Gnetum draws\n  the HUD in layers on only some frames, so the vignette was drawn on one frame in a few. The last\n  vignette is now kept for half a second after vanilla last drew it.\n\n- **Adaptive mode** no longer stops generating frames until you turn it off and on again. Its GPU\n  budget learns what a generated frame costs only while frames are generated, so one spike (joining\n  a world, switching mode) could hold generation near 1x for good. The learned cost now starts over\n  on a new world or mode switch, single samples are capped, and the estimate fades when nothing is\n  measured so frames are tried again.\n\n- **Low latency** generates frames again with Polydium (OneClient) on Vulkan. Polydium acquires the\n  screen image only right before the blit, and low latency skipped every frame because it found\n  none at the start of the loop. With the present thread on and its queue ready, it no longer needs one.\n\n- **Kangetsu Lyrics**: the lyrics it places in the world now move smoothly in generated frames, with\n  the camera and with the lines' own motion, instead of stepping at the real frame rate. Kangetsu draws\n  them over the finished frame like the HUD, so generated frames used to keep them where the real frame\n  had them. On by default; toggle in the config, shown only with Kangetsu Lyrics installed (tested with\n  1.3.0), in interpolated mode. HUD that stays in place (hotbar, minimap) is never moved with them. Only whole lines move: the beat animation of single words still updates on real frames, and the\n  motion blur and vignette still treat the text as it was in the real frame.\n\n- **Xaero's Minimap**: generated frames turn the map by the change in the camera's own yaw (the angle\n  Xaero draws it with). Before, the turn came from the interpolated view matrix, which made the map\n  turn too far when the camera turned a lot between real frames, as at a low base frame rate. The F3\n\n..."
+		},
+		{
 			"tag": "v1.0.0-beta.10",
 			"published": "2026-12-04T03:49:22Z",
 			"prerelease": true,
@@ -30,7 +94,7 @@
 					"name": "vframegen-1.0.0-beta.10+mc26.3.jar",
 					"url": "https://github.com/JMLambo/vframegen/releases/download/v1.0.0-beta.10/vframegen-1.0.0-beta.10%2Bmc26.3.jar",
 					"size": 321251,
-					"downloads": 1,
+					"downloads": 4,
 					"inspection": 2,
 					"sha256": "86433198b6d1c273364bf9456ead7442a180637831f12b1120607e44dc68fbdb",
 					"mods": [
