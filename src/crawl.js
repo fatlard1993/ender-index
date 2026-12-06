@@ -628,6 +628,9 @@ export const picturesOf = async ({ host, name, recorded, now }) => {
 	}
 };
 
+/** A repository answering this is not there to crawl: deleted (404), or blocked by its host for legal reasons (451). */
+export const repositoryGone = status => status === 404 || status === 451;
+
 const crawlOne = async (
 	line,
 	{ now, inspect, gameVersions, scratch, owners, people, renames, optedOut, rescan, checks = new Map() },
@@ -640,7 +643,7 @@ const crawlOne = async (
 	try {
 		repo = await HOSTS[host].repository(name);
 	} catch (error) {
-		if (error.status !== 404) throw error;
+		if (!repositoryGone(error.status)) throw error;
 
 		const result = vanish({ record, name, now });
 
