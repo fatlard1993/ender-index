@@ -6,8 +6,87 @@
 	"archived": false,
 	"license": "NOASSERTION",
 	"created": "2025-12-23T23:10:26Z",
-	"pushed": "2026-02-19T18:39:51Z",
+	"pushed": "2026-12-06T18:46:38Z",
 	"releases": [
+		{
+			"tag": "v0.5.0-beta",
+			"published": "2026-12-06T18:46:38Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 842119490,
+					"name": "mcto3d-fabric-v0.5.0-beta.jar",
+					"url": "https://github.com/giovanniouterleys/McTo3D/releases/download/v0.5.0-beta/mcto3d-fabric-v0.5.0-beta.jar",
+					"size": 385966,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "e217b235eb5cb7e9681a1d0b11016990029e8b6f353dda9161ab6608ad71661f",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "mcto3d-fabric",
+							"version": "v0.5.0-beta",
+							"name": "McTo3D-fabric",
+							"description": "",
+							"minecraft": "1.21.10",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.18.2",
+								"minecraft": "1.21.10"
+							},
+							"provides": []
+						}
+					],
+					"icon": "037fcb44b614c19f90393397880e2b45b2b59d53eeb103dad1f67b31da10237a.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 57,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"fr/outerleys/giovanni/mcto3dFabric/client/utils/TrellisClient.class": [
+									"java/net/http/HttpClient.newHttpClient in lambda$generate3DModel$0",
+									"java/net/http/HttpClient.send in lambda$generate3DModel$0"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"schemas.openxmlformats.org": [
+								"fr/outerleys/giovanni/mcto3dFabric/client/ams/ThreeMfWriter.class"
+							],
+							"schemas.microsoft.com": [
+								"fr/outerleys/giovanni/mcto3dFabric/client/ams/ThreeMfWriter.class"
+							],
+							"schemas.slic3r.org": [
+								"fr/outerleys/giovanni/mcto3dFabric/client/ams/ThreeMfWriter.class"
+							],
+							"github.com": [
+								"fr/outerleys/giovanni/mcto3dFabric/client/gui/studio/StudioScreen.class"
+							],
+							"ai.api.nvidia.com": [
+								"fr/outerleys/giovanni/mcto3dFabric/client/utils/TrellisClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# 🌈 McTo3D Beta - The Full Color Update\n\n🎉 **Welcome to the Full Color Update!**\nThis is the biggest McTo3D update since launch. Your Minecraft builds now come out of the printer in **full color**, your AI generations finally look like what you asked for, and every tool lives in **one menu**.\n\n---\n\n## ✨ What's New in v0.5.0?\n\n### 🌈 AMS Ready Export: `/export3mf`\nExport any build as a colored **3MF**, reduced to the number of filaments you actually have.\n\n```\n/export3mf <name> [preset] [colors] [size_mm]\n/export3mf my_house ams4\n```\n\n- Works with **Bambu Studio 2.5+**, **OrcaSlicer** and **PrusaSlicer**: each color is already a separate part\n- Colors are measured from the **real block textures** and reduced to **1–16 filaments**\n- Want to use your own spools? `/export3mf filaments on` picks the best ones from `config/mcto3d_filaments.json`\n\n### 🏠 Presets\n\n| Preset | What you get |\n|---|---|\n| `ams4` / `ams8` / `ams16` | 4, 8 or 16 colors, 150 mm |\n| `figurine` | 60 mm desk toy with a 2 mm base |\n| `dollhouse` | Your house splits into floors with **interlocking pegs**. Lift the roof and see inside! |\n| `mono` | Single color, any printer |\n\n### 🖥️ McTo3D Studio (press `M`)\nEvery tool in one menu: **Export · Import · Print · Selection · Settings**\n- **Live 3D preview** of the exact print, in its final colors, before you export\n- **\"Open up\"** button to explode the dollhouse floors\n- Available in **English & French**\n\n### 🤖 AI Import 2.0\nThe *washed-out colors* problem is gone.\n- **Exact voxelization**: thin parts survive, no more holes\n- Each block gets the **average color of its whole surface**, not one random pixel\n- **~150 blocks** in the palette, measured from the real textures (resource packs included)\n- Optional **dithering** for colors Minecraft doesn't have (like map art)\n- Runs **in the background**: the game no longer freezes\n\n---\n\n## ⚠️ Breaking Change\n\n> `/import3d <file|ai> <size>`: **`size` is now the largest side of the model in blocks.**\n> The model is auto-scaled, put on the ground and centered.\n>\n> ```\n> /import3d ai 64 a chunky toy police car, black and white, red and blue siren lights\n> ```\n\n---\n\n## 🐛 Fixes\n- AI models coming out **empty** on French / German / Spanish / … computers (#10, #12, #13, #17, #18)\n- GLB files without `byteOffset` no longer crash\n- Prompts are now checked against NVIDIA's **77-character** limit (a warning instead of an error)\n- License metadata aligned with the repository (**GPL-3.0-or-later**)\n\n---\n\n## 📥 Installation & Setup Guide\n1. **Download & install**: drop the `.jar` into your `mods` folder (requires **Fabric API**, Minecraft **1.21.10**).\n2. **Open the Studio**: press **`M`** in game.\n3. **For AI (optional)**: get your free key on [build.nvidia.com](https://build.nvidia.com), then paste it in **Studio › Settings**.\n4. **Select a build**: Golden Hoe (left click = corner 1, right click = corner 2).\n5. **Print it**: **Studio › Export › Preview 3D › Export .3mf**.\n\n---\n\n## 🔮 Roadmap\n- ⬆️ Port to **Minecraft 26.x**\n- 🧱 **Schematics**: export and print `.litematic` / `.schem` files\n- 🧍 **`/printme`**: a multi-color figurine of your own skin\n- 🌐 **Server mode** with permissions\n\n---\n\n## ⭐ Support the project\nMcTo3D is **free and open source**. Every star on GitHub helps a lot.\n**At 100 ⭐ I print YOUR build**: drop it in the comments of my latest TikTok (**gotr07**)!\n\n## 💬 Feedback\nFound a bug? Please open an issue in the [Issues tab](https://github.com/giovanniouterleys/McTo3D/issues) and include your **Minecraft version**, your **system language** and the `mcto3d_commands.log` file.\nShare your prints with me!\n\n**Happy Printing! 🖨️🌈**"
+		},
 		{
 			"tag": "v0.2.1-beta",
 			"published": "2026-02-19T18:39:52Z",
@@ -18,7 +97,7 @@
 					"name": "mcto3d-fabric-v0.2.1-beta.jar",
 					"url": "https://github.com/giovanniouterleys/McTo3D/releases/download/v0.2.1-beta/mcto3d-fabric-v0.2.1-beta.jar",
 					"size": 103645,
-					"downloads": 347,
+					"downloads": 349,
 					"inspection": 2,
 					"sha256": "42b986c17bfbb93e0c19ef38b3eff4d1542e9f982d1d6523f168c8064a827b9e",
 					"mods": [
@@ -77,7 +156,7 @@
 					"name": "mcto3d-fabric-v0.2.0-beta.jar",
 					"url": "https://github.com/giovanniouterleys/McTo3D/releases/download/v0.2.0-beta/mcto3d-fabric-v0.2.0-beta.jar",
 					"size": 91967,
-					"downloads": 50,
+					"downloads": 51,
 					"inspection": 2,
 					"sha256": "19896d8d7b2c82fb38da76e8b1f76115bd7b6328e7226e7ada238cf25e0a32cc",
 					"mods": [
@@ -136,7 +215,7 @@
 					"name": "mcto3d-fabric-v0.1.0-beta.jar",
 					"url": "https://github.com/giovanniouterleys/McTo3D/releases/download/v0.1.0-beta/mcto3d-fabric-v0.1.0-beta.jar",
 					"size": 40096,
-					"downloads": 307,
+					"downloads": 308,
 					"inspection": 2,
 					"sha256": "39091319e7dafeb8396671f825ce5687049177893c2f964062404bd658e26ec0",
 					"mods": [
