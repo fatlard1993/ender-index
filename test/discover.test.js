@@ -4,7 +4,10 @@ import {
 	MANIFESTS,
 	RESULT_CAP,
 	NAMED_PACKS,
+	PACK_FILES,
 	namedSweep,
+	packSlices,
+	packsFrom,
 	searchNamedPacks,
 	searchSlices,
 	searchTopics,
@@ -41,6 +44,32 @@ const searchOver = sizes => {
 
 const run = (state, search, deadline = Date.now() + 60_000) =>
 	searchSlices({ state, search, deadline, sleep: async () => {}, log: () => {} });
+
+describe('the code search for pack files', () => {
+	test('finds every pack at a root past what one query answers, in size bands, and none in a folder', async () => {
+		const sizes = Array.from({ length: 2600 }, (_, at) => 100 + (at % 500));
+		const { search } = searchOver(sizes);
+		const nested = async (query, page) => {
+			const answer = await search(query, page);
+
+			return {
+				...answer,
+				items: answer.items.map((item, at) => ({ ...item, path: at % 2 ? 'pack.toml' : 'Packwiz/pack.toml' })),
+			};
+		};
+		const { found } = await searchSlices({
+			state: { next: 0, slices: packSlices().filter(({ manifest }) => manifest === PACK_FILES[1]) },
+			search: nested,
+			deadline: Date.now() + 60_000,
+			pick: packsFrom,
+			sleep: async () => {},
+			log: () => {},
+		});
+
+		expect(found.size).toBe(1300);
+		expect(PACK_FILES.every(query => query.endsWith(' path:/'))).toBe(true);
+	});
+});
 
 describe('the code search for mod metadata', () => {
 	test('asks each band by its file sizes, the last with no upper end', () => {

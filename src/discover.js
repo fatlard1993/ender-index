@@ -74,8 +74,18 @@ const searchWaiting = async (query, page) => {
 	}
 };
 
-/** How a pack at a repository's root is found: its ender pack, or packwiz's pack.toml, which names packwiz. */
-export const PACK_FILES = ['filename:ender.pack.json', 'filename:pack.toml packwiz'];
+/**
+ * How a pack at a repository's root is found: its ender pack, or packwiz's pack.toml, which names packwiz. Each is
+ * searched in size bands as the manifests are, since packwiz's matches past what one query answers.
+ */
+export const PACK_FILES = ['filename:ender.pack.json path:/', 'filename:pack.toml packwiz path:/'];
+
+/** The size bands each pack file is searched in before any is split: most pack.toml files are under 300 bytes. */
+export const packSlices = () =>
+	PACK_FILES.flatMap(manifest => [
+		{ manifest, from: 0, to: 299 },
+		{ manifest, from: 300, to: null },
+	]);
 
 /** Repository search allows thirty requests a minute. */
 const REPOSITORY_PAUSE = 2100;
@@ -239,22 +249,16 @@ const writeList = async (file, lines, header) => {
 };
 
 /** Pack repositories found on GitHub: by a pack file at their root, or by the topics .mrpack repositories go by. */
-const findPacks = async () => {
-	const found = new Set();
+const findPacks = async deadline => {
+	const { found } = await searchSlices({
+		state: { next: 0, slices: packSlices() },
+		search: searchWaiting,
+		deadline,
+		pick: packsFrom,
+		log: line => line.startsWith('Searched') || console.log(line),
+	});
 
 	try {
-		for (const query of PACK_FILES) {
-			for (let page = 1; page <= 10; ++page) {
-				const { items = [], total_count: total } = await searchWaiting(query, page);
-
-				for (const repo of packsFrom(items)) found.add(repo);
-
-				await Bun.sleep(PAUSE);
-
-				if (page * 100 >= Math.min(total, 1000)) break;
-			}
-		}
-
 		for (const topic of PACK_TOPICS) {
 			for (let page = 1; page <= 10; ++page) {
 				const { items = [], total_count: total } = await searchRepositories(`topic:${topic}`, page);
@@ -301,7 +305,14 @@ const halves = slice => {
  * than code search answers is split in two and its first half searched in its place, so over the nights every band
  * comes to hold no more than RESULT_CAP, and every file is answered for.
  */
-export const searchSlices = async ({ state, search, deadline, sleep = Bun.sleep, log = console.log }) => {
+export const searchSlices = async ({
+	state,
+	search,
+	deadline,
+	pick = reposFrom,
+	sleep = Bun.sleep,
+	log = console.log,
+}) => {
 	const slices = [...state.slices];
 	const found = new Set();
 	let next = state.next % slices.length;
@@ -310,7 +321,7 @@ export const searchSlices = async ({ state, search, deadline, sleep = Bun.sleep,
 	const ask = async (slice, page) => {
 		const { items = [], total_count: total } = await search(sliceQuery(slice), page);
 
-		for (const repo of reposFrom(items)) found.add(repo);
+		for (const repo of pick(items)) found.add(repo);
 
 		await sleep(PAUSE);
 
@@ -443,7 +454,7 @@ export const discover = async () => {
 	await Bun.write(join(DATA, NAMED_PACKS_STATE), `${JSON.stringify(named.state, null, '\t')}\n`);
 	console.log(`${named.found.length} repositories that call themselves a modpack keep a CurseForge pack at their root`);
 
-	const packs = sorted([...known, ...(await findPacks()), ...named.found]);
+	const packs = sorted([...known, ...(await findPacks(started + DISCOVERY_MINUTES * 60_000)), ...named.found]);
 
 	await writeList('packs.txt', packs, '# Pack repositories found on their hosts');
 	console.log(`${packs.length} pack repositories found on their hosts`);
