@@ -6,8 +6,72 @@
 	"archived": false,
 	"license": "NOASSERTION",
 	"created": "2026-04-09T16:26:29Z",
-	"pushed": "2026-12-07T02:28:21Z",
+	"pushed": "2026-12-08T03:04:51Z",
 	"releases": [
+		{
+			"tag": "0.7.7-beta",
+			"published": "2026-12-08T03:10:43Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 848495285,
+					"name": "pulsar-0.7.7-beta-mcp.jar",
+					"url": "https://github.com/Sumire-Labs/Pulsar/releases/download/0.7.7-beta/pulsar-0.7.7-beta-mcp.jar",
+					"size": 775696,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "351b66920e56b6aa69f31ff99265a907f2fffed7cce1d59242c4b9c5c1ea10b3",
+					"mods": [],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 379,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 848495289,
+					"name": "pulsar-0.7.7-beta.jar",
+					"url": "https://github.com/Sumire-Labs/Pulsar/releases/download/0.7.7-beta/pulsar-0.7.7-beta.jar",
+					"size": 783206,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "33e0bd865511ee4971190990117fd3d3461e57993e21b56c75731de60723469b",
+					"mods": [],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 379,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### Changed\n\n- Reduce lock contention between the server thread and lighting workers by using\n  nonfair lighting locks.\n- Check each chunk at most once when deciding whether a ready chunk should wait\n  for its neighbours before being sent (`chunkPacketGroupWaitTicks`).\n\n### Fixed\n\n- Fix chunks left without tile entities, entities or light when another mod's\n  thread loads them, for example Distant Horizons reading Immersive Engineering\n  blocks next to an unloaded chunk. Pulsar threw `Light samples require the world\n  thread` and aborted the chunk load; it now finishes its part on the world thread.\n- Fix lighting workers failing on Fluidlogged API chunks during world generation.\n  Its fluid data is not thread-safe and could be read halfway through a change;\n  worker reads now retry briefly and otherwise treat the block as having no fluid,\n  and the change that raced them still updates the light.\n- Stop dynamic lights from blinking while their source moves, most visible when\n  flying with a torch. With many dropped items or other light sources loaded, a\n  moving player's light was refreshed only about once a second and its old light\n  was removed before the new one arrived. Moving sources, players first, are now\n  refreshed before stationary ones, the previous light stays until its replacement\n  is ready, and a light that outruns its area stops at the edge instead of jumping\n  back."
+		},
 		{
 			"tag": "0.7.6-beta",
 			"published": "2026-12-05T15:14:50Z",
@@ -18,7 +82,7 @@
 					"name": "pulsar-0.7.6-beta-mcp.jar",
 					"url": "https://github.com/Sumire-Labs/Pulsar/releases/download/0.7.6-beta/pulsar-0.7.6-beta-mcp.jar",
 					"size": 774988,
-					"downloads": 1,
+					"downloads": 2,
 					"inspection": 2,
 					"sha256": "500f97c538ac20d6f799cccbb1a63a33c0f406c4854b7accf33f9f4c4674a129",
 					"mods": [],
@@ -46,7 +110,7 @@
 					"name": "pulsar-0.7.6-beta.jar",
 					"url": "https://github.com/Sumire-Labs/Pulsar/releases/download/0.7.6-beta/pulsar-0.7.6-beta.jar",
 					"size": 782519,
-					"downloads": 1,
+					"downloads": 7,
 					"inspection": 2,
 					"sha256": "cad76d8d95b4876dc78c48a5ff9538fd2124e8c693e480099aa3fff1ac016e82",
 					"mods": [],
@@ -110,7 +174,7 @@
 					"name": "pulsar-0.7.5-beta.jar",
 					"url": "https://github.com/Sumire-Labs/Pulsar/releases/download/0.7.5-beta/pulsar-0.7.5-beta.jar",
 					"size": 750056,
-					"downloads": 6,
+					"downloads": 7,
 					"inspection": 2,
 					"sha256": "2454e8feac65c577c1fff81c1c4ef4cdb4a7a0a21b79f3b803c2bdaa4dfb5d5a",
 					"mods": [],

@@ -1,0 +1,149 @@
+{
+	"repo": "Living-MiceQwQ/Strata",
+	"host": "github",
+	"description": "A Minecraft agent powered by Numen and VexBot on a single body.",
+	"stars": 1,
+	"archived": false,
+	"license": "MIT",
+	"created": "2026-12-07T11:26:52Z",
+	"pushed": "2026-12-07T18:38:38Z",
+	"releases": [
+		{
+			"tag": "v0.2.0",
+			"published": "2026-12-07T18:39:39Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 846898698,
+					"name": "strata-0.2.0.jar",
+					"url": "https://github.com/Living-MiceQwQ/Strata/releases/download/v0.2.0/strata-0.2.0.jar",
+					"size": 187858,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "536fb46caa9e155370807c1f776d6d49ae614af218596faed5ce1973dc3f7fb0",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "strata",
+							"version": "0.2.0",
+							"name": "Strata",
+							"description": "A Minecraft agent with Numen model planning and VexBot tactical execution on one body.",
+							"minecraft": "=1.21.11",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"java",
+								"numen_api",
+								"numen",
+								"vexbot"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "=1.21.11",
+								"java": ">=21",
+								"numen_api": "=0.1.5",
+								"numen": "=0.1.5",
+								"vexbot": "=3.2.34+mc1.21.11"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 118,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## 更新内容\n\n- **爆炸避险**。普通苦力怕、高压苦力怕和已点燃的 TNT 共用同一条反射。无盾时，同伴根据各爆源的伤害范围和剩余引信选择方向，由 VexBot 冲刺撤离。手持盾牌且时间充足时，引爆前 6 tick 举盾，最后 1 tick 校正朝向。危险解除后恢复原任务。\n- **隔墙退出和选敌**。自动自卫使用 VexBot 的原生搜索范围和目标优先级。目标连续约 2 秒不可见、接近不了，并且没有造成新伤害时，同伴会放开它。Numen 自卫和逃跑兜底也使用同一判断。恢复视线或遭到新的攻击时可以重新接战。\n- **统一 Lua 操作入口**。常用战斗、移动、探索和开采操作通过 `strata.vex` 派发。模型的工具说明只保留调用需要的信息，行军坐标写为 `{x, y, z}`。二维坐标、精确站位等已有用法仍通过统一入口兼容。\n\n## 从 v0.1.0 升级\n\n用 `strata-0.2.0.jar` 替换 `mods/` 中的旧版 Strata。读取旧任务记录时，Strata 会迁移已替换的调用。手写 Lua 脚本请按下表更新入口。\n\n| 旧入口 | 新入口 |\n| --- | --- |\n| `numen.fight.attack` | `strata.vex.attack` |\n| `numen.fight.clear` | `strata.vex.clear` |\n| `numen.move.walk` | `strata.vex.travel` |\n| `numen.move.follow` | `strata.vex.follow` |\n| `numen.move.away` | `strata.vex.retreat` |\n| `numen.move.explore` | `strata.vex.explore` |\n| `numen.work.dig` | `strata.vex.mine` |\n| `numen.work.mine` | `strata.vex.harvest` |\n\n## 安装与兼容性\n\n需要 **Minecraft Java Edition 1.21.11**、**Fabric Loader 0.19.3 或以上**和 **Java 21**。将 Strata 安装包与以下模组一起放到 Fabric 服务端或单人游戏实例的 `mods/` 目录。\n\n- Numen `0.1.5-beta` 的 Fabric JAR。 [Numen 官方发布](https://github.com/Dwinovo/minecraft-numen/releases/tag/v0.1.5-1.21.11-beta)\n- VexBot `3.2.34+mc1.21.11`。 [VexBot 版本页](https://modrinth.com/plugin/vexbot/version/k9luRQEr)\n- Fabric API `0.139.5+1.21.11`。 [Fabric API 版本页](https://modrinth.com/mod/fabric-api/version/0.139.5%2B1.21.11)\n\n安装包的 SHA-256 校验值见附件 `SHA256SUMS.txt`。完整安装与 Lua 示例见项目文档。 [Strata 使用说明](https://github.com/Living-MiceQwQ/Strata/blob/v0.2.0/README.md)"
+		},
+		{
+			"tag": "v0.1.0",
+			"published": "2026-12-07T11:28:03Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 845241840,
+					"name": "strata-0.1.0.jar",
+					"url": "https://github.com/Living-MiceQwQ/Strata/releases/download/v0.1.0/strata-0.1.0.jar",
+					"size": 142151,
+					"downloads": 6,
+					"inspection": 2,
+					"sha256": "ee99f80fa6dc534c09d83611ba3943c65b0b604e02a104fdc3088c3637e68b50",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "strata",
+							"version": "0.1.0",
+							"name": "Strata",
+							"description": "A Minecraft agent with Numen model planning and VexBot tactical execution on one body.",
+							"minecraft": "=1.21.11",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"java",
+								"numen_api",
+								"numen",
+								"vexbot"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "=1.21.11",
+								"java": ">=21",
+								"numen_api": "=0.1.5",
+								"numen": "=0.1.5",
+								"vexbot": "=3.2.34+mc1.21.11"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 91,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# 叠层 / Strata v0.1.0\n\nNumen 承载模型与任务调度，VexBot 在同一具同伴身体上处理原版战斗、移动和补给。首版支持自卫、行军、护卫、巡逻、区域采矿及生存流程。Strata 以 MIT 许可证开源。\n\n## 安装\n\n使用 Minecraft Java Edition **1.21.11**、**Fabric Loader 0.19.3 或以上**和 **Java 21**。将本页的 `strata-0.1.0.jar` 与以下 Fabric 模组一起放到服务端的 `mods/`，单人档放到客户端实例的 `mods/`。\n\n- Numen `0.1.5-beta`，下载其中的 Fabric JAR。 [Numen 官方发布](https://github.com/Dwinovo/minecraft-numen/releases/tag/v0.1.5-1.21.11-beta)\n- VexBot `3.2.34+mc1.21.11`。 [VexBot 版本页](https://modrinth.com/plugin/vexbot/version/k9luRQEr)\n- Fabric API `0.139.5+1.21.11`。 [Fabric API 版本页](https://modrinth.com/mod/fabric-api/version/0.139.5%2B1.21.11)\n\n进游戏按 `N` 打开 Numen 面板，配置自己的模型档案和 API Key，召唤同伴并绑定模型档案。可以通过游戏对话交给同伴目标，例如 `/numen chat Strata 跟随我，遇敌后自卫并继续跟随`。\n\nVex 执行默认开启。专用服可通过 JVM 参数 `-Dstrata.vex.pvp.enabled=true` 开启 PvP，实际攻击由 Numen 的权限规则裁决。\n\n安装详情、调试指令与源码构建方式见仓库的使用说明。 [Strata README](https://github.com/Living-MiceQwQ/Strata/blob/v0.1.0/README.md)"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 0,
+		"more": 0,
+		"people": []
+	},
+	"history": 1
+}

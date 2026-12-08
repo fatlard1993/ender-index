@@ -6,8 +6,533 @@
 	"archived": false,
 	"license": "MIT",
 	"created": "2026-11-22T00:17:34Z",
-	"pushed": "2026-11-30T01:45:55Z",
+	"pushed": "2026-12-07T02:31:58Z",
 	"releases": [
+		{
+			"tag": "v1.6.0",
+			"published": "2026-12-08T04:26:42Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 848724932,
+					"name": "easyeconomy-1.6.0.jar",
+					"url": "https://github.com/GoatTech-42/easyeconomy/releases/download/v1.6.0/easyeconomy-1.6.0.jar",
+					"size": 299789,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "5fdfd854d3108d2282ef7546f4ea4d0232e7db386cfd7988e36756416defe3d6",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "easyeconomy",
+							"version": "1.6.0",
+							"name": "EasyEconomy",
+							"description": "a simple server-side economy: balances, shops, currency items and challenges. geyser friendly.",
+							"minecraft": "26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"minecraft": "26.3",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "20ff7121b7fe6c866c7d5148a8c72d4e0e1a82d723082cecf70f4d5c76ae005d.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 94,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"dev/easyeconomy/pack/PackServer.class": [
+									"com/sun/net/httpserver/HttpServer.create in start",
+									"com/sun/net/httpserver/HttpServer.createContext in start",
+									"com/sun/net/httpserver/HttpServer.setExecutor in start",
+									"com/sun/net/httpserver/HttpServer.start in start",
+									"com/sun/net/httpserver/HttpServer.stop in stop"
+								],
+								"dev/easyeconomy/selftest/SelfTest.class": [
+									"java/net/URL.openConnection in httpGet"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"127.0.0.1": [
+								"dev/easyeconomy/selftest/SelfTest.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Bulk add a player's whole inventory to the server shop from the admin config gui: the category view's new **Add Whole Inventory** button opens a bulk view that counts the new items (anything already in the category and coins are skipped), lets you dial one buy price, sell price and buy limit, then adds every item with those same settings in one validated save. Capped by the room left in the category (45 entries).\n\nFor Fabric 26.3 servers. The bundled resource pack is unchanged from 1.5.0."
+		},
+		{
+			"tag": "v1.5.0",
+			"published": "2026-12-08T03:27:42Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 848548425,
+					"name": "easyeconomy-1.5.0.jar",
+					"url": "https://github.com/GoatTech-42/easyeconomy/releases/download/v1.5.0/easyeconomy-1.5.0.jar",
+					"size": 292640,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "56cdfe8076ff893c67b0aca205b2827346e3917bd39d3c58ca6de6eb303d697d",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "easyeconomy",
+							"version": "1.5.0",
+							"name": "EasyEconomy",
+							"description": "a simple server-side economy: balances, shops, currency items and challenges. geyser friendly.",
+							"minecraft": "26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"minecraft": "26.3",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "20ff7121b7fe6c866c7d5148a8c72d4e0e1a82d723082cecf70f4d5c76ae005d.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 92,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"dev/easyeconomy/pack/PackServer.class": [
+									"com/sun/net/httpserver/HttpServer.create in start",
+									"com/sun/net/httpserver/HttpServer.createContext in start",
+									"com/sun/net/httpserver/HttpServer.setExecutor in start",
+									"com/sun/net/httpserver/HttpServer.start in start",
+									"com/sun/net/httpserver/HttpServer.stop in stop"
+								],
+								"dev/easyeconomy/selftest/SelfTest.class": [
+									"java/net/URL.openConnection in httpGet"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"127.0.0.1": [
+								"dev/easyeconomy/selftest/SelfTest.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "/easyeconomy config now has a **Server Shop** screen that edits everything in shop.json from inside the game:\n\n- Add, rename, re-icon and delete categories\n- Add entries from the held item or by item id\n- Dial buy and sell prices per entry\n- Set per-entry buy limits (count + window)\n\nEvery change is validated, written atomically and reloaded live - no restart, no risk to economy state. Op-gated like the rest of the admin GUI; typed values are cut off immediately on deop.\n\nCovered by new core tests (TestShopRules) and selftest stages 117-119 (full edit cycle on a real headless server).\n\nNo resource-pack changes; plain chests stay vanilla."
+		},
+		{
+			"tag": "v1.4.1",
+			"published": "2026-12-08T03:03:24Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 848474253,
+					"name": "easyeconomy-1.4.1.jar",
+					"url": "https://github.com/GoatTech-42/easyeconomy/releases/download/v1.4.1/easyeconomy-1.4.1.jar",
+					"size": 271552,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "6107bd514bac5bafc90433142af0b47ca2299dd02111595477bc22c375732682",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "easyeconomy",
+							"version": "1.4.1",
+							"name": "EasyEconomy",
+							"description": "a simple server-side economy: balances, shops, currency items and challenges. geyser friendly.",
+							"minecraft": "26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"minecraft": "26.3",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "20ff7121b7fe6c866c7d5148a8c72d4e0e1a82d723082cecf70f4d5c76ae005d.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 87,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"dev/easyeconomy/pack/PackServer.class": [
+									"com/sun/net/httpserver/HttpServer.create in start",
+									"com/sun/net/httpserver/HttpServer.createContext in start",
+									"com/sun/net/httpserver/HttpServer.setExecutor in start",
+									"com/sun/net/httpserver/HttpServer.start in start",
+									"com/sun/net/httpserver/HttpServer.stop in stop"
+								],
+								"dev/easyeconomy/selftest/SelfTest.class": [
+									"java/net/URL.openConnection in httpGet"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"127.0.0.1": [
+								"dev/easyeconomy/selftest/SelfTest.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "**Fixed:** plain chests and inventories render vanilla again. v1.4.0 reskinned the shared vanilla container texture, so every chest in the world drew the EasyEconomy skin. The override is gone; the shop menus paint their own slot wells through the title glyph instead, so only our menus get the custom look. New tests fail the build if any vanilla texture override ever gets back into the pack.\n\nIncludes everything in v1.4.0: the op-only `/easyeconomy config` (alias `/easyeconomy settings`) in-game config GUI with validated values and live reload, the missing settings-menu icons, and the reload state-rollback fix.\n\nBuilt for Minecraft 26.3, Fabric."
+		},
+		{
+			"tag": "v1.4.0",
+			"published": "2026-12-08T02:58:19Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 848457675,
+					"name": "easyeconomy-1.4.0.jar",
+					"url": "https://github.com/GoatTech-42/easyeconomy/releases/download/v1.4.0/easyeconomy-1.4.0.jar",
+					"size": 272247,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "aefa0f68de7616902720c1df4ae6bc341b8bd95c42a35bda9a4a64502a37a6e8",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "easyeconomy",
+							"version": "1.4.0",
+							"name": "EasyEconomy",
+							"description": "a simple server-side economy: balances, shops, currency items and challenges. geyser friendly.",
+							"minecraft": "26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"minecraft": "26.3",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "20ff7121b7fe6c866c7d5148a8c72d4e0e1a82d723082cecf70f4d5c76ae005d.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 87,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"dev/easyeconomy/pack/PackServer.class": [
+									"com/sun/net/httpserver/HttpServer.create in start",
+									"com/sun/net/httpserver/HttpServer.createContext in start",
+									"com/sun/net/httpserver/HttpServer.setExecutor in start",
+									"com/sun/net/httpserver/HttpServer.start in start",
+									"com/sun/net/httpserver/HttpServer.stop in stop"
+								],
+								"dev/easyeconomy/selftest/SelfTest.class": [
+									"java/net/URL.openConnection in httpGet"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"127.0.0.1": [
+								"dev/easyeconomy/selftest/SelfTest.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "**New:** `/easyeconomy config` (alias `/easyeconomy settings`) — an op-only in-game GUI for editing every config option: toggles, number steppers and chat input, with validated values, atomic saves and a live reload that tells you when a restart is needed. The hand-edited `easyeconomy.json` keeps working (now with comments).\n\n**Fixed:** the settings menu (and every other menu) now has all its textures — six new GUI icons were added to both the Java and Bedrock packs, and a build-time test fails if any menu ever references an icon missing from the pack again.\n\n**Fixed:** `/easyeconomy reload` and the config GUI no longer roll back unsaved shop buy-limits or challenge progress.\n\nBuilt for Minecraft 26.3, Fabric. Requires the bundled resource pack (auto-built on server start; Bedrock players via Geyser get it too)."
+		},
+		{
+			"tag": "v1.3.2",
+			"published": "2026-12-08T02:21:13Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 848346007,
+					"name": "easyeconomy-1.3.2.jar",
+					"url": "https://github.com/GoatTech-42/easyeconomy/releases/download/v1.3.2/easyeconomy-1.3.2.jar",
+					"size": 241572,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "0e6f1ee6f3b5076a1c64e56284c6cccb0f6d611929c040be0daf87b2e520634c",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "easyeconomy",
+							"version": "1.3.2",
+							"name": "EasyEconomy",
+							"description": "a simple server-side economy: balances, shops, currency items and challenges. geyser friendly.",
+							"minecraft": "26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"minecraft": "26.3",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "20ff7121b7fe6c866c7d5148a8c72d4e0e1a82d723082cecf70f4d5c76ae005d.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 81,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"dev/easyeconomy/pack/PackServer.class": [
+									"com/sun/net/httpserver/HttpServer.create in start",
+									"com/sun/net/httpserver/HttpServer.createContext in start",
+									"com/sun/net/httpserver/HttpServer.setExecutor in start",
+									"com/sun/net/httpserver/HttpServer.start in start",
+									"com/sun/net/httpserver/HttpServer.stop in stop"
+								],
+								"dev/easyeconomy/selftest/SelfTest.class": [
+									"java/net/URL.openConnection in httpGet"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"127.0.0.1": [
+								"dev/easyeconomy/selftest/SelfTest.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Fix: the player-shop icons (List an Item, plus, minus, confirm) showed as missing textures because the java resource pack left them out. Pack now includes them. If you host the pack via server.properties, use pack/easyeconomy-pack.zip at this tag (sha1 1bf1d942c6a13cfbf1d3682fbef4761cb2ac125c)."
+		},
+		{
+			"tag": "v1.3.1",
+			"published": "2026-12-08T01:58:49Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 848277173,
+					"name": "easyeconomy-1.3.1.jar",
+					"url": "https://github.com/GoatTech-42/easyeconomy/releases/download/v1.3.1/easyeconomy-1.3.1.jar",
+					"size": 240961,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "65d52bf5f4ff54ecbae8f181cea34672f9699c9589d02bbcd07860fe755b789d",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "easyeconomy",
+							"version": "1.3.1",
+							"name": "EasyEconomy",
+							"description": "a simple server-side economy: balances, shops, currency items and challenges. geyser friendly.",
+							"minecraft": "26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"minecraft": "26.3",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "20ff7121b7fe6c866c7d5148a8c72d4e0e1a82d723082cecf70f4d5c76ae005d.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 81,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"dev/easyeconomy/pack/PackServer.class": [
+									"com/sun/net/httpserver/HttpServer.create in start",
+									"com/sun/net/httpserver/HttpServer.createContext in start",
+									"com/sun/net/httpserver/HttpServer.setExecutor in start",
+									"com/sun/net/httpserver/HttpServer.start in start",
+									"com/sun/net/httpserver/HttpServer.stop in stop"
+								],
+								"dev/easyeconomy/selftest/SelfTest.class": [
+									"java/net/URL.openConnection in httpGet"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"127.0.0.1": [
+								"dev/easyeconomy/selftest/SelfTest.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "- /shop menus (root and category views) now use the full 6-row chest GUI instead of sizing to the content\n- monochrome pack look and Geyser/Bedrock compatibility unchanged; no config or data changes\n\nIncludes v1.3.0: list items for sale from the player shop GUI with a price picker, manage/cancel own listings in the GUI."
+		},
+		{
+			"tag": "v1.3.0",
+			"published": "2026-12-08T01:53:31Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 848262209,
+					"name": "easyeconomy-1.3.0.jar",
+					"url": "https://github.com/GoatTech-42/easyeconomy/releases/download/v1.3.0/easyeconomy-1.3.0.jar",
+					"size": 240888,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "6473ba420285004f3ea0eea14d29cebb402ca27196ebda862d55829fd407ad4e",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "easyeconomy",
+							"version": "1.3.0",
+							"name": "EasyEconomy",
+							"description": "a simple server-side economy: balances, shops, currency items and challenges. geyser friendly.",
+							"minecraft": "26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"minecraft": "26.3",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "20ff7121b7fe6c866c7d5148a8c72d4e0e1a82d723082cecf70f4d5c76ae005d.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 81,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"dev/easyeconomy/pack/PackServer.class": [
+									"com/sun/net/httpserver/HttpServer.create in start",
+									"com/sun/net/httpserver/HttpServer.createContext in start",
+									"com/sun/net/httpserver/HttpServer.setExecutor in start",
+									"com/sun/net/httpserver/HttpServer.start in start",
+									"com/sun/net/httpserver/HttpServer.stop in stop"
+								],
+								"dev/easyeconomy/selftest/SelfTest.class": [
+									"java/net/URL.openConnection in httpGet"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"127.0.0.1": [
+								"dev/easyeconomy/selftest/SelfTest.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "List items for sale straight from the player-shop GUI.\n\n- New **List an Item** button in `/playershop` (both views): hold an item in your main hand, dial the price with arrow steppers (1 to 1M steps, saturating at 1 and the max balance), confirm. The item goes into the same crash-safe escrow as `/ps sell`.\n- Changing your main-hand item while the picker is open repaints the display instead of listing something you were not looking at.\n- **My Listings** still cancels your listings and returns the item.\n- New pack icons (sell tag, plus, minus, confirm check) in the monochrome theme, with Geyser mappings and Bedrock pack textures.\n- `/ps sell <price>` stays for exact prices.\n\nTested on a real headless server: two-phase integration suite (run + verify) passes with new stages for the happy path, price saturation, hand-change guard, empty-hand and currency refusal; 457 plain-java core assertions pass.\n\nFull Changelog: https://github.com/GoatTech-42/EasyEconomy/compare/v1.2.2...v1.3.0"
+		},
 		{
 			"tag": "v1.2.2",
 			"published": "2026-11-30T01:45:55Z",
@@ -18,7 +543,7 @@
 					"name": "easyeconomy-1.2.2.jar",
 					"url": "https://github.com/GoatTech-42/easyeconomy/releases/download/v1.2.2/easyeconomy-1.2.2.jar",
 					"size": 229392,
-					"downloads": 4,
+					"downloads": 7,
 					"inspection": 2,
 					"sha256": "46b08fb25c3096c3077f6e0c8896faf24fc82da6286f98cc9bd19ee4b5cb14bc",
 					"mods": [
@@ -93,7 +618,7 @@
 					"name": "easyeconomy-1.2.1.jar",
 					"url": "https://github.com/GoatTech-42/easyeconomy/releases/download/v1.2.1/easyeconomy-1.2.1.jar",
 					"size": 216049,
-					"downloads": 3,
+					"downloads": 5,
 					"inspection": 2,
 					"sha256": "c749f3ab79f7efd702861bae0af49cfd6e4bb27e5b1f1c45e30afd4c22ae1b0a",
 					"mods": [
@@ -168,7 +693,7 @@
 					"name": "easyeconomy-1.2.0.jar",
 					"url": "https://github.com/GoatTech-42/easyeconomy/releases/download/v1.2.0/easyeconomy-1.2.0.jar",
 					"size": 211901,
-					"downloads": 4,
+					"downloads": 5,
 					"inspection": 2,
 					"sha256": "d0231c812c75511936f69a83ea089306edc94cf27327f3dd47f69992e57c9a8f",
 					"mods": [
@@ -243,7 +768,7 @@
 					"name": "easyeconomy-1.2.0-pre1.jar",
 					"url": "https://github.com/GoatTech-42/easyeconomy/releases/download/v1.2.0-pre1/easyeconomy-1.2.0-pre1.jar",
 					"size": 191703,
-					"downloads": 2,
+					"downloads": 3,
 					"inspection": 2,
 					"sha256": "467c3fc3be629ec82377dc32cf0bb4800a966891d98f71ca9997665ad62ffc93",
 					"mods": [
@@ -318,7 +843,7 @@
 					"name": "easyeconomy-1.1.0.jar",
 					"url": "https://github.com/GoatTech-42/easyeconomy/releases/download/v1.1.0/easyeconomy-1.1.0.jar",
 					"size": 161185,
-					"downloads": 5,
+					"downloads": 6,
 					"inspection": 2,
 					"sha256": "2cda46f669d4a8a647568d809beeeaf9cc20c0aa37cf9b7840df8a6df0504c92",
 					"mods": [
@@ -388,12 +913,12 @@
 	"funding": [],
 	"pictures": [],
 	"contributors": {
-		"commits": 42,
+		"commits": 43,
 		"more": 0,
 		"people": [
 			{
 				"login": "GoatTech-42",
-				"commits": 42,
+				"commits": 43,
 				"name": "Luke",
 				"funding": []
 			}

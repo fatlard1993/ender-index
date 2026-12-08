@@ -4,8 +4,119 @@
 	"stars": 0,
 	"archived": false,
 	"created": "2026-11-06T17:07:34Z",
-	"pushed": "2026-12-05T22:51:49Z",
+	"pushed": "2026-12-08T00:29:10Z",
 	"releases": [
+		{
+			"tag": "v1.4.9",
+			"published": "2026-12-08T00:30:41Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 848016984,
+					"name": "papouhud-1.4.9.jar",
+					"url": "https://github.com/vittoriopippi/papou_mc/releases/download/v1.4.9/papouhud-1.4.9.jar",
+					"size": 104801,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "bd3f422d4742224e03cf8fe9e9fd9dc5c48ce23de8c7a29401df07f3dde2b118",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "papouhud",
+							"version": "1.4.9",
+							"name": "Papou HUD",
+							"description": "Mostra in alto a sinistra nome, distanza, armatura e vita degli altri giocatori (tutti, anche lontani, se il server ha Papou HUD), piu' una bussola con le coordinate in alto al centro, l'XP accumulata nelle fornaci e la luce delle torce in mano agli amici.",
+							"minecraft": "~26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 36,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"com/giulio/papouhud/SelfUpdater.class": [
+									"java/lang/ProcessBuilder.<init> in launchWindowsHelper",
+									"java/lang/ProcessBuilder.redirectOutput in launchWindowsHelper",
+									"java/lang/ProcessBuilder.redirectError in launchWindowsHelper",
+									"java/lang/ProcessBuilder.start in launchWindowsHelper"
+								]
+							},
+							"network": {
+								"com/giulio/papouhud/SelfUpdater.class": [
+									"java/net/http/HttpClient.send in download"
+								],
+								"com/giulio/papouhud/UpdateChecker.class": [
+									"java/net/http/HttpClient.newBuilder in httpClient",
+									"java/net/http/HttpClient.send in check"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.github.com": [
+								"com/giulio/papouhud/UpdateChecker.class"
+							],
+							"github.com": [
+								"com/giulio/papouhud/UpdateChecker.class"
+							]
+						},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 848017124,
+					"name": "papouhud-paper-1.4.9.jar",
+					"url": "https://github.com/vittoriopippi/papou_mc/releases/download/v1.4.9/papouhud-paper-1.4.9.jar",
+					"size": 32334,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "23b69648e68cee72e569375d369082a22cd6141e02d1ab5f676ccd0d3d937cbe",
+					"mods": [],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 10,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Papou HUD for **Minecraft 26.3**. Players with 1.4.0 or later get this update from the popup at startup.\n\n## New: take the furnace XP with a button\n\nA furnace gives its XP only when you take the output, so one emptied by a hopper keeps it until you break it. Now a button with the Bottle o' Enchanting, in the top left of furnaces, smokers and blast furnaces (above the recipe book button), gives you the XP right away, exactly as taking the output would: same XP orbs, same recipes unlocked, and the output stays where it is. The button shows only while there is XP to take.\n\nIt needs Papou HUD 1.4.9 on the server side too: it works in singleplayer and with Essential/Open to LAN (the host's game), on Fabric servers with the mod updated, and on Paper servers with the plugin updated to `papouhud-paper-1.4.9.jar`. On older servers the button just doesn't show.\n\n## New: copper golems put items in the right chest\n\nA copper golem can't see inside a chest before opening it, so it tries them nearest first and leaves the item in the first one that already holds it, or in the first empty one. In a sorting system with a leftover chest (an empty chest with a hopper under it, for items that have no chest of their own), the leftover chest is often as near as the right one: on a copy of a real sorter, 20% of the items that had a chest ended up with the leftovers (73% of those for the top right chest).\n\nNow a golem holding an item goes straight to a chest that already holds it and has room, and skips the chests that can't take it, which the game would open for nothing (3 seconds each). Items with no chest of their own still go to the nearest empty chest, so the leftover chest keeps working, and a golem that can't reach the right chest behaves as before, so it never gets stuck. On the same copy of the sorter, every item reached its chest.\n\nThis runs on the server: in singleplayer and with Essential/Open to LAN (the host's game), on Fabric servers with the mod updated, and on Paper servers with `papouhud-paper-1.4.9.jar`.\n\n## New: `/death clear`\n\nType `/death clear` in chat to remove all the death skulls of the world or server you're in at once: from the locator bar, the timers in the top right and the saved list. Handy when you already got your items back some other way, or don't want them. The command runs in your own game and never reaches the server, so it works everywhere.\n\n## Fixed: the settings menu on small screens\n\nWith the new **Torch light** row, the **Done** button of the settings menu (`M`) ended up half off the bottom of the screen on small windows (for example 720p with GUI scale 3). The menu now moves up when it needs to.\n\n## Files\n\n- `papouhud-1.4.9.jar`: the mod, for players (and for Fabric servers).\n- `papouhud-paper-1.4.9.jar`: the plugin for Paper 26.3 servers (needed for the furnace button and the copper golems). It doesn't go in `.minecraft/mods`."
+		},
 		{
 			"tag": "v1.4.8",
 			"published": "2026-12-05T13:31:24Z",
@@ -16,7 +127,7 @@
 					"name": "papouhud-1.4.8.jar",
 					"url": "https://github.com/vittoriopippi/papou_mc/releases/download/v1.4.8/papouhud-1.4.8.jar",
 					"size": 94201,
-					"downloads": 2,
+					"downloads": 5,
 					"inspection": 2,
 					"sha256": "fda7f6579f0696822d5c2e935b2ea726e5693473e9077b05a577f5dd5f91f448",
 					"mods": [
@@ -91,7 +202,7 @@
 					"name": "papouhud-paper-1.4.8.jar",
 					"url": "https://github.com/vittoriopippi/papou_mc/releases/download/v1.4.8/papouhud-paper-1.4.8.jar",
 					"size": 23153,
-					"downloads": 2,
+					"downloads": 7,
 					"inspection": 2,
 					"sha256": "c0bf7a86a578e9d82d6654e807e6bbbc2966567326a1c478e491e1775b1ac13f",
 					"mods": [],

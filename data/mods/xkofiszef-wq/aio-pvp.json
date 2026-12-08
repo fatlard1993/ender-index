@@ -6,8 +6,2116 @@
 	"archived": false,
 	"license": "NOASSERTION",
 	"created": "2026-11-15T11:52:38Z",
-	"pushed": "2026-12-06T18:22:26Z",
+	"pushed": "2026-12-08T13:31:30Z",
 	"releases": [
+		{
+			"tag": "v1.0.79+26.4",
+			"published": "2026-12-08T21:06:02Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 852300101,
+					"name": "aio-pvp-1.0.79+26.4.jar",
+					"url": "https://github.com/xkofiszef-wq/aio-pvp/releases/download/v1.0.79%2B26.4/aio-pvp-1.0.79%2B26.4.jar",
+					"size": 1460008,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "5db483462d4cdfb30ef1d430c604ea200c4539e927e292a45da11553be4dc0c1",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aio_pvp",
+							"version": "1.0.79+26.4",
+							"name": "AIO PvP",
+							"description": "All-in-one PvP HUD and visual tweaks in vanilla style.",
+							"minecraft": "26.4",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"fabric-api",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "26.4",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "0b16088ecfa8802efeb8b9c1637790dd91e74d49c8a6547c50fc43dcc62a7693.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 351,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"pl/kerf/project/ModLog.class": [
+									"java/lang/ProcessBuilder.<init> in openFolder",
+									"java/lang/ProcessBuilder.start in openFolder"
+								],
+								"pl/kerf/project/media/MediaSession.class": [
+									"java/lang/ProcessBuilder.<init> in start",
+									"java/lang/ProcessBuilder.redirectErrorStream in start",
+									"java/lang/ProcessBuilder.start in start"
+								],
+								"pl/kerf/project/packs/FolderOpener.class": [
+									"java/lang/ProcessBuilder.<init> in open",
+									"java/lang/ProcessBuilder.start in open"
+								]
+							},
+							"network": {
+								"pl/kerf/project/UpdateCheck.class": [
+									"java/net/http/HttpClient.newBuilder in start",
+									"java/net/http/HttpClient.sendAsync in start"
+								],
+								"pl/kerf/project/module/FriendsClient.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyShots.class": [
+									"java/net/http/HttpClient.send in post, lambda$load$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"pl/kerf/project/packs/ModrinthClient.class": [
+									"java/net/http/HttpClient.send in get, lambda$icon$0, lambda$install$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"pl/kerf/project/module/FriendsClient.class": [
+									"net/minecraft/client/User.getAccessToken"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"net/minecraft/client/User.getAccessToken"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.github.com": [
+								"pl/kerf/project/UpdateCheck.class"
+							],
+							"aio-relay.kerfus.workers.dev": [
+								"pl/kerf/project/module/Party.class"
+							],
+							"catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"files.catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"api.modrinth.com": [
+								"pl/kerf/project/packs/ModrinthClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Changes since 1.0.78\n\n### New\n- **Minecraft 26.4 support.** AIO PvP now runs on the full release of Minecraft 26.4 (Fabric, Fabric API 0.169.2+26.4). All modules work there, including Enemy Info, Chat Tweaks and Item Tracker. If 26.4 crashes for you on the new Vulkan renderer (`VK_ERROR_DEVICE_LOST`), switch Graphics API to OpenGL in the video settings. If it crashes before the menu opens, set `preferredGraphicsBackend:\"opengl\"` in `options.txt` or start the game with the launch argument `--graphicsBackend opengl`.\n- **Item Tracker module.** A list of items to watch for, with a highlight colour per item:\n  - **Any item, with enchantments.** \"+ Add item\" opens a searchable grid of all Minecraft items; for an enchantable item the enchantment picker opens right away, with the enchantments that fit the item listed first. Each required enchantment has a minimum level (click: higher, right click: lower).\n  - **Custom server items.** \"From hand\" saves the held item with its name, server resource pack model and enchantments, so custom items on servers (such as keys) are matched by their model and custom model data.\n  - **On the ground.** Matching dropped items glow in their colour and can get a beam (optionally through walls) with their name and count.\n  - **Held by others.** Players and mobs holding a tracked item glow in that item's colour.\n  - **In chests and your inventory.** Matching slots get a frame in the item's colour; items in item frames are highlighted too.\n  - **Notification** when a tracked item shows up near you.\n\n### Fixes\n- **Chat Tweaks mention sound** now plays on 26.4 too."
+		},
+		{
+			"tag": "v1.0.79+26.3",
+			"published": "2026-12-08T21:05:59Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 852299805,
+					"name": "aio-pvp-1.0.79+26.3.jar",
+					"url": "https://github.com/xkofiszef-wq/aio-pvp/releases/download/v1.0.79%2B26.3/aio-pvp-1.0.79%2B26.3.jar",
+					"size": 1455899,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "d7d1bce0918c5b2204a6acfaacc549c94f7abdc3531c86f780f99248b5d4ce79",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aio_pvp",
+							"version": "1.0.79+26.3",
+							"name": "AIO PvP",
+							"description": "All-in-one PvP HUD and visual tweaks in vanilla style.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"fabric-api",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "26.3",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "0b16088ecfa8802efeb8b9c1637790dd91e74d49c8a6547c50fc43dcc62a7693.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 350,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"pl/kerf/project/ModLog.class": [
+									"java/lang/ProcessBuilder.<init> in openFolder",
+									"java/lang/ProcessBuilder.start in openFolder"
+								],
+								"pl/kerf/project/media/MediaSession.class": [
+									"java/lang/ProcessBuilder.<init> in start",
+									"java/lang/ProcessBuilder.redirectErrorStream in start",
+									"java/lang/ProcessBuilder.start in start"
+								],
+								"pl/kerf/project/packs/FolderOpener.class": [
+									"java/lang/ProcessBuilder.<init> in open",
+									"java/lang/ProcessBuilder.start in open"
+								]
+							},
+							"network": {
+								"pl/kerf/project/UpdateCheck.class": [
+									"java/net/http/HttpClient.newBuilder in start",
+									"java/net/http/HttpClient.sendAsync in start"
+								],
+								"pl/kerf/project/module/FriendsClient.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyShots.class": [
+									"java/net/http/HttpClient.send in post, lambda$load$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"pl/kerf/project/packs/ModrinthClient.class": [
+									"java/net/http/HttpClient.send in get, lambda$icon$0, lambda$install$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"pl/kerf/project/module/FriendsClient.class": [
+									"net/minecraft/client/User.getAccessToken"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"net/minecraft/client/User.getAccessToken"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.github.com": [
+								"pl/kerf/project/UpdateCheck.class"
+							],
+							"aio-relay.kerfus.workers.dev": [
+								"pl/kerf/project/module/Party.class"
+							],
+							"catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"files.catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"api.modrinth.com": [
+								"pl/kerf/project/packs/ModrinthClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Changes since 1.0.78\n\n### New\n- **Minecraft 26.4 support.** AIO PvP now runs on the full release of Minecraft 26.4 (Fabric, Fabric API 0.169.2+26.4). All modules work there, including Enemy Info, Chat Tweaks and Item Tracker. If 26.4 crashes for you on the new Vulkan renderer (`VK_ERROR_DEVICE_LOST`), switch Graphics API to OpenGL in the video settings. If it crashes before the menu opens, set `preferredGraphicsBackend:\"opengl\"` in `options.txt` or start the game with the launch argument `--graphicsBackend opengl`.\n- **Item Tracker module.** A list of items to watch for, with a highlight colour per item:\n  - **Any item, with enchantments.** \"+ Add item\" opens a searchable grid of all Minecraft items; for an enchantable item the enchantment picker opens right away, with the enchantments that fit the item listed first. Each required enchantment has a minimum level (click: higher, right click: lower).\n  - **Custom server items.** \"From hand\" saves the held item with its name, server resource pack model and enchantments, so custom items on servers (such as keys) are matched by their model and custom model data.\n  - **On the ground.** Matching dropped items glow in their colour and can get a beam (optionally through walls) with their name and count.\n  - **Held by others.** Players and mobs holding a tracked item glow in that item's colour.\n  - **In chests and your inventory.** Matching slots get a frame in the item's colour; items in item frames are highlighted too.\n  - **Notification** when a tracked item shows up near you.\n\n### Fixes\n- **Chat Tweaks mention sound** now plays on 26.4 too."
+		},
+		{
+			"tag": "v1.0.79+26.2",
+			"published": "2026-12-08T21:05:56Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 852299520,
+					"name": "aio-pvp-1.0.79+26.2.jar",
+					"url": "https://github.com/xkofiszef-wq/aio-pvp/releases/download/v1.0.79%2B26.2/aio-pvp-1.0.79%2B26.2.jar",
+					"size": 1453747,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "02049469b60c8efdf51da0032a1a25e9eabc29437eae4988922f144903e50f9a",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aio_pvp",
+							"version": "1.0.79+26.2",
+							"name": "AIO PvP",
+							"description": "All-in-one PvP HUD and visual tweaks in vanilla style.",
+							"minecraft": "26.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"fabric-api",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "26.2",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "0b16088ecfa8802efeb8b9c1637790dd91e74d49c8a6547c50fc43dcc62a7693.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 348,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"pl/kerf/project/ModLog.class": [
+									"java/lang/ProcessBuilder.<init> in openFolder",
+									"java/lang/ProcessBuilder.start in openFolder"
+								],
+								"pl/kerf/project/media/MediaSession.class": [
+									"java/lang/ProcessBuilder.<init> in start",
+									"java/lang/ProcessBuilder.redirectErrorStream in start",
+									"java/lang/ProcessBuilder.start in start"
+								],
+								"pl/kerf/project/packs/FolderOpener.class": [
+									"java/lang/ProcessBuilder.<init> in open",
+									"java/lang/ProcessBuilder.start in open"
+								]
+							},
+							"network": {
+								"pl/kerf/project/UpdateCheck.class": [
+									"java/net/http/HttpClient.newBuilder in start",
+									"java/net/http/HttpClient.sendAsync in start"
+								],
+								"pl/kerf/project/module/FriendsClient.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyShots.class": [
+									"java/net/http/HttpClient.send in post, lambda$load$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"pl/kerf/project/packs/ModrinthClient.class": [
+									"java/net/http/HttpClient.send in get, lambda$icon$0, lambda$install$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"pl/kerf/project/module/FriendsClient.class": [
+									"net/minecraft/client/User.getAccessToken"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"net/minecraft/client/User.getAccessToken"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.github.com": [
+								"pl/kerf/project/UpdateCheck.class"
+							],
+							"aio-relay.kerfus.workers.dev": [
+								"pl/kerf/project/module/Party.class"
+							],
+							"catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"files.catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"api.modrinth.com": [
+								"pl/kerf/project/packs/ModrinthClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Changes since 1.0.78\n\n### New\n- **Minecraft 26.4 support.** AIO PvP now runs on the full release of Minecraft 26.4 (Fabric, Fabric API 0.169.2+26.4). All modules work there, including Enemy Info, Chat Tweaks and Item Tracker. If 26.4 crashes for you on the new Vulkan renderer (`VK_ERROR_DEVICE_LOST`), switch Graphics API to OpenGL in the video settings. If it crashes before the menu opens, set `preferredGraphicsBackend:\"opengl\"` in `options.txt` or start the game with the launch argument `--graphicsBackend opengl`.\n- **Item Tracker module.** A list of items to watch for, with a highlight colour per item:\n  - **Any item, with enchantments.** \"+ Add item\" opens a searchable grid of all Minecraft items; for an enchantable item the enchantment picker opens right away, with the enchantments that fit the item listed first. Each required enchantment has a minimum level (click: higher, right click: lower).\n  - **Custom server items.** \"From hand\" saves the held item with its name, server resource pack model and enchantments, so custom items on servers (such as keys) are matched by their model and custom model data.\n  - **On the ground.** Matching dropped items glow in their colour and can get a beam (optionally through walls) with their name and count.\n  - **Held by others.** Players and mobs holding a tracked item glow in that item's colour.\n  - **In chests and your inventory.** Matching slots get a frame in the item's colour; items in item frames are highlighted too.\n  - **Notification** when a tracked item shows up near you.\n\n### Fixes\n- **Chat Tweaks mention sound** now plays on 26.4 too."
+		},
+		{
+			"tag": "v1.0.79+26.1.2",
+			"published": "2026-12-08T21:05:53Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 852299300,
+					"name": "aio-pvp-1.0.79+26.1.2.jar",
+					"url": "https://github.com/xkofiszef-wq/aio-pvp/releases/download/v1.0.79%2B26.1.2/aio-pvp-1.0.79%2B26.1.2.jar",
+					"size": 1451263,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "7998378fc1e566a97b24b7883ec3c67ecaf75bae1cdd0b02d581f975774cf621",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aio_pvp",
+							"version": "1.0.79+26.1.2",
+							"name": "AIO PvP",
+							"description": "All-in-one PvP HUD and visual tweaks in vanilla style.",
+							"minecraft": "26.1.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"fabric-api",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "26.1.2",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "0b16088ecfa8802efeb8b9c1637790dd91e74d49c8a6547c50fc43dcc62a7693.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 347,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"pl/kerf/project/ModLog.class": [
+									"java/lang/ProcessBuilder.<init> in openFolder",
+									"java/lang/ProcessBuilder.start in openFolder"
+								],
+								"pl/kerf/project/media/MediaSession.class": [
+									"java/lang/ProcessBuilder.<init> in start",
+									"java/lang/ProcessBuilder.redirectErrorStream in start",
+									"java/lang/ProcessBuilder.start in start"
+								],
+								"pl/kerf/project/packs/FolderOpener.class": [
+									"java/lang/ProcessBuilder.<init> in open",
+									"java/lang/ProcessBuilder.start in open"
+								]
+							},
+							"network": {
+								"pl/kerf/project/UpdateCheck.class": [
+									"java/net/http/HttpClient.newBuilder in start",
+									"java/net/http/HttpClient.sendAsync in start"
+								],
+								"pl/kerf/project/module/FriendsClient.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyShots.class": [
+									"java/net/http/HttpClient.send in post, lambda$load$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"pl/kerf/project/packs/ModrinthClient.class": [
+									"java/net/http/HttpClient.send in get, lambda$icon$0, lambda$install$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"pl/kerf/project/module/FriendsClient.class": [
+									"net/minecraft/client/User.getAccessToken"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"net/minecraft/client/User.getAccessToken"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.github.com": [
+								"pl/kerf/project/UpdateCheck.class"
+							],
+							"aio-relay.kerfus.workers.dev": [
+								"pl/kerf/project/module/Party.class"
+							],
+							"catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"files.catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"api.modrinth.com": [
+								"pl/kerf/project/packs/ModrinthClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Changes since 1.0.78\n\n### New\n- **Minecraft 26.4 support.** AIO PvP now runs on the full release of Minecraft 26.4 (Fabric, Fabric API 0.169.2+26.4). All modules work there, including Enemy Info, Chat Tweaks and Item Tracker. If 26.4 crashes for you on the new Vulkan renderer (`VK_ERROR_DEVICE_LOST`), switch Graphics API to OpenGL in the video settings. If it crashes before the menu opens, set `preferredGraphicsBackend:\"opengl\"` in `options.txt` or start the game with the launch argument `--graphicsBackend opengl`.\n- **Item Tracker module.** A list of items to watch for, with a highlight colour per item:\n  - **Any item, with enchantments.** \"+ Add item\" opens a searchable grid of all Minecraft items; for an enchantable item the enchantment picker opens right away, with the enchantments that fit the item listed first. Each required enchantment has a minimum level (click: higher, right click: lower).\n  - **Custom server items.** \"From hand\" saves the held item with its name, server resource pack model and enchantments, so custom items on servers (such as keys) are matched by their model and custom model data.\n  - **On the ground.** Matching dropped items glow in their colour and can get a beam (optionally through walls) with their name and count.\n  - **Held by others.** Players and mobs holding a tracked item glow in that item's colour.\n  - **In chests and your inventory.** Matching slots get a frame in the item's colour; items in item frames are highlighted too.\n  - **Notification** when a tracked item shows up near you.\n\n### Fixes\n- **Chat Tweaks mention sound** now plays on 26.4 too."
+		},
+		{
+			"tag": "v1.0.79+1.21.11",
+			"published": "2026-12-08T21:05:50Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 852299133,
+					"name": "aio-pvp-1.0.79+1.21.11.jar",
+					"url": "https://github.com/xkofiszef-wq/aio-pvp/releases/download/v1.0.79%2B1.21.11/aio-pvp-1.0.79%2B1.21.11.jar",
+					"size": 1446366,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "802b2acb1ed531de974c2fceb48fb0520dce57dd7fbe4ff4fcd45f881eeb5024",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aio_pvp",
+							"version": "1.0.79+1.21.11",
+							"name": "AIO PvP",
+							"description": "All-in-one PvP HUD and visual tweaks in vanilla style.",
+							"minecraft": "~1.21.11",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"fabric-api",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "~1.21.11",
+								"java": ">=21"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "0b16088ecfa8802efeb8b9c1637790dd91e74d49c8a6547c50fc43dcc62a7693.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 347,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"pl/kerf/project/ModLog.class": [
+									"java/lang/ProcessBuilder.<init> in openFolder",
+									"java/lang/ProcessBuilder.start in openFolder"
+								],
+								"pl/kerf/project/media/MediaSession.class": [
+									"java/lang/ProcessBuilder.<init> in start",
+									"java/lang/ProcessBuilder.redirectErrorStream in start",
+									"java/lang/ProcessBuilder.start in start"
+								],
+								"pl/kerf/project/packs/FolderOpener.class": [
+									"java/lang/ProcessBuilder.<init> in open",
+									"java/lang/ProcessBuilder.start in open"
+								]
+							},
+							"network": {
+								"pl/kerf/project/UpdateCheck.class": [
+									"java/net/http/HttpClient.newBuilder in start",
+									"java/net/http/HttpClient.sendAsync in start"
+								],
+								"pl/kerf/project/module/FriendsClient.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$2"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$3"
+								],
+								"pl/kerf/project/module/PartyShots.class": [
+									"java/net/http/HttpClient.send in post, lambda$load$2",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"pl/kerf/project/packs/ModrinthClient.class": [
+									"java/net/http/HttpClient.send in get, lambda$icon$4, lambda$install$3",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"pl/kerf/project/module/FriendsClient.class": [
+									"net/minecraft/class_320.method_1674"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"net/minecraft/class_320.method_1674"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.github.com": [
+								"pl/kerf/project/UpdateCheck.class"
+							],
+							"aio-relay.kerfus.workers.dev": [
+								"pl/kerf/project/module/Party.class"
+							],
+							"catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"files.catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"api.modrinth.com": [
+								"pl/kerf/project/packs/ModrinthClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Changes since 1.0.78\n\n### New\n- **Minecraft 26.4 support.** AIO PvP now runs on the full release of Minecraft 26.4 (Fabric, Fabric API 0.169.2+26.4). All modules work there, including Enemy Info, Chat Tweaks and Item Tracker. If 26.4 crashes for you on the new Vulkan renderer (`VK_ERROR_DEVICE_LOST`), switch Graphics API to OpenGL in the video settings. If it crashes before the menu opens, set `preferredGraphicsBackend:\"opengl\"` in `options.txt` or start the game with the launch argument `--graphicsBackend opengl`.\n- **Item Tracker module.** A list of items to watch for, with a highlight colour per item:\n  - **Any item, with enchantments.** \"+ Add item\" opens a searchable grid of all Minecraft items; for an enchantable item the enchantment picker opens right away, with the enchantments that fit the item listed first. Each required enchantment has a minimum level (click: higher, right click: lower).\n  - **Custom server items.** \"From hand\" saves the held item with its name, server resource pack model and enchantments, so custom items on servers (such as keys) are matched by their model and custom model data.\n  - **On the ground.** Matching dropped items glow in their colour and can get a beam (optionally through walls) with their name and count.\n  - **Held by others.** Players and mobs holding a tracked item glow in that item's colour.\n  - **In chests and your inventory.** Matching slots get a frame in the item's colour; items in item frames are highlighted too.\n  - **Notification** when a tracked item shows up near you.\n\n### Fixes\n- **Chat Tweaks mention sound** now plays on 26.4 too."
+		},
+		{
+			"tag": "v1.0.78+26.3",
+			"published": "2026-12-08T15:11:31Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 850982312,
+					"name": "aio-pvp-1.0.78+26.3.jar",
+					"url": "https://github.com/xkofiszef-wq/aio-pvp/releases/download/v1.0.78%2B26.3/aio-pvp-1.0.78%2B26.3.jar",
+					"size": 1415001,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "519b6a27f6327dfa916e361d2185cccac3c8df41ecf5173c491a0b86e6f28fee",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aio_pvp",
+							"version": "1.0.78+26.3",
+							"name": "AIO PvP",
+							"description": "All-in-one PvP HUD and visual tweaks in vanilla style.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"fabric-api",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "26.3",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "0b16088ecfa8802efeb8b9c1637790dd91e74d49c8a6547c50fc43dcc62a7693.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 339,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"pl/kerf/project/ModLog.class": [
+									"java/lang/ProcessBuilder.<init> in openFolder",
+									"java/lang/ProcessBuilder.start in openFolder"
+								],
+								"pl/kerf/project/media/MediaSession.class": [
+									"java/lang/ProcessBuilder.<init> in start",
+									"java/lang/ProcessBuilder.redirectErrorStream in start",
+									"java/lang/ProcessBuilder.start in start"
+								],
+								"pl/kerf/project/packs/FolderOpener.class": [
+									"java/lang/ProcessBuilder.<init> in open",
+									"java/lang/ProcessBuilder.start in open"
+								]
+							},
+							"network": {
+								"pl/kerf/project/UpdateCheck.class": [
+									"java/net/http/HttpClient.newBuilder in start",
+									"java/net/http/HttpClient.sendAsync in start"
+								],
+								"pl/kerf/project/module/FriendsClient.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyShots.class": [
+									"java/net/http/HttpClient.send in post, lambda$load$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"pl/kerf/project/packs/ModrinthClient.class": [
+									"java/net/http/HttpClient.send in get, lambda$icon$0, lambda$install$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"pl/kerf/project/module/FriendsClient.class": [
+									"net/minecraft/client/User.getAccessToken"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"net/minecraft/client/User.getAccessToken"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.github.com": [
+								"pl/kerf/project/UpdateCheck.class"
+							],
+							"aio-relay.kerfus.workers.dev": [
+								"pl/kerf/project/module/Party.class"
+							],
+							"catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"files.catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"api.modrinth.com": [
+								"pl/kerf/project/packs/ModrinthClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Changes since 1.0.77\n\n### New\n- **Enemy Info module (Combat).** Shows what you can tell about an opponent from what the server already sends:\n  - **Shield colour.** An opponent's shield turns green when it is ready and red after an axe disables it. Your own shield does the same, in first person and in F5, based on its exact cooldown. The ready and disabled colours can be changed, and the enemy and own shield colours can be switched off separately. By default a coloured shield is drawn at full brightness so the colour stays visible in the dark (\"Shield glows\" setting).\n  - **Golden apple timer.** After an opponent eats a golden apple, a golden apple icon with the remaining time appears above their name, followed by a regeneration icon with its countdown. The time turns purple for an enchanted golden apple.\n  - **Potion effects from particles.** Effect icons above the name, read from the particles vanilla draws around the player.\n  - An optional countdown for a disabled shield next to the name (off by default).\n- **Fight Report training stats.** The fight card now also shows sprint hits (W-tap), crits, fully charged hits and swaps made in the same tick as the hit, with short tips under the rows.\n- **Chat Tweaks module.** Timestamps next to chat messages (several formats and a colour), repeated messages merged into one line with a counter (x2), and messages that mention your name or extra words highlighted, with an optional sound.\n\n### Fixes\n- **Fight Report fits small windows.** When the card would not fit (small window or large GUI scale), the tips under the rows are hidden so nothing runs off the screen.\n- **Party chat relay.** Players who disconnect leave the party member list at once, and party messages sent in quick bursts are no longer dropped."
+		},
+		{
+			"tag": "v1.0.78+26.2",
+			"published": "2026-12-08T15:11:28Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 850982164,
+					"name": "aio-pvp-1.0.78+26.2.jar",
+					"url": "https://github.com/xkofiszef-wq/aio-pvp/releases/download/v1.0.78%2B26.2/aio-pvp-1.0.78%2B26.2.jar",
+					"size": 1412858,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "02bec22c7a952d025b16d64374c269606eb92e8cf2575b6c0343e87c2bf759dd",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aio_pvp",
+							"version": "1.0.78+26.2",
+							"name": "AIO PvP",
+							"description": "All-in-one PvP HUD and visual tweaks in vanilla style.",
+							"minecraft": "26.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"fabric-api",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "26.2",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "0b16088ecfa8802efeb8b9c1637790dd91e74d49c8a6547c50fc43dcc62a7693.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 337,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"pl/kerf/project/ModLog.class": [
+									"java/lang/ProcessBuilder.<init> in openFolder",
+									"java/lang/ProcessBuilder.start in openFolder"
+								],
+								"pl/kerf/project/media/MediaSession.class": [
+									"java/lang/ProcessBuilder.<init> in start",
+									"java/lang/ProcessBuilder.redirectErrorStream in start",
+									"java/lang/ProcessBuilder.start in start"
+								],
+								"pl/kerf/project/packs/FolderOpener.class": [
+									"java/lang/ProcessBuilder.<init> in open",
+									"java/lang/ProcessBuilder.start in open"
+								]
+							},
+							"network": {
+								"pl/kerf/project/UpdateCheck.class": [
+									"java/net/http/HttpClient.newBuilder in start",
+									"java/net/http/HttpClient.sendAsync in start"
+								],
+								"pl/kerf/project/module/FriendsClient.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyShots.class": [
+									"java/net/http/HttpClient.send in post, lambda$load$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"pl/kerf/project/packs/ModrinthClient.class": [
+									"java/net/http/HttpClient.send in get, lambda$icon$0, lambda$install$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"pl/kerf/project/module/FriendsClient.class": [
+									"net/minecraft/client/User.getAccessToken"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"net/minecraft/client/User.getAccessToken"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.github.com": [
+								"pl/kerf/project/UpdateCheck.class"
+							],
+							"aio-relay.kerfus.workers.dev": [
+								"pl/kerf/project/module/Party.class"
+							],
+							"catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"files.catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"api.modrinth.com": [
+								"pl/kerf/project/packs/ModrinthClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Changes since 1.0.77\n\n### New\n- **Enemy Info module (Combat).** Shows what you can tell about an opponent from what the server already sends:\n  - **Shield colour.** An opponent's shield turns green when it is ready and red after an axe disables it. Your own shield does the same, in first person and in F5, based on its exact cooldown. The ready and disabled colours can be changed, and the enemy and own shield colours can be switched off separately. By default a coloured shield is drawn at full brightness so the colour stays visible in the dark (\"Shield glows\" setting).\n  - **Golden apple timer.** After an opponent eats a golden apple, a golden apple icon with the remaining time appears above their name, followed by a regeneration icon with its countdown. The time turns purple for an enchanted golden apple.\n  - **Potion effects from particles.** Effect icons above the name, read from the particles vanilla draws around the player.\n  - An optional countdown for a disabled shield next to the name (off by default).\n- **Fight Report training stats.** The fight card now also shows sprint hits (W-tap), crits, fully charged hits and swaps made in the same tick as the hit, with short tips under the rows.\n- **Chat Tweaks module.** Timestamps next to chat messages (several formats and a colour), repeated messages merged into one line with a counter (x2), and messages that mention your name or extra words highlighted, with an optional sound.\n\n### Fixes\n- **Fight Report fits small windows.** When the card would not fit (small window or large GUI scale), the tips under the rows are hidden so nothing runs off the screen.\n- **Party chat relay.** Players who disconnect leave the party member list at once, and party messages sent in quick bursts are no longer dropped."
+		},
+		{
+			"tag": "v1.0.78+26.1.2",
+			"published": "2026-12-08T15:11:26Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 850981992,
+					"name": "aio-pvp-1.0.78+26.1.2.jar",
+					"url": "https://github.com/xkofiszef-wq/aio-pvp/releases/download/v1.0.78%2B26.1.2/aio-pvp-1.0.78%2B26.1.2.jar",
+					"size": 1410415,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "6ec93338567a7aac8273a2722737c7c8f72f81eb1afb8f09db9da71ff7e219e9",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aio_pvp",
+							"version": "1.0.78+26.1.2",
+							"name": "AIO PvP",
+							"description": "All-in-one PvP HUD and visual tweaks in vanilla style.",
+							"minecraft": "26.1.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"fabric-api",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "26.1.2",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "0b16088ecfa8802efeb8b9c1637790dd91e74d49c8a6547c50fc43dcc62a7693.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 336,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"pl/kerf/project/ModLog.class": [
+									"java/lang/ProcessBuilder.<init> in openFolder",
+									"java/lang/ProcessBuilder.start in openFolder"
+								],
+								"pl/kerf/project/media/MediaSession.class": [
+									"java/lang/ProcessBuilder.<init> in start",
+									"java/lang/ProcessBuilder.redirectErrorStream in start",
+									"java/lang/ProcessBuilder.start in start"
+								],
+								"pl/kerf/project/packs/FolderOpener.class": [
+									"java/lang/ProcessBuilder.<init> in open",
+									"java/lang/ProcessBuilder.start in open"
+								]
+							},
+							"network": {
+								"pl/kerf/project/UpdateCheck.class": [
+									"java/net/http/HttpClient.newBuilder in start",
+									"java/net/http/HttpClient.sendAsync in start"
+								],
+								"pl/kerf/project/module/FriendsClient.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyShots.class": [
+									"java/net/http/HttpClient.send in post, lambda$load$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"pl/kerf/project/packs/ModrinthClient.class": [
+									"java/net/http/HttpClient.send in get, lambda$icon$0, lambda$install$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"pl/kerf/project/module/FriendsClient.class": [
+									"net/minecraft/client/User.getAccessToken"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"net/minecraft/client/User.getAccessToken"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.github.com": [
+								"pl/kerf/project/UpdateCheck.class"
+							],
+							"aio-relay.kerfus.workers.dev": [
+								"pl/kerf/project/module/Party.class"
+							],
+							"catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"files.catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"api.modrinth.com": [
+								"pl/kerf/project/packs/ModrinthClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Changes since 1.0.77\n\n### New\n- **Enemy Info module (Combat).** Shows what you can tell about an opponent from what the server already sends:\n  - **Shield colour.** An opponent's shield turns green when it is ready and red after an axe disables it. Your own shield does the same, in first person and in F5, based on its exact cooldown. The ready and disabled colours can be changed, and the enemy and own shield colours can be switched off separately. By default a coloured shield is drawn at full brightness so the colour stays visible in the dark (\"Shield glows\" setting).\n  - **Golden apple timer.** After an opponent eats a golden apple, a golden apple icon with the remaining time appears above their name, followed by a regeneration icon with its countdown. The time turns purple for an enchanted golden apple.\n  - **Potion effects from particles.** Effect icons above the name, read from the particles vanilla draws around the player.\n  - An optional countdown for a disabled shield next to the name (off by default).\n- **Fight Report training stats.** The fight card now also shows sprint hits (W-tap), crits, fully charged hits and swaps made in the same tick as the hit, with short tips under the rows.\n- **Chat Tweaks module.** Timestamps next to chat messages (several formats and a colour), repeated messages merged into one line with a counter (x2), and messages that mention your name or extra words highlighted, with an optional sound.\n\n### Fixes\n- **Fight Report fits small windows.** When the card would not fit (small window or large GUI scale), the tips under the rows are hidden so nothing runs off the screen.\n- **Party chat relay.** Players who disconnect leave the party member list at once, and party messages sent in quick bursts are no longer dropped."
+		},
+		{
+			"tag": "v1.0.78+1.21.11",
+			"published": "2026-12-08T15:11:23Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 850981816,
+					"name": "aio-pvp-1.0.78+1.21.11.jar",
+					"url": "https://github.com/xkofiszef-wq/aio-pvp/releases/download/v1.0.78%2B1.21.11/aio-pvp-1.0.78%2B1.21.11.jar",
+					"size": 1405570,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "65aa96dfc874012d7ef8b746f08c61897c5c5e36ff5a5a2680bd9c212cca9580",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aio_pvp",
+							"version": "1.0.78+1.21.11",
+							"name": "AIO PvP",
+							"description": "All-in-one PvP HUD and visual tweaks in vanilla style.",
+							"minecraft": "~1.21.11",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"fabric-api",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "~1.21.11",
+								"java": ">=21"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "0b16088ecfa8802efeb8b9c1637790dd91e74d49c8a6547c50fc43dcc62a7693.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 336,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"pl/kerf/project/ModLog.class": [
+									"java/lang/ProcessBuilder.<init> in openFolder",
+									"java/lang/ProcessBuilder.start in openFolder"
+								],
+								"pl/kerf/project/media/MediaSession.class": [
+									"java/lang/ProcessBuilder.<init> in start",
+									"java/lang/ProcessBuilder.redirectErrorStream in start",
+									"java/lang/ProcessBuilder.start in start"
+								],
+								"pl/kerf/project/packs/FolderOpener.class": [
+									"java/lang/ProcessBuilder.<init> in open",
+									"java/lang/ProcessBuilder.start in open"
+								]
+							},
+							"network": {
+								"pl/kerf/project/UpdateCheck.class": [
+									"java/net/http/HttpClient.newBuilder in start",
+									"java/net/http/HttpClient.sendAsync in start"
+								],
+								"pl/kerf/project/module/FriendsClient.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$2"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$3"
+								],
+								"pl/kerf/project/module/PartyShots.class": [
+									"java/net/http/HttpClient.send in post, lambda$load$2",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"pl/kerf/project/packs/ModrinthClient.class": [
+									"java/net/http/HttpClient.send in get, lambda$icon$4, lambda$install$3",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"pl/kerf/project/module/FriendsClient.class": [
+									"net/minecraft/class_320.method_1674"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"net/minecraft/class_320.method_1674"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.github.com": [
+								"pl/kerf/project/UpdateCheck.class"
+							],
+							"aio-relay.kerfus.workers.dev": [
+								"pl/kerf/project/module/Party.class"
+							],
+							"catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"files.catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"api.modrinth.com": [
+								"pl/kerf/project/packs/ModrinthClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Changes since 1.0.77\n\n### New\n- **Enemy Info module (Combat).** Shows what you can tell about an opponent from what the server already sends:\n  - **Shield colour.** An opponent's shield turns green when it is ready and red after an axe disables it. Your own shield does the same, in first person and in F5, based on its exact cooldown. The ready and disabled colours can be changed, and the enemy and own shield colours can be switched off separately. By default a coloured shield is drawn at full brightness so the colour stays visible in the dark (\"Shield glows\" setting).\n  - **Golden apple timer.** After an opponent eats a golden apple, a golden apple icon with the remaining time appears above their name, followed by a regeneration icon with its countdown. The time turns purple for an enchanted golden apple.\n  - **Potion effects from particles.** Effect icons above the name, read from the particles vanilla draws around the player.\n  - An optional countdown for a disabled shield next to the name (off by default).\n- **Fight Report training stats.** The fight card now also shows sprint hits (W-tap), crits, fully charged hits and swaps made in the same tick as the hit, with short tips under the rows.\n- **Chat Tweaks module.** Timestamps next to chat messages (several formats and a colour), repeated messages merged into one line with a counter (x2), and messages that mention your name or extra words highlighted, with an optional sound.\n\n### Fixes\n- **Fight Report fits small windows.** When the card would not fit (small window or large GUI scale), the tips under the rows are hidden so nothing runs off the screen.\n- **Party chat relay.** Players who disconnect leave the party member list at once, and party messages sent in quick bursts are no longer dropped."
+		},
+		{
+			"tag": "v1.0.77+26.3",
+			"published": "2026-12-08T09:09:11Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 849655882,
+					"name": "aio-pvp-1.0.77+26.3.jar",
+					"url": "https://github.com/xkofiszef-wq/aio-pvp/releases/download/v1.0.77%2B26.3/aio-pvp-1.0.77%2B26.3.jar",
+					"size": 1387658,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "141e8de158dba1b84743a1eb6b7d6619ed4de803c0eff4a9de45a50005cf6c89",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aio_pvp",
+							"version": "1.0.77+26.3",
+							"name": "AIO PvP",
+							"description": "All-in-one PvP HUD and visual tweaks in vanilla style.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"fabric-api",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "26.3",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "0b16088ecfa8802efeb8b9c1637790dd91e74d49c8a6547c50fc43dcc62a7693.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 329,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"pl/kerf/project/ModLog.class": [
+									"java/lang/ProcessBuilder.<init> in openFolder",
+									"java/lang/ProcessBuilder.start in openFolder"
+								],
+								"pl/kerf/project/media/MediaSession.class": [
+									"java/lang/ProcessBuilder.<init> in start",
+									"java/lang/ProcessBuilder.redirectErrorStream in start",
+									"java/lang/ProcessBuilder.start in start"
+								],
+								"pl/kerf/project/packs/FolderOpener.class": [
+									"java/lang/ProcessBuilder.<init> in open",
+									"java/lang/ProcessBuilder.start in open"
+								]
+							},
+							"network": {
+								"pl/kerf/project/UpdateCheck.class": [
+									"java/net/http/HttpClient.newBuilder in start",
+									"java/net/http/HttpClient.sendAsync in start"
+								],
+								"pl/kerf/project/module/FriendsClient.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyShots.class": [
+									"java/net/http/HttpClient.send in post, lambda$load$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"pl/kerf/project/packs/ModrinthClient.class": [
+									"java/net/http/HttpClient.send in get, lambda$icon$0, lambda$install$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"pl/kerf/project/module/FriendsClient.class": [
+									"net/minecraft/client/User.getAccessToken"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"net/minecraft/client/User.getAccessToken"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.github.com": [
+								"pl/kerf/project/UpdateCheck.class"
+							],
+							"aio-relay.kerfus.workers.dev": [
+								"pl/kerf/project/module/Party.class"
+							],
+							"catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"files.catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"api.modrinth.com": [
+								"pl/kerf/project/packs/ModrinthClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Changes since 1.0.76\n\n### New\n- **Quick access bar in the menu.** Turn on \"Quick access (bar on the left)\" in a module's settings and the module gets an icon in a bar on the left side of the menu. Click the icon to open that module's settings straight away. Enabled modules have a brighter icon, the open one is highlighted, and the name shows on hover.\n- **Menu background pattern.** The menu window now has subtle, slightly rotated, semi-transparent squares in its background.\n- **HUD editor: multi-select and scale preview.** Shift+click selects several elements, and you can drag, nudge and reset them as a group. Press P to see how the layout looks at GUI scales 1 to 6.\n\n### Fixes\n- **Menu text and buttons fit at every GUI scale.** Screens such as party, friend chat, profiles, sounds, waypoint icons and the pack manager now lay out their content from one shared layout, so labels get shortened instead of running out of their boxes and short windows no longer squash the chat history."
+		},
+		{
+			"tag": "v1.0.77+26.2",
+			"published": "2026-12-08T09:09:08Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 849655726,
+					"name": "aio-pvp-1.0.77+26.2.jar",
+					"url": "https://github.com/xkofiszef-wq/aio-pvp/releases/download/v1.0.77%2B26.2/aio-pvp-1.0.77%2B26.2.jar",
+					"size": 1385520,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "93ad4da4faec9fe9ba0d0a146b3efdfbf416659f6ada8a274a5eafbe3e0b3a56",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aio_pvp",
+							"version": "1.0.77+26.2",
+							"name": "AIO PvP",
+							"description": "All-in-one PvP HUD and visual tweaks in vanilla style.",
+							"minecraft": "26.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"fabric-api",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "26.2",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "0b16088ecfa8802efeb8b9c1637790dd91e74d49c8a6547c50fc43dcc62a7693.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 327,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"pl/kerf/project/ModLog.class": [
+									"java/lang/ProcessBuilder.<init> in openFolder",
+									"java/lang/ProcessBuilder.start in openFolder"
+								],
+								"pl/kerf/project/media/MediaSession.class": [
+									"java/lang/ProcessBuilder.<init> in start",
+									"java/lang/ProcessBuilder.redirectErrorStream in start",
+									"java/lang/ProcessBuilder.start in start"
+								],
+								"pl/kerf/project/packs/FolderOpener.class": [
+									"java/lang/ProcessBuilder.<init> in open",
+									"java/lang/ProcessBuilder.start in open"
+								]
+							},
+							"network": {
+								"pl/kerf/project/UpdateCheck.class": [
+									"java/net/http/HttpClient.newBuilder in start",
+									"java/net/http/HttpClient.sendAsync in start"
+								],
+								"pl/kerf/project/module/FriendsClient.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyShots.class": [
+									"java/net/http/HttpClient.send in post, lambda$load$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"pl/kerf/project/packs/ModrinthClient.class": [
+									"java/net/http/HttpClient.send in get, lambda$icon$0, lambda$install$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"pl/kerf/project/module/FriendsClient.class": [
+									"net/minecraft/client/User.getAccessToken"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"net/minecraft/client/User.getAccessToken"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.github.com": [
+								"pl/kerf/project/UpdateCheck.class"
+							],
+							"aio-relay.kerfus.workers.dev": [
+								"pl/kerf/project/module/Party.class"
+							],
+							"catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"files.catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"api.modrinth.com": [
+								"pl/kerf/project/packs/ModrinthClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Changes since 1.0.76\n\n### New\n- **Quick access bar in the menu.** Turn on \"Quick access (bar on the left)\" in a module's settings and the module gets an icon in a bar on the left side of the menu. Click the icon to open that module's settings straight away. Enabled modules have a brighter icon, the open one is highlighted, and the name shows on hover.\n- **Menu background pattern.** The menu window now has subtle, slightly rotated, semi-transparent squares in its background.\n- **HUD editor: multi-select and scale preview.** Shift+click selects several elements, and you can drag, nudge and reset them as a group. Press P to see how the layout looks at GUI scales 1 to 6.\n\n### Fixes\n- **Menu text and buttons fit at every GUI scale.** Screens such as party, friend chat, profiles, sounds, waypoint icons and the pack manager now lay out their content from one shared layout, so labels get shortened instead of running out of their boxes and short windows no longer squash the chat history."
+		},
+		{
+			"tag": "v1.0.77+26.1.2",
+			"published": "2026-12-08T09:09:05Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 849655517,
+					"name": "aio-pvp-1.0.77+26.1.2.jar",
+					"url": "https://github.com/xkofiszef-wq/aio-pvp/releases/download/v1.0.77%2B26.1.2/aio-pvp-1.0.77%2B26.1.2.jar",
+					"size": 1383085,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "5a3be60ff8166fc7b44abaea0bbba9e99e16445508b2a89ca7075a02947291e5",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aio_pvp",
+							"version": "1.0.77+26.1.2",
+							"name": "AIO PvP",
+							"description": "All-in-one PvP HUD and visual tweaks in vanilla style.",
+							"minecraft": "26.1.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"fabric-api",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "26.1.2",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "0b16088ecfa8802efeb8b9c1637790dd91e74d49c8a6547c50fc43dcc62a7693.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 326,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"pl/kerf/project/ModLog.class": [
+									"java/lang/ProcessBuilder.<init> in openFolder",
+									"java/lang/ProcessBuilder.start in openFolder"
+								],
+								"pl/kerf/project/media/MediaSession.class": [
+									"java/lang/ProcessBuilder.<init> in start",
+									"java/lang/ProcessBuilder.redirectErrorStream in start",
+									"java/lang/ProcessBuilder.start in start"
+								],
+								"pl/kerf/project/packs/FolderOpener.class": [
+									"java/lang/ProcessBuilder.<init> in open",
+									"java/lang/ProcessBuilder.start in open"
+								]
+							},
+							"network": {
+								"pl/kerf/project/UpdateCheck.class": [
+									"java/net/http/HttpClient.newBuilder in start",
+									"java/net/http/HttpClient.sendAsync in start"
+								],
+								"pl/kerf/project/module/FriendsClient.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyShots.class": [
+									"java/net/http/HttpClient.send in post, lambda$load$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"pl/kerf/project/packs/ModrinthClient.class": [
+									"java/net/http/HttpClient.send in get, lambda$icon$0, lambda$install$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"pl/kerf/project/module/FriendsClient.class": [
+									"net/minecraft/client/User.getAccessToken"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"net/minecraft/client/User.getAccessToken"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.github.com": [
+								"pl/kerf/project/UpdateCheck.class"
+							],
+							"aio-relay.kerfus.workers.dev": [
+								"pl/kerf/project/module/Party.class"
+							],
+							"catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"files.catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"api.modrinth.com": [
+								"pl/kerf/project/packs/ModrinthClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Changes since 1.0.76\n\n### New\n- **Quick access bar in the menu.** Turn on \"Quick access (bar on the left)\" in a module's settings and the module gets an icon in a bar on the left side of the menu. Click the icon to open that module's settings straight away. Enabled modules have a brighter icon, the open one is highlighted, and the name shows on hover.\n- **Menu background pattern.** The menu window now has subtle, slightly rotated, semi-transparent squares in its background.\n- **HUD editor: multi-select and scale preview.** Shift+click selects several elements, and you can drag, nudge and reset them as a group. Press P to see how the layout looks at GUI scales 1 to 6.\n\n### Fixes\n- **Menu text and buttons fit at every GUI scale.** Screens such as party, friend chat, profiles, sounds, waypoint icons and the pack manager now lay out their content from one shared layout, so labels get shortened instead of running out of their boxes and short windows no longer squash the chat history."
+		},
+		{
+			"tag": "v1.0.77+1.21.11",
+			"published": "2026-12-08T09:09:03Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 849655319,
+					"name": "aio-pvp-1.0.77+1.21.11.jar",
+					"url": "https://github.com/xkofiszef-wq/aio-pvp/releases/download/v1.0.77%2B1.21.11/aio-pvp-1.0.77%2B1.21.11.jar",
+					"size": 1378835,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "878068bdc7e1c9c6caab9211d0ab889eb25a4ac868bbaf223bd6c2a9303472a3",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aio_pvp",
+							"version": "1.0.77+1.21.11",
+							"name": "AIO PvP",
+							"description": "All-in-one PvP HUD and visual tweaks in vanilla style.",
+							"minecraft": "~1.21.11",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"fabric-api",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "~1.21.11",
+								"java": ">=21"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "0b16088ecfa8802efeb8b9c1637790dd91e74d49c8a6547c50fc43dcc62a7693.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 326,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"pl/kerf/project/ModLog.class": [
+									"java/lang/ProcessBuilder.<init> in openFolder",
+									"java/lang/ProcessBuilder.start in openFolder"
+								],
+								"pl/kerf/project/media/MediaSession.class": [
+									"java/lang/ProcessBuilder.<init> in start",
+									"java/lang/ProcessBuilder.redirectErrorStream in start",
+									"java/lang/ProcessBuilder.start in start"
+								],
+								"pl/kerf/project/packs/FolderOpener.class": [
+									"java/lang/ProcessBuilder.<init> in open",
+									"java/lang/ProcessBuilder.start in open"
+								]
+							},
+							"network": {
+								"pl/kerf/project/UpdateCheck.class": [
+									"java/net/http/HttpClient.newBuilder in start",
+									"java/net/http/HttpClient.sendAsync in start"
+								],
+								"pl/kerf/project/module/FriendsClient.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$2"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$3"
+								],
+								"pl/kerf/project/module/PartyShots.class": [
+									"java/net/http/HttpClient.send in post, lambda$load$2",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"pl/kerf/project/packs/ModrinthClient.class": [
+									"java/net/http/HttpClient.send in get, lambda$icon$4, lambda$install$3",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"pl/kerf/project/module/FriendsClient.class": [
+									"net/minecraft/class_320.method_1674"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"net/minecraft/class_320.method_1674"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.github.com": [
+								"pl/kerf/project/UpdateCheck.class"
+							],
+							"aio-relay.kerfus.workers.dev": [
+								"pl/kerf/project/module/Party.class"
+							],
+							"catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"files.catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"api.modrinth.com": [
+								"pl/kerf/project/packs/ModrinthClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Changes since 1.0.76\n\n### New\n- **Quick access bar in the menu.** Turn on \"Quick access (bar on the left)\" in a module's settings and the module gets an icon in a bar on the left side of the menu. Click the icon to open that module's settings straight away. Enabled modules have a brighter icon, the open one is highlighted, and the name shows on hover.\n- **Menu background pattern.** The menu window now has subtle, slightly rotated, semi-transparent squares in its background.\n- **HUD editor: multi-select and scale preview.** Shift+click selects several elements, and you can drag, nudge and reset them as a group. Press P to see how the layout looks at GUI scales 1 to 6.\n\n### Fixes\n- **Menu text and buttons fit at every GUI scale.** Screens such as party, friend chat, profiles, sounds, waypoint icons and the pack manager now lay out their content from one shared layout, so labels get shortened instead of running out of their boxes and short windows no longer squash the chat history."
+		},
+		{
+			"tag": "v1.0.76+26.3",
+			"published": "2026-12-08T06:27:25Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 849092498,
+					"name": "aio-pvp-1.0.76+26.3.jar",
+					"url": "https://github.com/xkofiszef-wq/aio-pvp/releases/download/v1.0.76%2B26.3/aio-pvp-1.0.76%2B26.3.jar",
+					"size": 1353450,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "3d249c6919986947e127194c5ed3ea6adf4b7d4daf7ef936dc5a5329d8af0975",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aio_pvp",
+							"version": "1.0.76+26.3",
+							"name": "AIO PvP",
+							"description": "All-in-one PvP HUD and visual tweaks in vanilla style.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"fabric-api",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "26.3",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "0b16088ecfa8802efeb8b9c1637790dd91e74d49c8a6547c50fc43dcc62a7693.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 310,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"pl/kerf/project/ModLog.class": [
+									"java/lang/ProcessBuilder.<init> in openFolder",
+									"java/lang/ProcessBuilder.start in openFolder"
+								],
+								"pl/kerf/project/media/MediaSession.class": [
+									"java/lang/ProcessBuilder.<init> in start",
+									"java/lang/ProcessBuilder.redirectErrorStream in start",
+									"java/lang/ProcessBuilder.start in start"
+								],
+								"pl/kerf/project/packs/FolderOpener.class": [
+									"java/lang/ProcessBuilder.<init> in open",
+									"java/lang/ProcessBuilder.start in open"
+								]
+							},
+							"network": {
+								"pl/kerf/project/UpdateCheck.class": [
+									"java/net/http/HttpClient.newBuilder in start",
+									"java/net/http/HttpClient.sendAsync in start"
+								],
+								"pl/kerf/project/module/FriendsClient.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyShots.class": [
+									"java/net/http/HttpClient.send in post, lambda$load$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"pl/kerf/project/packs/ModrinthClient.class": [
+									"java/net/http/HttpClient.send in get, lambda$icon$0, lambda$install$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"pl/kerf/project/module/FriendsClient.class": [
+									"net/minecraft/client/User.getAccessToken"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"net/minecraft/client/User.getAccessToken"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.github.com": [
+								"pl/kerf/project/UpdateCheck.class"
+							],
+							"aio-relay.kerfus.workers.dev": [
+								"pl/kerf/project/module/Party.class"
+							],
+							"catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"files.catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"api.modrinth.com": [
+								"pl/kerf/project/packs/ModrinthClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Changes since 1.0.75\n\n### New\n- **Friends** (Party menu, Friends tab): add players by name, see who is online, write to them in a large chat window with history, a draggable scrollbar and unread counters, send screenshots, and invite them to a party on any server. Friends can optionally see which server you play on (hidden by default).\n- **Party over a relay server:** member positions and party messages travel through a small relay instead of chat commands, so party heads are visible at any distance and move smoothly. Chat commands stay as a fallback when the relay is unreachable. Accounts are verified through Mojang.\n- **Gallery:** a full-screen view of a screenshot with an X to go back.\n- **Pack Manager:** resource packs show their icons.\n- **Menu:** groups expand to show all their members; chat and screenshot windows follow the menu scale.\n\n### Fixes\n- **Party heads disappearing** after the party changed: a new party now inherits the coordinates vote from the one just dissolved, and state updates are no longer dropped by the relay.\n- **Auto Clicker** clicks at an even rate at any clicks-per-second setting.\n- **Item Physics (2D)** now faces the camera and blocks stay solid.\n- **Friend chat** no longer crashes when a message arrives while the history is drawn.\n- **Party kicks and room changes** reach members on other servers before the old room closes; messages are no longer sent to players who left the room.\n- **Notifications:** removed the left accent bar; friend toasts that do not fit on screen are skipped; the gallery full-screen button no longer steals clicks from Delete.\n- Missing English translations for the new screens.\n\n### Relay\n- Frames up to 512 characters are accepted; messages that are too long or sent too fast now get a note back instead of vanishing.\n- Far fewer storage writes, so the free Cloudflare plan lasts longer."
+		},
+		{
+			"tag": "v1.0.76+26.2",
+			"published": "2026-12-08T06:27:21Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 849092314,
+					"name": "aio-pvp-1.0.76+26.2.jar",
+					"url": "https://github.com/xkofiszef-wq/aio-pvp/releases/download/v1.0.76%2B26.2/aio-pvp-1.0.76%2B26.2.jar",
+					"size": 1351282,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "113d794ebdaf52461c1f072527f840f5f9cb293463e65b66ede5a4d0a1e97d07",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aio_pvp",
+							"version": "1.0.76+26.2",
+							"name": "AIO PvP",
+							"description": "All-in-one PvP HUD and visual tweaks in vanilla style.",
+							"minecraft": "26.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"fabric-api",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "26.2",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "0b16088ecfa8802efeb8b9c1637790dd91e74d49c8a6547c50fc43dcc62a7693.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 308,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"pl/kerf/project/ModLog.class": [
+									"java/lang/ProcessBuilder.<init> in openFolder",
+									"java/lang/ProcessBuilder.start in openFolder"
+								],
+								"pl/kerf/project/media/MediaSession.class": [
+									"java/lang/ProcessBuilder.<init> in start",
+									"java/lang/ProcessBuilder.redirectErrorStream in start",
+									"java/lang/ProcessBuilder.start in start"
+								],
+								"pl/kerf/project/packs/FolderOpener.class": [
+									"java/lang/ProcessBuilder.<init> in open",
+									"java/lang/ProcessBuilder.start in open"
+								]
+							},
+							"network": {
+								"pl/kerf/project/UpdateCheck.class": [
+									"java/net/http/HttpClient.newBuilder in start",
+									"java/net/http/HttpClient.sendAsync in start"
+								],
+								"pl/kerf/project/module/FriendsClient.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyShots.class": [
+									"java/net/http/HttpClient.send in post, lambda$load$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"pl/kerf/project/packs/ModrinthClient.class": [
+									"java/net/http/HttpClient.send in get, lambda$icon$0, lambda$install$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"pl/kerf/project/module/FriendsClient.class": [
+									"net/minecraft/client/User.getAccessToken"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"net/minecraft/client/User.getAccessToken"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.github.com": [
+								"pl/kerf/project/UpdateCheck.class"
+							],
+							"aio-relay.kerfus.workers.dev": [
+								"pl/kerf/project/module/Party.class"
+							],
+							"catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"files.catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"api.modrinth.com": [
+								"pl/kerf/project/packs/ModrinthClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Changes since 1.0.75\n\n### New\n- **Friends** (Party menu, Friends tab): add players by name, see who is online, write to them in a large chat window with history, a draggable scrollbar and unread counters, send screenshots, and invite them to a party on any server. Friends can optionally see which server you play on (hidden by default).\n- **Party over a relay server:** member positions and party messages travel through a small relay instead of chat commands, so party heads are visible at any distance and move smoothly. Chat commands stay as a fallback when the relay is unreachable. Accounts are verified through Mojang.\n- **Gallery:** a full-screen view of a screenshot with an X to go back.\n- **Pack Manager:** resource packs show their icons.\n- **Menu:** groups expand to show all their members; chat and screenshot windows follow the menu scale.\n\n### Fixes\n- **Party heads disappearing** after the party changed: a new party now inherits the coordinates vote from the one just dissolved, and state updates are no longer dropped by the relay.\n- **Auto Clicker** clicks at an even rate at any clicks-per-second setting.\n- **Item Physics (2D)** now faces the camera and blocks stay solid.\n- **Friend chat** no longer crashes when a message arrives while the history is drawn.\n- **Party kicks and room changes** reach members on other servers before the old room closes; messages are no longer sent to players who left the room.\n- **Notifications:** removed the left accent bar; friend toasts that do not fit on screen are skipped; the gallery full-screen button no longer steals clicks from Delete.\n- Missing English translations for the new screens.\n\n### Relay\n- Frames up to 512 characters are accepted; messages that are too long or sent too fast now get a note back instead of vanishing.\n- Far fewer storage writes, so the free Cloudflare plan lasts longer."
+		},
+		{
+			"tag": "v1.0.76+26.1.2",
+			"published": "2026-12-08T06:27:18Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 849092146,
+					"name": "aio-pvp-1.0.76+26.1.2.jar",
+					"url": "https://github.com/xkofiszef-wq/aio-pvp/releases/download/v1.0.76%2B26.1.2/aio-pvp-1.0.76%2B26.1.2.jar",
+					"size": 1348890,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "915642eb37245fad90b51f2b4f2bffabac86f3c16609ccb2c82352d709c49f66",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aio_pvp",
+							"version": "1.0.76+26.1.2",
+							"name": "AIO PvP",
+							"description": "All-in-one PvP HUD and visual tweaks in vanilla style.",
+							"minecraft": "26.1.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"fabric-api",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "26.1.2",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "0b16088ecfa8802efeb8b9c1637790dd91e74d49c8a6547c50fc43dcc62a7693.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 307,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"pl/kerf/project/ModLog.class": [
+									"java/lang/ProcessBuilder.<init> in openFolder",
+									"java/lang/ProcessBuilder.start in openFolder"
+								],
+								"pl/kerf/project/media/MediaSession.class": [
+									"java/lang/ProcessBuilder.<init> in start",
+									"java/lang/ProcessBuilder.redirectErrorStream in start",
+									"java/lang/ProcessBuilder.start in start"
+								],
+								"pl/kerf/project/packs/FolderOpener.class": [
+									"java/lang/ProcessBuilder.<init> in open",
+									"java/lang/ProcessBuilder.start in open"
+								]
+							},
+							"network": {
+								"pl/kerf/project/UpdateCheck.class": [
+									"java/net/http/HttpClient.newBuilder in start",
+									"java/net/http/HttpClient.sendAsync in start"
+								],
+								"pl/kerf/project/module/FriendsClient.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$0"
+								],
+								"pl/kerf/project/module/PartyShots.class": [
+									"java/net/http/HttpClient.send in post, lambda$load$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"pl/kerf/project/packs/ModrinthClient.class": [
+									"java/net/http/HttpClient.send in get, lambda$icon$0, lambda$install$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"pl/kerf/project/module/FriendsClient.class": [
+									"net/minecraft/client/User.getAccessToken"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"net/minecraft/client/User.getAccessToken"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.github.com": [
+								"pl/kerf/project/UpdateCheck.class"
+							],
+							"aio-relay.kerfus.workers.dev": [
+								"pl/kerf/project/module/Party.class"
+							],
+							"catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"files.catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"api.modrinth.com": [
+								"pl/kerf/project/packs/ModrinthClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Changes since 1.0.75\n\n### New\n- **Friends** (Party menu, Friends tab): add players by name, see who is online, write to them in a large chat window with history, a draggable scrollbar and unread counters, send screenshots, and invite them to a party on any server. Friends can optionally see which server you play on (hidden by default).\n- **Party over a relay server:** member positions and party messages travel through a small relay instead of chat commands, so party heads are visible at any distance and move smoothly. Chat commands stay as a fallback when the relay is unreachable. Accounts are verified through Mojang.\n- **Gallery:** a full-screen view of a screenshot with an X to go back.\n- **Pack Manager:** resource packs show their icons.\n- **Menu:** groups expand to show all their members; chat and screenshot windows follow the menu scale.\n\n### Fixes\n- **Party heads disappearing** after the party changed: a new party now inherits the coordinates vote from the one just dissolved, and state updates are no longer dropped by the relay.\n- **Auto Clicker** clicks at an even rate at any clicks-per-second setting.\n- **Item Physics (2D)** now faces the camera and blocks stay solid.\n- **Friend chat** no longer crashes when a message arrives while the history is drawn.\n- **Party kicks and room changes** reach members on other servers before the old room closes; messages are no longer sent to players who left the room.\n- **Notifications:** removed the left accent bar; friend toasts that do not fit on screen are skipped; the gallery full-screen button no longer steals clicks from Delete.\n- Missing English translations for the new screens.\n\n### Relay\n- Frames up to 512 characters are accepted; messages that are too long or sent too fast now get a note back instead of vanishing.\n- Far fewer storage writes, so the free Cloudflare plan lasts longer."
+		},
+		{
+			"tag": "v1.0.76+1.21.11",
+			"published": "2026-12-08T06:27:15Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 849091998,
+					"name": "aio-pvp-1.0.76+1.21.11.jar",
+					"url": "https://github.com/xkofiszef-wq/aio-pvp/releases/download/v1.0.76%2B1.21.11/aio-pvp-1.0.76%2B1.21.11.jar",
+					"size": 1344225,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "c9fe729dd0219ddf26b02dcf16f7c1f06a1110b6b1b6bc5e9868f85e1246ab64",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aio_pvp",
+							"version": "1.0.76+1.21.11",
+							"name": "AIO PvP",
+							"description": "All-in-one PvP HUD and visual tweaks in vanilla style.",
+							"minecraft": "~1.21.11",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"fabric-api",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "~1.21.11",
+								"java": ">=21"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "0b16088ecfa8802efeb8b9c1637790dd91e74d49c8a6547c50fc43dcc62a7693.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 307,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"pl/kerf/project/ModLog.class": [
+									"java/lang/ProcessBuilder.<init> in openFolder",
+									"java/lang/ProcessBuilder.start in openFolder"
+								],
+								"pl/kerf/project/media/MediaSession.class": [
+									"java/lang/ProcessBuilder.<init> in start",
+									"java/lang/ProcessBuilder.redirectErrorStream in start",
+									"java/lang/ProcessBuilder.start in start"
+								],
+								"pl/kerf/project/packs/FolderOpener.class": [
+									"java/lang/ProcessBuilder.<init> in open",
+									"java/lang/ProcessBuilder.start in open"
+								]
+							},
+							"network": {
+								"pl/kerf/project/UpdateCheck.class": [
+									"java/net/http/HttpClient.newBuilder in start",
+									"java/net/http/HttpClient.sendAsync in start"
+								],
+								"pl/kerf/project/module/FriendsClient.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$2"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in lambda$connect$3"
+								],
+								"pl/kerf/project/module/PartyShots.class": [
+									"java/net/http/HttpClient.send in post, lambda$load$2",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"pl/kerf/project/packs/ModrinthClient.class": [
+									"java/net/http/HttpClient.send in get, lambda$icon$4, lambda$install$3",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"pl/kerf/project/module/FriendsClient.class": [
+									"net/minecraft/class_320.method_1674"
+								],
+								"pl/kerf/project/module/PartyRelay.class": [
+									"net/minecraft/class_320.method_1674"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.github.com": [
+								"pl/kerf/project/UpdateCheck.class"
+							],
+							"aio-relay.kerfus.workers.dev": [
+								"pl/kerf/project/module/Party.class"
+							],
+							"catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"files.catbox.moe": [
+								"pl/kerf/project/module/PartyShots.class"
+							],
+							"api.modrinth.com": [
+								"pl/kerf/project/packs/ModrinthClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Changes since 1.0.75\n\n### New\n- **Friends** (Party menu, Friends tab): add players by name, see who is online, write to them in a large chat window with history, a draggable scrollbar and unread counters, send screenshots, and invite them to a party on any server. Friends can optionally see which server you play on (hidden by default).\n- **Party over a relay server:** member positions and party messages travel through a small relay instead of chat commands, so party heads are visible at any distance and move smoothly. Chat commands stay as a fallback when the relay is unreachable. Accounts are verified through Mojang.\n- **Gallery:** a full-screen view of a screenshot with an X to go back.\n- **Pack Manager:** resource packs show their icons.\n- **Menu:** groups expand to show all their members; chat and screenshot windows follow the menu scale.\n\n### Fixes\n- **Party heads disappearing** after the party changed: a new party now inherits the coordinates vote from the one just dissolved, and state updates are no longer dropped by the relay.\n- **Auto Clicker** clicks at an even rate at any clicks-per-second setting.\n- **Item Physics (2D)** now faces the camera and blocks stay solid.\n- **Friend chat** no longer crashes when a message arrives while the history is drawn.\n- **Party kicks and room changes** reach members on other servers before the old room closes; messages are no longer sent to players who left the room.\n- **Notifications:** removed the left accent bar; friend toasts that do not fit on screen are skipped; the gallery full-screen button no longer steals clicks from Delete.\n- Missing English translations for the new screens.\n\n### Relay\n- Frames up to 512 characters are accepted; messages that are too long or sent too fast now get a note back instead of vanishing.\n- Far fewer storage writes, so the free Cloudflare plan lasts longer."
+		},
 		{
 			"tag": "v1.0.75+26.3",
 			"published": "2026-12-07T14:04:16Z",
@@ -10737,12 +12845,12 @@
 	"funding": [],
 	"pictures": [],
 	"contributors": {
-		"commits": 97,
+		"commits": 150,
 		"more": 0,
 		"people": [
 			{
 				"login": "xkofiszef-wq",
-				"commits": 97,
+				"commits": 150,
 				"funding": []
 			}
 		]
