@@ -1,7 +1,7 @@
 {
 	"repo": "imCinq/pure-metal",
 	"host": "github",
-	"description": "Native Apple Metal renderer for Minecraft Java on Apple Silicon Macs. Works with Sodium. Optional render scaling with MetalFX.",
+	"description": "Native Metal renderer for Minecraft Java on Apple Silicon Macs, with optional built-in shaders, MetalFX upscaling, and Sodium & Distant Horizons support.",
 	"stars": 23,
 	"archived": false,
 	"license": "Apache-2.0",
@@ -19,6 +19,150 @@
 		"sodium"
 	],
 	"releases": [
+		{
+			"tag": "v1.1.0",
+			"published": "2026-12-07T21:32:01Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 847461990,
+					"name": "pure-metal-1.1.0-neoforge.jar",
+					"url": "https://github.com/imCinq/pure-metal/releases/download/v1.1.0/pure-metal-1.1.0-neoforge.jar",
+					"size": 1046972,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "fc5ed127b1f054bb5be49769e877ae913feeb3d1264d3c6190d5f12e3211e3f0",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "puremetal",
+							"version": "1.1.0",
+							"name": "Pure Metal",
+							"description": "A native Metal renderer for Minecraft on Apple Silicon Macs. Same visuals as vanilla, rendered through Metal instead of OpenGL. Works with Sodium. Terrain LOD for extra FPS at long render distances, plus optional Render Scale.",
+							"minecraft": "[26.3,26.4)",
+							"environment": "client",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[26.3,)",
+								"minecraft": "[26.3,26.4)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 284,
+						"jars": [],
+						"capabilities": {
+							"native": {
+								"io/github/imcinq/puremetal/backend/MetalNative.class": [
+									"java/lang/foreign/SymbolLookup.libraryLookup in load",
+									"java/lang/foreign/Linker.nativeLinker in fn",
+									"java/lang/foreign/Linker.downcallHandle in fn"
+								]
+							},
+							"exec": {
+								"io/github/imcinq/puremetal/bench/UserBench.class": [
+									"java/lang/ProcessBuilder.<init> in sysctl",
+									"java/lang/ProcessBuilder.redirectErrorStream in sysctl",
+									"java/lang/ProcessBuilder.start in sysctl"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"github.com": [
+								"io/github/imcinq/puremetal/scale/SodiumStarWidget.class"
+							]
+						},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 847461989,
+					"name": "pure-metal-1.1.0.jar",
+					"url": "https://github.com/imCinq/pure-metal/releases/download/v1.1.0/pure-metal-1.1.0.jar",
+					"size": 1049273,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "c196327599c1f814f49f25b5e2b74146ffe6495bfb920e12c4f3212b9661d08e",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "puremetal",
+							"version": "1.1.0",
+							"name": "Pure Metal",
+							"description": "A native Metal renderer for Minecraft on Apple Silicon Macs. Same visuals as vanilla, rendered through Metal instead of OpenGL. Works with Sodium. Terrain LOD for extra FPS at long render distances, plus optional Render Scale.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.0",
+								"minecraft": "26.3",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"sodium"
+							]
+						}
+					],
+					"icon": "e19c8e4726b2080579e855f0f9fa9586f896c3dc60accc579d4c195b674f4593.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 282,
+						"jars": [],
+						"capabilities": {
+							"native": {
+								"io/github/imcinq/puremetal/backend/MetalNative.class": [
+									"java/lang/foreign/SymbolLookup.libraryLookup in load",
+									"java/lang/foreign/Linker.nativeLinker in fn",
+									"java/lang/foreign/Linker.downcallHandle in fn"
+								]
+							},
+							"exec": {
+								"io/github/imcinq/puremetal/bench/UserBench.class": [
+									"java/lang/ProcessBuilder.<init> in sysctl",
+									"java/lang/ProcessBuilder.redirectErrorStream in sysctl",
+									"java/lang/ProcessBuilder.start in sysctl"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"github.com": [
+								"io/github/imcinq/puremetal/scale/SodiumStarWidget.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "<img src=\"https://raw.githubusercontent.com/imCinq/pure-metal/v1.1.0/docs/gallery/5-shaders-1.1.0.webp\" alt=\"Pure Metal 1.1.0 Shaders: water, volumetric clouds, and Distant Horizons Lite LODs\" width=\"680\">\n\n**Shaders Visual Overhaul**\n- Reworked sky, atmosphere, and lighting balance with softer, more natural saturation while preserving Waving Leaves and plants.\n- Reworked volumetric clouds: cleaner edges without silhouette cracks or strobing, reduced temporal ghosting/trailing, softer sunlit undersides, and fixed per-preset cloud shadow step counts to prevent shadow pops as sun elevation changes.\n- Reworked water above and below the surface: unified exact-normal shading across flat ceilings (Snell's window + TIR), sloped flowing water, and vertical waterfall sides, with cleaner ripples, reflections, and shorelines.\n\n**Distant Horizons: Lite LOD Shaders & Performance**\n- Added Lite LOD Shaders for Distant Horizons: distant LOD terrain now receives Pure Metal's sun relighting, canopy ambient lift, subtle distant sun glow, and a lightweight far-LOD animated water pass with sky Fresnel reflections and sun glint.\n- Enabled relaxed Metal math (`MTLMathModeRelaxed`) on Distant Horizons pipelines when Fast Terrain is active.\n- Automatically hides Distant Horizons' blocky clouds when Pure Metal's volumetric clouds are active, and keeps Pure Metal's volumetric clouds rendering even when Distant Horizons disables vanilla clouds.\n\n**Shader Optimizations**\n- Reduced per-pixel ALU and division overhead in Hi-Z SSR (`wa_ssr`), water surface/waves (`wa_shade`, `wa_waves`), and sun normal reconstruction (`sun_normal_raw`).\n\n**Fixes**\n- Fixed the vanilla Pure Metal settings screen stacking duplicate option lists when clicking the Shaders preset button.\n\n**Install:** put `pure-metal-1.1.0.jar` (Fabric) or `pure-metal-1.1.0-neoforge.jar` (NeoForge) in your `mods` folder. Minecraft 26.3, Java 25 (Apple Silicon), macOS 14 or newer. Shaders: Video Settings > Shaders."
+		},
 		{
 			"tag": "v1.0.0",
 			"published": "2026-12-06T15:59:55Z",
