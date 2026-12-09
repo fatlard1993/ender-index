@@ -27,6 +27,7 @@ import { heldBack, heldBuilds, lastSaid, local } from './local';
 import { confirmHeldBuilds, listingButton } from './controls';
 import { instanceNameOf, packDialog } from './packMaker';
 import { packOrMods, readPasted } from './pasted';
+import { keepsVersions, packVersions } from './packVersions';
 import { playerChoice } from './playersPanel';
 import { LOADERS } from './search';
 import { Alarm, Chip, Command, LAUNCHER, Meta, Row, Stack, Title, Warning, avatar, siteBar, siteFooter } from './ui';
@@ -455,6 +456,7 @@ const instanceCard = (instance, signal) => {
 		status.content([`Published at ${published} `, ...listingButton(published)]);
 	};
 	const client = instance.type === 'client';
+	const versions = keepsVersions(instance) ? packVersions(instance, (...args) => runJob(...args)) : undefined;
 	const modsToggle = new Button({
 		icon: 'chevron-down',
 		variant: 'flat',
@@ -495,6 +497,7 @@ const instanceCard = (instance, signal) => {
 								instance.type,
 								`Minecraft ${instance.minecraft}`,
 								INSTANCE_LOADERS[instance.loader?.type] ?? instance.loader?.type,
+								instance.pack?.revision && 'pack held at an older version',
 							]
 								.filter(Boolean)
 								.join(' · '),
@@ -531,6 +534,7 @@ const instanceCard = (instance, signal) => {
 							onPointerPress: () => runJob(() => local.update(instance.name)),
 						}),
 						modsToggle,
+						...(versions ? [versions.toggle] : []),
 						outputToggle,
 						action({
 							icon: 'share',
@@ -562,6 +566,7 @@ const instanceCard = (instance, signal) => {
 				trusting,
 				bar,
 				output,
+				...(versions ? [versions.panel] : []),
 				mods,
 			],
 		}),

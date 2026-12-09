@@ -421,6 +421,10 @@ export const local = {
 	dropFrom: (name, specs) => start('POST', `${named(name)}/drop`, { specs }),
 	/** Turn an optional entry a pack offers on or off, by the key ender lists it under; answers the job that syncs it. */
 	setOptional: (name, key, on) => start('POST', `${named(name)}/optional`, { key, on }),
+	/** The versions of the gist pack an instance follows, newest first, and the one it holds, if it holds one. */
+	revisions: name => call('GET', `${named(name)}/revisions`),
+	/** Hold an instance's pack at one of its versions, or 'latest' to follow the newest; answers the job that syncs it. */
+	holdRevision: (name, revision) => start('POST', `${named(name)}/revision`, { revision }),
 	finished,
 	/**
 	 * Trust the jars a finished job held back, then install them; answers the job that does. When ender web has nothing
