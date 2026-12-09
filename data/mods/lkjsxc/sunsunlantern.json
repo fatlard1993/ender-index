@@ -6,8 +6,888 @@
 	"archived": false,
 	"license": "Apache-2.0",
 	"created": "2026-12-03T10:45:19Z",
-	"pushed": "2026-12-08T08:42:37Z",
+	"pushed": "2026-12-09T08:42:49Z",
 	"releases": [
+		{
+			"tag": "v0.1.0-alpha.55",
+			"published": "2026-12-09T14:07:00Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 855656665,
+					"name": "sunsunlantern-mc26.2-0.1.0-alpha.55.jar",
+					"url": "https://github.com/lkjsxc/sunsunlantern/releases/download/v0.1.0-alpha.55/sunsunlantern-mc26.2-0.1.0-alpha.55.jar",
+					"size": 269399,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "a90cc33e7c38a8acbefe95aa5ba80bff3ccbc1348f8a04d1cd09752b2ca24cbc",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "sunsunlantern",
+							"version": "0.1.0-alpha.55",
+							"name": "Sunsun Lantern",
+							"description": "Warm sunlight, soft bounced light and leaf-dappled shadows for Minecraft, built into the renderer. Works with Sodium and Distant Horizons.",
+							"minecraft": "26.2",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "26.2",
+								"java": ">=25",
+								"fabricloader": ">=0.19.5",
+								"fabric-api": ">=0.161.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d706c88f152e9264cd039151751b39cfc47bb85937315511fda8d1dbb33ccb85.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 131,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 855656662,
+					"name": "sunsunlantern-mc26.3-0.1.0-alpha.55.jar",
+					"url": "https://github.com/lkjsxc/sunsunlantern/releases/download/v0.1.0-alpha.55/sunsunlantern-mc26.3-0.1.0-alpha.55.jar",
+					"size": 638449,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "8659c3c123fe3f987a179bc5b4a38e2aad8e2fd90922078eba8af169db535010",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "sunsunlantern",
+							"version": "0.1.0-alpha.55",
+							"name": "Sunsun Lantern",
+							"description": "Warm sunlight, soft bounced light and leaf-dappled shadows for Minecraft, built into the renderer. Works with Sodium and Distant Horizons.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "26.3",
+								"java": ">=25",
+								"fabricloader": ">=0.20.1",
+								"fabric-api": ">=0.168.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d706c88f152e9264cd039151751b39cfc47bb85937315511fda8d1dbb33ccb85.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 236,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Distant terrain now gets the mod's light much sooner and more evenly, and edges are smoothed by default. This release needs Distant Horizons for the distant parts, as before.\n\nDistant light arrives sooner: the mod lights distant terrain in tiles, one at a time until now, so after a teleport or in fast flight most of the distance stayed in Minecraft-like flat light. Up to four tiles are now lit at once (a quarter of the CPU's threads), and tiles that only need a refresh no longer hold up new ones. The mod also reads Distant Horizons' terrain on its own threads instead of waiting in Distant Horizons' queue, where a read could sit for minutes after a teleport. On a Radeon 780M, flying at 20 blocks a second, 97% of the wanted tiles were lit on average, up from 61% when tiles were lit one at a time as in alpha.54.\n\nShadows in the distance: terrain that has no tile yet, or lies past the tiles, is now shaded by the Sun from the shape of the land instead of being lit as if under open sky, so a cliff or hill casts its shadow there too.\n\nLong shadows: a Sun shadow used to end 56 blocks from whatever cast it. A hill or wall farther away than that now shades the ground at low Sun, near the camera and in the distance alike.\n\nSmooth edges: a new setting, on by default, smooths stair-stepped edges and shimmer on near and distant terrain by blending each frame with the ones before it (temporal anti-aliasing). It can be turned off in the mod's settings under sky and water. On the Radeon 780M it adds 0.15 ms to a 2.08 ms frame at 960x540 standing still; the rest of this release left that frame time unchanged.\n\nNot yet proven: smooth edges was checked standing, walking, sliding and turning over terrain, but not with fast mobs, rain or underwater on real hardware; if something smears, turn the setting off and tell us. The faster terrain reads were checked with terrain Distant Horizons had generated on the same computer, not with terrain a server sends.\n\nStill rough: distant shade from the shape of the land cannot show block-sized shadows such as single trees until the tile for that place is lit; sea lanterns and froglights are close to white, as their textures are; mobs cast no Sun shadow of their own; fences and walls still cast the shadow of a full block.\n\nIncludes Minecraft 26.3 and 26.2 JARs and a Minecraft 26.3 Modrinth pack. Use Java 25."
+		},
+		{
+			"tag": "v0.1.0-alpha.54",
+			"published": "2026-12-09T05:58:43Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 853973327,
+					"name": "sunsunlantern-mc26.2-0.1.0-alpha.54.jar",
+					"url": "https://github.com/lkjsxc/sunsunlantern/releases/download/v0.1.0-alpha.54/sunsunlantern-mc26.2-0.1.0-alpha.54.jar",
+					"size": 263600,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "bd3c4571c4a71dec2314278e2fe76bb9fa965a60db34222b38133c4252f55ded",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "sunsunlantern",
+							"version": "0.1.0-alpha.54",
+							"name": "Sunsun Lantern",
+							"description": "Warm sunlight, soft bounced light and leaf-dappled shadows for Minecraft, built into the renderer. Works with Sodium and Distant Horizons.",
+							"minecraft": "26.2",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "26.2",
+								"java": ">=25",
+								"fabricloader": ">=0.19.5",
+								"fabric-api": ">=0.161.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d706c88f152e9264cd039151751b39cfc47bb85937315511fda8d1dbb33ccb85.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 129,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 853973330,
+					"name": "sunsunlantern-mc26.3-0.1.0-alpha.54.jar",
+					"url": "https://github.com/lkjsxc/sunsunlantern/releases/download/v0.1.0-alpha.54/sunsunlantern-mc26.3-0.1.0-alpha.54.jar",
+					"size": 600025,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "733fc81d434aca0c58533c662997077928fbeb0c18768e3db3aa3be12a65f078",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "sunsunlantern",
+							"version": "0.1.0-alpha.54",
+							"name": "Sunsun Lantern",
+							"description": "Warm sunlight, soft bounced light and leaf-dappled shadows for Minecraft, built into the renderer. Works with Sodium and Distant Horizons.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "26.3",
+								"java": ">=25",
+								"fabricloader": ">=0.20.1",
+								"fabric-api": ">=0.168.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d706c88f152e9264cd039151751b39cfc47bb85937315511fda8d1dbb33ccb85.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 224,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Three changes on top of alpha.53.\n\nFar shadow edges: past about 8 blocks the edge of a Sun shadow followed whole blocks, so a roof's shadow on a distant wall climbed in block-wide steps. It now steps in thirds of a block there too, as it does around the camera.\n\nHaze: a chunk-wide strip of distant terrain or sea could be drawn dark and clear, without haze, after a teleport or while chunks loaded. The mod read those chunks before Minecraft had given them their sky light and never looked again; it now reads them again once the light is there.\n\nFrame time: alpha.51 made the world appear sooner at entry, and that change turned out to slow every later frame by about 30% on a Radeon 780M (2.08 ms to 2.71 ms). It is taken back: frames are as fast as in alpha.50 again, and the first frame after entering a world takes about a second again.\n\nStill rough: sea lanterns and froglights are close to white, as their textures are; mobs cast no Sun shadow of their own; fences and walls still cast the shadow of a full block; right after entering a world, distant walls can show Minecraft's own shade until the far light has loaded.\n\nIncludes Minecraft 26.3 and 26.2 JARs and a Minecraft 26.3 Modrinth pack. Use Java 25."
+		},
+		{
+			"tag": "v0.1.0-alpha.53",
+			"published": "2026-12-09T04:00:40Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 853618058,
+					"name": "sunsunlantern-mc26.2-0.1.0-alpha.53.jar",
+					"url": "https://github.com/lkjsxc/sunsunlantern/releases/download/v0.1.0-alpha.53/sunsunlantern-mc26.2-0.1.0-alpha.53.jar",
+					"size": 262326,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "d3c7a8c3f0af8e5e33ed2ba4a191d729815149b1c4b949e44691437a144c0e73",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "sunsunlantern",
+							"version": "0.1.0-alpha.53",
+							"name": "Sunsun Lantern",
+							"description": "Warm sunlight, soft bounced light and leaf-dappled shadows for Minecraft, built into the renderer. Works with Sodium and Distant Horizons.",
+							"minecraft": "26.2",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "26.2",
+								"java": ">=25",
+								"fabricloader": ">=0.19.5",
+								"fabric-api": ">=0.161.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d706c88f152e9264cd039151751b39cfc47bb85937315511fda8d1dbb33ccb85.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 129,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 853618056,
+					"name": "sunsunlantern-mc26.3-0.1.0-alpha.53.jar",
+					"url": "https://github.com/lkjsxc/sunsunlantern/releases/download/v0.1.0-alpha.53/sunsunlantern-mc26.3-0.1.0-alpha.53.jar",
+					"size": 598527,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "ccbf1feccf9f4927178848e1c934d885ca9b607968d1963b71e4c505a7f78083",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "sunsunlantern",
+							"version": "0.1.0-alpha.53",
+							"name": "Sunsun Lantern",
+							"description": "Warm sunlight, soft bounced light and leaf-dappled shadows for Minecraft, built into the renderer. Works with Sodium and Distant Horizons.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "26.3",
+								"java": ">=25",
+								"fabricloader": ">=0.20.1",
+								"fabric-api": ">=0.168.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d706c88f152e9264cd039151751b39cfc47bb85937315511fda8d1dbb33ccb85.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 224,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "One lighting change on top of alpha.52.\n\nGlowing blocks: glowstone, shroomlight, magma blocks, jack o'lanterns and other glowing blocks were drawn in one flat colour that covered their texture, so they lost their pattern at night and paled toward white by day. They now show their own texture while they glow, near and far. The light they cast on their surroundings is unchanged.\n\nStill rough: sea lanterns and froglights are close to white, as their textures are; mobs cast no Sun shadow of their own; past about 8 blocks the edge of a Sun shadow follows whole blocks; fences and walls still cast the shadow of a full block; right after entering a world, distant walls can show Minecraft's own shade until the far light has loaded.\n\nIncludes Minecraft 26.3 and 26.2 JARs and a Minecraft 26.3 Modrinth pack. Use Java 25."
+		},
+		{
+			"tag": "v0.1.0-alpha.52",
+			"published": "2026-12-09T03:09:44Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 853462735,
+					"name": "sunsunlantern-mc26.2-0.1.0-alpha.52.jar",
+					"url": "https://github.com/lkjsxc/sunsunlantern/releases/download/v0.1.0-alpha.52/sunsunlantern-mc26.2-0.1.0-alpha.52.jar",
+					"size": 262325,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "7a6024c9257b341868d8272e74ae92585a6708137f687e557b6212feac801665",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "sunsunlantern",
+							"version": "0.1.0-alpha.52",
+							"name": "Sunsun Lantern",
+							"description": "Warm sunlight, soft bounced light and leaf-dappled shadows for Minecraft, built into the renderer. Works with Sodium and Distant Horizons.",
+							"minecraft": "26.2",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "26.2",
+								"java": ">=25",
+								"fabricloader": ">=0.19.5",
+								"fabric-api": ">=0.161.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d706c88f152e9264cd039151751b39cfc47bb85937315511fda8d1dbb33ccb85.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 129,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 853462733,
+					"name": "sunsunlantern-mc26.3-0.1.0-alpha.52.jar",
+					"url": "https://github.com/lkjsxc/sunsunlantern/releases/download/v0.1.0-alpha.52/sunsunlantern-mc26.3-0.1.0-alpha.52.jar",
+					"size": 598298,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "f3d7df4d7552cdfe7ca58f3e0554101f60c114b035a9c0ac4d7af76e8827217c",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "sunsunlantern",
+							"version": "0.1.0-alpha.52",
+							"name": "Sunsun Lantern",
+							"description": "Warm sunlight, soft bounced light and leaf-dappled shadows for Minecraft, built into the renderer. Works with Sodium and Distant Horizons.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "26.3",
+								"java": ">=25",
+								"fabricloader": ">=0.20.1",
+								"fabric-api": ">=0.168.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d706c88f152e9264cd039151751b39cfc47bb85937315511fda8d1dbb33ccb85.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 224,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "One lighting change on top of alpha.51.\n\nMobs and block entities: animals, villagers, armor stands, chests, banners and signs were drawn with Minecraft's own light. By day they looked dull beside sunlit ground, and at night they were brighter than the floor they stood on. They now take the same light as the ground around them: the Sun on the sides turned to it, the shade of a roof, and at night no more light than the floor has.\n\nStill rough: mobs cast no Sun shadow of their own (Minecraft's round shadow stays); dropped items, falling blocks and glowing layers such as spider eyes keep Minecraft's own light; within a few blocks of a shaded wall faint blobs remain; fences and walls still cast the shadow of a full block; right after entering a world, distant walls can show Minecraft's own shade until the far light has loaded.\n\nIncludes Minecraft 26.3 and 26.2 JARs and a Minecraft 26.3 Modrinth pack. Use Java 25."
+		},
+		{
+			"tag": "v0.1.0-alpha.51",
+			"published": "2026-12-09T03:04:25Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 853445309,
+					"name": "sunsunlantern-mc26.2-0.1.0-alpha.51.jar",
+					"url": "https://github.com/lkjsxc/sunsunlantern/releases/download/v0.1.0-alpha.51/sunsunlantern-mc26.2-0.1.0-alpha.51.jar",
+					"size": 262325,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "527411b6508898e17cbc651e568470fd96889d350eb331c7348a23342544bfb8",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "sunsunlantern",
+							"version": "0.1.0-alpha.51",
+							"name": "Sunsun Lantern",
+							"description": "Warm sunlight, soft bounced light and leaf-dappled shadows for Minecraft, built into the renderer. Works with Sodium and Distant Horizons.",
+							"minecraft": "26.2",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "26.2",
+								"java": ">=25",
+								"fabricloader": ">=0.19.5",
+								"fabric-api": ">=0.161.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d706c88f152e9264cd039151751b39cfc47bb85937315511fda8d1dbb33ccb85.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 129,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 853445311,
+					"name": "sunsunlantern-mc26.3-0.1.0-alpha.51.jar",
+					"url": "https://github.com/lkjsxc/sunsunlantern/releases/download/v0.1.0-alpha.51/sunsunlantern-mc26.3-0.1.0-alpha.51.jar",
+					"size": 593912,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "07d68c3477a74809e43deb88f325adbe21723a3109a3255e63935355aeb81699",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "sunsunlantern",
+							"version": "0.1.0-alpha.51",
+							"name": "Sunsun Lantern",
+							"description": "Warm sunlight, soft bounced light and leaf-dappled shadows for Minecraft, built into the renderer. Works with Sodium and Distant Horizons.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "26.3",
+								"java": ">=25",
+								"fabricloader": ">=0.20.1",
+								"fabric-api": ">=0.168.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d706c88f152e9264cd039151751b39cfc47bb85937315511fda8d1dbb33ccb85.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 222,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Two fixes on top of alpha.50.\n\nGround after a teleport: right after a teleport, a respawn or entering a world, sunlit ground near you could be drawn in shade for a few seconds (much longer on a slow machine) before it corrected itself. The light is now held back where the blocks toward the Sun have not been read yet, so the ground shows its sunlit state from the first picture.\n\nEntering a world: the first picture after entering a world took about a second to appear since alpha.48, because the terrain shaders took long to build. They now build about as fast as in alpha.47.\n\nStill rough: within a few blocks of a shaded wall faint blobs remain; fences and walls still cast the shadow of a full block; chests, signs and mobs keep Minecraft's own light; right after entering a world, distant walls can show Minecraft's own shade until the far light has loaded.\n\nIncludes Minecraft 26.3 and 26.2 JARs and a Minecraft 26.3 Modrinth pack. Use Java 25."
+		},
+		{
+			"tag": "v0.1.0-alpha.50",
+			"published": "2026-12-09T01:46:15Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 853203866,
+					"name": "sunsunlantern-mc26.2-0.1.0-alpha.50.jar",
+					"url": "https://github.com/lkjsxc/sunsunlantern/releases/download/v0.1.0-alpha.50/sunsunlantern-mc26.2-0.1.0-alpha.50.jar",
+					"size": 260054,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "4b29c10d1bb519de52cd0aa612d62322153a983b2fbcffdf58c013ea3a755cdd",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "sunsunlantern",
+							"version": "0.1.0-alpha.50",
+							"name": "Sunsun Lantern",
+							"description": "Warm sunlight, soft bounced light and leaf-dappled shadows for Minecraft, built into the renderer. Works with Sodium and Distant Horizons.",
+							"minecraft": "26.2",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "26.2",
+								"java": ">=25",
+								"fabricloader": ">=0.19.5",
+								"fabric-api": ">=0.161.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d706c88f152e9264cd039151751b39cfc47bb85937315511fda8d1dbb33ccb85.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 127,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 853203867,
+					"name": "sunsunlantern-mc26.3-0.1.0-alpha.50.jar",
+					"url": "https://github.com/lkjsxc/sunsunlantern/releases/download/v0.1.0-alpha.50/sunsunlantern-mc26.3-0.1.0-alpha.50.jar",
+					"size": 589623,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "3f44a0cf0b1d6d6e0443063d0e67657eeae31def50e8f8ff642fd0c975ddf5e3",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "sunsunlantern",
+							"version": "0.1.0-alpha.50",
+							"name": "Sunsun Lantern",
+							"description": "Warm sunlight, soft bounced light and leaf-dappled shadows for Minecraft, built into the renderer. Works with Sodium and Distant Horizons.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "26.3",
+								"java": ">=25",
+								"fabricloader": ">=0.20.1",
+								"fabric-api": ">=0.168.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d706c88f152e9264cd039151751b39cfc47bb85937315511fda8d1dbb33ccb85.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 220,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "One lighting fix on top of alpha.49.\n\nShaded walls: a wall in shade beside sunlit ground showed dark squares and smudges one or two blocks across, most of all near a fence post, a bush or a tree. Farther than about 8 blocks the bounced light of each 2x2 patch of wall is now averaged with the patches it touches on the same wall, so one blocked ray no longer darkens a whole patch. Close to the camera, rows of one shaded wall now blend with each other instead of standing apart as squares. Light never blends across a wall or between sunlit and shaded faces, and a sealed room stays black.\n\nStill rough: within a few blocks of a shaded wall faint blobs remain; fences and walls still cast the shadow of a full block; chests, signs and mobs keep Minecraft's own light; right after a teleport sunlit ground can stay shaded for a few seconds before it corrects itself.\n\nIncludes Minecraft 26.3 and 26.2 JARs and a Minecraft 26.3 Modrinth pack. Use Java 25."
+		},
+		{
+			"tag": "v0.1.0-alpha.48",
+			"published": "2026-12-08T22:40:44Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 852628063,
+					"name": "sunsunlantern-mc26.2-0.1.0-alpha.48.jar",
+					"url": "https://github.com/lkjsxc/sunsunlantern/releases/download/v0.1.0-alpha.48/sunsunlantern-mc26.2-0.1.0-alpha.48.jar",
+					"size": 258459,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "18a74ea4155ed36f42ab0146bffe18f5923d9e527f104aa4d08ab2e40f3f14d7",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "sunsunlantern",
+							"version": "0.1.0-alpha.48",
+							"name": "Sunsun Lantern",
+							"description": "Warm sunlight, soft bounced light and leaf-dappled shadows for Minecraft, built into the renderer. Works with Sodium and Distant Horizons.",
+							"minecraft": "26.2",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "26.2",
+								"java": ">=25",
+								"fabricloader": ">=0.19.5",
+								"fabric-api": ">=0.161.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d706c88f152e9264cd039151751b39cfc47bb85937315511fda8d1dbb33ccb85.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 127,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 852628064,
+					"name": "sunsunlantern-mc26.3-0.1.0-alpha.48.jar",
+					"url": "https://github.com/lkjsxc/sunsunlantern/releases/download/v0.1.0-alpha.48/sunsunlantern-mc26.3-0.1.0-alpha.48.jar",
+					"size": 586612,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "5c8c32799be24cf9d8991da1814fa21d7787da4eee7fe6b67257be99bf221103",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "sunsunlantern",
+							"version": "0.1.0-alpha.48",
+							"name": "Sunsun Lantern",
+							"description": "Warm sunlight, soft bounced light and leaf-dappled shadows for Minecraft, built into the renderer. Works with Sodium and Distant Horizons.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "26.3",
+								"java": ">=25",
+								"fabricloader": ">=0.20.1",
+								"fabric-api": ">=0.168.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d706c88f152e9264cd039151751b39cfc47bb85937315511fda8d1dbb33ccb85.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 220,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Stairs, slabs, fences, walls, iron bars, glass panes, trapdoors, ladders, chests and other blocks that are not full cubes are now lit by Lantern. Before, Lantern lit only the faces that lie on a block boundary and left the rest to Minecraft's own light, so at night these blocks glowed three to four times brighter than the cubes beside them and took no Moon tint, and by day they took no Sun direction, shadow or bounced light. Every stair roof was affected. They now match the cubes beside them by day and by night.\n\nStill rough: by day a sunlit staircase reads as one pale ramp, because each stair takes the light of its whole block and the steps no longer separate; iron bars in the Sun come out near white; thin blocks in shade take the full light of the ground under them. A follow-up is in progress.\n\nFrame time on a Radeon 780M is not yet measured for this change.\n\nIncludes Minecraft 26.3 and 26.2 JARs and a Minecraft 26.3 Modrinth pack. Use Java 25."
+		},
+		{
+			"tag": "v0.1.0-alpha.47",
+			"published": "2026-12-08T21:43:26Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 852430617,
+					"name": "sunsunlantern-mc26.2-0.1.0-alpha.47.jar",
+					"url": "https://github.com/lkjsxc/sunsunlantern/releases/download/v0.1.0-alpha.47/sunsunlantern-mc26.2-0.1.0-alpha.47.jar",
+					"size": 258251,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "6db4e4f38df7cd2810b4c707aae87626793a8e47550f57a52c9278ab5206621a",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "sunsunlantern",
+							"version": "0.1.0-alpha.47",
+							"name": "Sunsun Lantern",
+							"description": "Warm sunlight, soft bounced light and leaf-dappled shadows for Minecraft, built into the renderer. Works with Sodium and Distant Horizons.",
+							"minecraft": "26.2",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "26.2",
+								"java": ">=25",
+								"fabricloader": ">=0.19.5",
+								"fabric-api": ">=0.161.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d706c88f152e9264cd039151751b39cfc47bb85937315511fda8d1dbb33ccb85.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 127,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 852430620,
+					"name": "sunsunlantern-mc26.3-0.1.0-alpha.47.jar",
+					"url": "https://github.com/lkjsxc/sunsunlantern/releases/download/v0.1.0-alpha.47/sunsunlantern-mc26.3-0.1.0-alpha.47.jar",
+					"size": 585116,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "d6d019bf00f1a9f9e07226bb620c68b46ce47ca40ec97cad4c3d60f0a5a3ac83",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "sunsunlantern",
+							"version": "0.1.0-alpha.47",
+							"name": "Sunsun Lantern",
+							"description": "Warm sunlight, soft bounced light and leaf-dappled shadows for Minecraft, built into the renderer. Works with Sodium and Distant Horizons.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "26.3",
+								"java": ">=25",
+								"fabricloader": ">=0.20.1",
+								"fabric-api": ">=0.168.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d706c88f152e9264cd039151751b39cfc47bb85937315511fda8d1dbb33ccb85.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 220,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "The sky and the distance haze no longer switch off while you fly fast. Flying faster than chunks load put the camera over a column that was not loaded yet; Lantern read it as dark as a cave and turned the sky and haze off until it loaded, so the far view jumped between clear and hazed. Lantern now keeps the camera's last sky reading over an unloaded column, and air it has not captured yet takes the camera's own open-air light. In the test, flying at 40 and 80 blocks a second, the far ocean keeps one colour from start to stop; before, it flipped several times and once more just after stopping.\n\nIn a cave the haze stays dark as before. Standing still nothing changes.\n\nAfter a fast flight, Lantern's light on the place you arrive at can still take a while to appear; that is not changed here.\n\nFrame time on a Radeon 780M is not yet measured for this change. It adds one chunk lookup per frame.\n\nIncludes Minecraft 26.3 and 26.2 JARs and a Minecraft 26.3 Modrinth pack. Use Java 25."
+		},
 		{
 			"tag": "v0.1.0-alpha.46",
 			"published": "2026-12-08T19:26:22Z",

@@ -6,13 +6,79 @@
 	"archived": false,
 	"license": "LGPL-3.0",
 	"created": "2026-06-10T01:00:39Z",
-	"pushed": "2026-12-02T20:55:48Z",
+	"pushed": "2026-12-08T21:08:33Z",
 	"topics": [
 		"framework",
 		"library",
 		"minecraft"
 	],
 	"releases": [
+		{
+			"tag": "v0.1.2-beta.3",
+			"published": "2026-12-02T20:54:10Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 852271711,
+					"name": "marieslib-0.1.2-beta.3.jar",
+					"url": "https://github.com/kgbcupcake/MariesLib/releases/download/v0.1.2-beta.3/marieslib-0.1.2-beta.3.jar",
+					"size": 1900290,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "03d3a9936f21c1c2584186e133b8d70591ca172bd0efee90585e4ff509d34f71",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "marieslib",
+							"version": "0.1.2-beta.3",
+							"name": "Marieslib",
+							"description": "A shared library for Marie's mods.",
+							"minecraft": "[1.21.1,]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.228,)",
+								"minecraft": "[1.21.1,]"
+							},
+							"suggests": [
+								"cloth_config"
+							]
+						}
+					],
+					"icon": "b3f82bc2ec8fd3d0728c36ad317848d8bbdae3570d61b6a09cd33df0ac369f31.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 924,
+						"jars": [],
+						"capabilities": {},
+						"signals": {
+							"zip": {
+								"(the jar)": [
+									"dev/marie/framework/scanner/package-info.class is named twice",
+									"dev/marie/framework/tagaudit/package-info.class is named twice",
+									"dev/marie/framework/command/package-info.class is named twice",
+									"dev/marie/framework/ui/api/package-info.class is named twice"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## [MariesLib 0.1.2-beta.3] — 2026-12-02\n\n### Added\n\n- New `marie-diagnostics` module (merged into the MariesLib jar like the others): Phase 1 of the crash diagnosis and reporting framework. Mods register a `DiagnosticProfile` (mod id, owned package prefixes, report retention, `DiagnosticProvider`s) through `DiagnosticsAPI.register` during mod loading, and submit failures at any time with `DiagnosticsAPI.reportFailure(modId, throwable | description, details)` (component, subsystem, `FailureCategory`, `Severity`, bounded context). Reports are schema-v1 JSON written atomically to `config/<modid>/crash-reports/incident-<time>-<id>.json`, with sections for incident, correlation, environment (Minecraft/NeoForge/FML/Java versions, loaded mods), session (session id, mod-list hash), failure (exception, cause chain, context, and stack-frame attribution: each matched frame listed once with the exception it came from, and `isMariesLib` true only for frames attributed to MariesLib itself, never a consuming mod), runtime (registered profiles and provider output), reserved `analysis` fields left empty, and a `diagnosticStatus` listing captured, failed and unavailable sections. Each section and each provider is isolated (providers run off-thread with a 250 ms limit and output caps), repeated failures are capped at 3 copies (description-only failures are matched by their report site, not their text) and 50 incidents per session, reports raised from inside diagnostics work are dropped, and each mod keeps its newest 20 reports by default (only files matching the framework's own `incident-<time>-<id>.json` naming are counted or deleted; reports from the current session are ordered by creation, always rank newer than earlier sessions' files, and a crash companion written this session is never pruned). Each provider has at most one run in flight: while an earlier run has not returned it is marked `skipped`, so a stalled provider holds one thread and cannot starve the others. Text cut in the middle of a surrogate pair is written with U+FFFD instead of failing the whole report. See `docs/diagnostics.md`.\n- Companion reports for Minecraft crashes: a new `CrashReportMixin` (MariesLib's first mixin) on `CrashReport#saveToFile` hands every genuine `ReportType.CRASH` save to marie-core's new `CrashReportHooks`/`CrashReportListener` seam, which marie-diagnostics plugs into. Minecraft's report gains a `MariesLib Incident: <id> (config/<path>)` System Details line, and the companion report records Minecraft's crash file name, so each points at the other. The report is filed under the first registered mod whose code is in the stack (deepest cause first), or `marieslib` when none is. For mod-loading crashes, whose own exception has no stack, the causes of NeoForge's loading errors (`ModLoader.getLoadingErrors()`) are attributed too and recorded under `failure.relatedFailures`. If such a crash is saved before any mod constructor has run, `CrashReportHooks` creates the listener itself so the companion is still written; dependency-resolution failures, where FML loads no mods at all, cannot be covered. Minecraft's report is always saved first and listener failures are only logged. Chunk-IO and network-protocol reports are not captured yet.\n- Dev-only (non-production) `/marieslib diagnostics devtest report|crash` commands and a `marieslib_devtest` profile for checking the pipeline in a dev client or server.\n\n### Changed\n\n- marie-core's dev runs (`runClient`, `runServer`, `runData`) now load every module's compiled output as part of the `marieslib` mod, matching the merged release jar. Previously they loaded marie-core alone, so the other modules' entry points (config, diagnostics, client UI) never ran in those launches.\n- `ModScanCache`'s private temp-file-then-move JSON write moved to a shared `MarieFiles.writeAtomically`, now also used by diagnostics reports. No behavior change.\n\n---"
+		},
 		{
 			"tag": "v0.1.2-beta.2",
 			"published": "2026-11-24T14:03:26Z",
@@ -23,7 +89,7 @@
 					"name": "marieslib-0.1.2-beta.2.jar",
 					"url": "https://github.com/kgbcupcake/MariesLib/releases/download/v0.1.2-beta.2/marieslib-0.1.2-beta.2.jar",
 					"size": 1705334,
-					"downloads": 2,
+					"downloads": 29,
 					"inspection": 2,
 					"sha256": "8abb9456c20a37d68cde8df4f46e4cfcd08915bc9c0151372a9701093f3567b9",
 					"mods": [

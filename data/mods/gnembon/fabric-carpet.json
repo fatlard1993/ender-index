@@ -2,12 +2,80 @@
 	"repo": "gnembon/fabric-carpet",
 	"host": "github",
 	"description": "Fabric Carpet",
-	"stars": 2089,
+	"stars": 2090,
 	"archived": false,
 	"license": "MIT",
 	"created": "2019-05-10T02:54:10Z",
-	"pushed": "2026-11-24T21:26:50Z",
+	"pushed": "2026-12-09T15:25:41Z",
 	"releases": [
+		{
+			"tag": "v26.4",
+			"published": "2026-12-09T15:43:27Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 856043511,
+					"name": "fabric-carpet-26.4+v261209.jar",
+					"url": "https://github.com/gnembon/fabric-carpet/releases/download/v26.4/fabric-carpet-26.4%2Bv261209.jar",
+					"size": 1721178,
+					"downloads": 17,
+					"inspection": 2,
+					"sha256": "fee2a4e4671e6eb259698990bb52aa86ff0c9add2416f842146c9b6b595a79ba",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "carpet",
+							"version": "26.4+v261209",
+							"name": "Carpet Mod",
+							"description": "Carpet made out of fabric",
+							"minecraft": ">26.3",
+							"environment": "*",
+							"depends": [
+								"minecraft",
+								"fabricloader",
+								"java"
+							],
+							"dependsVersions": {
+								"minecraft": ">26.3",
+								"fabricloader": ">=0.19.5",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "b40236020deba1ba5fa25e84763730bf8ca528fbfb3676e42599022d0d6babaf.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 735,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"carpet/script/utils/AppStoreManager.class": [
+									"java/net/URL.openStream in writeUrlToFile"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.github.com": [
+								"carpet/CarpetSettings$ScarpetAppStore.class",
+								"carpet/script/utils/AppStoreManager.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "What's new in carpet mod 26.4:\n - support for Minecraft 26.4\n - added `/player <name> respawn` and `/player <name> wakeUp` commands for real players\n - fixed continuous `/player <name> use` actions on real players being interrupted by the client releasing the use key\n\n scarpet changes:\n  - actions performed via `/player` (use, attack, drop, hotbar, sneak, sprint, mount, swap hands etc.) now trigger the same scarpet events as regular player input\n - added menu access API: `current_screen(player)` returns a handle to the player's current server-side menu (including their own inventory and 2x2 crafting grid), `screen_action()` performs vanilla menu interactions (clicks, shift-clicks, drags, recipe/trade selection, renaming, beacon effects, etc.), and `screen_callback()` lets apps observe and cancel interactions on menus they did not create\n - `screen_property` gained `type`, `player`, `valid`, `container_id`, `state_id`, `slot_count`, `slots`, `cursor`, `crafting_grid`, `recipes`, `trades` and `patterns`. Screen callbacks now also report `data_update`, `select_trade`, `rename` and `beacon_effects`\n - screen functions, and inventory functions used on screen values, automatically dock onto the main server thread when called from tasks\n - added `query(e, 'aim_target', target, reach?, preferred_point?)` to find a visible aim point on a block or an entity, together with the blocks obstructing it\n - added `query(e, 'input')` returning the movement keys currently pressed by a player\n - added `seethrough` shape attribute for `draw_shape` to render shapes and labels through blocks\n - added tests for scarpet features using `/script load tests`, then `/tests runall`. Tests have destructive effects on the world they are run from\n - added support for `/script explain` and `/script in <app> explain`. Check the documentation for examples. Its really cool.\n - `set_biome` has now 1x1x1 block resolution, like the vanilla command\n - `block_sound` now returns all block sounds from the vanilla registries\n - fixed rendering issues for `draw_shape` for items, blocks and labels. Reintroduced 'polygon' shape type. Fixed 'cylinder' meshing\n - calling `min` and `max` with empty lists doesn't crash now, but returns `null`\n - implied variables (`_?`) are now restored properly to their outer scope even if the loop functions throw\n - `<>` operator now correctly swaps values, not variable names in constructs like `[a, b] <> [c, d]`\n - `slice()`ing empty lists or strings returns `[]` or `''` respectively\n - `not()` now negates the argument, not affirms it 🤦\n - `unique()` now checks properly uniqueness of elements even if their internal hash values are the same\n - `undef()` now properly removes global variables\n - `convert_date` is now consistently using UTC and doesn't depend on the server locale\n - `system_info('app_scope')` and `system_info('app_players')` now report correctly for player-scoped apps\n - `__on_player_rides` event no longer triggers when the player is not riding anything\n - `crafting_remaining_item` returns `null` instead of crashing for items without a crafting remainder\n - fixed crash when calling `destroy`\n - fixed `scan` ignoring the upper range argument\n - fixed `rect` computing wrong y and z ranges when ranges are provided as blocks\n - fixed `/script fill` not updating correctly blocks it sets\n - documented `encode_nbt` encoding limitations, and fixed outdated player inventory size in the docs"
+		},
 		{
 			"tag": "v26.4-beta-7",
 			"published": "2026-11-19T19:50:38Z",
