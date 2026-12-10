@@ -9,6 +9,101 @@
 	"pushed": "2026-12-09T14:30:59Z",
 	"releases": [
 		{
+			"tag": "v2.3.6",
+			"published": "2026-12-09T22:21:12Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 857521260,
+					"name": "OptiFabric-Reforged-2.3.6+mc26.3.jar",
+					"url": "https://github.com/Kynarain/OptiFabric-Reforged/releases/download/v2.3.6/OptiFabric-Reforged-2.3.6%2Bmc26.3.jar",
+					"size": 190291,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "b6134a78440c1af0c1fc13457084784ea66893df8e506508a869b9231bb8f880",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "optifabric_reforged",
+							"version": "2.3.6+mc26.3",
+							"name": "OptiFabric Reforged",
+							"description": "Loads OptiFine into Fabric. Put the OptiFine jar for 26.3 into the mods folder next to this mod; OptiFabric Reforged patches and applies it at runtime. OptiFine itself is not bundled or redistributed.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"minecraft": "26.3"
+							},
+							"provides": [],
+							"breaks": [
+								"no_fog",
+								"thallium",
+								"xradiation",
+								"ryoamiclights",
+								"sodium"
+							],
+							"breaksVersions": {
+								"no_fog": "*",
+								"thallium": "*",
+								"xradiation": "*",
+								"ryoamiclights": "*",
+								"sodium": "*"
+							},
+							"conflicts": [
+								"sodium"
+							],
+							"conflictsVersions": {
+								"sodium": "*"
+							}
+						}
+					],
+					"icon": "e9e58ba6133336c4fb6f62f0cc353401094735274ae98affabbe8b76054d4185.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 66,
+						"jars": [],
+						"capabilities": {
+							"classloading": {
+								"kynarain/cn/optifabric/mod/OptifineSetup.class": [
+									"java/net/URLClassLoader.<init> in runInstaller",
+									"java/net/URLClassLoader.loadClass in runInstaller",
+									"java/net/URLClassLoader.close in runInstaller"
+								],
+								"kynarain/cn/optifabric/mod/RendererApiStubGenerator.class": [
+									"java/lang/invoke/MethodHandles$Lookup.defineClass in newInstance"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"github.com": [
+								"kynarain/cn/optifabric/mixin/MixinTitleScreen.class"
+							],
+							"optifine.net": [
+								"kynarain/cn/optifabric/mod/OptifinePrompt.class",
+								"kynarain/cn/optifabric/mod/OptifineSupport.class",
+								"kynarain/cn/optifabric/mod/OptifineVersion.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# OptiFabric Reforged 2.3.6+mc26.3\n\n**Minecraft 26.3** / Fabric Loader 0.19.5 / **Java 25** / 需求 OptiFine `preview_OptiFine_26.3_HD_U_K3_pre6.jar`\n(8,089,456 B,sha256 `ed324530a1efcd9b78a80ff692f02cf03a764c0e5b4533d9889387010edb28c8`)\n\n> 这是本线第一次支持 **Minecraft 26.3**(该支持自 `2.3.0` 起)。**26.2 与 26.1.2 冻结在 `2.2.13`,不随本版重建** ——\n> 三个 jar 出自同一份源码,但只有 26.3 这一份是 2.3.6。\n\n## 2.3.6:推荐换成 OptiFine `K3 pre6` —— **26.3 的光影真的能用了**\n\n**一句话:** `pre5` 上\"能加载但方块透明\"的问题,`pre6`(09.12.2026)修了 —— changelog 里是\n**`fixed shaders terrain with render regions (#8193)`** 与 `fixed shader quality setting (#8195)`,而且 `pre6` 的 changelog\n**不再有 `not working` 行**。本版把它记成 26.3 的推荐构建,并删掉 2.3.5 加的那条\"光影渲染错误\"提示。\n\n**实测(2026-12-10,pre6 + 本版):**\n- `Prepared 581 patched classes (0 skipped, 0 failed)`,进世界 `Time elapsed: 1155 ms`;\n- `[Shaders] Loaded shaderpack: ComplementaryReimagined_r5.9.1.zip` 之后**画面正常**:地形、水面、天空都渲染,没有方块缺失/透明;\n- 连续运行 90 秒、无崩溃报告;标题界面不再弹光影提示;\n- 截图:`I:\\mods\\OptiFabric-workspace\\pre6-world.png`(以及 `-b`、`-c`)。\n\n## 2.3.5:更正 —— 26.3 的光影「能加载,但渲染是坏的」(已被 `pre6` 修复)\n\n**一句话:** 2.3.3/2.3.4 的说明写了\"26.3 光影可用了\",依据只有 `[Shaders] Loaded shaderpack` 那一行。2026-12-09 用\nComplementary r5.9.1 实测:包确实加载,但**画面里的方块缺失/变透明**,与 26.2 上强行加载光影时的症状相同。本版更正结论,\n并给 26.3 那行加 `NOTE_BROKEN_SHADERS`:装 `pre5` 时会弹一次中性提示,提醒关掉光影。\n\n**证据(2026-12-09):**\n- 日志:`[Shaders] Loaded shaderpack: ComplementaryReimagined_r5.9.1.zip`,`Starting integrated minecraft server`、\n  `Time elapsed: 1156 ms`(世界已加载);\n- 截图:`I:\\mods\\OptiFabric-workspace\\comp-1.png`(开光影)对比 `cmp-B-optifine-nosha.png`(无光影)/`cmp-A-vanilla.png`(纯 Fabric):\n  开光影后大片地形区域消失、变透明;\n- 无光影时与纯 Fabric 的逐像素平均色差只有 **1.87/765**(差异 >30 的采样点 1.1%,几乎全在 F3 文本上)。\n- **5 个包的矩阵(2026-12-09)**:`BSL v8.2.04`、`Complementary r5.9.1` 能加载但渲染是坏的;`Chocapic13 V9.1 Extreme`、`photon v1.2a`、`Sildur's Vibrant v2.01 Extreme` 被拒(`No shaderpack loaded`)——是 26.3 的整条光影路径,不是单个包;`(off)` 正常。\n\n**结论:** 26.3 上请**保持光影关闭**;OptiFine 的 `fixed shaders` 只修到\"不崩溃、能加载\",渲染路径还没对上 26.3 的新管线。\n`K3 pre5` 仍然写着 **`not working: some CEM models`**。\n\n## 2.3.4:推荐换成 OptiFine `K3 pre5`(光影的稳定性修复;**光影渲染仍是坏的,见 2.3.5**)\n\n**一句话:** `pre4` 之后 OptiFine 又出了 `pre5`,它把光影与渲染相关的崩溃/竞态都修了一轮,本版把它记成 26.3 的推荐构建。\n\n`K3 pre5` 的 changelog(官网,08.12.2026):\n\n- **`fixed race condition in SectionRenderDispatcher`**(区块重建的竞态);\n- `fixed crash in render pass while handling out of memory`;\n- `fixed crash in shaders normal/specular animations`;\n- `fixed crash with shaders in The End`;\n- 以及 `pre4` 那批:`fixed shaders`、`fixed FXAA antialiasing`、`#8168`(自定义截图尺寸)、`#8169`(太阳/月亮设置关星星)等;\n- 仍然 **`not working: some CEM models`**。\n\n**实测(2026-12-09/10,pre5 + 本版):** 进世界正常,光影包 `ComplementaryReimagined_r5.9.1.zip` 加载成功\n(`[Shaders] Loaded shaderpack: …`),连续运行 95 秒无崩溃;`Prepared 581 patched classes (0 skipped, 0 failed)`。\n截图证据见 `I:\\mods\\OptiFabric-workspace\\pre5-world.png`。\n\n## 2.3.3:推荐换成 OptiFine `K3 pre4`,当时以为「光影在 26.3 上可用了」(**2.3.5 已更正:能加载,但渲染是坏的**)\n\n**一句话:** OptiFine 2026-12-08 放出 `K3 pre4`,changelog 里有 **`fixed shaders`**:26.3 上第一次能加载光影。\n本版把它记成 26.3 的推荐构建,**去掉 26.3 那行的\"不能加载光影\"标记**,因此 26.3 上不再弹那份提示(`pre1`–`pre3` 仍会)。\n\n`K3 pre4` 的 changelog(2026-12-08):\n\n- **`fixed shaders`**;\n- `fixed custom screenshot size (#8168)`、`fixed Sun/Moon setting turning off the stars (#8169)`;\n- `fixed enchanted item glint`、`fixed crashes in SpriteExpander, Options, BlockUtils`、`fixed FXAA antialiasing`、\n  `fixed CIT missing sprites`、`fixed custom sky`、`fixed animated textures with AA/AF`、`fixed flickering translucent blocks with AF`;\n- 仍然 **`not working: some CEM models`**(部分自定义实体模型不生效),这是 OptiFine 侧的限制。\n\n## 2.3.2:推荐换成 OptiFine `K3 pre3`(patch 版)\n\n**一句话:** 2026-12-06 OptiFine 放出了 26.3 的第三个预览构建 `K3 pre3`,本版把它记成 26.3 的推荐构建。\n\n`K3 pre3` 相对 `pre2` 的变化,取自 OptiFine 自己的 changelog(2026-12-06):\n\n- 新增 **`compatible with NeoForge #118`**;\n- 仍然 **`not working: shaders`**,并且现在**还多了一条 `some CEM models`** —— 自定义实体模型有一部分不能用,\n  这是 OptiFine 侧的新限制,不是本模组的回归;\n- `fixed enchanted item glint` / `fixed crashes in SpriteExpander, Options, BlockUtils` / `fixed FXAA antialiasing` 等\n  条目与 `pre2` 相同。\n\n\n..."
+		},
+		{
 			"tag": "v2.3.5",
 			"published": "2026-12-09T14:17:27Z",
 			"prerelease": false,
@@ -101,7 +196,7 @@
 					}
 				}
 			],
-			"notes": "# OptiFabric Reforged 2.3.5+mc26.3\n\n**Minecraft 26.3** / Fabric Loader 0.19.5 / **Java 25** / 需求 OptiFine `preview_OptiFine_26.3_HD_U_K3_pre5.jar`\n(8,084,985 B,sha256 `879398c604db01c64dfed97b5276b386d68463cb1f6b9d2d4ede248fc49944f3`)\n\n> 这是本线第一次支持 **Minecraft 26.3**(该支持自 `2.3.0` 起)。**26.2 与 26.1.2 冻结在 `2.2.13`,不随本版重建** ——\n> 三个 jar 出自同一份源码,但只有 26.3 这一份是 2.3.5。\n\n## 2.3.5:更正 —— 26.3 的光影「能加载,但渲染是坏的」\n\n**一句话:** 2.3.3/2.3.4 的说明写了\"26.3 光影可用了\",依据只有 `[Shaders] Loaded shaderpack` 那一行。2026-12-09 用\nComplementary r5.9.1 实测:包确实加载,但**画面里的方块缺失/变透明**,与 26.2 上强行加载光影时的症状相同。本版更正结论,\n并给 26.3 那行加 `NOTE_BROKEN_SHADERS`:装 `pre5` 时会弹一次中性提示,提醒关掉光影。\n\n**证据(2026-12-09):**\n- 日志:`[Shaders] Loaded shaderpack: ComplementaryReimagined_r5.9.1.zip`,`Starting integrated minecraft server`、\n  `Time elapsed: 1156 ms`(世界已加载);\n- 截图:`I:\\mods\\OptiFabric-workspace\\comp-1.png`(开光影)对比 `cmp-B-optifine-nosha.png`(无光影)/`cmp-A-vanilla.png`(纯 Fabric):\n  开光影后大片地形区域消失、变透明;\n- 无光影时与纯 Fabric 的逐像素平均色差只有 **1.87/765**(差异 >30 的采样点 1.1%,几乎全在 F3 文本上)。\n\n**结论:** 26.3 上请**保持光影关闭**;OptiFine 的 `fixed shaders` 只修到\"不崩溃、能加载\",渲染路径还没对上 26.3 的新管线。\n`K3 pre5` 仍然写着 **`not working: some CEM models`**。\n\n## 2.3.4:推荐换成 OptiFine `K3 pre5`(光影的稳定性修复;**光影渲染仍是坏的,见 2.3.5**)\n\n**一句话:** `pre4` 之后 OptiFine 又出了 `pre5`,它把光影与渲染相关的崩溃/竞态都修了一轮,本版把它记成 26.3 的推荐构建。\n\n`K3 pre5` 的 changelog(官网,08.12.2026):\n\n- **`fixed race condition in SectionRenderDispatcher`**(区块重建的竞态);\n- `fixed crash in render pass while handling out of memory`;\n- `fixed crash in shaders normal/specular animations`;\n- `fixed crash with shaders in The End`;\n- 以及 `pre4` 那批:`fixed shaders`、`fixed FXAA antialiasing`、`#8168`(自定义截图尺寸)、`#8169`(太阳/月亮设置关星星)等;\n- 仍然 **`not working: some CEM models`**。\n\n**实测(2026-12-09/10,pre5 + 本版):** 进世界正常,光影包 `ComplementaryReimagined_r5.9.1.zip` 加载成功\n(`[Shaders] Loaded shaderpack: …`),连续运行 95 秒无崩溃;`Prepared 581 patched classes (0 skipped, 0 failed)`。\n截图证据见 `I:\\mods\\OptiFabric-workspace\\pre5-world.png`。\n\n## 2.3.3:推荐换成 OptiFine `K3 pre4`,当时以为「光影在 26.3 上可用了」(**2.3.5 已更正:能加载,但渲染是坏的**)\n\n**一句话:** OptiFine 2026-12-08 放出 `K3 pre4`,changelog 里有 **`fixed shaders`**:26.3 上第一次能加载光影。\n本版把它记成 26.3 的推荐构建,**去掉 26.3 那行的\"不能加载光影\"标记**,因此 26.3 上不再弹那份提示(`pre1`–`pre3` 仍会)。\n\n`K3 pre4` 的 changelog(2026-12-08):\n\n- **`fixed shaders`**;\n- `fixed custom screenshot size (#8168)`、`fixed Sun/Moon setting turning off the stars (#8169)`;\n- `fixed enchanted item glint`、`fixed crashes in SpriteExpander, Options, BlockUtils`、`fixed FXAA antialiasing`、\n  `fixed CIT missing sprites`、`fixed custom sky`、`fixed animated textures with AA/AF`、`fixed flickering translucent blocks with AF`;\n- 仍然 **`not working: some CEM models`**(部分自定义实体模型不生效),这是 OptiFine 侧的限制。\n\n## 2.3.2:推荐换成 OptiFine `K3 pre3`(patch 版)\n\n**一句话:** 2026-12-06 OptiFine 放出了 26.3 的第三个预览构建 `K3 pre3`,本版把它记成 26.3 的推荐构建。\n\n`K3 pre3` 相对 `pre2` 的变化,取自 OptiFine 自己的 changelog(2026-12-06):\n\n- 新增 **`compatible with NeoForge #118`**;\n- 仍然 **`not working: shaders`**,并且现在**还多了一条 `some CEM models`** —— 自定义实体模型有一部分不能用,\n  这是 OptiFine 侧的新限制,不是本模组的回归;\n- `fixed enchanted item glint` / `fixed crashes in SpriteExpander, Options, BlockUtils` / `fixed FXAA antialiasing` 等\n  条目与 `pre2` 相同。\n\n**本版还修了 pre3 带来的一个崩溃:** pre3 的 `SectionCompiler` 多了一个带 `List` 的 `compile` 重载,而本模组给\"vanilla\n没有的重载\"改名时用的是固定名字,三个重载撞名后区块重建调用的那个被改成带序号的名字,调用点却没跟过去 —— 进世界后\n第一次区块重建就 `NoSuchMethodError`。现在改名按描述符生成(`optifabric$compile$<hash>`),调用点用同一个函数算目标名,\n`CACHE_FORMAT` 也从 26 升到 27。\n\n装 `pre2` 或 `pre1` 的人会在标题界面看到一次\"有更新的构建\"提示(本模组按 `Config.VERSION` 比较,不看文件名)。\n\n## 2.3.1:推荐换成 OptiFine `K3 pre2`(patch 版)\n\n**一句话:** 2026-11-30 OptiFine 放出了 26.3 的第二个预览构建 `K3 pre2`,本版把它记成 26.3 的推荐构建,别的没动。\n按本仓库的规则,新增 MC 版本是 minor(`2.3.0`),而给**同一个** MC 版本换推荐 OptiFine 构建是 patch(`2.2.13` 换了 26.2 的\n`K2 pre5`,这次同理)。\n\n`K3 pre2` 相对 `pre1` 的变化,取自 OptiFine 自己的 changelog(2026-11-30):\n\n- **`fixed FXAA antialiasing`** —— 抗锯齿那条链被修了;\n- `fixed crashes in SpriteExpander, Options, BlockUtils`;\n- `fixed enchanted item glint`;\n- 仍然 **`not working: shaders`**(光影照旧不可用,见下面的已知限制)。\n\n\n..."
+			"notes": "# OptiFabric Reforged 2.3.5+mc26.3\n\n**Minecraft 26.3** / Fabric Loader 0.19.5 / **Java 25** / 需求 OptiFine `preview_OptiFine_26.3_HD_U_K3_pre5.jar`\n(8,084,985 B,sha256 `879398c604db01c64dfed97b5276b386d68463cb1f6b9d2d4ede248fc49944f3`)\n\n> 这是本线第一次支持 **Minecraft 26.3**(该支持自 `2.3.0` 起)。**26.2 与 26.1.2 冻结在 `2.2.13`,不随本版重建** ——\n> 三个 jar 出自同一份源码,但只有 26.3 这一份是 2.3.5。\n\n## 2.3.5:更正 —— 26.3 的光影「能加载,但渲染是坏的」\n\n**一句话:** 2.3.3/2.3.4 的说明写了\"26.3 光影可用了\",依据只有 `[Shaders] Loaded shaderpack` 那一行。2026-12-09 用\nComplementary r5.9.1 实测:包确实加载,但**画面里的方块缺失/变透明**,与 26.2 上强行加载光影时的症状相同。本版更正结论,\n并给 26.3 那行加 `NOTE_BROKEN_SHADERS`:装 `pre5` 时会弹一次中性提示,提醒关掉光影。\n\n**证据(2026-12-09):**\n- 日志:`[Shaders] Loaded shaderpack: ComplementaryReimagined_r5.9.1.zip`,`Starting integrated minecraft server`、\n  `Time elapsed: 1156 ms`(世界已加载);\n- 截图:`I:\\mods\\OptiFabric-workspace\\comp-1.png`(开光影)对比 `cmp-B-optifine-nosha.png`(无光影)/`cmp-A-vanilla.png`(纯 Fabric):\n  开光影后大片地形区域消失、变透明;\n- 无光影时与纯 Fabric 的逐像素平均色差只有 **1.87/765**(差异 >30 的采样点 1.1%,几乎全在 F3 文本上)。\n- **5 个包的矩阵(2026-12-09)**:`BSL v8.2.04`、`Complementary r5.9.1` 能加载但渲染是坏的;`Chocapic13 V9.1 Extreme`、`photon v1.2a`、`Sildur's Vibrant v2.01 Extreme` 被拒(`No shaderpack loaded`)——是 26.3 的整条光影路径,不是单个包;`(off)` 正常。\n\n**结论:** 26.3 上请**保持光影关闭**;OptiFine 的 `fixed shaders` 只修到\"不崩溃、能加载\",渲染路径还没对上 26.3 的新管线。\n`K3 pre5` 仍然写着 **`not working: some CEM models`**。\n\n## 2.3.4:推荐换成 OptiFine `K3 pre5`(光影的稳定性修复;**光影渲染仍是坏的,见 2.3.5**)\n\n**一句话:** `pre4` 之后 OptiFine 又出了 `pre5`,它把光影与渲染相关的崩溃/竞态都修了一轮,本版把它记成 26.3 的推荐构建。\n\n`K3 pre5` 的 changelog(官网,08.12.2026):\n\n- **`fixed race condition in SectionRenderDispatcher`**(区块重建的竞态);\n- `fixed crash in render pass while handling out of memory`;\n- `fixed crash in shaders normal/specular animations`;\n- `fixed crash with shaders in The End`;\n- 以及 `pre4` 那批:`fixed shaders`、`fixed FXAA antialiasing`、`#8168`(自定义截图尺寸)、`#8169`(太阳/月亮设置关星星)等;\n- 仍然 **`not working: some CEM models`**。\n\n**实测(2026-12-09/10,pre5 + 本版):** 进世界正常,光影包 `ComplementaryReimagined_r5.9.1.zip` 加载成功\n(`[Shaders] Loaded shaderpack: …`),连续运行 95 秒无崩溃;`Prepared 581 patched classes (0 skipped, 0 failed)`。\n截图证据见 `I:\\mods\\OptiFabric-workspace\\pre5-world.png`。\n\n## 2.3.3:推荐换成 OptiFine `K3 pre4`,当时以为「光影在 26.3 上可用了」(**2.3.5 已更正:能加载,但渲染是坏的**)\n\n**一句话:** OptiFine 2026-12-08 放出 `K3 pre4`,changelog 里有 **`fixed shaders`**:26.3 上第一次能加载光影。\n本版把它记成 26.3 的推荐构建,**去掉 26.3 那行的\"不能加载光影\"标记**,因此 26.3 上不再弹那份提示(`pre1`–`pre3` 仍会)。\n\n`K3 pre4` 的 changelog(2026-12-08):\n\n- **`fixed shaders`**;\n- `fixed custom screenshot size (#8168)`、`fixed Sun/Moon setting turning off the stars (#8169)`;\n- `fixed enchanted item glint`、`fixed crashes in SpriteExpander, Options, BlockUtils`、`fixed FXAA antialiasing`、\n  `fixed CIT missing sprites`、`fixed custom sky`、`fixed animated textures with AA/AF`、`fixed flickering translucent blocks with AF`;\n- 仍然 **`not working: some CEM models`**(部分自定义实体模型不生效),这是 OptiFine 侧的限制。\n\n## 2.3.2:推荐换成 OptiFine `K3 pre3`(patch 版)\n\n**一句话:** 2026-12-06 OptiFine 放出了 26.3 的第三个预览构建 `K3 pre3`,本版把它记成 26.3 的推荐构建。\n\n`K3 pre3` 相对 `pre2` 的变化,取自 OptiFine 自己的 changelog(2026-12-06):\n\n- 新增 **`compatible with NeoForge #118`**;\n- 仍然 **`not working: shaders`**,并且现在**还多了一条 `some CEM models`** —— 自定义实体模型有一部分不能用,\n  这是 OptiFine 侧的新限制,不是本模组的回归;\n- `fixed enchanted item glint` / `fixed crashes in SpriteExpander, Options, BlockUtils` / `fixed FXAA antialiasing` 等\n  条目与 `pre2` 相同。\n\n**本版还修了 pre3 带来的一个崩溃:** pre3 的 `SectionCompiler` 多了一个带 `List` 的 `compile` 重载,而本模组给\"vanilla\n没有的重载\"改名时用的是固定名字,三个重载撞名后区块重建调用的那个被改成带序号的名字,调用点却没跟过去 —— 进世界后\n第一次区块重建就 `NoSuchMethodError`。现在改名按描述符生成(`optifabric$compile$<hash>`),调用点用同一个函数算目标名,\n`CACHE_FORMAT` 也从 26 升到 27。\n\n装 `pre2` 或 `pre1` 的人会在标题界面看到一次\"有更新的构建\"提示(本模组按 `Config.VERSION` 比较,不看文件名)。\n\n## 2.3.1:推荐换成 OptiFine `K3 pre2`(patch 版)\n\n**一句话:** 2026-11-30 OptiFine 放出了 26.3 的第二个预览构建 `K3 pre2`,本版把它记成 26.3 的推荐构建,别的没动。\n按本仓库的规则,新增 MC 版本是 minor(`2.3.0`),而给**同一个** MC 版本换推荐 OptiFine 构建是 patch(`2.2.13` 换了 26.2 的\n`K2 pre5`,这次同理)。\n\n`K3 pre2` 相对 `pre1` 的变化,取自 OptiFine 自己的 changelog(2026-11-30):\n\n\n..."
 		},
 		{
 			"tag": "v2.3.4",
