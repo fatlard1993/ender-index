@@ -6,9 +6,115 @@
 	"archived": false,
 	"license": "GPL-3.0",
 	"created": "2025-07-20T07:11:54Z",
-	"pushed": "2026-12-07T12:49:27Z",
+	"pushed": "2026-12-10T11:09:13Z",
 	"forkOf": "GriefPrevention/GriefPrevention",
 	"releases": [
+		{
+			"tag": "v19.3.0",
+			"published": "2026-12-10T11:09:14Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 860065981,
+					"name": "GriefPrevention3D.jar",
+					"url": "https://github.com/castledking/GriefPrevention3D/releases/download/v19.3.0/GriefPrevention3D.jar",
+					"size": 4004802,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "de667957a4fde9a136c03b55aa56d698809fcbfc2bc1ca96c9e35bcbdddd8ec7",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "griefprevention3d",
+							"version": "19.3.0",
+							"name": "GriefPrevention3D",
+							"description": "Native Fabric adapter for GriefPrevention3D claim protection.",
+							"minecraft": ">=26.1 <26.5- || >=1.21.2 <1.21.12-",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api-base",
+								"fabric-command-api-v2",
+								"fabric-events-interaction-v0",
+								"fabric-lifecycle-events-v1",
+								"fabric-message-api-v1",
+								"fabric-networking-api-v1",
+								"minecraft",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.18.2",
+								"minecraft": ">=26.1 <26.5- || >=1.21.2 <1.21.12-",
+								"java": ">=21"
+							},
+							"provides": []
+						},
+						{
+							"loader": "neoforge",
+							"id": "griefprevention3d",
+							"version": "19.3.0",
+							"name": "GriefPrevention3D",
+							"description": "Native NeoForge adapter for GriefPrevention3D claim protection.",
+							"minecraft": "[1.21.3,1.21.11),[1.21.11,1.21.12),[26.1.2,26.5)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.3,21.11),[21.11,21.12),[26.1.2,26.5)",
+								"minecraft": "[1.21.3,1.21.11),[1.21.11,1.21.12),[26.1.2,26.5)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 1637,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"com/griefprevention/metrics/Metrics$MetricsBase.class": [
+									"java/net/URL.openConnection in sendData"
+								]
+							},
+							"classloading": {
+								"me/ryanhamshire/GriefPrevention/DatabaseConnectionPool.class": [
+									"java/net/URLClassLoader.<init> in loadExternalDriver",
+									"java/net/URLClassLoader.close in loadExternalDriver, close"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"yaml.org": [
+								"com/griefprevention/internal/lib/snakeyaml/DumperOptions.class"
+							],
+							"bstats.org": [
+								"com/griefprevention/metrics/Metrics$MetricsBase.class",
+								"com/griefprevention/metrics/Metrics.class"
+							],
+							"github.com": [
+								"me/ryanhamshire/GriefPrevention/Alias.class"
+							],
+							"dev.bukkit.org": [
+								"me/ryanhamshire/GriefPrevention/GriefPrevention.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# GriefPrevention3D v19.3.0\n\n**Wiki:** https://github.com/castledking/GriefPrevention3D/wiki\n\nBack up `GriefPreventionData` before updating.\n\n## Minecraft 26.4 Support (Fabric & NeoForge)\n\n- **26.x adapters now serve 26.1–26.4** on Fabric (`>=26.1 <26.5-`) and NeoForge (`[26.1.2,26.5)`), replacing the previous 26.3 ceiling.\n- **Boot-smoked and linkage-checked:** 26.4 was added to the build's per-release boot and linkage matrix on both loaders, which caught and fixed 26.4 API changes (dropper dispensing moving to the dispenser base class, command argument/suggestion/permission validation, the removed gamemaster permission-level field, the `PlaceOnWaterBlockItem` and `ProjectileDispenseBehavior` renames).\n- **Fabric 26.4** uses Fabric API `0.169.3+26.4` with Fabric Loader `0.20.1` (the 26.4 build smoke pins that loader for 26.4 only; older releases keep the previous loader).\n\n## AutoIgnoreClaims & Admin-Claim Gate (Fabric & NeoForge)\n\nFabric and NeoForge now match Paper:\n\n- **`GriefPrevention.AutoIgnoreClaims`** (default `false`): when enabled, players holding `griefprevention.autoignoreclaims` (op by default) automatically ignore claims for the session when they join. The grant is session-only and never persisted.\n- **`/ignoreclaims` (`/ic`) still toggles it:** an auto-ignored player's first `/ic` turns automatic ignoring back off until they toggle it on again manually or relog (which re-grants it).\n- **`GriefPrevention.RequireIgnoreClaimsInAdminClaims`** (default `false`): when enabled, bypassing an administrative claim requires the player to be ignoring claims.\n\n## Brittle Ice Protection (All Platforms)\n\nNew in Minecraft 26.4, brittle ice breaks from movement alone, which could destroy claimed blocks without any break attempt:\n\n- **`Claims.ProtectBrittleIce`** (default `true`): brittle ice inside a claim requires access trust to walk on or otherwise break, on Spigot/Paper, Fabric, and NeoForge. Denials are rate-limited (one message per 10 seconds) and name the claim owner.\n- Set it to `false` to restore vanilla brittle ice behaviour in claims.\n\n## Parity Fixes (Fabric & NeoForge)\n\n- **Dispensers and armor stands:** a dispenser inside the same claim can now shoot its own claim's armor stand apart with arrows, as on Paper. Dispensers outside the claim still cannot break armor stands inside it, and player-shot arrows still require build trust.\n- **Sulfur cubes:** removed the Fabric-only movement confinement. Sulfur cubes can now be walked, pushed, and knocked in and out of claims like on Paper; hit and damage protection follows the claim the cube is currently in, so they are protected as soon as they enter a claim.\n\n## Config\n\nNew keys use Paper's defaults. On Fabric and NeoForge, existing `config.yml` files gain any missing keys automatically on first boot without replacing values you have set:\n\n```yaml\nGriefPrevention:\n  AutoIgnoreClaims: false\n  RequireIgnoreClaimsInAdminClaims: false\n  Claims:\n    ProtectBrittleIce: true\n```\n\n## Upgrade notes\n\n- Restart the server after replacing the jar.\n- All platforms ship in one universal `GriefPrevention3D.jar`:\n  - **Spigot / Paper / Purpur / Folia:** Minecraft 1.8.8 through 26.4\n  - **Fabric:** Minecraft 1.21.2 through 1.21.11, and 26.1 through 26.4 (requires Fabric API)\n  - **NeoForge:** Minecraft 1.21.3 through 1.21.11, and 26.1.2 through 26.4\n- No database migrations are required."
+		},
 		{
 			"tag": "v19.2.8",
 			"published": "2026-12-06T21:57:45Z",
@@ -19,7 +125,7 @@
 					"name": "GriefPrevention3D.jar",
 					"url": "https://github.com/castledking/GriefPrevention3D/releases/download/v19.2.8/GriefPrevention3D.jar",
 					"size": 3974108,
-					"downloads": 1,
+					"downloads": 29,
 					"inspection": 2,
 					"sha256": "80728f32f98cec75690d1d407d176bdf6ebc01567fbc95fe0e72586d7d17722c",
 					"mods": [
@@ -125,7 +231,7 @@
 					"name": "GriefPrevention3D.jar",
 					"url": "https://github.com/castledking/GriefPrevention3D/releases/download/v19.2.7/GriefPrevention3D.jar",
 					"size": 3973681,
-					"downloads": 19,
+					"downloads": 20,
 					"inspection": 2,
 					"sha256": "bc15b0dd3cef168f7722d179f64d43b02b216dd7f3192180708442914ac47ab3",
 					"mods": [
