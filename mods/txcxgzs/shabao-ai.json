@@ -9,6 +9,112 @@
 	"pushed": "2026-11-28T01:55:34Z",
 	"releases": [
 		{
+			"tag": "v0.2.1",
+			"published": "2026-12-12T07:27:38Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 869085397,
+					"name": "shabao-ai-companion-0.2.1.jar",
+					"url": "https://github.com/txcxgzs/shabao-ai/releases/download/v0.2.1/shabao-ai-companion-0.2.1.jar",
+					"size": 688540,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "ba5576fcacaa4880901f630f8c923c98ddc2fd783c04a132138c2987cde78b5d",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "shabao_ai",
+							"version": "0.2.1",
+							"name": "Shabao AI Companion",
+							"description": "A real in-world AI companion with pluggable LLM, ASR, TTS and animated building.",
+							"minecraft": "~1.21.1",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"cloth-config"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.16.0",
+								"minecraft": "~1.21.1",
+								"java": ">=21",
+								"cloth-config": ">=15.0.0"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "74eabb359add0185df0fcdbca92f4583a6a7bf821967c7eb478365453b4fc219.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"entity": [
+								"Shabao AI"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 151,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"cn/shabaoai/companion/ai/LlmClient.class": [
+									"java/net/http/HttpClient.sendAsync in chatStream, sendChat",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"cn/shabaoai/companion/ai/mcp/McpClientManager$HttpLink.class": [
+									"java/net/http/HttpClient.send in request",
+									"java/net/http/HttpClient.sendAsync in notify"
+								],
+								"cn/shabaoai/companion/ai/mcp/McpClientManager.class": [
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"cn/shabaoai/companion/client/SpeechClient.class": [
+									"java/net/http/HttpClient.sendAsync in transcribe, speak",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							},
+							"exec": {
+								"cn/shabaoai/companion/ai/mcp/McpClientManager$StdioLink.class": [
+									"java/lang/ProcessBuilder.<init> in <init>",
+									"java/lang/ProcessBuilder.redirectError in <init>",
+									"java/lang/ProcessBuilder.start in <init>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"127.0.0.1": [
+								"cn/shabaoai/companion/ai/AutotestRunner.class"
+							],
+							"api.openai.com": [
+								"cn/shabaoai/companion/client/ShabaoConfigScreen.class"
+							],
+							"api.xiaomimimo.com": [
+								"cn/shabaoai/companion/client/ShabaoConfigScreen.class",
+								"cn/shabaoai/companion/config/ModConfig.class"
+							],
+							"your-provider.example": [
+								"cn/shabaoai/companion/config/ModConfig.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## 沙包 AI v0.2.1（Minecraft 1.21.1 · Fabric）\n\n### 修复与改进\n- **多人联机与 `STEER` 稳定性修复**\n  - 修复多人游戏中 `tp_self` 使用未限定选择器的 bug：执行期按发起玩家 UUID 精确绑定其所属 `CompanionEntity` UUID，不再在多玩家环境下误传其他玩家的沙包；未召唤沙包时返回明确提示。\n  - 修复前台消息调度窗口期的 `STEER` 启动竞态：新增预启动期 `preStartSteers` 缓冲，连续快速发出的补充/纠偏消息可稳定并入当前前台回合，避免拆成孤立的后续回合。\n- **上下文压缩完善与设置界面支持**\n  - 在 **Mod 设置 → 通用 LLM** 中新增 **模型上下文预设**（`32K` / `64K` / `100K` / `128K` / `200K` / `256K` / `512K` / `1M` / `自定义`）及 **自定义上下文大小 (Tokens)**，无需手动修改配置文件，保存后下一回合生效。\n  - 完善历史上下文压缩（`ContextCompressionHelper`）：\n    - 服务端未返回 `usage.prompt_tokens` 时自动回退字符加权估算，继续触发压缩；\n    - 防止已压到 `[system, summary, lastUser]` 时在小窗口配置下死循环重压；\n    - 摘要前折叠过长旧工具输出、透传急停取消令牌、`user` 协议兼容顺序，并在摘要失败且接近上限（85%）时触发本地安全裁剪兜底。\n  - 后台无状态思考（`thinkOnce`）改为使用精简工具白名单与精简背景提示，减少无意义后台 token 消耗。\n\n### 运行环境与验证\n- 运行环境：**Minecraft 1.21.1** + **Fabric Loader >= 0.16.0** + **Java 21+**\n- 依赖：**Fabric API**、**Cloth Config (`>=15.0.0`)**，推荐安装 **ModMenu (`>=11.0.0`)**。\n- 本版本已通过 22 项纯 Java 单元测试（`PASS=22 FAIL=0`）及 12 项沙盒真机集成测试（`passed=12, failed=0`）。"
+		},
+		{
 			"tag": "v0.2.0",
 			"published": "2026-11-28T01:47:41Z",
 			"prerelease": false,
