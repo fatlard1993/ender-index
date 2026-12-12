@@ -9,6 +9,163 @@
 	"pushed": "2026-11-22T09:03:43Z",
 	"releases": [
 		{
+			"tag": "2.1.7-1.20.1",
+			"published": "2026-12-12T05:12:20Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 868697176,
+					"name": "contactquests-2.1.7-1.20.1.jar",
+					"url": "https://github.com/NightFrost42/ContactQuests/releases/download/2.1.7-1.20.1/contactquests-2.1.7-1.20.1.jar",
+					"size": 6190853,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "2a3c8e27881f117209118111e834bdfac04981b57a7314f2f7ac177514b6abd3",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "contactquests",
+							"version": "2.1.7-1.20.1",
+							"name": "ContactQuests",
+							"description": "A bridge mod connecting Contact (Logistics) and FTB Quests. Adds immersive mail-delivery tasks, parcel rewards, and customizable NPC interactions/replies.",
+							"minecraft": "[1.20.1,1.21)",
+							"environment": "*",
+							"depends": [
+								"forge",
+								"minecraft",
+								"kotlinforforge",
+								"ftbquests",
+								"contact",
+								"oelib",
+								"ftblibrary"
+							],
+							"dependsVersions": {
+								"forge": "[47,)",
+								"minecraft": "[1.20.1,1.21)",
+								"kotlinforforge": "[4.13,)",
+								"ftbquests": "[2001.4.22,2001.5)",
+								"contact": "[1.2.3,)",
+								"oelib": "[0.3.2,)",
+								"ftblibrary": "[2001.2.13,2001.3)"
+							},
+							"suggests": [
+								"jade",
+								"kubejs",
+								"jei"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"team binding card"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 251,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"com/creeperyang/contactquests/llm/NpcLlmTransport.class": [
+									"java/net/http/HttpClient.send in send",
+									"java/net/http/HttpClient.newBuilder in client_delegate$lambda$0"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### 🇨🇳 中文更新日志\n\n- **适用版本**　Minecraft 1.20.1、Forge 47.4.29、Java 17。本次沿用 2.1.6 的依赖版本。\n- **普通 NPC 寄存**　修复同类附件累积过多时超出 NBT 数量范围、读档后丢失物品的问题。`Save` 和 `WithReward` 按物品堆叠上限分组保存，保留自定义 NBT 标签。拆分后，回信中的物品序号、种类数和总数保持不变。\n- **NPC 配置**　`npc_config.json` 读取失败时保留上次有效配置，暂停自动补全和清理。修复文件后执行 `/reload` 即可恢复。正常改写前会把上一版有效文件保存为同目录的 `npc_config.json.bak`。\n- **延迟邮件**　新寄出的 NPC 邮件和任务剩余附件会记住寄出时的 FTB 队伍。寄件人换队后，邮件保留到本人上线并回到原队才继续处理。旧存档中缺少队伍信息的邮件仍按寄件人上线时的队伍处理。\n- **AI NPC 满仓**　`keep` 满仓时先等待 20 刻。若重试时仍放不下且有后续来信，NPC 会整封保留已收下的信，让后续的 `return` 能退回物品。保留的信仍占用队列名额。管理员可用 `/contactquests admin returnkept \"<NPC>\" <玩家>` 将该会话已保留的物品寄给指定在线玩家。队伍会话共用寄存，请确认收件人。此命令需要权限等级 2，未处理的来信和 `withReward` 寄存不受影响。\n- **自选奖励**　减少离线等待期间重复序列化奖励表的开销。任务编辑、重新加载后首次到期和实际发奖前都会重新核对。脚本直接修改奖励表且未通知 FTB 时，离线请求会在 100 至 199 刻的定期检查中发现变动。\n\n### 🇺🇸 English\n\n- **Compatibility** Built for Minecraft 1.20.1, Forge 47.4.29 and Java 17 with the same dependencies as 2.1.6.\n- **NPC storage** now splits accumulated `Save` and `WithReward` attachments at the item's stack limit. Custom NBT tags, placeholder order and logical item totals are preserved.\n- **NPC configuration** keeps the last valid settings in memory if `npc_config.json` fails to load. Automatic additions and pruning pause until the file is repaired and reloaded with `/reload`. Successful rewrites keep the previous file as `npc_config.json.bak`.\n- **Delayed NPC mail** and leftover task attachments now wait for the sender to be online and back on the original FTB team. Older entries without a team ID still use the sender's current team.\n- **AI NPC storage** retries a full `keep` after 20 ticks. If another letter is waiting and storage is still full, the accepted envelope is held intact so a later `return` can proceed. Held letters count against the inbox quota. Operators with permission level 2 can use `/contactquests admin returnkept \"<NPC>\" <player>` to send kept items to an online player. Team conversations share storage, so choose the recipient carefully. Pending mail and `withReward` escrow stay untouched.\n- **Choice rewards** avoid repeated table serialization while players are offline. Checks run after edits, when a reloaded request first comes due and before delivery. Staggered audits every 100–199 ticks catch direct script changes that bypass FTB notifications."
+		},
+		{
+			"tag": "2.1.7-1.21.1",
+			"published": "2026-12-12T04:02:01Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 868503383,
+					"name": "contactquests-2.1.7-1.21.1.jar",
+					"url": "https://github.com/NightFrost42/ContactQuests/releases/download/2.1.7-1.21.1/contactquests-2.1.7-1.21.1.jar",
+					"size": 6180007,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "abd6f2a8dbf980ac7de58e9e54a6287d2cf2ae751258dbb14c19c9756ecb308c",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "contactquests",
+							"version": "2.1.7-1.21.1",
+							"name": "ContactQuests",
+							"description": "A bridge mod connecting Contact (Logistics) and FTB Quests. Adds immersive mail-delivery tasks, parcel rewards, and customizable NPC interactions/replies.",
+							"minecraft": "[1.21.1,1.22)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"kotlinforforge",
+								"ftbquests",
+								"contact",
+								"ftblibrary"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.266,21.2)",
+								"minecraft": "[1.21.1,1.22)",
+								"kotlinforforge": "[5.12.0,6)",
+								"ftbquests": "[2101.1.38,2101.2)",
+								"contact": "[1.2.3,)",
+								"ftblibrary": "[2101.1.39,2101.2)"
+							},
+							"suggests": [
+								"jade",
+								"kubejs"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"team binding card"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 251,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"com/creeperyang/contactquests/llm/NpcLlmTransport.class": [
+									"java/net/http/HttpClient.send in send",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### 🇨🇳 中文更新日志\n\n- **兼容性**　更新了 1.21.1 的构建与测试依赖，包括 OELib、Architectury 13.0.12 和 JEI 19.71.0.475。JEI 仍为可选依赖。\n- **普通 NPC 寄存**　修复同类附件累积过多导致存档失败的问题。`Save` 和 `WithReward` 按物品堆叠上限分组保存，保留自定义组件。拆分后，回信中的物品序号、种类数和总数保持不变。\n- **NPC 配置**　`npc_config.json` 读取失败时保留上次有效配置，暂停自动补全和清理。修复文件后执行 `/reload` 即可恢复。正常改写前会把上一版有效文件保存为同目录的 `npc_config.json.bak`。\n- **延迟邮件**　新寄出的 NPC 邮件和任务剩余附件会记住寄出时的 FTB 队伍。寄件人换队后，邮件保留到本人上线并回到原队才继续处理。旧存档中缺少队伍信息的邮件仍按寄件人上线时的队伍处理。\n- **AI NPC 满仓**　`keep` 满仓时先等待 20 刻。若重试时仍放不下且有后续来信，NPC 会整封保留已收下的信，让后续的 `return` 能退回物品。保留的信仍占用队列名额。管理员可用 `/contactquests admin returnkept \"<NPC>\" <玩家>` 将该会话已保留的物品寄给指定在线玩家。队伍会话共用寄存，请确认收件人。此命令需要权限等级 2，未处理的来信和 `withReward` 寄存不受影响。\n- **自选奖励**　减少离线等待期间重复序列化奖励表的开销。任务编辑、重新加载后首次到期和实际发奖前都会重新核对。脚本直接修改奖励表且未通知 FTB 时，离线请求会在 100 至 199 刻的定期检查中发现变动。\n\n### 🇺🇸 English\n\n- **Compatibility** Updated the 1.21.1 build and test dependencies, including OELib, Architectury 13.0.12 and JEI 19.71.0.475. JEI remains optional.\n- **NPC storage** now splits accumulated `Save` and `WithReward` attachments at the item's stack limit. Custom components, placeholder order and logical item totals are preserved.\n- **NPC configuration** keeps the last valid settings in memory if `npc_config.json` fails to load. Automatic additions and pruning pause until the file is repaired and reloaded with `/reload`. Successful rewrites keep the previous file as `npc_config.json.bak`.\n- **Delayed NPC mail** and leftover task attachments now wait for the sender to be online and back on the original FTB team. Older entries without a team ID still use the sender's current team.\n- **AI NPC storage** retries a full `keep` after 20 ticks. If another letter is waiting and storage is still full, the accepted envelope is held intact so a later `return` can proceed. Held letters count against the inbox quota. Operators with permission level 2 can use `/contactquests admin returnkept \"<NPC>\" <player>` to send kept items to an online player. Team conversations share storage, so choose the recipient carefully. Pending mail and `withReward` escrow stay untouched.\n- **Choice rewards** avoid repeated table serialization while players are offline. Checks run after edits, when a reloaded request first comes due and before delivery. Staggered audits every 100–199 ticks catch direct script changes that bypass FTB notifications."
+		},
+		{
 			"tag": "2.1.6-1.20.1",
 			"published": "2026-11-22T09:10:35Z",
 			"prerelease": false,
