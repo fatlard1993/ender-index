@@ -9,6 +9,116 @@
 	"pushed": "2026-12-11T03:57:10Z",
 	"releases": [
 		{
+			"tag": "v0.1.0-alpha.73",
+			"published": "2026-12-12T05:50:38Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 868806435,
+					"name": "sunsunlantern-mc26.2-0.1.0-alpha.73.jar",
+					"url": "https://github.com/lkjsxc/sunsunlantern/releases/download/v0.1.0-alpha.73/sunsunlantern-mc26.2-0.1.0-alpha.73.jar",
+					"size": 296636,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "dca6b181520e3fe1e5b7d3b192886be743df63043539cb5dfd2422e266525449",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "sunsunlantern",
+							"version": "0.1.0-alpha.73",
+							"name": "Sunsun Lantern",
+							"description": "Warm sunlight, soft bounced light and leaf-dappled shadows for Minecraft, built into the renderer. Works with Sodium and Distant Horizons.",
+							"minecraft": "26.2",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "26.2",
+								"java": ">=25",
+								"fabricloader": ">=0.19.5",
+								"fabric-api": ">=0.161.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d706c88f152e9264cd039151751b39cfc47bb85937315511fda8d1dbb33ccb85.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 136,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 868806432,
+					"name": "sunsunlantern-mc26.3-0.1.0-alpha.73.jar",
+					"url": "https://github.com/lkjsxc/sunsunlantern/releases/download/v0.1.0-alpha.73/sunsunlantern-mc26.3-0.1.0-alpha.73.jar",
+					"size": 700638,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "f6255b9eca1a1f50e482c1a647d0e29b01201e0ceb686bac860ceaa8c68de696",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "sunsunlantern",
+							"version": "0.1.0-alpha.73",
+							"name": "Sunsun Lantern",
+							"description": "Warm sunlight, soft bounced light and leaf-dappled shadows for Minecraft, built into the renderer. Works with Sodium and Distant Horizons.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "26.3",
+								"java": ">=25",
+								"fabricloader": ">=0.20.1",
+								"fabric-api": ">=0.168.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d706c88f152e9264cd039151751b39cfc47bb85937315511fda8d1dbb33ccb85.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 247,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "The lighting keeps less of the game's memory and makes less work for it, lamp light falls off evenly over a floor instead of in squares, and distant water no longer leaves a blue band at dusk. This release needs Distant Horizons for the distant parts, as before.\n\nWhat changed:\n- Lamp light on a floor: before a lava-lit or torch-lit opening, and at the rim of a torch's pool under a tree, each square of the floor was drawn in one brightness with a hard edge to the next. The light now falls off evenly, near you and farther out.\n- Distant water with nothing behind it kept the day's blue at dusk and showed as a bright band along the horizon. It is now shaded as deep water like the rest.\n- When you fly, the land under the sky is lit before the caves beneath it. In a flight at render distance 32, about 135 of 370 distant pieces of land in view were still waiting for their light on average, where it was about 163 before.\n- Distant land where water or lava is still finding its level in new caves is worked out again once the blocks have been still for five seconds, not at every step. That halves the repeated work there. A change far from you can show 5 to 20 seconds later than before; around you nothing waits. `-Dsunsunlantern.tileStillMs=0` turns the wait off.\n- Over open sea the distant lighting costs less: standing over an ocean at render distance 32 (960x540), a frame took 9.7 ms where it took 13.7.\n- Memory: at render distance 32 with 3 GB, what stays in use after a full clean-up fell from about 2.1-2.2 GB to about 1.8-1.9 GB (the game without the mod: about 1.6 GB there). The mod's garbage in a flight fell from 569 to about 430 MB a second at render distance 32 and from 272 to about 190 at 12.\n\nMeasured on the test machine (Radeon 780M). Apart from the sea, frame times are the same as alpha.72 within the spread of two runs in every comparison made for these changes (for example 9.96 against 9.87 ms at 1600x900 in a lamp-lit night scene; 12.5 against 12.6 ms at render distance 32 at dusk). Working out a distant piece of land takes about 4 percent longer a face, the price of the smaller memory.\n\nNot better: at render distance 32 with 3 GB the game still stops for full clean-ups while new world is generated in flight (about ten in three minutes, as alpha.72, against three without the mod). The pack's 60 frames a second pacing run was not repeated for this release.\n\nKnown: lava light on the ground outside a room may read slightly dimmer far away than close by. A lava-lit wall within about three blocks of the lava is clipped to full red. Grass and flowers cast no shadow; mobs cast no Sun shadow of their own.\n\nIncludes Minecraft 26.3 and 26.2 JARs and a Minecraft 26.3 Modrinth pack. Use Java 25."
+		},
+		{
 			"tag": "v0.1.0-alpha.72",
 			"published": "2026-12-11T15:39:14Z",
 			"prerelease": true,
