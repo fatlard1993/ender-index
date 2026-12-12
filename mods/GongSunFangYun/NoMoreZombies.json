@@ -1,0 +1,187 @@
+{
+	"repo": "GongSunFangYun/NoMoreZombies",
+	"host": "github",
+	"description": "A assistant mod specifically designed for the Hypixel Zombies mode",
+	"stars": 3,
+	"archived": false,
+	"license": "LGPL-3.0",
+	"created": "2026-08-28T14:29:46Z",
+	"pushed": "2026-12-07T22:41:19Z",
+	"releases": [
+		{
+			"tag": "pre-release-0.2",
+			"published": "2026-10-01T03:17:32Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 603058592,
+					"name": "NoMoreZombies-0.2.0-pre.jar",
+					"url": "https://github.com/GongSunFangYun/NoMoreZombies/releases/download/pre-release-0.2/NoMoreZombies-0.2.0-pre.jar",
+					"size": 2044020,
+					"downloads": 7,
+					"inspection": 2,
+					"sha256": "22973dc8bf48a4b9287f5eeec66f902e157cecfa3cf3b2c7785a2e26b91458c8",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "nomorezombies",
+							"version": "0.2.0-pre",
+							"name": "NoMoreZombies",
+							"description": "More Features, Fewer Zombies!",
+							"minecraft": "1.21.4",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"malilib"
+							],
+							"provides": []
+						}
+					],
+					"icon": "c7abae319a4eadfa01d34aa7dac8cec4164abbb42fb9065682e5e692b19ac943.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 201,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"cn/gsfy/nmz/client/config/ApiKeyCrypto.class": [
+									"java/lang/ProcessBuilder.<init>",
+									"java/lang/ProcessBuilder.redirectErrorStream",
+									"java/lang/ProcessBuilder.start"
+								]
+							},
+							"network": {
+								"cn/gsfy/nmz/client/data/HypixelApiClient.class": [
+									"java/net/http/HttpClient.send",
+									"java/net/http/HttpClient.newBuilder"
+								],
+								"cn/gsfy/nmz/client/utils/AvatarUtils.class": [
+									"java/net/http/HttpClient.send",
+									"java/net/http/HttpClient.newBuilder"
+								]
+							}
+						},
+						"hosts": {
+							"api.mojang.com": [
+								"cn/gsfy/nmz/client/data/HypixelApiClient.class"
+							],
+							"api.hypixel.net": [
+								"cn/gsfy/nmz/client/data/HypixelApiClient.class"
+							],
+							"sessionserver.mojang.com": [
+								"cn/gsfy/nmz/client/data/HypixelApiClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## [Pre Release 0.2 / 预发布版 0.2] - 2026-10-01\n\n### Added / 新增\n- 伤害数字：击中敌人显示红色数字，治疗或复活队友显示绿色数字。\n- Damage numbers: red on enemy hits, green on heals or revives.\n- 显示实际损失或恢复的生命值，仅数字，无单位或文字；秒杀同样显示数字。\n- Shows actual health lost or gained, digits only, with no units or words; instakills show the same form.\n- 默认关闭，开关在 QoL 页面，可绑定快捷键。\n- Off by default; toggle on the QoL page, bindable to a hotkey.\n- 渲染模式（普通 / 穿墙）在 Global 页面设置，共用穿墙渲染距离滑块；超过距离后不再穿墙，与 ESP 框和血条一致。\n- Render mode (Normal / Through walls) is on the Global page and shares the through-wall distance slider; past that range it stops showing through walls, like ESP boxes and health bars.\n- 仅在小游戏 Zombies 生效；“移除所有粒子”不影响它。\n- Works only in Zombies; \"Remove all particles\" does not affect it.\n- 抽奖统计 HUD：统计自己的幸运箱抽奖次数，显示每种奖励的获得次数及本局抽奖序号，奖励名称旁有小图标。\n- Roll Stats HUD: counts your Lucky Chest rolls and shows each reward's count and roll number, with a small icon next to each name.\n- 追踪十一种奖励（Zombies 武器和两个技能）；无映射图标的奖励不计入。\n- Tracks eleven rewards (Zombies weapons and two skills); rewards without a mapped icon are not counted.\n- 默认开启，首次开箱前显示 `Total Rolls 0` 和空表格。\n- On by default; shows `Total Rolls 0` over an empty table until your first Lucky Chest.\n- 计数在意外退出后保留：重进同一局恢复，开始新游戏归零。\n- Counts survive an accidental exit: restored on rejoining the same game, reset on a new game.\n- 可拖拽计分板 HUD：原版右侧边栏可像模组 HUD 一样移动和缩放。\n- Draggable Scoreboard HUD: the vanilla right sidebar can be moved and scaled like the mod's HUDs.\n- 默认关闭；在 HUD 编辑器中放置后启用，关闭后隐藏整个边栏。\n- Off by default; place it in the HUD editor to enable it, and turning it off hides the whole sidebar.\n- HUD 位置与分辨率无关：固定在边缘的 HUD 在改变窗口大小、GUI 缩放或换机器后仍停留在该边缘，居中元素保持居中。\n- HUD positions are resolution-independent: edge-pinned HUDs stay on that edge after window size, GUI scale, or machine changes; centred elements stay centred.\n- 全新 HUD 编辑器：组件库、画布、操作区三栏布局。\n- New HUD editor: a three-pane layout with a component library, canvas, and action area.\n- HUD 通过注册表（`RegisterHUD` + `HudEntry`）注册，新增 HUD 不再需要修改编辑器代码。\n- HUDs register through a registry (`RegisterHUD` + `HudEntry`); adding a HUD no longer requires editing the editor.\n- 每个元素在组件库和画布上都有固定的样例预览。\n- Every element has a fixed sample preview in the library and on the canvas.\n- 难度感知的 Boss 回合检测：支持普通、困难、安息，为四张 Zombies 地图提供逐地图、逐难度的 Boss 回合数据，包括外星游乐园的 57 个 Boss 回合。\n- Difficulty-aware boss round detection: supports Normal, Hard, and RIP with per-map, per-difficulty data for all four Zombies maps, including Alien Arcadium's 57 boss rounds.\n- 由 Global Overview HUD、RKPM 广播跳过和 Boss 回合道具回收共用。\n- Shared by the Global Overview HUD, the RKPM broadcast skip, and boss-round powerup reclaiming.\n\n### Changed / 改动\n- 编辑器不再自动吸附到边缘或中心：位置就是松开鼠标的位置；拖到距边缘 1 像素处就停在 1 像素处，完全拖到边缘则贴合，换分辨率后仍贴合。\n- The editor no longer snaps to an edge or the centre: a position is exactly where you release the mouse; 1 pixel from an edge stays 1 pixel away, fully on an edge stays flush, and flush survives a resolution change.\n- 精确居中只需一次点击，使用“放置”按钮或右键点击列表条目。\n- Exactly centred is one click away: use \"Place\" or right-click the entry in the list.\n- 玩家数据面板围绕固定行重建：局内名册为单一概览（无折叠树），依次显示账号信息、八行四图累计数据、最速通关和擅长地图。\n- Player-data panels are rebuilt around fixed rows: the in-game roster is one plain overview (no folding tree) with the account block, eight four-map cumulative rows, 最速通关, and 擅长地图.\n- 八行累计数据为累计生存、胜利、击杀、救援、倒地、死亡、修窗和开门，每项为四张地图的普通、困难、安息之和。\n- The eight cumulative rows are Total Survives, Wins, Kills, Revives, Knockdowns, Deaths, Window Repairs, and Door Opens, each summed across the four maps' Normal, Hard, and RIP values.\n- 自由查询保留可折叠树，新增“累计数据”子节点（同样八行），后接全部四张地图节点（包括从未玩过的地图），每张地图固定九行。\n- Free query keeps its collapsible tree and gains a 累计数据 child with the same eight rows, followed by all four map nodes, including maps never played, each with a fixed nine rows.\n- 每一行始终存在：不存在的数据显示 `-`；只有部分地图上报的数据，缺失地图按 `0` 计算并参与求和，因此数据缺失时不会发生行移位。\n\n..."
+		},
+		{
+			"tag": "pre-release-0.1",
+			"published": "2026-08-30T03:05:05Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 536075219,
+					"name": "NoMoreZombies-pre-release-0.1.jar",
+					"url": "https://github.com/GongSunFangYun/NoMoreZombies/releases/download/pre-release-0.1/NoMoreZombies-pre-release-0.1.jar",
+					"size": 354162,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "c103d0181a2aaac377e27d29d99c1099b5e31d87d157c41af0e70d4d99915a87",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "nomorezombies",
+							"version": "pre-release-0.1",
+							"name": "NoMoreZombies",
+							"description": "More Features, Fewer Zombies!",
+							"minecraft": "1.21.4",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"malilib"
+							],
+							"provides": []
+						}
+					],
+					"icon": "c7abae319a4eadfa01d34aa7dac8cec4164abbb42fb9065682e5e692b19ac943.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 143,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"cn/gsfy/nmz/client/config/ApiKeyCrypto.class": [
+									"java/lang/ProcessBuilder.<init>",
+									"java/lang/ProcessBuilder.redirectErrorStream",
+									"java/lang/ProcessBuilder.start"
+								]
+							},
+							"network": {
+								"cn/gsfy/nmz/client/data/HypixelApiClient.class": [
+									"java/net/http/HttpClient.send",
+									"java/net/http/HttpClient.newBuilder"
+								],
+								"cn/gsfy/nmz/client/util/AvatarManager.class": [
+									"java/net/http/HttpClient.send",
+									"java/net/http/HttpClient.newBuilder"
+								]
+							}
+						},
+						"hosts": {
+							"api.mojang.com": [
+								"cn/gsfy/nmz/client/data/HypixelApiClient.class"
+							],
+							"api.hypixel.net": [
+								"cn/gsfy/nmz/client/data/HypixelApiClient.class"
+							],
+							"sessionserver.mojang.com": [
+								"cn/gsfy/nmz/client/data/HypixelApiClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "老大，你走了我们吃什么\n是啊，吃什么"
+		}
+	],
+	"readme": "README.md",
+	"funding": [
+		{
+			"platform": "custom",
+			"url": "https://afdian.com/a/GongSunFangYun",
+			"from": "owner-repositories"
+		}
+	],
+	"pictures": [],
+	"contributors": {
+		"commits": 33,
+		"more": 0,
+		"people": [
+			{
+				"login": "GongSunFangYun",
+				"commits": 33,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

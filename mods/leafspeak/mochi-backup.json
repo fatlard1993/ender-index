@@ -1,0 +1,235 @@
+{
+	"repo": "leafspeak/mochi-backup",
+	"host": "github",
+	"stars": 0,
+	"archived": false,
+	"license": "MIT",
+	"created": "2026-10-03T09:08:17Z",
+	"pushed": "2026-11-25T04:18:56Z",
+	"releases": [
+		{
+			"tag": "3.1.0",
+			"published": "2026-11-25T04:17:49Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 790017247,
+					"name": "mochi-3.1.0.jar",
+					"url": "https://github.com/leafspeak/mochi-backup/releases/download/3.1.0/mochi-3.1.0.jar",
+					"size": 143484,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "3bd1833b04811fb8d2aa486785baf538f90f00931f5f869495aaa7e7e503bb27",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "mochi",
+							"version": "3.1.0",
+							"name": "Mochi",
+							"description": "Advanced backup mod for Fabric — powered by Textile Backup architecture.",
+							"minecraft": ">=26.1 <=26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"cloth-config"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.0",
+								"minecraft": ">=26.1 <=26.3",
+								"cloth-config": ">=26.1.0"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "edb600b5d35fa372d39cc772776d54ded8b07ec7d091925fa404bee1082fac0f.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 55,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"com/mochi/backup/DiscordWebhook.class": [
+									"java/net/http/HttpClient.send in lambda$send$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {
+							"webhook": {
+								"com/mochi/backup/MochiConfigScreen.class": [
+									"Discord webhook URL (https://discord.com/api/webhooks/...)"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"discord.com": [
+								"com/mochi/backup/MochiConfigScreen.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Mochi Backup — Changelog\n\n---\n\n## 🍡 v3.1.0 — Bugfix Release\n\n27 correctness, safety and security bugs fixed across backup, restore, integrity checking and\npermissions. The build is clean and the integrity/parsing logic was verified with a standalone\nverification program (19/19 checks).\n\n### Fixed\n- **ZIP backups failed on single-core machines or when TMPFS was disabled** — each entry was closed twice, so every sequential ZIP backup aborted\n- **Backup deadlock** — a file that disappeared mid-backup blocked the backup queue forever\n- **Zip Slip / Tar Slip** — a crafted archive could write files outside the world folder\n- **Restore could destroy the world** — the integrity result was ignored and the world was deleted before the replacement was verified, with no rollback. Restore now verifies, renames the old world aside and rolls back on failure\n- **Inverted date check** made integrity validation useless\n- **Retention never ran for automatic backups** — cleanup targeted the wrong directory\n- **The safety backup froze the server** — it ran on the tick thread with a fixed 10-second stall\n- **Permission check failed open** — an invalid permission level exposed `/mochi restore` and `/mochi delete` to every player\n- **Config migration lost all settings** when upgrading from v1/v2\n- **Unsafe deserialisation** of the integrity status blob taken from the archive\n- Restore no longer races a running backup; server-thread waits are bounded; partial backups are always deleted; same-second backups get unique names; Windows file-blacklist matching; Discord embed metadata; legacy `mochi_<epoch>` backup names; and several smaller fixes\n\n### Behaviour changes\n- Strict integrity mode now actually blocks restores of corrupt archives (set *Integrity Mode* to *Permissible* to override)\n- Backups are paused while a restore is pending\n- Cloth Config is now a required dependency\n\n### Cleanup\n- Removed 4 unused classes and 6 dead members\n- New primary mod icon\n- README and Modrinth description corrected to match the real behaviour\n\n---\n\n### 👤 Credits\n- Developer: LeafSpeak"
+		},
+		{
+			"tag": "3.0.0",
+			"published": "2026-10-05T18:12:25Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 613315700,
+					"name": "mochi-3.0.0.jar",
+					"url": "https://github.com/leafspeak/mochi-backup/releases/download/3.0.0/mochi-3.0.0.jar",
+					"size": 163574,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "b539ce789294670adc06288f465b7295b5f71a7e61e0649abd5d0272577d7db3",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "mochi",
+							"version": "3.0.0",
+							"name": "Mochi",
+							"description": "Advanced backup mod for Fabric — powered by Textile Backup architecture.",
+							"minecraft": ">=26.1 <=26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.0",
+								"minecraft": ">=26.1 <=26.3"
+							},
+							"provides": []
+						}
+					],
+					"icon": "53793bd0cc7febc2cef601498023743f7478e09ace5f39befdf8ccb219ee7c63.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 60,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"com/mochi/backup/DiscordWebhook.class": [
+									"java/net/http/HttpClient.send in lambda$send$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {
+							"webhook": {
+								"com/mochi/backup/MochiConfigScreen.class": [
+									"Discord webhook URL (https://discord.com/api/webhooks/...)"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"discord.com": [
+								"com/mochi/backup/MochiConfigScreen.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# 🍡 Mochi v3.0.0 — Everything Works Now!\n\nBig update since v1.0.0! This release fixes all the major bugs that were breaking the mod on Minecraft 26.3, plus a bunch of quality-of-life improvements.\n\n---\n\n## 🐛 Bug Fixes\n\n### Restore\n- **Fixed the 28-second freeze** on \"Saving world...\" — replaced `stopServer()` with `halt(false)` so the server stops in about 1 second instead of hanging on the lighting bug.\n- **Player inventory, advancements, and stats now restore correctly** — added `playerList.saveAll()` before backups so all player data is included.\n- **Player now spawns at their exact pre-restore position** — the `level.dat` spawn coordinates are patched after restore.\n- **World file handles are properly released** — `session.close()` is called before deleting the old world, so the restore no longer fails silently on Windows.\n- **Removed client screen manipulation** — Minecraft now handles the disconnect naturally when the integrated server stops.\n\n### Timer & Automation\n- **Auto timer backups now actually run** on the configured interval — the `json5` config was being loaded wrong.\n- **Timer keeps running after a restore** — the executor lifecycle is fixed, so you don't have to restart the game.\n- **`backupBeforeRestore` safety backup now works** — it was dead code before.\n\n### Misc\n- **Backups now save to the correct folder** — path is resolved from the actual game profile root, not the JVM working directory.\n- **Fixed duplicate `[Mochi] Mochi:` prefix** in chat messages.\n- **Fixed NBT API compatibility** for MC 26.3 (`ListTag` rebuild, `IntArray` spawn fix).\n- **Null-safe cleanup** on shutdown backups — no more crashes on empty worlds.\n\n---\n\n## ✨ New Features\n\n- **🔔 Discord Webhook notifications** — rich embeds with color-coded status (green = success, red = fail, orange = warning). Configure the URL and toggle 4 trigger events directly in the config screen.\n- **📝 JSON5 config support** — `mochi.json5` is auto-converted to `mochi.json` on first load, with comments preserved for readability.\n- **🛡️ Safety backup before every restore** — makes a fresh backup of the current world before overwriting it, so you can always roll back.\n- **🎨 Consistent `[Mochi]` chat prefix** everywhere — no more mismatched message styling.\n\n---\n\n## ⚙️ Technical\n\n- **Minecraft:** 26.1 – 26.3\n- **Loader:** Fabric\n- **Java:** 25\n- **Dependencies:** Fabric API (required), Mod Menu + Cloth Config (optional, for the config screen)\n- **Environment:** Client & Server\n\n---\n\n## 🍡 A Note from the Author\n\nThis is the first big release since v1.0.0 — I skipped publishing the intermediate versions (1.5, 2.0, 2.5) while I ironed out the restore reliability issues. If you tried Mochi before and ran into problems, **v3.0.0 is the version you want.**\n\nBig thanks to everyone who reported bugs and stuck with the mod. Have fun backing up your worlds! 🍡\n\n— LeafSpeak"
+		},
+		{
+			"tag": "Minecraft",
+			"published": "2026-10-03T09:28:22Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 607529995,
+					"name": "mochi-1.0.0.jar",
+					"url": "https://github.com/leafspeak/mochi-backup/releases/download/Minecraft/mochi-1.0.0.jar",
+					"size": 44232,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "a048add1ddbab61b5424109a8b08a9cc6373524cc528a691fbe14a9452c34413",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "mochi",
+							"version": "1.0.0",
+							"name": "Mochi",
+							"description": "A cute and simple backup mod for Fabric that keeps your worlds safe.",
+							"minecraft": ">=26.1 <=26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.0",
+								"minecraft": ">=26.1 <=26.3"
+							},
+							"provides": []
+						}
+					],
+					"icon": "53793bd0cc7febc2cef601498023743f7478e09ace5f39befdf8ccb219ee7c63.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 6,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## 🍡 v1.0.0 - Initial Release\n\nWelcome to the very first release of **Mochi**! This mod was built to provide a simple, reliable, and cute backup solution for Fabric servers and singleplayer worlds. Thank you for trying it out!\n\n### ✨ Features\n*   **Automatic Backups:** Schedule backups at custom intervals (default: every hour).\n*   **Manual Commands:** Instantly create, list, restore, and delete backups using `/mochi` commands.\n*   **In-Game Config Screen:** Full Mod Menu and Cloth Config integration. You can now change your backup settings (interval, compression, limits) directly in-game without touching a single JSON file!\n*   **Smart Cleanup:** Automatically deletes old backups based on count, age, or total file size to save your hard drive.\n*   **Safety First:** The mod automatically creates a \"pre-restore\" backup before rolling back your world, ensuring you never accidentally lose progress.\n*   **Server-Side Ready:** Multiplayer clients do not need to install Mochi to join a server running it.\n\n### 🛠️ Fixes & Technical Improvements\n*   **Fixed \"Invalid player data\" error:** We discovered that holding file streams open while zipping the `playerdata` folder could lock the files and corrupt player inventories. The backup manager now collects all files *before* creating the ZIP, completely preventing this issue.\n*   **Command Permissions:** Commands are strictly restricted to Operators (OP / Game Master) to prevent unauthorized players from deleting backups or reverting the server world.\n*   **Minecraft 26.3 Support:** Fully built on the new Mojang Official Mappings. No more intermediary/Yarn mapping conflicts!\n\n### ⚙️ Compatibility\n*   **Minecraft:** 26.1, 26.2, 26.3\n*   **Mod Loader:** Fabric\n*   **Java Version:** 25\n*   **Dependencies:** Fabric API (Required), Mod Menu + Cloth Config (Optional, for in-game config)\n\n### 👤 Credits\n*   **Developer:** LeafSpeak"
+		}
+	],
+	"readme": "README.md",
+	"readmeSummary": "A lightweight, reliable backup mod for Fabric.",
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 9,
+		"more": 0,
+		"people": [
+			{
+				"login": "leafspeak",
+				"commits": 9,
+				"name": "Siam Byapari",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

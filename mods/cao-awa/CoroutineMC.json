@@ -1,0 +1,434 @@
+{
+	"repo": "cao-awa/CoroutineMC",
+	"host": "github",
+	"description": "CoroutineMC is a optimization mod, using Kotlin coroutine to schedule tickables.",
+	"stars": 21,
+	"archived": false,
+	"license": "NOASSERTION",
+	"created": "2026-12-06T19:49:26Z",
+	"pushed": "2026-12-11T05:56:30Z",
+	"releases": [
+		{
+			"tag": "1.0.0-rc7",
+			"published": "2026-12-11T17:59:44Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 866554776,
+					"name": "CoroutineMC-1.0.0-rc7.jar",
+					"url": "https://github.com/cao-awa/CoroutineMC/releases/download/1.0.0-rc7/CoroutineMC-1.0.0-rc7.jar",
+					"size": 371442,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "e96507ac0e376da5999525f68404e5850f676c740468d2f004a711081ee38eaa",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "coroutinemc",
+							"version": "1.0.0-rc7",
+							"name": "CoroutineMC",
+							"description": "A Minecraft optimization mod using coroutine",
+							"minecraft": "26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-language-kotlin",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"fabric-language-kotlin": ">=1.14.4+kotlin.2.5.0",
+								"minecraft": "26.3"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 39,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# CoroutineMC 1.0.0-rc7\n\n## Fixed\n\n- **Mobs crossing nether portals generated broken gates (#2)**: a PLAYER's\n  dimension change runs on the server thread and builds the destination\n  portal inline — every block sees the blocks placed before it, so the\n  mid-construction shape cascades self-heal. A MOB's dimension change runs\n  on a tick worker inside the entity phase: every setBlock deferred, and\n  the per-write replay at the phase-end drain dismantled the half-written\n  gate, leaving one lonely portal block. Aborting-and-retrying doesn't\n  work either — vanilla's `handlePortal` sets the 300-tick portal\n  cooldown BEFORE resolving the destination, so an aborted mob stands in\n  the gate for 15 seconds. The fix routes portal search AND creation\n  through a new round-trip: the worker submits the call and parks; the\n  phase barrier (otherwise idle while waiting for the phase's groups)\n  pumps the round-trip queue; the portal builds inline-vanilla on the\n  server thread; the worker wakes with the real rectangle and the\n  dimension change completes in the same tick — no cooldown, a complete\n  gate, and every later mob's search finding the same committed portal\n  instead of stacking a second one on top."
+		},
+		{
+			"tag": "1.0.0-rc6",
+			"published": "2026-12-11T08:57:32Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 864548541,
+					"name": "CoroutineMC-1.0.0-rc6.jar",
+					"url": "https://github.com/cao-awa/CoroutineMC/releases/download/1.0.0-rc6/CoroutineMC-1.0.0-rc6.jar",
+					"size": 367972,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "b17bbbc9b4227e2e5d38efa642f40b4c718d6a10c5efb0e6e5213d9c1e3d6ca0",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "coroutinemc",
+							"version": "1.0.0-rc6",
+							"name": "CoroutineMC",
+							"description": "A Minecraft optimization mod using coroutine",
+							"minecraft": "26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-language-kotlin",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"fabric-language-kotlin": ">=1.14.4+kotlin.2.5.0",
+								"minecraft": "26.3"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 37,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# CoroutineMC 1.0.0-rc6\n\n## Fixed\n\n- **Entity queries returned nothing beyond 16 blocks from origin (#3)** —\n  by far the most impactful bug shipped so far. The entity index\n  snapshot's column lookup computed the chunk coordinate\n  (`blockToSectionCoord`, already blocks/16) and then shifted it right by\n  4 a SECOND time — the double division matched the snapshot's column\n  keys only inside the origin chunk, where `x >> 4 == x`. Every\n  worker-side entity query further out (AI target searches, collision\n  checks, `getEntitiesOfClass`, the `maxEntityCramming` count) addressed a\n  nonexistent column and silently returned an empty result, while the\n  server-thread live index saw everything fine. The reported \"entity\n  piles past the cramming limit take no damage\" — and its notorious\n  intermittency, since entities near the origin worked — both trace to\n  this one shift. Fixed by addressing columns with the chunk coordinate\n  directly; verified at the reported negative-X coordinates, where sheep\n  piles now take cramming damage and workers see the same neighbours the\n  live index does. \n- **ConcurrentModificationException in `ClassInstanceMultiMap.find` (#4)**:\n  the global warmed-class set let tick workers take the lock-free path on\n  the LIVE section maps too (an out-of-ring query box falls back to the\n  live index, e.g. a mob's follow-range target search): the lazy bucket\n  creation then ran concurrently in `HashMap.computeIfAbsent` and\n  crashed. Warm markers are now per-instance — the snapshot copies get\n  theirs at capture (lock-free reads there and nowhere else); live maps\n  and cold classes are always synchronized inside a phase."
+		},
+		{
+			"tag": "1.0.0-rc5",
+			"published": "2026-12-10T09:03:53Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 859530170,
+					"name": "CoroutineMC-1.0.0-rc5.jar",
+					"url": "https://github.com/cao-awa/CoroutineMC/releases/download/1.0.0-rc5/CoroutineMC-1.0.0-rc5.jar",
+					"size": 368077,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "a0ba481c8cdb9a81d29962a658ad598a9e4315afe725d1b865a5a11fff992ccf",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "coroutinemc",
+							"version": "1.0.0-rc5",
+							"name": "CoroutineMC",
+							"description": "A Minecraft optimization mod using coroutine",
+							"minecraft": "26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-language-kotlin",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"fabric-language-kotlin": ">=1.14.4+kotlin.2.5.0",
+								"minecraft": "26.3"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 37,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# CoroutineMC 1.0.0-rc5\n\n## Fixed\n\n- **World entry freeze** (vanilla bug, Paper-style patch): vanilla 26.3's\n  `DistanceManager.removePlayer` dereferences the per-chunk player set\n  unconditionally, but nothing registers a joining player's section before\n  their first cross-chunk move — the join teleport's position confirmation\n  NPEs (\"chunkPlayers is null\"), killing the REST of `ChunkMap.move` (the\n  new-section registration and tracking-view update). The client's chunk\n  pipeline died half-initialized: stuck loading screens, only the spawn\n  chunk rendering, block breaks bouncing back as ghosts. The fix treats an\n  unregistered section as already-removed and lets `move` finish; Paper\n  servers have shipped the identical patch for years.\n- **Villager POI retry crash** (cross-thread random capture): a villager's\n  `AcquirePoi$JitteredLinearRetry` captures the level random ONCE (first\n  brain run — on the server thread during the settle window) and rolls it\n  on every later retry — which, once entity phases parallelize, happens on\n  a tick worker. C2ME's guard rejects the cross-thread roll (\"Ticking\n  entity … ThreadLocalRandom accessed from a different thread\"). The retry\n  attempt now rolls the phase's per-worker stream instead when running on\n  a worker (same distribution); the captured field stays vanilla on the\n  server thread. See #1 .\n- **Shared randoms behind the level**: every direct read of the\n  `Level.random`/`ServerLevel.random` FIELD now routes through\n  `Level.getRandom()` — which hands workers their private per-phase stream\n  and stays vanilla on the owning thread. The full field-read census over\n  the vanilla jar (7762 classes, constant-pool scan) found exactly three\n  such readers: `NaturalSpawner` (spawn rolls, spawn position, spawn\n  validation), `BaseSpawner` (spawner delay reroll), and `ServerExplosion`\n  (already handled). An additional guard-free source is served during the\n  drain window, where code running outside any level tick (deferred-work\n  replay) captures a random into long-lived structures that a worker later\n  rolls.\n- **Entity cramming damage lost on dense piles**: with async entities on,\n  mobs packed past `maxEntityCramming` (e.g. a pen of 30 pigs) took no\n  damage at all. The push-count query `LivingEntity.pushEntities` runs\n  inside the entity phase, where the memoized `isPushable` answered from a\n  cache that was only ever refreshed on tick workers outside level ticks —\n  on the real worker context the stale value left the pile\n  under-counted, the count never exceeded `maxEntityCramming`, and the\n  6-damage roll never fired. The memo is now gated to the worker context\n  by construction (cache valid ONLY inside a parallel phase on a tick\n  worker, evaluated fresh everywhere else — server thread, client,\n  drains, disabled config), so the count is always live and cramming\n  damage matches vanilla."
+		},
+		{
+			"tag": "1.0.0-rc4",
+			"published": "2026-12-09T05:05:06Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 853812891,
+					"name": "CoroutineMC-1.0.0-rc4.jar",
+					"url": "https://github.com/cao-awa/CoroutineMC/releases/download/1.0.0-rc4/CoroutineMC-1.0.0-rc4.jar",
+					"size": 420488,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "8bc34ca6eca5956120779cbb3848298b171e976768ce04522a63080c248acdff",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "coroutinemc",
+							"version": "1.0.0-rc4",
+							"name": "CoroutineMC",
+							"description": "A Minecraft optimization mod using coroutine",
+							"minecraft": "26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-language-kotlin",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"fabric-language-kotlin": ">=1.14.4+kotlin.2.5.0",
+								"minecraft": "26.3"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 39,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# CoroutineMC 1.0.0-rc4\n\n## New\n\n- **Parallel dimensions (`parallel_dimensions`, default ON)**: the overworld\n  keeps ticking on the server thread; every other level ticks as one\n  coroutine on a dedicated \"CoroutineMC-Dimensions\" thread, its entity\n  phases fanning out to the full worker pool — dimensions overlap the\n  overworld's tick and each other. The dimension thread is a SECOND-CLASS\n  server thread: reads go direct, world mutations defer to the real server\n  thread, and the chunk-system tick (ticket purges, distance-manager\n  updates) round-trips to it — so every ownership invariant (vanilla AND\n  C2ME) stays intact while the expensive entity phases parallelize. Toggle\n  at runtime with `/coroutinemc dimensions <true|false>`.\n- `/coroutinemc atomic_chunk_tick <true|false>`: runtime toggle for the\n  chunk-atomic grouping mode (replies spell out the trade-off; effective\n  from each level's next tick).\n\n## Changes\n\n- **Coroutines everywhere**: the dimension driver, per-level dispatch and\n  all round-trips run as coroutines on dedicated dispatchers; phase state\n  (chunk snapshot, entity index, overlay, random seed) is thread-scoped and\n  explicitly re-published per phase — pooled worker threads can never serve\n  one dimension's phase another dimension's view.\n- **Direct-write vs deferred-write arbitration**: a direct server-thread\n  write (e.g. a portal built by the server thread mid-dimension-tick) is the\n  newest truth — it invalidates that position in the destination dimension's\n  active overlay and marks it, so the dimension's still-queued deferred\n  replay for the same position is recognized as stale and skipped instead of\n  clobbering the newer write. Marks only exist while an overlay is active\n  (nothing to supersede otherwise), so cross-tick staleness cannot leak.\n- **Batch replay with deferred neighbor cascades**: deferred setBlocks now\n  replay as ONE batch — the per-write UPDATE_NEIGHBORS flag is stripped,\n  positions recorded, and after the whole batch commits, each position gets\n  its `updateNeighborsAt` (neighborChanged) and analog-output notifications\n  fired once. This preserves multi-block structures (a portal's blocks no\n  longer dismantle themselves when their batch-mates are not yet written —\n  the one-lonely-portal-block breakage) AND restores fluid decay: a replaced\n  lava source's flowing neighbours now receive their re-evaluation notice.\n  The shape cascade is NOT compensated — vanilla runs it via the recursion\n  depth path regardless of the flag.\n- **Portal search/creation is server-thread-owned** (`PortalForcerMixin`):\n  `createPortal`/`findClosestPortalPosition` round-trip to the real server\n  thread whenever called off it — they need the complete world view, the\n  live POI index and un-deferred writes at once; a worker seeing a half-\n  replayed gate would build a second one on top of the first.\n- **Round-trip routing by thread identity** (not tick context): the server\n  thread always executes directly, inside or outside a level tick. The\n  tick-context gate had it wait on a queue only it could serve (a post-tick\n  dimension change deadlocked the server against itself); the phase barrier\n  now also serves worker round-trips (portal creation from a player tick),\n  which the phase-end drain could never reach — the worker IS one of the\n  groups the barrier waits on.\n- **Mutation gates re-anchored to the true owner**: LevelMixin/\n  ChunkMapEntityMixin write paths defer for EVERY non-owner context (workers,\n  the dimension thread anywhere — its fluid ticks run outside grouped\n  phases — and anything off-thread), and the whole-tick overlay spans the\n  dimension thread's non-phase segments (fluid ticks, block events) so\n  deferred writes stay visible to same-tick reads. All five Level-level\n  gates gained a client passthrough — the render thread's packet-driven\n  writes must never defer (base-class mixin applies to ClientLevel too).\n\n..."
+		},
+		{
+			"tag": "1.0.0-rc3",
+			"published": "2026-12-07T09:55:11Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 844913457,
+					"name": "CoroutineMC-1.0.0-rc3.jar",
+					"url": "https://github.com/cao-awa/CoroutineMC/releases/download/1.0.0-rc3/CoroutineMC-1.0.0-rc3.jar",
+					"size": 403394,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "64e125105ccad2a3d47f1e4fd65f5bff7dba8524c02335008d5d5981b9d75cb1",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "coroutinemc",
+							"version": "1.0.0-rc3",
+							"name": "CoroutineMC",
+							"description": "A Minecraft optimization mod using coroutine",
+							"minecraft": "26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-language-kotlin",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"fabric-language-kotlin": ">=1.14.4+kotlin.2.5.0",
+								"minecraft": "26.3"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 33,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# CoroutineMC 1.0.0-rc3\n\n## Changes\n\n- **Worker block-entity reads fixed (the TNT-machine root cause)**: lithium's\n  block-entity retrieval hard-returns null for any non-main-thread caller on\n  the server — its single-thread assumption. With entity groups on workers\n  that silently nulled every BE-dependent read: moving-piston collision\n  shapes are computed from the piston BlockEntity's progress, so piston heads\n  became phantoms on workers, precision-timed TNT machines lost ~8 ticks of\n  channel drift per piston cycle and detonated inside the lava instead of at\n  the cobble. Worker `getBlockEntity` now reads the chunk's own BE map\n  directly (CHECK variant — a worker never creates a block entity); the\n  phase launch provides the happens-before edge for all main-thread BE-map\n  writes. This repairs hopper/chest/block-effect reads on workers too.\n- **Phase context is thread-scoped, never global**: on an integrated server\n  the client render thread shares the JVM, and a wall-clock-true global\n  \"in grouped tick\" flag made every worker branch in our mixins match on the\n  render thread — its ClientLevel.setBlock was deferred into the server's\n  drain queue and replayed on the server thread, corrupting client chunk maps\n  under the renderer (\"null key in entry: null=null\" from SectionCopy). The\n  flag is now a ThreadLocal held by the server thread and each group's worker\n  for the coroutine's lifetime; the render thread always takes every mixin's\n  vanilla path. This also cured latent client-side leaks: overlay reads,\n  snapshot-served client entity queries, EntityTickList locking and\n  blockEntityChanged deferral from the render thread.\n- **TNT explosions on workers**: ServerExplosion reads the level's\n  RandomSource through the raw field (`this.level.random`, three sites),\n  bypassing the worker-random inject and tripping C2ME's owner check\n  (\"ThreadLocalRandom accessed from a different thread\"). The reads are\n  redirected through `getRandom()` — the one accessor this mod controls —\n  so worker explosions roll their own per-(phase, group) stream; vanilla\n  distributions are unchanged.\n- **Fluid view honors the block overlay**: worker `getFluidState` now follows\n  the same phase-local overlay as `getBlockState`. Before, an earlier\n  same-phase blast answered block queries as AIR (overlay) while the fluid\n  view still reported the real-chunk water — the explosion ray walk\n  attenuates by max(block, fluid) resistance, so \"pending air\" acted as a\n  100-resistance wall and later blasts in the same phase broke nothing.\n- **Neighbor-update queue serialized across the drain window**: the\n  CollectingNeighborUpdater's ArrayDeque protocol is airtight single-threaded\n  but has no tolerance for a second thread interleaving between its peek\n  and pop (NoSuchElementException at pop — the piston-machine crash at\n  startup). Every entry point is now serialized on the updater itself during\n  both windows where our infrastructure is active (the grouped tick and the\n  deferred drain); a non-server thread entering during the drain is reported\n  once per window.\n- **Block overlay is concurrency-safe**: worker writes and reads raced on a\n  fastutil open-addressing map whose rehash can silently drop entries —\n  replaced with a ConcurrentHashMap; the overlay's lifecycle is exactly one\n  phase, cleared before the drain replays.\n- **Watchdog actually ends the wait**: the barrier's wait loop now stops when\n  the watchdog fires (previously it only logged, leaving a hung server\n  spinning forever with a stack dump nobody acted on), and the timeout path\n  skips the drain — workers cannot be cancelled (no suspension points in\n  tick bodies) and draining would race them on the same world structures.\n  Wait is `parkNanos(50µs)` bursts.\n- **setBlock return values are honest**: worker-side setBlock answers false\n  when the new state equals the current overlay/snapshot state (vanilla\n  semantics), and a replay that vanilla drops at drain time is logged with\n\n..."
+		},
+		{
+			"tag": "1.0.0-rc2",
+			"published": "2026-12-07T01:45:14Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 843396458,
+					"name": "CoroutineMC-1.0.0-rc2.jar",
+					"url": "https://github.com/cao-awa/CoroutineMC/releases/download/1.0.0-rc2/CoroutineMC-1.0.0-rc2.jar",
+					"size": 399414,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "a3c502057fee0332b8e5e5e12433d50ce565a4f26796e90a0cdd0ca6fb6f6b20",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "coroutinemc",
+							"version": "1.0.0-rc2",
+							"name": "CoroutineMC",
+							"description": "A Minecraft optimization mod using coroutine",
+							"minecraft": "26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-language-kotlin",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"fabric-language-kotlin": ">=1.14.4+kotlin.2.5.0",
+								"minecraft": "26.3"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 32,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# CoroutineMC 1.0.0-rc2\n\nCoroutineMC: a Fabric (Kotlin) optimization mod that ticks server-side entities and block\nentities in coroutine groups, preserving vanilla mechanics while using every CPU core.\n\n## Changes\n\n- **Chunk-atomic grouping is now configurable (`atomic_chunk_tick`, default `true`)**:\n  entities of one chunk tick in one group, in vanilla order — same-chunk interactions\n  (pushes, breeding, same-tile inventories) stay sequential. A dense chunk simply forms an\n  oversized group, serialized like vanilla. Setting it to `false` splits dense chunks\n  across groups (count-balanced) so every worker stays busy — at the cost of intra-chunk\n  ordering: entities in the same chunk tick concurrently, and a worker can observe a\n  neighbour's half-updated state mid-tick. Choose `false` only for farms where throughput\n  matters more than ordering.\n- **Column-indexed entity index snapshot**: box queries visit only the chunk columns\n  overlapped by the AABB (the same organization vanilla uses) instead of scanning every\n  loaded section. Typed queries check the AABB before the type cast.\n- **Tick barrier watchdog**: a parallel phase that fails to complete within 2.5 s dumps\n  every worker thread's stack, the phase's done/total and each level's pending chunk\n  tasks, then fails the tick — no more silent infinite spins. Barrier wait is\n  `parkNanos(50µs)`.\n- **Phase-local block overlay**: worker-side `setBlock`/`removeBlock` writes land in a\n  phase-local overlay first (same-phase `getBlockState` readers see them), and are replayed\n  onto the real chunks on the server thread in call order at phase end. Replay failures\n  are re-thrown as tick exceptions.\n- **`io` and `unconfined` dispatchers removed**: `unconfined` silently degraded to\n  serial execution (group bodies have no suspension points), `io` oversubscribed the\n  CPU pool. Existing configs fail with an explanatory error at load.\n- **`async_block_entities` now defaults to `false`**: grouping is per chunk, but block\n  entities routinely share mutable state across chunks (Create / Mekanism / AE2 networks,\n  hopper chains) which this mod does not protect. Vanilla-only servers may opt in.\n- **Reproducible worker random streams**: seeds derive from\n  (level seed, phase stamp, group index) instead of OS thread identity.\n- **Lock-free `ClassInstanceMultiMap.find`**: all type buckets present at snapshot\n  capture (concrete entity classes + superclass chain) are pre-warmed on the server\n  thread; warmed classes read without any lock. Lithium's entity-class-group buckets are\n  pre-warmed the same way, via `MethodHandle`.\n- **`isPushable` memoization packed into a single `volatile long`** (stamp << 1 | value):\n  no stamp/value tearing.\n- **`forEachAccessibleNonEmptySection` honours `Continuation.ABORT`** (previously always\n  returned CONTINUE).\n- **Out-of-snapshot chunk lookups fall back to the vanilla hop path**: structural checks\n  and cross-chunk logic see real values, never a silent \"not loaded\".\n- **Deferred work queue renamed to `deferMainThreadWork`** (formerly\n  `deferEntityIndexMutation`) to reflect that it carries block writes, entity index\n  updates, chunk status changes and ChunkMap entity tracking.\n- `/coroutinemc status` now reports the **concurrent-sort-race dropped-tick count** —\n  the only silent behavior change this mod makes.\n- `inGroupedTickFlag` is now saved/restored instead of cleared.\n- Fix: an empty entity index now produces a real empty snapshot object — grouped reads\n  never fall back to the non-thread-safe vanilla path (pure block-entity farms).\n\n## New\n\n- `/coroutinemc` runtime command (admin permission): `enabled`, `entities`,\n  `block_entities` subcommands plus a status view. Every change takes effect immediately\n  and is written back to `config/coroutinemc.json`.\n- Phase-level tick failure handling: worker exceptions, watchdog timeouts and drain\n  failures are all re-thrown after the barrier, matching vanilla crash semantics.\n\n..."
+		},
+		{
+			"tag": "1.0.0-rc1",
+			"published": "2026-12-06T23:38:26Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 843036305,
+					"name": "CoroutineMC-1.0.0-rc1.jar",
+					"url": "https://github.com/cao-awa/CoroutineMC/releases/download/1.0.0-rc1/CoroutineMC-1.0.0-rc1.jar",
+					"size": 72505,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "a35cec7f8904cba23f41605f80bb6d3eb6c5220cb3d3e1710251f78206693565",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "coroutinemc",
+							"version": "1.0.0-rc1",
+							"name": "CoroutineMC",
+							"description": "A Minecraft optimization mod using coroutine",
+							"minecraft": "26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-language-kotlin",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"fabric-language-kotlin": ">=1.14.4+kotlin.2.5.0",
+								"minecraft": "26.3"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 33,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Feature\nMake entities and block entities async handles, worker default to CPU cores * 2."
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 38,
+		"more": 0,
+		"people": [
+			{
+				"login": "cao-awa",
+				"commits": 38,
+				"name": "Kusa233",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

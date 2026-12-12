@@ -1,0 +1,938 @@
+{
+	"repo": "SYSTEM-RAM-OP/LuckyBlockTACZ",
+	"host": "github",
+	"description": "一个LuckyBlockTACZ的源代码仓库",
+	"stars": 0,
+	"archived": false,
+	"license": "MIT",
+	"created": "2026-11-16T09:01:50Z",
+	"pushed": "2026-12-10T10:59:56Z",
+	"releases": [
+		{
+			"tag": "1.0.6-Fix",
+			"published": "2026-12-10T11:02:43Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 859972497,
+					"name": "LuckyBlockTACZ-1.0.6-Fix.jar",
+					"url": "https://github.com/SYSTEM-RAM-OP/LuckyBlockTACZ/releases/download/1.0.6-Fix/LuckyBlockTACZ-1.0.6-Fix.jar",
+					"size": 87460,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "64f2628b13bd6cdff88793ea0f0d0888666bc05a92464081bcbb1a4b0f1b1439",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "luckyblocktacz",
+							"version": "1.0.6-Fix",
+							"name": "LuckyBlockTACZ",
+							"description": "A lightweight Lucky Block add-on for TACZ. It's not a Lucky Block add-on mod, so you don't have to include the Lucky Block mod. Break the block to get a random gun from 70+ default TACZ firearms, along with its perfectly matched ammo. Ready to fire, no mismatches!",
+							"minecraft": "[1.20.1]",
+							"environment": "*",
+							"depends": [
+								"minecraft",
+								"tacz"
+							],
+							"dependsVersions": {
+								"minecraft": "[1.20.1]",
+								"tacz": "[1.2.0,)"
+							},
+							"suggests": [
+								"lrtactical",
+								"delta_wt"
+							]
+						}
+					],
+					"icon": "5084f26897c52efee018ba41728f43d4f66702df220751ca06354acab5bd1cee.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Lucky Block TACZ"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe",
+							"structure",
+							"worldgen"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 31,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# LuckyBlock TACZ 1.0.6-Fix\n\n**Minecraft 1.20.1 · Forge**\n\n---\n\n## English\n\n### Overview\n\nThis is a bug-fix release for 1.0.6. No new features — just four real bugs closed. Everything from 1.0.6 and earlier carries over unchanged.\n\n### Fixed\n\n- **`/luckyblocktacz` was usable by anyone.** The giveaway command had no permission check, so any non-op player could run it and spawn 32 lucky blocks at will — an infinite loot exploit. It now requires op level 2, matching the `/lbtacz give` command. (Note: `/lbtacz info` stays open to everyone.)\n- **Ammo no longer exceeds its real stacking limit.** Every gun drop wrote a hard-coded 60 rounds, but many calibers cap lower (e.g. .338 and .50 BMG hold 30, 12-gauge holds 36, .308/.357/.50 AE hold 48). Drops spawned a single oversized stack. They are now split into properly-sized stacks so you always get the full amount and every stack merges on pickup.\n- **The villager trade was absurdly overpowered.** A librarian-level trade offered 64 lucky blocks for 64 grass blocks, usable 1000 times — every block always drops guns, so this printed infinite loot. It is now a balanced tier-4 trade: 32 emeralds for 1 lucky block, 4 uses.\n- **Removed dead code and a 630 KB redundant dependency (Forge).** The main mod class carried leftover MCreator networking and server-tick boilerplate that nothing referenced, and the build unconditionally bundled the MixinExtras jar even though no mixins exist. The jar shrinks from ~719 KB to ~87 KB with identical behavior.\n\n### Carried over from 1.0.6\n\nDefault fire-mode fix, 256-block renderer view distance, `/lbtacz` command tree, command extension API.\n\n### Carried over from 1.0.5\n\nConfig file with hot reload, five rarity tiers with two-layer weighting, multi-block jackpot, five advancements, block-entity renderer.\n\n### Carried over from earlier versions\n\n70 guns with matched ammo, 129 attachments (117 individual plus 50 gun + ammo + attachment bundles), consumables and melee weapons from Green Grape Tactical Gear, the 11 Delta WT knives, underground ore generation (Y 60–120), roughly 24 chest loot tables at 10% chance, a 9-dirt crafting recipe, a stone-brick shrine structure, and Simplified Chinese localization.\n\n### Requirements\n\n- Minecraft 1.20.1\n- Forge 47.1.3 or newer\n- **TaCZ 1.2.0 or newer** (required)\n- Green Grape Tactical Gear and Delta WT are optional — drops fall back gracefully when they are missing\n\n### Installing\n\nDrop the jar into your `mods` folder alongside TaCZ. On an existing world no reset is needed.\n\n---\n\n## 中文\n\n### 简介\n\n这是 1.0.6 的修复版本。不添加任何新功能，只修复四个真实存在的问题。1.0.6 及更早的全部内容原样保留。\n\n### 修复\n\n- **`/luckyblocktacz` 任何人都能执行。** 这个发放命令没有权限校验，任何非 OP 玩家都能运行，随意刷 32 个幸运方块，等于无限刷枪。现在它要求 OP 权限等级 2，与 `/lbtacz give` 一致。（注：`/lbtacz info` 保持所有人可用。）\n- **弹药不再超过真实堆叠上限。** 之前每种枪的掉落都写死 60 发，但许多口径上限更低（例如 .338 和 .50 BMG 只有 30 发、12 号口径 36 发、.308/.357/.50 AE 48 发），会生成一个超大的堆叠。现在会按真实上限拆成多个正常堆叠，总数不丢，每堆捡起来都能合并。\n- **村民交易过于离谱。** 原本一个四级交易用 64 个草方块换 64 个幸运方块、可用 1000 次——而每个幸运方块必掉枪，等于无限刷装备。现已改成合理的四级交易：32 个绿宝石换 1 个幸运方块，可用 4 次。\n- **清理死代码与一个 630 KB 的冗余依赖（Forge）。** 主模组类里残留了无人引用的 MCreator 网络与服务器 tick 样板代码；构建脚本还无条件打入 MixinExtras 包，尽管模组根本没有 mixin。jar 从约 719 KB 缩小到约 87 KB，行为完全不变。\n\n### 沿用 1.0.6\n\n默认开火模式修复、256 格渲染可见距离、`/lbtacz` 命令树、命令扩展 API。\n\n### 沿用 1.0.5\n\n带热重载的配置文件、五档稀有度两层加权、多方块大奖、五个进度、方块实体渲染。\n\n### 沿用更早版本\n\n70 把枪械与匹配弹药、129 个配件（117 个单件 + 50 组「枪 + 弹 + 配件」套装）、绿葡萄战术装备的消耗品与近战武器、11 把三角洲刀、地下矿脉生成（Y 60–120）、约 24 个箱子战利品表 10% 概率、9 个泥土的合成配方、石砖神殿结构、简体中文语言文件。\n\n### 前置要求\n\n- Minecraft 1.20.1\n- Forge 47.1.3 或更高\n- **TaCZ 1.2.0 或更高**（必需）\n- 绿葡萄战术装备与三角洲为可选，缺失时对应掉落会自动跳过\n\n### 安装\n\n把 jar 与 TaCZ 一起放进 `mods` 文件夹即可。已有存档无需重置。"
+		},
+		{
+			"tag": "neoforge-1.0.4-Fix",
+			"published": "2026-12-10T11:01:09Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 859966109,
+					"name": "luckyblocktacz-1.0.4-Fix.jar",
+					"url": "https://github.com/SYSTEM-RAM-OP/LuckyBlockTACZ/releases/download/neoforge-1.0.4-Fix/luckyblocktacz-1.0.4-Fix.jar",
+					"size": 84765,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "9fbfbd6ae72ad7be83569a50b4d5827f256eda38db07d8c9aab4a6e9e619732b",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "luckyblocktacz",
+							"version": "1.0.4-Fix",
+							"name": "LuckyBlockTACZ",
+							"description": "A lightweight Lucky Block add-on for TACZ. It's not a Lucky Block add-on mod, so you don't have to include the Lucky Block mod. Break the block to get a random gun from 70+ default TACZ firearms, along with its perfectly matched ammo. Ready to fire, no mismatches!",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"tacz"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.0,)",
+								"minecraft": "[1.21.1]",
+								"tacz": "[1.2.0,)"
+							}
+						}
+					],
+					"icon": "5084f26897c52efee018ba41728f43d4f66702df220751ca06354acab5bd1cee.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Lucky Block TACZ"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe",
+							"structure",
+							"worldgen"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 30,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# LuckyBlock TACZ 1.0.4-Fix\n\n**Minecraft 1.21.1 · NeoForge**\n\n---\n\n## English\n\n### Overview\n\nThis is a bug-fix release for 1.0.4. No new features — just three real bugs closed. Everything from 1.0.4 and earlier carries over unchanged.\n\n### Fixed\n\n- **`/luckyblocktacz` was usable by anyone.** The giveaway command had no permission check, so any non-op player could run it and spawn 32 lucky blocks at will — an infinite loot exploit. It now requires op level 2, matching the `/lbtacz give` command. (Note: `/lbtacz info` stays open to everyone.)\n- **Ammo no longer exceeds its real stacking limit.** Every gun drop wrote a hard-coded 60 rounds, but many calibers cap lower (e.g. .338 and .50 BMG hold 30, 12-gauge holds 36, .308/.357/.50 AE hold 48). Drops spawned a single oversized stack. They are now split into properly-sized stacks so you always get the full amount and every stack merges on pickup. (This fixes the separate 1.21.1 bug where ammo dropped one round per stack and needed a double click to merge.)\n- **The villager trade was absurdly overpowered.** A librarian-level trade offered 64 lucky blocks for 64 grass blocks, usable 1000 times — every block always drops guns, so this printed infinite loot. It is now a balanced tier-4 trade: 32 emeralds for 1 lucky block, 4 uses.\n\n### Carried over from 1.0.4\n\nDefault fire-mode fix, 256-block renderer view distance, `/lbtacz` command tree, command extension API, ammo stacking fix.\n\n### Carried over from 1.0.3\n\nConfig file with hot reload, five rarity tiers with two-layer weighting, multi-block jackpot, five advancements, block-entity renderer.\n\n### Carried over from earlier versions\n\n70 guns with matched ammo, 129 attachments (117 individual plus 50 gun + ammo + attachment bundles), consumables and melee weapons from Green Grape Tactical Gear, the 11 Delta WT knives, underground ore generation, chest loot tables, a 9-dirt crafting recipe, a stone-brick shrine structure, and Simplified Chinese localization.\n\n### Requirements\n\n- Minecraft 1.21.1\n- NeoForge 21.1.0 or newer\n- **TaCZ 1.2.0 or newer** (required)\n\n### Installing\n\nDrop the jar into your `mods` folder alongside TaCZ. On an existing world no reset is needed.\n\n---\n\n## 中文\n\n### 简介\n\n这是 1.0.4 的修复版本。不添加任何新功能，只修复三个真实存在的问题。1.0.4 及更早的全部内容原样保留。\n\n### 修复\n\n- **`/luckyblocktacz` 任何人都能执行。** 这个发放命令没有权限校验，任何非 OP 玩家都能运行，随意刷 32 个幸运方块，等于无限刷枪。现在它要求 OP 权限等级 2，与 `/lbtacz give` 一致。（注：`/lbtacz info` 保持所有人可用。）\n- **弹药不再超过真实堆叠上限。** 之前每种枪的掉落都写死 60 发，但许多口径上限更低（例如 .338 和 .50 BMG 只有 30 发、12 号口径 36 发、.308/.357/.50 AE 48 发），会生成一个超大的堆叠。现在会按真实上限拆成多个正常堆叠，总数不丢，每堆捡起来都能合并。（这也顺带修复了 1.21.1 特有的「子弹一个一格、要点两下才能合并」问题。）\n- **村民交易过于离谱。** 原本一个四级交易用 64 个草方块换 64 个幸运方块、可用 1000 次——而每个幸运方块必掉枪，等于无限刷装备。现已改成合理的四级交易：32 个绿宝石换 1 个幸运方块，可用 4 次。\n\n### 沿用 1.0.4\n\n默认开火模式修复、256 格渲染可见距离、`/lbtacz` 命令树、命令扩展 API、弹药堆叠修复。\n\n### 沿用 1.0.3\n\n带热重载的配置文件、五档稀有度两层加权、多方块大奖、五个进度、方块实体渲染。\n\n### 沿用更早版本\n\n70 把枪械与匹配弹药、129 个配件（117 个单件 + 50 组「枪 + 弹 + 配件」套装）、绿葡萄战术装备的消耗品与近战武器、11 把三角洲刀、地下矿脉生成、箱子战利品表、9 个泥土的合成配方、石砖神殿结构、简体中文语言文件。\n\n### 前置要求\n\n- Minecraft 1.21.1\n- NeoForge 21.1.0 或更高\n- **TaCZ 1.2.0 或更高**（必需）\n\n### 安装\n\n把 jar 与 TaCZ 一起放进 `mods` 文件夹即可。已有存档无需重置。"
+		},
+		{
+			"tag": "1.0.6",
+			"published": "2026-12-04T11:19:38Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 831832088,
+					"name": "LuckyBlockTACZ-1.0.6.jar",
+					"url": "https://github.com/SYSTEM-RAM-OP/LuckyBlockTACZ/releases/download/1.0.6/LuckyBlockTACZ-1.0.6.jar",
+					"size": 718998,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "b60f1b9dc73d693519ed5311d906c4345d40a948d57f83b5547cc106b6887d78",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "luckyblocktacz",
+							"version": "1.0.6",
+							"name": "LuckyBlockTACZ",
+							"description": "A lightweight Lucky Block add-on for TACZ. It's not a Lucky Block add-on mod, so you don't have to include the Lucky Block mod. Break the block to get a random gun from 70+ default TACZ firearms, along with its perfectly matched ammo. Ready to fire, no mismatches!",
+							"minecraft": "[1.20.1]",
+							"environment": "*",
+							"depends": [
+								"minecraft",
+								"tacz"
+							],
+							"dependsVersions": {
+								"minecraft": "[1.20.1]",
+								"tacz": "[1.2.0,)"
+							},
+							"suggests": [
+								"lrtactical",
+								"delta_wt"
+							]
+						}
+					],
+					"icon": "5084f26897c52efee018ba41728f43d4f66702df220751ca06354acab5bd1cee.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Lucky Block TACZ"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe",
+							"structure",
+							"worldgen"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 534,
+						"jars": [
+							"META-INF/jarjar/mixinextras-forge-0.5.0.jar",
+							"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar"
+						],
+						"capabilities": {
+							"network": {
+								"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar!com/llamalad7/mixinextras/utils/MixinAPVersion.class": [
+									"java/net/URL.openStream in findBootstrapClass"
+								]
+							},
+							"unsafe": {
+								"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar!com/llamalad7/mixinextras/utils/ClassGenUtils.class": [
+									"sun/misc/Unsafe in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"github.com": [
+								"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar!com/llamalad7/mixinextras/lib/gson/internal/TroubleshootingGuide.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# LuckyBlock TACZ 1.0.6\n\n**Minecraft 1.20.1 · Forge**\n\n---\n\n## English\n\n### Overview\n\nLuckyBlock TACZ is a lightweight lucky-block add-on for TaCZ. It does **not** require the original Lucky Block mod. Break the block to roll a random TaCZ firearm together with perfectly matched ammo, ready to fire — no mismatches.\n\n### Fixed\n\n- **Guns no longer spawn stuck in semi-auto.** Every dropped gun used to arrive in semi-auto mode regardless of its real fire mode, and only worked normally after you cycled the fire selector by hand. TaCZ keeps the fire mode in the `GunFireMode` tag and falls back to `UNKNOWN` — which it treats as semi-auto — when the tag is absent. Drops now write the gun's own default fire mode (the first entry of its `fire_mode` list from the gun pack data), so an AK47 arrives in full auto and a bolt-action rifle arrives in semi-auto. The result is cached per gun ID.\n- **The floating item in the block no longer disappears.** The renderer relied on the default block-entity visibility of 64 blocks, so the spinning item could be culled while you were still looking straight at the block; toggling the render option off and on forced it back. The renderer now uses an explicit 256-block view distance with its own distance check.\n\n### Added\n\n- **`/lbtacz` command tree.** `info`, `reload` (op 2), `stats` (op 2), `give <targets> [sets]` (op 2) and `list [rarity]` (op 2). `/lbtacz reload` refreshes the cached loot table without a restart.\n- **Command extension API for other mods.** `LuckyBlockApi.registerCommandExtension(String ownerModId, CommandExtension extension)` lets any mod attach its own subcommands under `/lbtacz`, and `LuckyBlockApi` also exposes loot-set counts, the rarity distribution, a reload hook and a random-drop giver. Registering twice under the same owner throws, so collisions are caught at startup instead of silently overwriting.\n\n### Carried over from 1.0.5\n\nConfig file with hot reload, five rarity tiers with two-layer weighting, multi-block jackpot, five advancements, block-entity renderer.\n\n### Carried over from earlier versions\n\n70 guns with matched ammo, 129 attachments (117 individual plus 50 gun + ammo + attachment bundles), consumables and melee weapons from Green Grape Tactical Gear, the 11 Delta WT knives, underground ore generation (Y 60–120), roughly 24 chest loot tables at 10% chance, a 9-dirt crafting recipe, a stone-brick shrine structure, and Simplified Chinese localization.\n\n### Requirements\n\n- Minecraft 1.20.1\n- Forge 47.1.3 or newer\n- **TaCZ 1.2.0 or newer** (required)\n- Green Grape Tactical Gear and Delta WT are optional — drops fall back gracefully when they are missing\n\n### Installing\n\nDrop the jar into your `mods` folder alongside TaCZ. On an existing world no reset is needed.\n\n---\n\n## 中文\n\n### 简介\n\nLuckyBlock TACZ 是一个轻量的 TaCZ 幸运方块附属模组，**不需要**原版幸运方块模组。挖掉方块即可随机掉落一把 TaCZ 枪械，连同完全匹配的弹药一起掉落，拿到就能开火，不会出现枪弹不匹配。\n\n### 修复\n\n- **枪械不再默认卡在单发。** 以前掉落的枪无论真实开火模式是什么，都表现为单发，必须手动切一次开火模式才恢复正常。TaCZ 把开火模式存在 `GunFireMode` 标签里，标签缺失时会退回 `UNKNOWN`，而它把 `UNKNOWN` 当成半自动处理。现在掉落时直接写入枪械自身的默认开火模式（取自枪包数据里 `fire_mode` 列表的第一项），所以 AK47 掉落即全自动、栓动步枪掉落即单发。结果按枪械 ID 缓存。\n- **方块中间的悬浮物品不再消失。** 渲染器此前依赖方块实体默认的 64 格可见距离，导致你明明正对着方块，悬浮枪也可能被裁掉不画；把渲染选项关掉再打开就会强制恢复。现在渲染器改用显式的 256 格可见距离，并自带距离判定。\n\n### 新增\n\n- **`/lbtacz` 命令树。** 含 `info`、`reload`（权限 2）、`stats`（权限 2）、`give <目标> [组数]`（权限 2）、`list [稀有度]`（权限 2）。`/lbtacz reload` 可在不重启的情况下刷新掉落缓存。\n- **给其他模组的命令注册 API。** `LuckyBlockApi.registerCommandExtension(String ownerModId, CommandExtension extension)` 允许任何模组在 `/lbtacz` 下挂载自己的子命令；`LuckyBlockApi` 另外开放了掉落组数量、稀有度分布、重载钩子和随机掉落发放。同一 owner 重复注册会直接抛异常，冲突在启动时就会暴露，而不是被静默覆盖。\n\n### 沿用 1.0.5\n\n带热重载的配置文件、五档稀有度两层加权、多方块大奖、五个进度、方块实体渲染。\n\n### 沿用更早版本\n\n70 把枪械与匹配弹药、129 个配件（117 个单件 + 50 组「枪 + 弹 + 配件」套装）、绿葡萄战术装备的消耗品与近战武器、11 把三角洲刀、地下矿脉生成（Y 60–120）、约 24 个箱子战利品表 10% 概率、9 个泥土的合成配方、石砖神殿结构、简体中文语言文件。\n\n### 前置要求\n\n- Minecraft 1.20.1\n- Forge 47.1.3 或更高\n- **TaCZ 1.2.0 或更高**（必需）\n- 绿葡萄战术装备与三角洲为可选，缺失时对应掉落会自动跳过\n\n### 安装\n\n把 jar 与 TaCZ 一起放进 `mods` 文件夹即可。已有存档无需重置。"
+		},
+		{
+			"tag": "neoforge-1.0.4",
+			"published": "2026-12-04T11:18:01Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 831825718,
+					"name": "luckyblocktacz-1.0.4.jar",
+					"url": "https://github.com/SYSTEM-RAM-OP/LuckyBlockTACZ/releases/download/neoforge-1.0.4/luckyblocktacz-1.0.4.jar",
+					"size": 84402,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "a0e74783319088843269aedac9c350738d5c32507e25abd9479ba8be78cf7b90",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "luckyblocktacz",
+							"version": "1.0.4",
+							"name": "LuckyBlockTACZ",
+							"description": "A lightweight Lucky Block add-on for TACZ. It's not a Lucky Block add-on mod, so you don't have to include the Lucky Block mod. Break the block to get a random gun from 70+ default TACZ firearms, along with its perfectly matched ammo. Ready to fire, no mismatches!",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"tacz"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.0,)",
+								"minecraft": "[1.21.1]",
+								"tacz": "[1.2.0,)"
+							}
+						}
+					],
+					"icon": "5084f26897c52efee018ba41728f43d4f66702df220751ca06354acab5bd1cee.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Lucky Block TACZ"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe",
+							"structure",
+							"worldgen"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 30,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# LuckyBlock TACZ 1.0.4 — NeoForge 1.21.1\n\n**Minecraft 1.21.1 · NeoForge**\n\n---\n\n## English\n\n### Overview\n\nLuckyBlock TACZ is a lightweight lucky-block add-on for TaCZ. It does **not** require the original Lucky Block mod. Break the block to roll a random TaCZ firearm together with perfectly matched ammo, ready to fire.\n\nThis is the first stable (non-beta) build of the NeoForge 1.21.1 line.\n\n### Fixed\n\n- **Dropped ammo no longer scatters as single rounds.** Ammo was dropping one round per item entity and only stacked after picking it up and dropping it again. From 1.21 the stack limit lives in the `MAX_STACK_SIZE` data component rather than on the item itself, and TaCZ only writes it inside `setAmmoId` — writing the raw NBT directly left the component at the item default of 1, so every drop was clamped to a single round. Drops now read the real limit from the ammo index (60 for 7.62x39 and 9mm, 50 for .300 BLK, 36 for 12 gauge, 30 for .50 BMG, 6 for RPG rockets) and write it into the component. The value is cached per ammo ID.\n- **Guns no longer spawn stuck in semi-auto.** Every dropped gun used to arrive in semi-auto mode regardless of its real fire mode, and only worked normally after cycling the fire selector by hand. TaCZ keeps the fire mode in the `GunFireMode` tag and falls back to `UNKNOWN` — treated as semi-auto — when it is absent. Drops now write the gun's own default fire mode (the first entry of its `fire_mode` list), so an AK47 arrives in full auto and a bolt-action rifle arrives in semi-auto.\n- **The floating item in the block no longer disappears.** The renderer relied on the default block-entity visibility, so the spinning item could be culled while you were still looking at the block; toggling the render option off and on forced it back. It now uses an explicit 256-block view distance, its own distance check and an expanded render bounding box.\n\n### Added\n\n- **Simplified Chinese localization** (`zh_cn.json`).\n- **Loot ID validation on every build.** A `validateLootIds` Gradle task cross-checks every gun, attachment, consumable, melee weapon and throwable ID in the loot table against the IDs actually shipped by TaCZ and its add-ons. It caught three entries that referenced items which do not exist and would have dropped nothing.\n- **Metadata and packaging**: issue tracker URL, mod logo, and a `/lbtacz` command tree with `info`, `reload`, `stats`, `give` and `list`, plus `LuckyBlockApi.registerCommandExtension` so other mods can attach their own subcommands.\n\n### Carried over\n\nConfig file with hot reload, five rarity tiers with two-layer weighting, multi-block jackpot, five advancements, block-entity renderer, 70 guns with matched ammo, 129 attachments, consumables and melee weapons from Green Grape Tactical Gear, the 11 Delta WT knives, underground ore generation, chest loot tables, a crafting recipe and a shrine structure.\n\n### Requirements\n\n- Minecraft 1.21.1\n- NeoForge 21.1 or newer\n- **TaCZ 1.2.0 or newer** (required)\n\n### Installing\n\nDrop the jar into your `mods` folder alongside TaCZ. On an existing world no reset is needed.\n\n---\n\n## 中文\n\n### 简介\n\nLuckyBlock TACZ 是一个轻量的 TaCZ 幸运方块附属模组，**不需要**原版幸运方块模组。挖掉方块即可随机掉落一把 TaCZ 枪械，连同完全匹配的弹药一起掉落，拿到就能开火。\n\n这是 NeoForge 1.21.1 线的第一个稳定版（非 Beta）。\n\n### 修复\n\n- **掉落的子弹不再散成一颗一颗。** 以前每个弹药品实体只掉 1 发，必须先捡起来再丢出去才会合并。1.21 起堆叠上限存在 `MAX_STACK_SIZE` 数据组件里而不是物品自身，而 TaCZ 只在 `setAmmoId` 内部写这个组件——直接写原始 NBT 会让组件停在物品默认值 1，于是每次掉落都被裁成一发。现在掉落时从弹药索引读取真实上限（7.62x39 与 9mm 为 60、.300 BLK 为 50、12 号霰弹为 36、.50 BMG 为 30、RPG 火箭弹为 6）并写进组件。结果按弹药 ID 缓存。\n- **枪械不再默认卡在单发。** 以前掉落的枪无论真实开火模式是什么都表现为单发，必须手动切一次开火模式才恢复正常。TaCZ 把开火模式存在 `GunFireMode` 标签里，缺失时退回 `UNKNOWN`（按半自动处理）。现在掉落时直接写入枪械自身的默认开火模式（`fire_mode` 列表第一项），AK47 掉落即全自动、栓动步枪掉落即单发。\n- **方块中间的悬浮物品不再消失。** 渲染器此前依赖方块实体的默认可见距离，导致你正对着方块时悬浮枪也可能被裁掉不画；把渲染选项关掉再打开才会恢复。现在改用显式的 256 格可见距离、自带距离判定，并扩大了渲染包围盒。\n\n### 新增\n\n- **简体中文本地化**（`zh_cn.json`）。\n- **每次构建校验掉落 ID。** `validateLootIds` Gradle 任务会把掉落表里每个枪械、配件、消耗品、近战武器与投掷物 ID 与 TaCZ 及其附属实际提供的 ID 逐一比对。它抓出过 3 条指向不存在物品、实际会掉落空气的条目。\n\n..."
+		},
+		{
+			"tag": "neoforge-1.0.3",
+			"published": "2026-12-03T12:05:44Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 827013855,
+					"name": "luckyblocktacz-1.0.3.jar",
+					"url": "https://github.com/SYSTEM-RAM-OP/LuckyBlockTACZ/releases/download/neoforge-1.0.3/luckyblocktacz-1.0.3.jar",
+					"size": 82569,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "a94a15ca988dd4548fb8753446ef94fc8ac5ff89b442739847bce3e312c5522c",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "luckyblocktacz",
+							"version": "1.0.3",
+							"name": "LuckyBlockTACZ",
+							"description": "A lightweight Lucky Block add-on for TACZ. It's not a Lucky Block add-on mod, so you don't have to include the Lucky Block mod. Break the block to get a random gun from 70+ default TACZ firearms, along with its perfectly matched ammo. Ready to fire, no mismatches!",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"tacz"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.0,)",
+								"minecraft": "[1.21.1]",
+								"tacz": "[1.2.0,)"
+							}
+						}
+					],
+					"icon": "5084f26897c52efee018ba41728f43d4f66702df220751ca06354acab5bd1cee.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Lucky Block TACZ"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe",
+							"structure",
+							"worldgen"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 30,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## LuckyBlock TACZ 1.0.3 — NeoForge 1.21.1 (Beta)\n\n**Minecraft 1.21.1 · NeoForge 21.1**\n\n### Fixed\n\n- **Startup crash introduced in 1.0.2.** The mod constructor still called `NeoForge.EVENT_BUS.register(this)`, a leftover from the Forge build where that class also carried a tick handler. NeoForge's event bus rejects such a registration outright — `IllegalArgumentException: class net.mcreator.luckyblocktacz.LuckyblocktaczMod has no @SubscribeEvent methods, but register was called anyway.` — which aborted mod construction and took the whole game down at boot. The call and its now-unused import are gone.\n- Audited every remaining event subscriber afterwards: each `@EventBusSubscriber` class owns at least one `@SubscribeEvent` method, so no other class can trip the same check.\n\n### Verified\n\n- Boots on a dedicated NeoForge 21.1.249 / Minecraft 1.21.1 server together with TaCZ 1.2.0-hotfix: mod list resolved, `config/luckyblocktacz-common.toml` generated with all six sections, 1508 recipes and 1428 advancements loaded, server reached `Done (1.445s)` with no mod errors.\n\n### Notes\n\n- Carries over 1.0.2: the `lrtactical` and `delta_wt` optional dependencies were removed from `neoforge.mods.toml` because neither mod has a NeoForge 1.21.1 build. Their loot entries still degrade gracefully through the runtime `ModList` check.\n- No loot, config, advancement or world generation changes in this build.\n\n### Requirements\n\n- Minecraft 1.21.1\n- NeoForge 21.1 or newer\n- [TaCZ] Timeless and Classics Zero **1.2.0 or newer** (`tacz-neoforge-1.21.1-1.2.0-hotfix.jar`)\n\n### Installation\n\nDrop the jar into `.minecraft/mods` next to TaCZ. Break the lucky block to roll a random TaCZ firearm together with its matched ammo.\n\n### Maven\n\n```groovy\nrepositories { maven { url 'https://jitpack.io' } }\ndependencies { modImplementation 'com.github.SYSTEM-RAM-OP:LuckyBlockTACZ:neoforge-1.0.3' }\n```\n\n---\n\n## LuckyBlock TACZ 1.0.3 — NeoForge 1.21.1（Beta）\n\n**Minecraft 1.21.1 · NeoForge 21.1**\n\n### 修复\n\n- **修复 1.0.2 引入的启动崩溃。** 模组构造器里仍留着 Forge 版的 `NeoForge.EVENT_BUS.register(this)`（Forge 版这个类还带一个 tick 处理器）。NeoForge 的事件总线会直接拒绝这种注册——`IllegalArgumentException: class net.mcreator.luckyblocktacz.LuckyblocktaczMod has no @SubscribeEvent methods, but register was called anyway.`——导致模组构造失败，游戏在启动阶段整体崩溃。该调用与随之失效的 import 已删除。\n- 随后审计了全部事件订阅者：每个 `@EventBusSubscriber` 类都至少拥有一个 `@SubscribeEvent` 方法，不存在第二处会触发同样检查的类。\n\n### 已验证\n\n- 在 NeoForge 21.1.249 / Minecraft 1.21.1 专用服务器上搭配 TaCZ 1.2.0-hotfix 实跑通过：模组列表正常解析，`config/luckyblocktacz-common.toml` 六个配置段全部生成，1508 个配方与 1428 个进度加载成功，服务器输出 `Done (1.445s)`，无模组报错。\n\n### 说明\n\n- 沿用 1.0.2 的改动：`neoforge.mods.toml` 中移除了 `lrtactical` 与 `delta_wt` 两个可选依赖，因为它们都没有 NeoForge 1.21.1 构建。相关掉落仍通过运行期 `ModList` 检测优雅降级。\n- 本版本没有改动掉落表、配置、进度或世界生成。\n\n### 前置要求\n\n- Minecraft 1.21.1\n- NeoForge 21.1 或更高\n- [TaCZ] Timeless and Classics Zero **1.2.0 或更高**（`tacz-neoforge-1.21.1-1.2.0-hotfix.jar`）\n\n### 安装\n\n把 jar 放进 `.minecraft/mods`，与 TaCZ 并列即可。挖掉幸运方块，随机掉出一把 TaCZ 枪械及配套弹药。\n\n### Maven\n\n```groovy\nrepositories { maven { url 'https://jitpack.io' } }\ndependencies { modImplementation 'com.github.SYSTEM-RAM-OP:LuckyBlockTACZ:neoforge-1.0.3' }\n```"
+		},
+		{
+			"tag": "neoforge-1.0.2",
+			"published": "2026-12-03T11:14:26Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 826841617,
+					"name": "luckyblocktacz-1.0.2.jar",
+					"url": "https://github.com/SYSTEM-RAM-OP/LuckyBlockTACZ/releases/download/neoforge-1.0.2/luckyblocktacz-1.0.2.jar",
+					"size": 82626,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "4152cf66283757e50c7a779a8c5e43117e89fbe61e2e3cb916b82355a4a38323",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "luckyblocktacz",
+							"version": "1.0.2",
+							"name": "LuckyBlockTACZ",
+							"description": "A lightweight Lucky Block add-on for TACZ. It's not a Lucky Block add-on mod, so you don't have to include the Lucky Block mod. Break the block to get a random gun from 70+ default TACZ firearms, along with its perfectly matched ammo. Ready to fire, no mismatches!",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"tacz"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.0,)",
+								"minecraft": "[1.21.1]",
+								"tacz": "[1.2.0,)"
+							}
+						}
+					],
+					"icon": "5084f26897c52efee018ba41728f43d4f66702df220751ca06354acab5bd1cee.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Lucky Block TACZ"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe",
+							"structure",
+							"worldgen"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 30,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## LuckyBlock TACZ 1.0.2 — NeoForge 1.21.1 (Beta)\n\n**Minecraft 1.21.1 · NeoForge 21.1**\n\nMaintenance build on top of 1.0.1. No gameplay changes — the loot table, config, advancements and world generation are identical.\n\n> **Beta.** The 1.21.1 NeoForge line still has not been playtested in a live instance. Back up your world before adding it to an existing save.\n\n### Fixed\n\n- **Removed two dependency entries that pointed nowhere.** `neoforge.mods.toml` still carried `lrtactical` and `delta_wt` as optional dependencies, inherited from the Forge 1.20.1 metadata. Neither mod has a NeoForge 1.21.1 build, so those entries only produced dead links on the file page. They are gone; the runtime soft-dependency check is unchanged, so the Green Grape consumables, melee weapons and the 11 Delta WT knives are still skipped cleanly when those mods are absent.\n\nThe remaining dependency list is now exactly what the mod actually needs:\n\n| Mod | Type | Version |\n| --- | --- | --- |\n| NeoForge | required | `[21.1.0,)` |\n| Minecraft | required | `[1.21.1]` |\n| TaCZ | required | `[1.2.0,)` |\n\n### Unchanged from 1.0.1\n\n268 guaranteed drop sets (70 guns with matched ammo, 50 gun + ammo + attachment bundles, 117 attachments, 10 consumables, 3 melee, 11 Delta knives, 6 throwables, 1 flash shield) · five rarity tiers with two-layer weighting · config file with hot reload · `/lbtacz info|reload|stats|give|list` plus the `LuckyBlockApi` command-extension hook · multi-block jackpot · five advancements · block-entity renderer · chest loot injection · underground generation · shrine structure · 9-dirt recipe · English and Chinese localization.\n\n### Requirements\n\n- Minecraft **1.21.1**\n- NeoForge **21.1.x** (built against 21.1.249)\n- Java **21**\n- **TaCZ 1.2.0 or newer** — `tacz-neoforge-1.21.1-1.2.0-hotfix.jar` is what this was built against\n\n### Install\n\nDrop the jar into `.minecraft/mods` next to TaCZ. No dependency on the original Lucky Block mod.\n\n### Maven\n\n```groovy\nrepositories {\n    maven { url 'https://jitpack.io' }\n}\n\ndependencies {\n    implementation 'com.github.SYSTEM-RAM-OP:LuckyBlockTACZ:neoforge-1.0.2'\n}\n```\n\n---\n\n## 幸运方块 TACZ 1.0.2 — NeoForge 1.21.1（Beta）\n\n**Minecraft 1.21.1 · NeoForge 21.1**\n\n基于 1.0.1 的维护版本。玩法没有变化——掉落表、配置文件、进度与世界生成完全一致。\n\n> **Beta。** 1.21.1 NeoForge 线仍未在实机环境中完整试玩。把它加进已有存档前请先备份。\n\n### 修复\n\n- **移除了两条指向空处的依赖声明。** `neoforge.mods.toml` 里仍保留着从 Forge 1.20.1 元数据带过来的 `lrtactical` 与 `delta_wt` 可选依赖。这两个模组没有 NeoForge 1.21.1 版本，留着只会在文件页面产生两个打不开的链接。现已删除；运行时的软依赖检测逻辑未动，因此在缺少这两个模组时，绿葡萄消耗品、近战武器与 11 把三角洲刀仍会被干净地跳过。\n\n现在的依赖列表就是模组真正需要的东西：\n\n| 模组 | 类型 | 版本 |\n| --- | --- | --- |\n| NeoForge | 必需 | `[21.1.0,)` |\n| Minecraft | 必需 | `[1.21.1]` |\n| TaCZ | 必需 | `[1.2.0,)` |\n\n### 沿用 1.0.1\n\n268 组必定成套的掉落（70 把枪配同口径弹药、50 组三件套、117 个配件、10 种消耗品、3 把近战、11 把三角洲刀、6 种投掷物、1 面闪盾）· 五档稀有度两层加权 · 配置文件与热重载 · `/lbtacz info|reload|stats|give|list` 与 `LuckyBlockApi` 命令扩展接口 · 多方块大奖 · 五个进度 · 方块实体渲染 · 箱子战利品注入 · 地下生成 · 神殿结构 · 9 泥土合成 · 中英双语。\n\n### 前置要求\n\n- Minecraft **1.21.1**\n- NeoForge **21.1.x**（构建于 21.1.249）\n- Java **21**\n- **TaCZ 1.2.0 及以上** —— 本版本使用 `tacz-neoforge-1.21.1-1.2.0-hotfix.jar` 构建\n\n### 安装\n\n把 jar 放进 `.minecraft/mods`，与 TaCZ 放在一起。不依赖原版幸运方块模组。\n\n### Maven\n\n```groovy\nrepositories {\n    maven { url 'https://jitpack.io' }\n}\n\ndependencies {\n    implementation 'com.github.SYSTEM-RAM-OP:LuckyBlockTACZ:neoforge-1.0.2'\n}\n```"
+		},
+		{
+			"tag": "neoforge-1.0.1",
+			"published": "2026-12-03T10:44:25Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 826739580,
+					"name": "luckyblocktacz-1.0.1.jar",
+					"url": "https://github.com/SYSTEM-RAM-OP/LuckyBlockTACZ/releases/download/neoforge-1.0.1/luckyblocktacz-1.0.1.jar",
+					"size": 82656,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "2f176eba23e28861c8f30d77ebf2dc2e2e4bdf7a38c66fc1c141d8630da870de",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "luckyblocktacz",
+							"version": "1.0.1",
+							"name": "LuckyBlockTACZ",
+							"description": "A lightweight Lucky Block add-on for TACZ. It's not a Lucky Block add-on mod, so you don't have to include the Lucky Block mod. Break the block to get a random gun from 70+ default TACZ firearms, along with its perfectly matched ammo. Ready to fire, no mismatches!",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"tacz"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.0,)",
+								"minecraft": "[1.21.1]",
+								"tacz": "[1.2.0,)"
+							},
+							"suggests": [
+								"lrtactical",
+								"delta_wt"
+							]
+						}
+					],
+					"icon": "5084f26897c52efee018ba41728f43d4f66702df220751ca06354acab5bd1cee.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Lucky Block TACZ"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe",
+							"structure",
+							"worldgen"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 30,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## LuckyBlock TACZ 1.0.1 — NeoForge 1.21.1 (Beta)\n\n**Minecraft 1.21.1 · NeoForge 21.1**\n\nThis is the first NeoForge build of LuckyBlock TACZ. It is not a reduced port: the Forge 1.20.1 line and this build share the same source tree, the same loot table and the same feature set — only the platform APIs differ.\n\n> **Beta.** This is the first 1.21.1 NeoForge artifact and it has not been playtested in a live instance yet. Back up your world before adding it to an existing save.\n\n### Features\n\n- **268 guaranteed drop sets.** 70 guns each bundled with their exact ammo, 50 gun + ammo + attachment bundles, 117 individual attachments, 10 Green Grape consumables, the 3 Green Grape melee weapons, the 11 Delta WT knives, 6 throwables and a flash shield. Guns and their ammo always spawn together — never a gun without rounds.\n- **Five rarity tiers with two-layer weighting.** Drops roll a tier first, then a rarity inside it. Defaults: Common 44.0%, Uncommon 32.1%, Rare 17.0%, Epic 5.9%, Legendary 1.0%. Every pool falls back gracefully instead of dropping nothing.\n- **Config file with hot reload.** `config/luckyblocktacz-common.toml` exposes tier chances, per-rarity weights, sets per break, scatter radius, jackpot trigger and reward, advancement toggles and render options. Edit and it applies live, or run `/lbtacz reload`.\n- **Commands and a public API.** `/lbtacz info|reload|stats|give|list`, all permission-gated where appropriate. Other mods can register their own subcommands through `LuckyBlockApi.registerCommandExtension(String ownerModId, CommandExtension extension)`.\n- **Multi-block jackpot.** Breaking several blocks inside a small radius within a short window fires a jackpot: six top-tier sets, a server-wide announcement and a level-up sound.\n- **Five advancements.** Root, First Gun, First Epic, Jackpot and Collector (100 blocks), fully localized in English and Chinese.\n- **Block-entity renderer.** A client-side spinning, bobbing lucky block item floats inside the block.\n- **World and loot integration.** Chest loot injection at 10% across ~24 vanilla loot tables, underground ore-style generation at Y 60–120, and a stone-brick shrine structure on the surface.\n- **Crafting.** 9 dirt in a 3×3 grid.\n\n### Requirements\n\n- Minecraft **1.21.1**\n- NeoForge **21.1.x** (built against 21.1.249)\n- Java **21**\n- **TaCZ 1.2.0 or newer** — `tacz-neoforge-1.21.1-1.2.0-hotfix.jar` is what this was built and validated against\n\nGreen Grape Tactical Gear and the Delta WT melee pack are **optional**. They have no NeoForge 1.21.1 builds, so their entries are skipped automatically at runtime and you still get the full TaCZ pool.\n\n### Install\n\nDrop the jar into `.minecraft/mods` next to TaCZ. No dependency on the original Lucky Block mod.\n\n### Maven\n\n```groovy\nrepositories {\n    maven { url 'https://jitpack.io' }\n}\n\ndependencies {\n    implementation 'com.github.SYSTEM-RAM-OP:LuckyBlockTACZ:neoforge-1.0.1'\n}\n```\n\n---\n\n## 幸运方块 TACZ 1.0.1 — NeoForge 1.21.1（Beta）\n\n**Minecraft 1.21.1 · NeoForge 21.1**\n\n这是幸运方块 TACZ 的第一个 NeoForge 版本。它不是精简移植：Forge 1.20.1 版与这一版共用同一套源码树、同一张掉落表、同一份功能清单，区别只在平台 API。\n\n> **Beta。** 这是第一个 1.21.1 NeoForge 产物，尚未在实机环境中完整试玩。把它加进已有存档前请先备份。\n\n### 功能\n\n- **268 组必定成套的掉落。** 70 把枪各自配对同口径弹药、50 组「枪 + 弹 + 配件」三件套、117 个单件配件、10 种绿葡萄战术装备消耗品、3 把绿葡萄近战、11 把三角洲近战、6 种投掷物与一面闪盾。枪与弹药永远同批生成，不会出现有枪没弹。\n- **五档稀有度 + 两层加权。** 先抽梯度再抽稀有度，默认分布 普通 44.0%、罕见 32.1%、稀有 17.0%、史诗 5.9%、传说 1.0%。所有抽取桶都有空桶回退，不会掉出空气。\n- **配置文件与热重载。** `config/luckyblocktacz-common.toml` 暴露梯度概率、各稀有度权重、单次掉落组数、散布半径、大奖触发与奖励、进度开关、渲染参数。改完即时生效，也可以 `/lbtacz reload` 手动刷新。\n- **命令与公开 API。** `/lbtacz info|reload|stats|give|list`，需要权限的子命令已做权限门控。其他模组可以通过 `LuckyBlockApi.registerCommandExtension(String ownerModId, CommandExtension extension)` 注册自己的子命令。\n- **多方块大奖。** 短时间内在小半径内连续破坏多块会触发大奖：六组顶级掉落、全服播报与升级音效。\n- **五个进度。** 根节点、第一把枪、第一件史诗、大奖、收藏家（破坏 100 块），中英双语齐全。\n- **方块实体渲染。** 纯客户端渲染，方块中心悬浮着一个缓慢自转并轻微浮动的幸运方块模型。\n- **世界与战利品整合。** 约 24 个原版箱子战利品表按 10% 概率注入、Y 60–120 的地下矿脉式生成、地表石砖神殿结构。\n- **合成。** 3×3 摆满 9 个泥土。\n\n### 前置要求\n\n\n..."
+		},
+		{
+			"tag": "1.0.5",
+			"published": "2026-11-24T12:42:44Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 787158821,
+					"name": "LuckyBlockTACZ-1.0.5.jar",
+					"url": "https://github.com/SYSTEM-RAM-OP/LuckyBlockTACZ/releases/download/1.0.5/LuckyBlockTACZ-1.0.5.jar",
+					"size": 709863,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "face203b754ca9e6f57be4c5416fb87bb94b68de8ffbb25d588df289337dba0f",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "luckyblocktacz",
+							"version": "1.0.5",
+							"name": "LuckyBlockTACZ",
+							"description": "A lightweight Lucky Block add-on for TACZ. It's not a Lucky Block add-on mod, so you don't have to include the Lucky Block mod. Break the block to get a random gun from 70+ default TACZ firearms, along with its perfectly matched ammo. Ready to fire, no mismatches!",
+							"minecraft": "[1.20.1]",
+							"environment": "*",
+							"depends": [
+								"minecraft",
+								"tacz"
+							],
+							"dependsVersions": {
+								"minecraft": "[1.20.1]",
+								"tacz": "[1.2.0,)"
+							},
+							"suggests": [
+								"lrtactical",
+								"delta_wt"
+							]
+						}
+					],
+					"icon": "5084f26897c52efee018ba41728f43d4f66702df220751ca06354acab5bd1cee.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Lucky Block TACZ"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe",
+							"structure",
+							"worldgen"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 531,
+						"jars": [
+							"META-INF/jarjar/mixinextras-forge-0.5.0.jar",
+							"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar"
+						],
+						"capabilities": {
+							"network": {
+								"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar!com/llamalad7/mixinextras/utils/MixinAPVersion.class": [
+									"java/net/URL.openStream in findBootstrapClass"
+								]
+							},
+							"unsafe": {
+								"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar!com/llamalad7/mixinextras/utils/ClassGenUtils.class": [
+									"sun/misc/Unsafe in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"github.com": [
+								"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar!com/llamalad7/mixinextras/lib/gson/internal/TroubleshootingGuide.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## LuckyBlock TACZ 1.0.5\n\n**Minecraft 1.20.1 · Forge**\n\n### Overview\n\nLuckyBlock TACZ is a lightweight lucky-block add-on for TaCZ. It does **not** require the original Lucky Block mod. Break the block to roll a random TaCZ firearm together with perfectly matched ammo, ready to fire, no mismatches.\n\n### Added\n\n- **Config file with hot reload.** A new `config/luckyblocktacz-common.toml` exposes every tuning knob: per-tier drop chances, per-rarity weights, how many drop sets per break, scatter radius, jackpot trigger and reward, advancement toggles, and render options. Edit the file and it applies automatically, or run `/lbtacz reload` (op level 2) to refresh the cached loot table without restarting.\n- **Five rarity tiers with two-layer weighting.** Drops are now rolled in two passes — first a tier (1–4), then a rarity inside that tier. Default distribution: Common 44.0%, Uncommon 32.1%, Rare 17.0%, Epic 5.9%, Legendary 1.0%. All tunable in the config. Gun + ammo + attachment bundles still drop together in a single tick, never mismatched.\n- **Multi-block jackpot.** Breaking several lucky blocks within a short window inside a small radius triggers a jackpot that drops 6 top-tier sets. Configurable threshold, radius, window and reward. A server-wide announcement and a level-up sound play when it fires.\n- **Advancements.** Five new achievements — 幸运方块 TACZ (root), First Gun, First Epic, Jackpot and Collector (break 100 blocks) — fully localized in both English and Chinese.\n- **Block-entity renderer.** The block now hosts a block entity that renders a slowly spinning, gently bobbing lucky-block item floating in the middle of the block, purely client-side.\n\n### Improved\n\n- Empty-drop protection: every weighted pool falls back gracefully (re-normalize, then skip to the next non-empty rarity bucket) instead of dropping nothing or throwing.\n\n### Carried over from 1.0.4\n\n70 guns with matched ammo, 117 individual attachments, 50 gun + ammo + attachment bundles, consumables with Green Grape Tactical Gear, the 11 Delta WT knives, underground ore generation (Y 60–120), ~24 chest loot tables at 10% chance, a 9-dirt crafting recipe, Simplified Chinese localization, and the reworked stone-brick shrine structure.\n\n### Requirements\n\n- **Required**: TaCZ (`tacz`) 1.2.0\n- **Optional**: Green Grape Tactical Gear (`lrtactical`)\n- **Optional**: Delta WT (`delta_wt`)\n\n### Update\n\nReplace the old jar in your `mods` folder with `LuckyBlockTACZ-1.0.5.jar` and restart the game. On your first launch a default `config/luckyblocktacz-common.toml` is generated.\n\n### Maven (for developers)\n\n```gradle\nrepositories { maven { url \"https://jitpack.io\" } }\ndependencies { implementation \"com.github.SYSTEM-RAM-OP:LuckyBlockTACZ:1.0.5\" }\n```\n\n---\n\n## LuckyBlock TACZ 1.0.5（中文）\n\n**Minecraft 1.20.1 · Forge**\n\n### 模组简介\n\nLuckyBlock TACZ 是一个轻量级的 TaCZ 幸运方块模组，**不依赖原版 Lucky Block 模组**。挖开幸运方块，随机获得一把 TaCZ 枪械，并同时掉落与之口径完全匹配的弹药，开箱即射，不会枪弹错配。\n\n### 1.0.5 新增\n\n- **配置文件 + 热重载。** 新增 `config/luckyblocktacz-common.toml`，把所有可调参数都暴露出来：各 tier 掉落概率、各稀有度权重、每次破坏掉几组、散落半径、大奖触发条件与奖励、进度开关、渲染开关。改完文件自动生效；也可以执行 `/lbtacz reload`（OP 等级 2）立刻刷新缓存战利品表，无需重启游戏。\n- **五档稀有度 + 两层加权。** 掉落改为两层抽取——先抽 tier（1–4），再在该 tier 内抽稀有度。默认分布：Common 44.0%、Uncommon 32.1%、Rare 17.0%、Epic 5.9%、Legendary 1.0%，全部可在配置里调整。「枪 + 弹药 + 配件」仍在一个 tick 内一起掉落，绝不枪弹错配。\n- **多方块大奖。** 在很短的时间窗口内、很小的范围内连续挖开多个幸运方块，即可触发大奖，一次掉落 6 组最高 tier 奖励。阈值、范围、时间窗、奖励数量都可在配置里调整。触发时全服公告并播放升级音效。\n- **进度（成就）。** 新增五个进度——幸运方块 TACZ（根）、第一把枪、第一件史诗、大奖、收藏家（累计挖 100 块）——中英双语完整本地化。\n- **方块实体渲染。** 方块现在带一个方块实体，在方块正中央渲染一个缓缓自转、微微上下浮动的幸运方块物品，纯客户端表现，不影响服务器。\n\n### 1.0.5 改进\n\n- 空掉落防护：每个加权池都做了优雅回退（归一化后跳到下一个非空稀有度桶），宁可换奖品也绝不掉出空气或抛异常。\n\n### 沿用 1.0.4 的能力\n\n70 把枪械 + 配套弹药、117 种单件附件、50 组「枪 + 弹药 + 附件」三件套、绿葡萄战术装备消耗品、11 把三角洲近战刀、地下矿脉生成（Y 60–120）、约 24 种箱子 10% 概率开出、9 个泥土合成配方、简体中文语言文件、重做后的石砖神殿结构。\n\n### 前置依赖\n\n- **必须**：TaCZ（`tacz`），版本 1.2.0\n- **可选**：绿葡萄战术装备（`lrtactical`）\n- **可选**：Delta WT（`delta_wt`）\n\n### 更新方法\n\n\n..."
+		},
+		{
+			"tag": "1.0.4",
+			"published": "2026-11-22T08:32:44Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 778405970,
+					"name": "LuckyBlockTACZ-1.0.4.jar",
+					"url": "https://github.com/SYSTEM-RAM-OP/LuckyBlockTACZ/releases/download/1.0.4/LuckyBlockTACZ-1.0.4.jar",
+					"size": 677836,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "8e9b845b9aa36a15e4cbd056dffbf558ef27224109bea4245f2fe6f191ba973d",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "luckyblocktacz",
+							"version": "1.0.4",
+							"name": "LuckyBlockTACZ",
+							"description": "A lightweight Lucky Block add-on for TACZ. It's not a Lucky Block add-on mod, so you don't have to include the Lucky Block mod. Break the block to get a random gun from 70+ default TACZ firearms, along with its perfectly matched ammo. Ready to fire, no mismatches!",
+							"minecraft": "[1.20.1]",
+							"environment": "*",
+							"depends": [
+								"minecraft",
+								"tacz"
+							],
+							"dependsVersions": {
+								"minecraft": "[1.20.1]",
+								"tacz": "[1.2.0,)"
+							},
+							"suggests": [
+								"lrtactical",
+								"delta_wt"
+							]
+						}
+					],
+					"icon": "5084f26897c52efee018ba41728f43d4f66702df220751ca06354acab5bd1cee.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Lucky Block TACZ"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe",
+							"structure",
+							"worldgen"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 516,
+						"jars": [
+							"META-INF/jarjar/mixinextras-forge-0.5.0.jar",
+							"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar"
+						],
+						"capabilities": {
+							"network": {
+								"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar!com/llamalad7/mixinextras/utils/MixinAPVersion.class": [
+									"java/net/URL.openStream in findBootstrapClass"
+								]
+							},
+							"unsafe": {
+								"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar!com/llamalad7/mixinextras/utils/ClassGenUtils.class": [
+									"sun/misc/Unsafe in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"github.com": [
+								"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar!com/llamalad7/mixinextras/lib/gson/internal/TroubleshootingGuide.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## LuckyBlock TACZ 1.0.4\n\n**Minecraft 1.20.1 · Forge**\n\n### Overview\n\nLuckyBlock TACZ is a lightweight lucky-block add-on for TaCZ. It does **not** require the original Lucky Block mod. Break the block to roll a random TaCZ firearm together with perfectly matched ammo, ready to fire, no mismatches.\n\n### Fixed\n\n- **Consumables, melee and throwables were dropping as nothing.** The mod registered them as items like `lrtactical:ai2` or `lrtactical:karambit`, but Green Grape Tactical Gear only registers five generic items (`consumable`, `melee`, `throwable`, `flash_shield`, `detonator`) and distinguishes the actual content through NBT. Every consumable, melee and throwable entry therefore produced an empty drop. They now use the correct item plus `ConsumableId` / `MeleeWeaponId` / `ThrowableId` tags.\n- **One attachment in the AK-74M bundle did not exist.** `scope_okp7` is not a valid attachment id (the real one is `sight_okp7`), so that bundle always dropped a gun and ammo without the attachment. Fixed.\n\n### Added\n\n- **Simplified Chinese localization.** The block and its creative tab now show as 幸运方块 TACZ in a Chinese client.\n- **Mod metadata.** `issueTrackerURL`, a 128×128 `logoFile`, and `displayTest=\"IGNORE_ALL_VERSION\"` are now declared in `mods.toml`, so version mismatches with TaCZ no longer show a red warning.\n- **Loot id validation.** A `validateLootIds` Gradle task now cross-checks every drop id against a generated reference snapshot (`tools/reference-ids.json`) and runs as part of `check`. A typo in a gun, ammo, attachment or consumable id now fails the build instead of silently dropping nothing.\n\n### Improved\n\n- **Reworked surface shrine.** The generated structure is now a 5×3×5 stone-brick platform with four corner pillars, the lucky block in the centre and a dungeon loot chest beside it, instead of a single floating block.\n\n### Carried over from 1.0.3\n\n70 guns with matched ammo, 117 individual attachments, 50 gun + ammo + attachment bundles, consumables with Green Grape Tactical Gear, the 11 Delta WT knives, underground ore generation (Y 60–120), ~24 chest loot tables at 10% chance, and a 9-dirt crafting recipe.\n\n### Requirements\n\n- **Required**: TaCZ (`tacz`) 1.2.0\n- **Optional**: Green Grape Tactical Gear (`lrtactical`)\n- **Optional**: Delta WT (`delta_wt`)\n\n### Update\n\nReplace the old jar in your `mods` folder with `LuckyBlockTACZ-1.0.4.jar` and restart the game.\n\n### Maven (for developers)\n\n```gradle\nrepositories { maven { url \"https://jitpack.io\" } }\ndependencies { implementation \"com.github.SYSTEM-RAM-OP:LuckyBlockTACZ:1.0.4\" }\n```\n\n---\n\n## LuckyBlock TACZ 1.0.4（中文）\n\n**Minecraft 1.20.1 · Forge**\n\n### 模组简介\n\nLuckyBlock TACZ 是一个轻量级的 TaCZ 幸运方块模组，**不依赖原版 Lucky Block 模组**。挖开幸运方块，随机获得一把 TaCZ 枪械，并同时掉落与之口径完全匹配的弹药，开箱即射，不会枪弹错配。\n\n### 1.0.4 修复\n\n- **消耗品、近战、投掷物此前掉出来是空气。** 模组把它们写成了 `lrtactical:ai2`、`lrtactical:karambit` 这类物品名，但绿葡萄战术装备只注册了五个通用物品（`consumable`、`melee`、`throwable`、`flash_shield`、`detonator`），具体是哪个医疗包、哪把刀靠 NBT 区分。所以每一条消耗品/近战/投掷物掉落都是空的。现已改为「通用物品 + `ConsumableId` / `MeleeWeaponId` / `ThrowableId`」的正确写法。\n- **AK-74M 三件套里的配件不存在。** `scope_okp7` 不是有效附件 ID（正确的是 `sight_okp7`），导致这组永远只掉枪和子弹、配件是空的。已修正。\n\n### 1.0.4 新增\n\n- **简体中文语言文件。** 中文客户端下方块名与创造模式物品栏显示为「幸运方块 TACZ」。\n- **模组元数据补全。** `mods.toml` 新增 `issueTrackerURL`、128×128 的 `logoFile`、`displayTest=\"IGNORE_ALL_VERSION\"`，与 TaCZ 版本不完全一致时不再显示红色警告。\n- **掉落 ID 校验。** 新增 `validateLootIds` Gradle 任务，把代码里每一处掉落 ID 与自动生成的权威清单（`tools/reference-ids.json`）逐一比对，并挂进 `check`。以后枪、弹、附件、消耗品 ID 写错会**直接构建失败**，而不是静默掉出空气。\n\n### 1.0.4 改进\n\n- **地表神殿重做。** 生成的结构从单个悬空方块改为 5×3×5 的石砖平台：四角两根石砖柱、中央幸运方块、旁边一个地牢战利品箱。\n\n### 沿用 1.0.3 的能力\n\n70 把枪械 + 配套弹药、117 种单件附件、50 组「枪 + 弹药 + 附件」三件套、绿葡萄战术装备消耗品、11 把三角洲近战刀、地下矿脉生成（Y 60–120）、约 24 种箱子 10% 概率开出、9 个泥土合成配方。\n\n### 前置依赖\n\n- **必须**：TaCZ（`tacz`），版本 1.2.0\n- **可选**：绿葡萄战术装备（`lrtactical`）\n- **可选**：Delta WT（`delta_wt`）\n\n### 更新方法\n\n用本页的 `LuckyBlockTACZ-1.0.4.jar` 替换 `mods` 目录中的旧版本，重启游戏。\n\n### 开发参考（Maven）\n\n```gradle\nrepositories { maven { url \"https://jitpack.io\" } }\n\n..."
+		},
+		{
+			"tag": "1.0.3",
+			"published": "2026-11-22T07:07:36Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 778215878,
+					"name": "LuckyBlockTACZ-1.0.3.jar",
+					"url": "https://github.com/SYSTEM-RAM-OP/LuckyBlockTACZ/releases/download/1.0.3/LuckyBlockTACZ-1.0.3.jar",
+					"size": 673459,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "70eb8a99acda627349c09142d792cf147f4da405102cb942d0eb41de3f1fd5b8",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "luckyblocktacz",
+							"version": "1.0.3",
+							"name": "LuckyBlockTACZ",
+							"description": "A lightweight Lucky Block add-on for TACZ. It's not a Lucky Block add-on mod, so you don't have to include the Lucky Block mod. Break the block to get a random gun from 70+ default TACZ firearms, along with its perfectly matched ammo. Ready to fire, no mismatches!",
+							"minecraft": "[1.20.1]",
+							"environment": "*",
+							"depends": [
+								"minecraft",
+								"tacz"
+							],
+							"dependsVersions": {
+								"minecraft": "[1.20.1]",
+								"tacz": "[1.2.0,)"
+							},
+							"suggests": [
+								"lrtactical",
+								"delta_wt"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Lucky Block TACZ"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe",
+							"structure",
+							"worldgen"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 516,
+						"jars": [
+							"META-INF/jarjar/mixinextras-forge-0.5.0.jar",
+							"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar"
+						],
+						"capabilities": {
+							"network": {
+								"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar!com/llamalad7/mixinextras/utils/MixinAPVersion.class": [
+									"java/net/URL.openStream in findBootstrapClass"
+								]
+							},
+							"unsafe": {
+								"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar!com/llamalad7/mixinextras/utils/ClassGenUtils.class": [
+									"sun/misc/Unsafe in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"github.com": [
+								"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar!com/llamalad7/mixinextras/lib/gson/internal/TroubleshootingGuide.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## LuckyBlock TACZ 1.0.3\n\n**Minecraft 1.20.1 · Forge**\n\n### Overview\n\nLuckyBlock TACZ is a lightweight lucky-block add-on for TaCZ. It does **not** require the original Lucky Block mod. Break the block to roll a random TaCZ firearm together with perfectly matched ammo, ready to fire, no mismatches.\n\n### Added\n\n- **Individual attachment drops**: 117 TaCZ attachments (scopes, magazines, muzzles, grips, lasers) can now drop directly from the lucky block.\n- **Gun + ammo + attachment bundles**: 50 new drop sets that give a gun, 90 rounds of matching ammo, and a scope/attachment suited to that gun in a single break.\n- **Consumables**: with Green Grape Tactical Gear (`lrtactical`) installed, 15 consumables (bandages, painkillers, grenades, etc.) also drop.\n\n### Fixed\n\n- **Delta WT melee weapons dropping as empty shells**: the 11 Delta melee knives previously only checked `lrtactical`, so players without `delta_wt` received unusable items. They now require both mods and are excluded from the drop pool when `delta_wt` is missing.\n\n### Carried over from 1.0.2\n\n70 guns with perfectly matched ammo, surface structure generation, underground ore generation (Y 60–120), ~24 chest loot tables at 10% chance, and a 9-dirt crafting recipe.\n\n### Requirements\n\n- **Required**: TaCZ (`tacz`) 1.2.0\n- **Optional**: Green Grape Tactical Gear (`lrtactical`)\n- **Optional**: Delta WT (`delta_wt`)\n\n### Update\n\nReplace the old jar in your `mods` folder with `LuckyBlockTACZ-1.0.3.jar` and restart the game.\n\n### Maven (for developers)\n\n```gradle\nrepositories { maven { url \"https://jitpack.io\" } }\ndependencies { implementation \"com.github.SYSTEM-RAM-OP:LuckyBlockTACZ:1.0.3\" }\n```\n\n---\n\n## LuckyBlock TACZ 1.0.3（中文）\n\n**Minecraft 1.20.1 · Forge**\n\n### 模组简介\n\nLuckyBlock TACZ 是一个轻量级的 TaCZ 幸运方块模组，**不依赖原版 Lucky Block 模组**。挖开幸运方块，随机获得一把 TaCZ 枪械，并同时掉落与之口径完全匹配的弹药，开箱即射，不会枪弹错配。\n\n### 1.0.3 新增\n\n- **枪械附件单件掉落**：新增 117 种 TaCZ 附件（瞄具、弹匣、枪口、握把、镭射等），挖开方块有概率直接开出附件。\n- **「枪 + 弹药 + 附件」三件套**：新增 50 组配套掉落，一次开出枪械、90 发匹配弹药和该枪型适配的瞄具/配件。\n- **消耗品掉落**：安装绿葡萄战术装备（`lrtactical`）后，额外掉落 15 种消耗品（绷带、止痛药、手雷等）。\n\n### 1.0.3 修复\n\n- **修复 Delta WT 近战刀掉出「空刀」坏物品**：11 把三角洲近战刀此前只校验 `lrtactical`，未安装 `delta_wt` 时会掉出无法使用的空壳。现在同时校验两个模组，未安装 `delta_wt` 时该组不再进入掉落池。\n\n### 沿用 1.0.2 的能力\n\n70 把枪械 + 配套弹药成对掉落、地表结构生成、地下矿脉生成（Y 60–120）、约 24 种箱子 10% 概率开出、9 个泥土合成配方。\n\n### 前置依赖\n\n- **必须**：TaCZ（`tacz`），版本 1.2.0\n- **可选**：绿葡萄战术装备（`lrtactical`）\n- **可选**：Delta WT（`delta_wt`）\n\n### 更新方法\n\n用本页的 `LuckyBlockTACZ-1.0.3.jar` 替换 `mods` 目录中的旧版本，重启游戏。\n\n### 开发参考（Maven）\n\n```gradle\nrepositories { maven { url \"https://jitpack.io\" } }\ndependencies { implementation \"com.github.SYSTEM-RAM-OP:LuckyBlockTACZ:1.0.3\" }\n```"
+		},
+		{
+			"tag": "1.0.2",
+			"published": "2026-11-21T07:49:55Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 774843330,
+					"name": "LuckyBlockTACZ-1.0.jar",
+					"url": "https://github.com/SYSTEM-RAM-OP/LuckyBlockTACZ/releases/download/1.0.2/LuckyBlockTACZ-1.0.jar",
+					"size": 670191,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "48fc055d70846d8238d3175069eb9ad0d4bc79cdb8d0f4ab9870433a3c53610b",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "luckyblocktacz",
+							"version": "1.0.2",
+							"name": "LuckyBlockTACZ",
+							"description": "A lightweight Lucky Block add-on for TACZ. It's not a Lucky Block add-on mod, so you don't have to include the Lucky Block mod. Break the block to get a random gun from 70+ default TACZ firearms, along with its perfectly matched ammo. Ready to fire, no mismatches!",
+							"minecraft": "[1.20.1]",
+							"environment": "*",
+							"depends": [
+								"minecraft",
+								"tacz"
+							],
+							"dependsVersions": {
+								"minecraft": "[1.20.1]",
+								"tacz": "[1.2.0,)"
+							},
+							"suggests": [
+								"lrtactical",
+								"delta_wt"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Lucky Block TACZ"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe",
+							"structure",
+							"worldgen"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 516,
+						"jars": [
+							"META-INF/jarjar/mixinextras-forge-0.5.0.jar",
+							"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar"
+						],
+						"capabilities": {
+							"network": {
+								"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar!com/llamalad7/mixinextras/utils/MixinAPVersion.class": [
+									"java/net/URL.openStream in findBootstrapClass"
+								]
+							},
+							"unsafe": {
+								"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar!com/llamalad7/mixinextras/utils/ClassGenUtils.class": [
+									"sun/misc/Unsafe in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"github.com": [
+								"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar!com/llamalad7/mixinextras/lib/gson/internal/TroubleshootingGuide.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## LuckyBlock TACZ 1.0.2\n\nMinecraft 1.20.1 · Forge\n\n### 模组简介\n\nLuckyBlock TACZ 是一个轻量级的 TaCZ 幸运方块模组，**不依赖原版 Lucky Block 模组**，无需额外安装即可使用。挖开幸运方块，即可随机获得一把 TaCZ 枪械，并同时掉落与之口径完全匹配的弹药，开箱即射，不会枪弹错配。\n\n### 增加特性\n\n- 枪械 + 配套弹药成对掉落：从 70+ 把 TaCZ 枪械中随机抽取一把，同时掉出对应的 60 发弹药。\n\n- 近战与投掷物：安装绿葡萄战术装备（lrtactical）后，掉落池额外包含 11 件近战武器与 5 件投掷物。\n\n- 地表结构生成：幸运方块以地表结构（luckyblocktacz:lucky_block_tacz_surface）形式自然生成于主世界。\n\n- 地下矿脉生成：方块同时像矿石一样生成在 Y 60–120 之间的地下。\n\n- 箱子战利品：约 24 种地牢、神庙、矿道等箱子有 10% 几率开出幸运方块。\n\n- 合成配方：9 个泥土合成 1 个幸运方块。\n\n### 修复项\n\n- 修复枪械与弹药**无法同时掉落**的问题，现在枪与配套弹药必定成对掉落。\n\n- 修复挖掉方块后**仍会掉落方块自身**的问题。\n\n- 修复箱子战利品修改器**完全未生效**的问题（缺少 Forge 全局战利品修改器的注册清单）。\n\n- 修正战利品条件类型 minecraft:alternative → minecraft:any_of。\n\n### 前置依赖\n\n- 必须：TaCZ（tacz），版本 1.2.0\n\n- 可选：绿葡萄战术装备（lrtactical）\n\n- 可选：Delta WT（delta_wt）\n\n### 下载说明\n\n1. 点击本 Release 下方的 LuckyBlockTACZ-1.0.jar 下载模组文件。\n\n2. 将 jar 放入客户端或服务端的 mods 目录。\n\n3. 确保已安装前置依赖 TaCZ。\n\n4. 重启游戏，在世界中挖开幸运方块即可获得随机枪械与配套弹药。\n\nGithub:https://github.com/SYSTEM-RAM-OP/LuckyBlockTACZ\n\nModrinth:https://modrinth.com/project/J1g7TRaI\n\nCurseForge:https://www.curseforge.com/minecraft/mc-mods/lucky-block-tacz"
+		},
+		{
+			"tag": "1.0.1",
+			"published": "2026-11-20T11:02:33Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 771493933,
+					"name": "LuckyBlockTACZ-1.0.1.jar",
+					"url": "https://github.com/SYSTEM-RAM-OP/LuckyBlockTACZ/releases/download/1.0.1/LuckyBlockTACZ-1.0.1.jar",
+					"size": 659948,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "dfe562ce7c3e066bcaab5cc4d1b5189a766ffef97787029de96ef98be5b5d6e4",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "luckyblocktacz",
+							"version": "1.0.1",
+							"name": "LuckyBlockTACZ",
+							"description": "A lightweight Lucky Block add-on for TACZ. It's not a Lucky Block add-on mod, so you don't have to include the Lucky Block mod. Break the block to get a random gun from 70+ default TACZ firearms, along with its perfectly matched ammo. Ready to fire, no mismatches!",
+							"minecraft": "[1.20.1]",
+							"environment": "*",
+							"depends": [
+								"minecraft",
+								"tacz"
+							],
+							"dependsVersions": {
+								"minecraft": "[1.20.1]",
+								"tacz": "[0,)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Lucky Block TACZ"
+							]
+						},
+						"data": [
+							"advancement",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 514,
+						"jars": [
+							"META-INF/jarjar/mixinextras-forge-0.5.0.jar",
+							"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar"
+						],
+						"capabilities": {
+							"network": {
+								"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar!com/llamalad7/mixinextras/utils/MixinAPVersion.class": [
+									"java/net/URL.openStream in findBootstrapClass"
+								]
+							},
+							"unsafe": {
+								"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar!com/llamalad7/mixinextras/utils/ClassGenUtils.class": [
+									"sun/misc/Unsafe in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"github.com": [
+								"META-INF/jarjar/mixinextras-forge-0.5.0.jar!META-INF/jars/MixinExtras-0.5.0.jar!com/llamalad7/mixinextras/lib/gson/internal/TroubleshootingGuide.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "**本次解决了不安装前置mod就提示”未安装XXXmod“的问题。**\n**将版本号改成1.0.1。**\n\n**This time, it fixed the issue where it would prompt 'XXX mod not installed' without installing the prerequisite mods.**\n**Changed the version number to 1.0.1.**\n\n~~Not much has changed.~~"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 46,
+		"more": 0,
+		"people": [
+			{
+				"login": "SYSTEM-RAM-OP",
+				"commits": 46,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

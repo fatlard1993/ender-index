@@ -1,0 +1,206 @@
+{
+	"repo": "o-Frost-o/hsbtc-mod",
+	"host": "github",
+	"description": "Hypixel Skyblock Translation Mod (Traditional Chinese)",
+	"stars": 2,
+	"archived": false,
+	"created": "2026-11-24T14:42:16Z",
+	"pushed": "2026-12-02T13:24:10Z",
+	"releases": [
+		{
+			"tag": "v1.0.1-beta.1",
+			"published": "2026-12-02T13:24:52Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 822360864,
+					"name": "hypixel_skyblock_translation-1.0.1-beta.1.jar",
+					"url": "https://github.com/o-Frost-o/hsbtc-mod/releases/download/v1.0.1-beta.1/hypixel_skyblock_translation-1.0.1-beta.1.jar",
+					"size": 4781692,
+					"downloads": 5,
+					"inspection": 2,
+					"sha256": "7ccc0d08eda27bd9576d8d365635934d5922961f81150060d114d8b623ba27bb",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "hypixel_skyblock_translation",
+							"version": "1.0.1-beta.1",
+							"name": "Hypixel Skyblock Translation",
+							"description": "Hypixel Skyblock Traditional Chinese (zh_tw) translation mod.",
+							"minecraft": "26.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"cloth-config"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "26.2",
+								"java": ">=25",
+								"cloth-config": ">=26.2.155"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu",
+								"skyblocker"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 75,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"com/hypixel/translation/command/ClientCommandsHandler.class": [
+									"java/awt/Desktop.browse in executeOpenUi"
+								]
+							},
+							"network": {
+								"com/hypixel/translation/pipeline/FandomWikiCollector.class": [
+									"java/net/http/HttpClient.newBuilder in <init>",
+									"java/net/http/HttpClient.send in fetchWikitext"
+								],
+								"com/hypixel/translation/pipeline/HypixelApiCollector.class": [
+									"java/net/http/HttpClient.newBuilder in <init>",
+									"java/net/http/HttpClient.send in fetchOrCache"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"o-frost-o.github.io": [
+								"com/hypixel/translation/command/ClientCommandsHandler.class"
+							],
+							"hypixel-skyblock.fandom.com": [
+								"com/hypixel/translation/pipeline/FandomWikiCollector.class"
+							],
+							"api.hypixel.net": [
+								"com/hypixel/translation/pipeline/HypixelApiCollector.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## v1.0.1-beta.1 更新內容\n\n此版本為獨立的新版測試發行（未覆寫既有 `beta` 標籤），重點解決多處進階怪物名稱未翻譯與半翻譯介面斷行問題：\n\n### 引擎與翻譯系統升級\n- **組合式怪物詞綴與實體名稱解析 (`HologramTranslator` / `TokenDictionary`)**：支援自動解析地下城與 SkyBlock 怪物詞綴前綴（`Healthy`、`Healing`、`Flaming`、`Speedy`、`Stormy`、`Corrupted`、`Runic`、`Fortified`、`Boomer` 等 25 種詞綴，支援雙重詞綴疊加與 `✯` 標記），以及單行 `[LvN] 怪物名 HP/MaxHP❤` 與拆分子節點名稱；並建立 137 筆實體專用怪物對照表避免汙染一般英文語句。\n- **無冒號屬性圖示行解析 (`LoreParser`)**：新增 `Stats & Equipment` 介面專用的無冒號圖示屬性行解析（如 ` Cocoa Beans Fortune 37`、` Magic Find 23.4`、` Sea Creature Chance 20%`、`☯ Combat Wisdom 19` 等），嚴格限定已知屬性詞彙以防止誤譯。\n- **動態版本讀取 (`ClientCommandsHandler` / `deploy.ps1`)**：`/hsbtr status` 改由 Fabric Loader 動態讀取模組版本（預設 `1.0.1-beta.1`），並強化建置腳本的舊版 JAR 清理。\n\n### 字典補齊（共新增 528 筆繁體中文條目，全數同步至待驗證審校佇列）\n- **進階怪物與首領 (+244 筆詞彙)**：完整補齊終界／虛空幽冥屠魔（`Voidling Fanatic`、`Voidling Extremist`、`Voidling Devotee`、`Voidling Radical`、`Voidcrazed Maniac`、`Zealot Bruiser`）、地下墓穴全系列（`Crypt Lurker`、`Crypt Souleater`、`Crypt Dreadlord`、`Lost Adventurer`、`Angry Archaeologist`、`Shadow Assassin` 等）、六大屠魔小首領與分階首領、冬日／釣魚／河灣／熔岩／鯊魚／萬聖／神話／緋紅島／庫德拉／矮人礦坑／冰川／花園／Galatea 怪物與缺少之幸運／智慧屬性。\n- **半翻譯介面完整段落修復 (+45 段落 / +22 描述行 / +91 選單標題・標籤・規則)**：完整修復 `Generow`（冬日贈禮，含綠／紅 `ꤥ` 圖示原色保留）、`Stats & Equipment`（裝備與屬性總覽）、`Dragon Guide`（修正 `more more healthy` 舊筆誤並拆分空行段落與 7 種巨龍標題）、`Loadouts` / `Loadout 1–24`、`Jerry The Assistant`、`SkyBlock Menu`（`Advent Calendar 2026` 與 `Cookie Buff`）、`Community Shop`、`Greater Backpack`（新版 `Soul Eater` 附魔說明與套用條件）、`Game Menu`、`Patch Notes`、`Fast Travel` 與 `Crystal Hollows Warps`。\n- **浮空字・Tab 列表・動作列・計分板 (+126 筆)**：補齊 `THE END RACE` 計時、`NOT ENOUGH MANA`、`4 DELIVERIES`、`EXPERIMENTATION TABLE`、`SNOW CANNON`、島嶼僕從對話氣泡、冬日海怪 Tab 列表計數與 `Tavern` 等常見 HUD 文字。\n\n### 環境前置條件\n- **Minecraft**：`26.2`（Fabric Loader `>= 0.20.1`）\n- **Java**：`>= 25`\n- **必要模組**：Fabric API、Cloth Config (`>= 26.2.155`)\n\n### 檔案校驗 (SHA-256)\n- `hypixel_skyblock_translation-1.0.1-beta.1.jar` (4,781,692 bytes)\n  `7ccc0d08eda27bd9576d8d365635934d5922961f81150060d114d8b623ba27bb`\n\n註：我不知道為甚麼需要每個都做hash驗證，但之前有讓gemini和gpt合作過，難道GPT語氣是會傳染的？？"
+		},
+		{
+			"tag": "beta",
+			"published": "2026-11-24T15:26:23Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 820062542,
+					"name": "hypixel_skyblock_translation-1.0.0.jar",
+					"url": "https://github.com/o-Frost-o/hsbtc-mod/releases/download/beta/hypixel_skyblock_translation-1.0.0.jar",
+					"size": 4758104,
+					"downloads": 6,
+					"inspection": 2,
+					"sha256": "173a513358d02ce5e71fe94f132bd0edab38d4c89423835a48b996fbb171c825",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "hypixel_skyblock_translation",
+							"version": "1.0.0",
+							"name": "Hypixel Skyblock Translation",
+							"description": "Hypixel Skyblock Traditional Chinese (zh_tw) translation mod.",
+							"minecraft": "26.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"cloth-config"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "26.2",
+								"java": ">=25",
+								"cloth-config": ">=26.2.155"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu",
+								"skyblocker"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 75,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"com/hypixel/translation/command/ClientCommandsHandler.class": [
+									"java/awt/Desktop.browse in executeOpenUi"
+								]
+							},
+							"network": {
+								"com/hypixel/translation/pipeline/FandomWikiCollector.class": [
+									"java/net/http/HttpClient.newBuilder in <init>",
+									"java/net/http/HttpClient.send in fetchWikitext"
+								],
+								"com/hypixel/translation/pipeline/HypixelApiCollector.class": [
+									"java/net/http/HttpClient.newBuilder in <init>",
+									"java/net/http/HttpClient.send in fetchOrCache"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"o-frost-o.github.io": [
+								"com/hypixel/translation/command/ClientCommandsHandler.class"
+							],
+							"hypixel-skyblock.fandom.com": [
+								"com/hypixel/translation/pipeline/FandomWikiCollector.class"
+							],
+							"api.hypixel.net": [
+								"com/hypixel/translation/pipeline/HypixelApiCollector.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Hypixel SkyBlock 繁體中文翻譯模組 Beta（commit `3b3f676`）\n\n### 本次更新重點\n- **對話比對與前綴捕捉補強**：\n  - 支援 `[NPC]`、`[BOSS]`、`[STATUE]` 講者前綴比對、Alt 鍵原文預覽切換與浮空字（Hologram）局部翻譯未譯內文捕捉。\n  - 新增雙向省略號正規化（`..` ↔ `...` 與前後空白差異）與內嵌 `§k` 裝飾符號前綴保留機制，避免如 The Watcher、地城頭目與活動橫幅因標點/格式差異漏翻。\n  - 多行 `\\n` 聊天訊息逐行翻譯並保留 `ClickEvent`；修正多選項 `[...]` 與全形括號對齊；補齊 `DialogueDictionary` 物品／NPC 捕獲本地化管線。\n  - 過濾玩家等級／階級聊天（含 `Guild >`、`Party >`、`[S]`、個人資料懸浮卡片、大廳加入訊息與單一 `[NPC]`/`[BOSS]` 片段），多子節點未譯聊天改為整句捕捉，並於啟動／重載自動清理過期雜訊與 4 級優先序淘汰保護對話捕捉。\n- **缺漏對話補齊與待驗證條目更新**：\n  - 補齊 The Watcher 0.27.2+ 縮短版與失敗／血房台詞並統一講者格式，新增地城全知者歐魯歐（Oruo the Omniscient）問答與三怪人（Three Weirdos）謎題、F1–F7 頭目、Kuudra／Elle、以及實機紀錄中的地城增益／活動／掉落／系統通知。\n  - 清理 39 條無效 `\\/` 鍵與 70 條被前置規則遮蔽的重複正規規則，並同步更新 [線上翻譯協作庫](https://o-frost-o.github.io/hsbtc-mod/) 待驗證條目。\n\n### 檔案校驗\n- **檔案**：`hypixel_skyblock_translation-1.0.0.jar`（4,758,104 bytes）\n- **SHA-256**：`173A513358D02CE5E71FE94F132BD0EDAB38D4C89423835A48B996FBB171C825`"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 85,
+		"more": 0,
+		"people": [
+			{
+				"login": "o-Frost-o",
+				"commits": 85,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}
