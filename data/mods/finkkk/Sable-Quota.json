@@ -6,8 +6,74 @@
 	"archived": false,
 	"license": "NOASSERTION",
 	"created": "2026-07-14T20:17:35Z",
-	"pushed": "2026-12-10T08:03:02Z",
+	"pushed": "2026-12-11T09:02:30Z",
 	"releases": [
+		{
+			"tag": "1.3.0",
+			"published": "2026-12-11T08:47:18Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 864517512,
+					"name": "sable_quota-1.3.0.jar",
+					"url": "https://github.com/finkkk/Sable-Quota/releases/download/1.3.0/sable_quota-1.3.0.jar",
+					"size": 265143,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "9a40dcdaff69d0978af1946e246b471132fdd88a8f75809b0844d20af36c1a97",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "sable_quota",
+							"version": "1.3.0",
+							"name": "Sable Quota",
+							"description": "Sable Quota provides persistent per-player structure limits for Sable.\nIt protects creation and splitting paths, displays Action Bar feedback, and includes server administration commands.\n\nSable Quota 为 Sable 添加基于玩家的物理结构配额限制系统。\n它覆盖结构创建与断裂路径，提供 Action Bar 提示、持久化个人上限和服务器管理指令。",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"sable"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.233,)",
+								"minecraft": "[1.21.1]",
+								"sable": "[2.0.6,3.0.0)"
+							}
+						}
+					],
+					"icon": "fc77b7befc24cd93ad784713950f18977220279613057b32221c4124316ecc34.webp",
+					"funding": [],
+					"content": {
+						"names": {
+							"group": [
+								"Sable Quota"
+							],
+							"item": [
+								"Structure Quota Permit",
+								"Structure Terminal"
+							]
+						},
+						"data": [
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 94,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Sable Quota 1.3.0 更新日志\n\n升级提示：联机时，服务端和客户端现在都需要安装相同版本的 Sable Quota。 本版适配 Minecraft 1.21.1、Sable 2.0.6+ 和 Create Aeronautics 1.3.3。\n\n- 新增物理结构终端，可查看结构及坐标。OP 可以查看全服已追踪结构，并在二次确认后远程删除。\n- 新增扩容许可，使用后永久增加 1 个结构名额。普通玩家默认上限为 2，通过许可默认最高可扩至 5。\n- 新增 /sablequota transfer <结构UUID> <玩家>，可将结构转给有剩余名额的玩家。新增 /sablequota untrack <结构UUID> force，可保留结构并释放原所有者的名额。\n- 新增防物理化方块黑名单，支持数据包标签、TOML 配置、可选的 Unbound 预设，以及对物理结构内部放置和交互的限制。\n- 新增维度黑名单和白名单，支持 OP 豁免和运行时管理指令。受限维度内也会限制 Simulated 蜂蜜胶，已有结构仍可拆回世界。\n- 新增 Let It Walk、Sable Photomancy、Simulated Coasters 和 Create Aeronautics Toolgun 的可选兼容。在适用的装配入口支持批量检查和归属登记。\n- 优化大型结构的断裂预判，减少扫描开销和隐式区块加载。\n- 优化未加载结构的定位和删除流程，并重新卸载删除时连带加载的其他结构。\n- 结构列表支持点击复制 UUID，管理指令支持自动补全已追踪的结构 UUID。\n- 更新 README，补充安装要求、配置、管理指令和附属模组兼容说明。\n- 修复通过 /execute … run sable … 执行装配命令时绕过配额检查的问题。\n- 修复旋转轴承交互误判，并补充物理装配器的距离和方块实体校验。\n- 修复 Sable 2.0.6 加载票据 API 变更引起的问题，以及无质量碎片误发提示、离线玩家查询和配置重载校验问题。\n\n\n## Sable Quota 1.3.0 Release Notes\n\nMultiplayer upgrade note: the server and clients now need the same version of Sable Quota. This release supports Minecraft 1.21.1, Sable 2.0.6+, and Create Aeronautics 1.3.3.\n\n- Added a structure terminal for viewing tracked structures and their coordinates. Operators can browse all tracked structures and delete them remotely after confirmation.\n- Added quota permits that permanently grant one extra structure slot. The default player limit is now 2, and permits can raise it to 5 with the default settings.\n- Added /sablequota transfer <structure-uuid> <player> to transfer a structure to a player with a free slot. Added /sablequota untrack <structure-uuid> force to release its quota slot while keeping the structure in the world.\n- Added a block blacklist for physics assembly, with datapack tags, TOML configuration, an optional Unbound preset, and placement and interaction restrictions inside moving structures.\n- Added dimension allowlists and denylists with an optional operator bypass and live configuration commands. Restricted dimensions also limit Simulated honey glue. Existing structures can still be disassembled back into the world.\n- Added optional compatibility with Let It Walk, Sable Photomancy, Simulated Coasters, and Create Aeronautics Toolgun, including batch quota checks and ownership tracking where applicable.\n- Made split prediction faster for large structures and reduced implicit chunk loading during checks.\n- Improved how unloaded structures are located and deleted. Other structures loaded as a side effect are unloaded again.\n- Added click-to-copy UUIDs to structure lists and UUID autocomplete to structure management commands.\n- Updated the README with installation requirements, configuration, commands, and add-on compatibility details.\n- Fixed a quota bypass when running Sable assembly commands through /execute … run sable ….\n- Fixed swivel bearing interaction checks and added distance and block entity validation for physics assembler requests.\n- Fixed a compatibility issue with Sable 2.0.6 loading tickets, incorrect quota notifications for massless fragments, and edge cases involving offline player lookups and config reloads."
+		},
 		{
 			"tag": "1.2.0",
 			"published": "2026-07-31T04:56:34Z",
@@ -18,7 +84,7 @@
 					"name": "sable_quota-1.2.0.jar",
 					"url": "https://github.com/finkkk/Sable-Quota/releases/download/1.2.0/sable_quota-1.2.0.jar",
 					"size": 118908,
-					"downloads": 8,
+					"downloads": 9,
 					"inspection": 2,
 					"sha256": "24c1547b58a8632a05b57e7c3d724a3b412a731fc3efd16621368e38e66ddd38",
 					"mods": [
@@ -65,7 +131,7 @@
 					"name": "sable_quota-1.1.0.jar",
 					"url": "https://github.com/finkkk/Sable-Quota/releases/download/1.1.0/sable_quota-1.1.0.jar",
 					"size": 107525,
-					"downloads": 2,
+					"downloads": 3,
 					"inspection": 2,
 					"sha256": "bc613072bef4c73c97208aae12a414c3eaed913853a69fe6212b52c4ae7217a7",
 					"mods": [
@@ -112,7 +178,7 @@
 					"name": "sable_quota-1.0.0.jar",
 					"url": "https://github.com/finkkk/Sable-Quota/releases/download/1.0.0/sable_quota-1.0.0.jar",
 					"size": 98176,
-					"downloads": 1,
+					"downloads": 2,
 					"inspection": 2,
 					"sha256": "c4313268dc45a16da30d42f8e29b02ce52169c2e28e415f7ee3af09d13bf174d",
 					"mods": [

@@ -14,11 +14,11 @@
 			"prerelease": false,
 			"assets": [
 				{
-					"id": 498021435,
+					"id": 837738298,
 					"name": "retroconvert-1.0.4+mcb1.7.3.jar",
 					"url": "https://github.com/matthewperiut/retroconvert/releases/download/1.0.4/retroconvert-1.0.4%2Bmcb1.7.3.jar",
 					"size": 122681,
-					"downloads": 5,
+					"downloads": 1,
 					"inspection": 2,
 					"sha256": "2137d22563f0d2a4dbdbc53f673bb2df08e53e0373482058dfc5565d4f9925d8",
 					"mods": [
@@ -34,6 +34,10 @@
 								"fabricloader",
 								"minecraft"
 							],
+							"dependsVersions": {
+								"fabricloader": ">=0.17.3",
+								"minecraft": "1.0.0-beta.7.3"
+							},
 							"provides": []
 						}
 					],
@@ -45,34 +49,38 @@
 						"shaders": false
 					},
 					"scan": {
+						"version": 3,
 						"classes": 29,
 						"jars": [],
 						"capabilities": {
 							"network": {
 								"com/periut/retroconvert/Bundler.class": [
-									"java/net/URL.openConnection"
+									"java/net/URL.openConnection in download"
 								],
 								"com/periut/retroconvert/Converter.class": [
-									"java/net/URL.openConnection"
+									"java/net/URL.openConnection in download"
 								]
 							},
 							"classloading": {
 								"com/periut/retroconvert/LoaderGrip.class": [
-									"java/net/URLClassLoader.close"
+									"java/net/URLClassLoader.close in release"
 								],
 								"com/periut/retroconvert/Relauncher.class": [
-									"java/net/URLClassLoader.<init>"
+									"java/net/URLClassLoader.<init> in relaunch"
 								]
 							},
 							"exec": {
 								"com/periut/retroconvert/SwapHelper.class": [
-									"java/lang/ProcessBuilder.<init>",
-									"java/lang/ProcessBuilder.redirectOutput",
-									"java/lang/ProcessBuilder.redirectError",
-									"java/lang/ProcessBuilder.start"
+									"java/lang/ProcessBuilder.<init> in spawn",
+									"java/lang/ProcessBuilder.redirectOutput in spawn",
+									"java/lang/ProcessBuilder.redirectError in spawn",
+									"java/lang/ProcessBuilder.start in spawn"
 								]
 							}
 						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
 						"hosts": {
 							"repo1.maven.org": [
 								"com/periut/retroconvert/Bundler.class"
@@ -85,13 +93,13 @@
 					}
 				},
 				{
-					"id": 498021436,
+					"id": 837738299,
 					"name": "retroconvert-gradle-1.0.4.jar",
 					"url": "https://github.com/matthewperiut/retroconvert/releases/download/1.0.4/retroconvert-gradle-1.0.4.jar",
-					"size": 123716,
-					"downloads": 1,
+					"size": 126697,
+					"downloads": 2,
 					"inspection": 2,
-					"sha256": "3f39a1b069549b7e35de808447918c30f1be90ee8882cbb63751a9cd1d5fb2b8",
+					"sha256": "1da612fdf823467d0d7d413042d55c02bc7b0412ff3a037c239075174a4786e5",
 					"mods": [],
 					"icon": null,
 					"funding": [],
@@ -101,31 +109,35 @@
 						"shaders": false
 					},
 					"scan": {
+						"version": 3,
 						"classes": 29,
 						"jars": [],
 						"capabilities": {
 							"network": {
 								"com/periut/retroconvert/Bundler.class": [
-									"java/net/URL.openConnection"
+									"java/net/URL.openConnection in download"
 								],
 								"com/periut/retroconvert/Converter.class": [
-									"java/net/URL.openConnection"
+									"java/net/URL.openConnection in download"
 								]
 							},
 							"classloading": {
 								"com/periut/retroconvert/Relauncher.class": [
-									"java/net/URLClassLoader.<init>"
+									"java/net/URLClassLoader.<init> in relaunch"
 								]
 							},
 							"exec": {
 								"com/periut/retroconvert/SwapHelper.class": [
-									"java/lang/ProcessBuilder.<init>",
-									"java/lang/ProcessBuilder.redirectOutput",
-									"java/lang/ProcessBuilder.redirectError",
-									"java/lang/ProcessBuilder.start"
+									"java/lang/ProcessBuilder.<init> in spawn",
+									"java/lang/ProcessBuilder.redirectOutput in spawn",
+									"java/lang/ProcessBuilder.redirectError in spawn",
+									"java/lang/ProcessBuilder.start in spawn"
 								]
 							}
 						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
 						"hosts": {
 							"repo1.maven.org": [
 								"com/periut/retroconvert/Bundler.class"
@@ -135,10 +147,17 @@
 							]
 						},
 						"unreadable": []
-					}
+					},
+					"replaced": [
+						{
+							"id": 498021436,
+							"sha256": "3f39a1b069549b7e35de808447918c30f1be90ee8882cbb63751a9cd1d5fb2b8",
+							"until": "2026-12-11T03:57:12.562Z"
+						}
+					]
 				}
 			],
-			"notes": "Ornithe libraries (OSL and friends) ship .classtweaker files, the accesswidener successor. They carry the same intermediary token soup, so both the converter's text-resource rewrite and the plugin's residue scan now handle them like accesswideners.\n\nThose same libraries are multi-version and compiled against the newest version in their range, so they reference members that do not exist in b1.7.3. Calamus numbers every version separately, so there is nothing to convert those tokens to. The post-conversion residue check now splits leftovers into tokens the b1.7.3 map actually covers (real gaps, still a warning) and the rest (logged at info instead of shouting about a gap that cannot exist).\n\nAlso drops the b1.7.3 method entries that never existed there.\n\nMod and gradle plugin both at 1.0.4."
+			"notes": "Ornithe libraries (OSL and friends) ship .classtweaker files, the accesswidener successor. They carry the same intermediary token soup, so both the converter's text-resource rewrite and the plugin's residue scan now handle them like accesswideners.\n\nThose same libraries are multi-version and compiled against the newest version in their range, so they reference members that do not exist in b1.7.3. Calamus numbers every version separately, so there is nothing to convert those tokens to. The post-conversion residue check now splits leftovers into tokens the b1.7.3 map actually covers (real gaps, still a warning) and the rest (logged at info instead of shouting about a gap that cannot exist).\n\nAlso drops the b1.7.3 method entries that never existed there.\n\nMod and gradle plugin both at 1.0.4.\n\n### Gradle plugin: `retroconvert.localize` gives the dev runtime everything the converted mod needs\n\n- Nested plain libraries are now exploded along with nested mods, with duplicates removed by mod id or maven coordinates.\n- When a babric jar is localized into an ornithe workspace, `localize` also adds the libraries that babric provides and ornithe does not: Guava 33, failureaccess and commons-lang3 3.17.0. Without them a localized StationAPI crashes in preLaunch and again at texture load. To opt out, set `retroconvert.environmentLibraries = false`.\n- Applying the plugin to the root project gives every subproject its own `retroconvert` extension, so subprojects can call `retroconvert.localize` directly. Using `rootProject.retroconvert.localize` hit Gradle's exclusive-lock error.\n- Cache entries made by older plugin versions are rebuilt instead of being reused half-complete.\n- The plugin jar is now built reproducibly. A release republishes the plugin to the maven repo whenever the jar on the repo differs from the new build."
 		},
 		{
 			"tag": "1.0.3",
@@ -150,7 +169,7 @@
 					"name": "retroconvert-1.0.3+mcb1.7.3.jar",
 					"url": "https://github.com/matthewperiut/retroconvert/releases/download/1.0.3/retroconvert-1.0.3%2Bmcb1.7.3.jar",
 					"size": 122730,
-					"downloads": 1,
+					"downloads": 2,
 					"inspection": 2,
 					"sha256": "c1770b3363862db4a4f5e27273c14c6004e57998307c07814b304a7c908e253a",
 					"mods": [
@@ -221,7 +240,7 @@
 					"name": "retroconvert-gradle-1.0.3.jar",
 					"url": "https://github.com/matthewperiut/retroconvert/releases/download/1.0.3/retroconvert-gradle-1.0.3.jar",
 					"size": 123129,
-					"downloads": 1,
+					"downloads": 2,
 					"inspection": 2,
 					"sha256": "1dc5144ab1899844540d0c475b28a9263e04578d52e67fe8e5e596154387021f",
 					"mods": [],
@@ -282,7 +301,7 @@
 					"name": "retroconvert-1.0.0+mcb1.7.3.jar",
 					"url": "https://github.com/matthewperiut/retroconvert/releases/download/1.0.1/retroconvert-1.0.0%2Bmcb1.7.3.jar",
 					"size": 122562,
-					"downloads": 4,
+					"downloads": 5,
 					"inspection": 2,
 					"sha256": "6f7f8a06f2a4e84de8937c07ecd1f9acc2983ad776bf8f7319dc43758b2ced41",
 					"mods": [
@@ -353,7 +372,7 @@
 					"name": "retroconvert-gradle-1.0.1.jar",
 					"url": "https://github.com/matthewperiut/retroconvert/releases/download/1.0.1/retroconvert-gradle-1.0.1.jar",
 					"size": 121429,
-					"downloads": 1,
+					"downloads": 2,
 					"inspection": 2,
 					"sha256": "f15bb265b380d9de0bd3781c20efd4d89279fb096c367a7d9d0025f1243db354",
 					"mods": [],
@@ -414,7 +433,7 @@
 					"name": "retroconvert-1.0.0+mcb1.7.3.jar",
 					"url": "https://github.com/matthewperiut/retroconvert/releases/download/1.0.0/retroconvert-1.0.0%2Bmcb1.7.3.jar",
 					"size": 107202,
-					"downloads": 4,
+					"downloads": 5,
 					"inspection": 2,
 					"sha256": "faefcddf2b347cee09bdaf20d267e294039251ce81074c2800cc29716ea41b72",
 					"mods": [

@@ -1,0 +1,86 @@
+{
+	"repo": "EdgorSmith/Minecraft-Search-mode",
+	"host": "github",
+	"stars": 0,
+	"archived": false,
+	"license": "MIT",
+	"created": "2026-05-13T07:46:35Z",
+	"pushed": "2026-12-10T11:50:59Z",
+	"releases": [
+		{
+			"tag": "v1.0.0",
+			"published": "2026-05-16T01:55:28Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 421491662,
+					"name": "searchmod-1.0.0.jar",
+					"url": "https://github.com/EdgorSmith/Minecraft-Search-mode/releases/download/v1.0.0/searchmod-1.0.0.jar",
+					"size": 85079,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "3d607e580234e41f7cdd54e6b1f88480231614136db6bc4685e20da108119a90",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "searchmod",
+							"version": "1.0.0",
+							"name": "Search Mod",
+							"description": "Highlights selected blocks and entities. Tracers, draggable settings GUI and AFK auto-miner.",
+							"minecraft": "~1.21.10",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.16.0",
+								"minecraft": "~1.21.10",
+								"java": ">=21"
+							},
+							"provides": []
+						}
+					],
+					"icon": "d42e758e180c7215c3938badcb7ed06368fd03d8ee3cf1efa02c71a3f95a4775.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 23,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Search Mod v1.0.0\n\nHighlights selected blocks/entities with through-walls outlines + tracers, draggable settings GUI, and an AFK auto-miner module for Fabric 1.21.10.\n\n### Features\n- **ESP**: outline boxes + tracer lines for selected blocks and entities, with optional X-Ray (through walls).\n- **Scanner**: chunk-based scan with bounded heap so the `Limit` slider keeps the **nearest N** targets first (small limit = closest only, larger limit = wider).\n- **Single-block mode** (1 BLOCK tab): highlight only the single closest match of one chosen block.\n- **AutoMiner**:\n  - Walks (via mixin on `KeyboardInput#tick`) toward the nearest selected ore.\n  - Digs intervening stone/dirt on the way — does **not** stand there staring at the ore through a wall.\n  - Cuts a 1:1 staircase when the target is below the player.\n  - Auto-swaps to the best pickaxe in the hotbar (and best sword for combat) — and notifies the server so the right tool is actually used.\n  - Pauses mining to fight nearby hostile mobs on the proper attack cooldown, then resumes.\n  - Refuses to walk into lava or off cliffs taller than the configured safe-fall.\n- **Draggable settings GUI** (`R` to open by default) with tabs for Blocks / Entities / 1 Block / Settings; per-tab search; limit slider with \"Remove Limit\" toggle; scan radius cycler.\n\n### Fixes / FPS in this release\n- AutoMiner now sends `ServerboundSetCarriedItemPacket` on hotbar swap, so server-side mining/attacking uses the correct tool.\n- `isObstacle()` no longer NPEs on position-aware shapes (fences, stairs, iron bars).\n- Scanner runs whenever `enabled || autoMine` — AutoMiner no longer idles when ESP is off.\n- GUI list-scroll clamp moved to the input site.\n- Renderer: FOV-cone cull (drops off-screen targets early), staggered freshness probe (`getBlockState()` only on every 4th frame per target).\n- Tracer near-clip fix from prior releases retained.\n\n### Install\n1. Fabric Loader for Minecraft 1.21.10.\n2. Fabric API for 1.21.10.\n3. Drop `searchmod-1.0.0.jar` into your `mods/` folder.\n\n### Compatibility\n- Minecraft `~1.21.10`\n- Fabric Loader `>=0.16.0`\n- Java `>=21`"
+		}
+	],
+	"readme": "README.md",
+	"readmeSummary": "Клиентский Fabric-мод, который подсвечивает выбранные блоки и сущности в прогруженных чанках. Полностью настраивается через перетаскиваемое окно настроек.",
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 34,
+		"more": 0,
+		"people": [
+			{
+				"login": "EdgorSmith",
+				"commits": 34,
+				"name": "EdgorSmith ",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}
