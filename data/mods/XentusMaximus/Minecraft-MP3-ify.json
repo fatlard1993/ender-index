@@ -6,26 +6,26 @@
 	"archived": false,
 	"license": "MIT",
 	"created": "2026-10-29T21:07:09Z",
-	"pushed": "2026-11-07T00:56:09Z",
+	"pushed": "2026-12-13T03:45:54Z",
 	"releases": [
 		{
-			"tag": "v1.3.5",
-			"published": "2026-11-07T00:25:33Z",
+			"tag": "v1.4.1",
+			"published": "2026-12-13T03:46:12Z",
 			"prerelease": false,
 			"assets": [
 				{
-					"id": 719134481,
-					"name": "mp3player-1.3.5.jar",
-					"url": "https://github.com/XentusMaximus/Minecraft-MP3-ify/releases/download/v1.3.5/mp3player-1.3.5.jar",
-					"size": 1536451,
-					"downloads": 1,
+					"id": 872913580,
+					"name": "mp3player-1.4.1.jar",
+					"url": "https://github.com/XentusMaximus/Minecraft-MP3-ify/releases/download/v1.4.1/mp3player-1.4.1.jar",
+					"size": 1571856,
+					"downloads": 0,
 					"inspection": 2,
-					"sha256": "54ce61dc51384881b457baffb3c1bfb90b30b70379353a39a1a8ea9451e61b86",
+					"sha256": "c40e9f08aa47537c06a2f60d2eacf4c6f2268c9877da24cb717bdd370165ab25",
 					"mods": [
 						{
 							"loader": "fabric",
 							"id": "mp3player",
-							"version": "1.3.5",
+							"version": "1.4.1",
 							"name": "MP3-Player",
 							"description": "In-game MP3-Player & placeable 3D Boombox (MP3, M4A, Opus, WAV, FLAC & OGG) with modern GUI, Minecraft Sound Options volume slider, and Essential-compatible Opus 3D spatial audio.",
 							"minecraft": "~26.2",
@@ -36,12 +36,23 @@
 								"java",
 								"fabric-api"
 							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.2",
+								"java": ">=25"
+							},
 							"provides": [
 								"io_github_jaredmdobson_concentus",
 								"com_tianscar_javasound_jaad",
 								"org_jflac_jflac-codec",
 								"javazoom_jlayer"
-							]
+							],
+							"bundled": {
+								"io_github_jaredmdobson_concentus": "1.0.1",
+								"com_tianscar_javasound_jaad": "0.9.4",
+								"org_jflac_jflac-codec": "1.5.2",
+								"javazoom_jlayer": "1.0.1"
+							}
 						}
 					],
 					"icon": "8c2452f95026b4b9ca83b5d3bd5be39c7cb539bcc192d5d85dc003930a77e7e8.png",
@@ -66,7 +77,8 @@
 						"shaders": false
 					},
 					"scan": {
-						"classes": 663,
+						"version": 3,
+						"classes": 672,
 						"jars": [
 							"META-INF/jars/concentus-1.0.1.jar",
 							"META-INF/jars/jaad-0.9.4.jar",
@@ -76,37 +88,52 @@
 						"capabilities": {
 							"exec": {
 								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class": [
-									"java/lang/ProcessBuilder.<init>",
-									"java/lang/ProcessBuilder.redirectErrorStream",
-									"java/lang/ProcessBuilder.start"
+									"java/lang/ProcessBuilder.<init> in runYtDlpSearchDownload, verifyYtDlpWorks, ensureYtDlpUpdatedOnce",
+									"java/lang/ProcessBuilder.redirectErrorStream in runYtDlpSearchDownload, verifyYtDlpWorks, ensureYtDlpUpdatedOnce",
+									"java/lang/ProcessBuilder.start in runYtDlpSearchDownload, verifyYtDlpWorks, ensureYtDlpUpdatedOnce"
 								],
 								"de/vibecoded/mp3player/client/spotify/YtMusicManager.class": [
-									"java/lang/ProcessBuilder.<init>",
-									"java/lang/ProcessBuilder.redirectError",
-									"java/lang/ProcessBuilder.start",
-									"java/lang/ProcessBuilder.redirectErrorStream"
+									"java/lang/ProcessBuilder.<init> in streamPlaylistTracksFromYtDlp, runYtDlpDumpCommand, runYtDlpDownload",
+									"java/lang/ProcessBuilder.redirectError in streamPlaylistTracksFromYtDlp, runYtDlpDumpCommand",
+									"java/lang/ProcessBuilder.start in streamPlaylistTracksFromYtDlp, runYtDlpDumpCommand, runYtDlpDownload",
+									"java/lang/ProcessBuilder.redirectErrorStream in runYtDlpDownload"
 								]
 							},
 							"network": {
 								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class": [
-									"java/net/http/HttpClient.newBuilder",
-									"java/net/http/HttpClient.send",
-									"java/net/URL.openConnection"
+									"java/net/http/HttpClient.newBuilder in <init>",
+									"com/sun/net/httpserver/HttpServer.create in ensureCallbackServerRunning",
+									"com/sun/net/httpserver/HttpServer.createContext in ensureCallbackServerRunning",
+									"com/sun/net/httpserver/HttpServer.setExecutor in ensureCallbackServerRunning",
+									"com/sun/net/httpserver/HttpServer.start in ensureCallbackServerRunning",
+									"com/sun/net/httpserver/HttpServer.stop in stopCallbackServer",
+									"java/net/http/HttpClient.send in exchangeAuthorizationCode, refreshAccessTokenIfNeeded, fetchEmbedPlaylistAndCacheTracks, fetchRemainingPlaylistTracksViaPartnerApi, downloadAndParseTrack, fetchTrackPreviewUrlFromEmbed, downloadBinaryWithFallback, sendSpotifyApiGet",
+									"java/net/URL.openConnection in downloadBinaryWithFallback"
+								],
+								"de/vibecoded/mp3player/client/spotify/YtMusicManager.class": [
+									"com/sun/net/httpserver/HttpServer.create in ensurePortalServerRunning",
+									"com/sun/net/httpserver/HttpServer.createContext in ensurePortalServerRunning",
+									"com/sun/net/httpserver/HttpServer.setExecutor in ensurePortalServerRunning",
+									"com/sun/net/httpserver/HttpServer.start in ensurePortalServerRunning",
+									"com/sun/net/httpserver/HttpServer.stop in stopPortalServer"
 								],
 								"META-INF/jars/jaad-0.9.4.jar!net/sourceforge/jaad/spi/javasound/AACAudioFileReader.class": [
-									"java/net/URL.openStream"
+									"java/net/URL.openStream in getAudioFileFormat, getAudioInputStream"
 								],
 								"META-INF/jars/jflac-codec-1.5.2.jar!org/jflac/sound/spi/FlacAudioFileReader.class": [
-									"java/net/URL.openStream"
+									"java/net/URL.openStream in getAudioFileFormat, getAudioInputStream"
 								],
 								"META-INF/jars/jlayer-1.0.1.jar!javazoom/jl/player/jlp.class": [
-									"java/net/URL.openStream"
+									"java/net/URL.openStream in getURLInputStream"
 								],
 								"META-INF/jars/jlayer-1.0.1.jar!javazoom/jl/player/PlayerApplet.class": [
-									"java/net/URL.openStream"
+									"java/net/URL.openStream in getAudioStream"
 								]
 							}
 						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
 						"hosts": {
 							"open.spotify.com": [
 								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class"
@@ -148,6 +175,355 @@
 						},
 						"unreadable": []
 					}
+				}
+			],
+			"notes": "## [1.4.1] - 2026-12-13\n\n### Fixed\n- **YouTube Music Track Resolution & Download Pipeline (YtMusicManager, SpotifyManager)**:\n  - Fixed YouTube Music tracks failing to download when playlist video IDs were re-uploaded, age-gated, or replaced by distributor Topic updates: added a 3-stage resolution pipeline (direct 11-char video ID download, authenticated cookie retry, and studio-accurate Topic / Official Audio / scsearch duration-matched fallback).\n  - Prevented yt-dlp from overwriting or wiping auth tokens in ytm_cookies.txt on exit by running every cookie-authenticated yt-dlp invocation against an isolated temporary cookie copy (createTempCookiesCopy).\n  - Removed forced youtubetab:skip=authcheck on authenticated library/playlist discovery (youtube.com/feed/playlists and Liked Music) so Brand Account sessions no longer fail with HTTP 401.\n  - Auto-detected installed deno / \node JavaScript runtimes (--js-runtimes) across system PATH, ProgramFiles\\nodejs, WinGet\\Links, and .deno\\bin for yt-dlp 2026.12+ signature extraction, and excluded unremuxed .webm containers when \ffmpeg is not installed.\n- **Thread-Safe Configuration Access (Mp3Config)**:\n  - Synchronized playlist and speaker list accessors/mutators (List.copyOf(...)) and marked cross-thread configuration fields \u000bolatile to prevent ConcurrentModificationException during background playlist refreshes.\n\n### Changed\n- **Streaming Manager Code Cleanup (YtMusicManager, SpotifyManager)**:\n  - Consolidated duplicated yt-dlp CLI runtime/cookie argument builders, format selectors, search fallback cascades, and temporary file cleanup helpers."
+		},
+		{
+			"tag": "v1.4.0",
+			"published": "2026-12-13T02:48:23Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 872752455,
+					"name": "mp3player-1.4.0.jar",
+					"url": "https://github.com/XentusMaximus/Minecraft-MP3-ify/releases/download/v1.4.0/mp3player-1.4.0.jar",
+					"size": 1565889,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "fdacc7e4a764afae33a9d82b569d89faf6e6ef29b603bdfe8002469c995ceff5",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "mp3player",
+							"version": "1.4.0",
+							"name": "MP3-Player",
+							"description": "In-game MP3-Player & placeable 3D Boombox (MP3, M4A, Opus, WAV, FLAC & OGG) with modern GUI, Minecraft Sound Options volume slider, and Essential-compatible Opus 3D spatial audio.",
+							"minecraft": "~26.2",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.2",
+								"java": ">=25"
+							},
+							"provides": [
+								"io_github_jaredmdobson_concentus",
+								"com_tianscar_javasound_jaad",
+								"org_jflac_jflac-codec",
+								"javazoom_jlayer"
+							],
+							"bundled": {
+								"io_github_jaredmdobson_concentus": "1.0.1",
+								"com_tianscar_javasound_jaad": "0.9.4",
+								"org_jflac_jflac-codec": "1.5.2",
+								"javazoom_jlayer": "1.0.1"
+							}
+						}
+					],
+					"icon": "8c2452f95026b4b9ca83b5d3bd5be39c7cb539bcc192d5d85dc003930a77e7e8.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Boombox",
+								"MP3 Player",
+								"Speaker",
+								"Speaker Controller"
+							],
+							"block": [
+								"Boombox",
+								"Speaker"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 671,
+						"jars": [
+							"META-INF/jars/concentus-1.0.1.jar",
+							"META-INF/jars/jaad-0.9.4.jar",
+							"META-INF/jars/jflac-codec-1.5.2.jar",
+							"META-INF/jars/jlayer-1.0.1.jar"
+						],
+						"capabilities": {
+							"exec": {
+								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class": [
+									"java/lang/ProcessBuilder.<init> in runYtDlpSearchDownload, verifyYtDlpWorks, ensureYtDlpUpdatedOnce",
+									"java/lang/ProcessBuilder.redirectErrorStream in runYtDlpSearchDownload, verifyYtDlpWorks, ensureYtDlpUpdatedOnce",
+									"java/lang/ProcessBuilder.start in runYtDlpSearchDownload, verifyYtDlpWorks, ensureYtDlpUpdatedOnce"
+								],
+								"de/vibecoded/mp3player/client/spotify/YtMusicManager.class": [
+									"java/lang/ProcessBuilder.<init> in streamPlaylistTracksFromYtDlp, runYtDlpDumpCommand, runYtDlpDirectVideoDownload",
+									"java/lang/ProcessBuilder.redirectError in streamPlaylistTracksFromYtDlp, runYtDlpDumpCommand",
+									"java/lang/ProcessBuilder.start in streamPlaylistTracksFromYtDlp, runYtDlpDumpCommand, runYtDlpDirectVideoDownload",
+									"java/lang/ProcessBuilder.redirectErrorStream in runYtDlpDirectVideoDownload"
+								]
+							},
+							"network": {
+								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class": [
+									"java/net/http/HttpClient.newBuilder in <init>",
+									"com/sun/net/httpserver/HttpServer.create in ensureCallbackServerRunning",
+									"com/sun/net/httpserver/HttpServer.createContext in ensureCallbackServerRunning",
+									"com/sun/net/httpserver/HttpServer.setExecutor in ensureCallbackServerRunning",
+									"com/sun/net/httpserver/HttpServer.start in ensureCallbackServerRunning",
+									"com/sun/net/httpserver/HttpServer.stop in stopCallbackServer",
+									"java/net/http/HttpClient.send in exchangeAuthorizationCode, refreshAccessTokenIfNeeded, fetchEmbedPlaylistAndCacheTracks, fetchRemainingPlaylistTracksViaPartnerApi, downloadAndParseTrack, fetchTrackPreviewUrlFromEmbed, downloadBinaryWithFallback, sendSpotifyApiGet",
+									"java/net/URL.openConnection in downloadBinaryWithFallback"
+								],
+								"de/vibecoded/mp3player/client/spotify/YtMusicManager.class": [
+									"com/sun/net/httpserver/HttpServer.create in ensurePortalServerRunning",
+									"com/sun/net/httpserver/HttpServer.createContext in ensurePortalServerRunning",
+									"com/sun/net/httpserver/HttpServer.setExecutor in ensurePortalServerRunning",
+									"com/sun/net/httpserver/HttpServer.start in ensurePortalServerRunning",
+									"com/sun/net/httpserver/HttpServer.stop in stopPortalServer"
+								],
+								"META-INF/jars/jaad-0.9.4.jar!net/sourceforge/jaad/spi/javasound/AACAudioFileReader.class": [
+									"java/net/URL.openStream in getAudioFileFormat, getAudioInputStream"
+								],
+								"META-INF/jars/jflac-codec-1.5.2.jar!org/jflac/sound/spi/FlacAudioFileReader.class": [
+									"java/net/URL.openStream in getAudioFileFormat, getAudioInputStream"
+								],
+								"META-INF/jars/jlayer-1.0.1.jar!javazoom/jl/player/jlp.class": [
+									"java/net/URL.openStream in getURLInputStream"
+								],
+								"META-INF/jars/jlayer-1.0.1.jar!javazoom/jl/player/PlayerApplet.class": [
+									"java/net/URL.openStream in getAudioStream"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"open.spotify.com": [
+								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class"
+							],
+							"developer.spotify.com": [
+								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class"
+							],
+							"accounts.spotify.com": [
+								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class"
+							],
+							"api.spotify.com": [
+								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class"
+							],
+							"github.com": [
+								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class"
+							],
+							"127.0.0.1": [
+								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class",
+								"de/vibecoded/mp3player/client/spotify/YtMusicManager.class"
+							],
+							"api-partner.spotify.com": [
+								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class"
+							],
+							"music.youtube.com": [
+								"de/vibecoded/mp3player/client/spotify/YtMusicManager.class"
+							],
+							"www.youtube.com": [
+								"de/vibecoded/mp3player/client/spotify/YtMusicManager.class"
+							],
+							"www.javazoom.net": [
+								"META-INF/jars/jlayer-1.0.1.jar!javazoom/jl/converter/jlc$jlcArgs.class"
+							],
+							"www.server.com": [
+								"META-INF/jars/jlayer-1.0.1.jar!javazoom/jl/player/jlp.class"
+							],
+							"www.shoutcastserver.com": [
+								"META-INF/jars/jlayer-1.0.1.jar!javazoom/jl/player/jlp.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### Highlights (`v1.4.0` — Realistic 3D Wall Occlusion, Portal Diffraction & Material Acoustics)\n- **Added Real-Time 3D Voxel Wall Raycasting & Open-Doorway Diffraction (`WallOcclusionAnalyzer` & `WallOcclusionState`):**\n  - Exact 3D Amanatides & Woo DDA ray traversal across all 3D audio emitters (placed Boomboxes, Linked Speaker arrays, and 3D Handheld Speakers — both local and remote).\n  - **Partial-Block `VoxelShape` Precision:** Open doors/trapdoors, stair/slab gaps, and iron bars/grates pass sound cleanly, while closing a door or standing behind a glass window pane immediately seals the acoustic path. Directional `Speaker` and `Boombox` blocks offset their ray origins to their front grille face so flush wall-mounted speakers radiate cleanly into the room.\n  - **10-Path Fresnel Portal Diffraction:** Probes bent-ray doorway/window/corner paths and sums through-wall acoustic power with Maekawa-diffracted portal power for smooth high-frequency shading around open doorways.\n- **Added Hybrid `0 ms` OpenAL Soft EFX + `-24 dB/oct` 4-Stage Biquad DSP (`OpenAlEfxManager` & `WallAcousticDspFilter`):**\n  - Combines per-tick zero-latency `AL_DIRECT_FILTER` (`AL_FILTER_BANDPASS`) and 3 shared context-aware `AL_EFFECT_EAXREVERB` chambers with a per-channel 4-stage Direct Form II Transposed Biquad cascade (`-24 dB/octave` resonant low-pass, 2nd-order high-pass, and RBJ peaking/notch material formant EQ).\n- **8 Distinct Physical Wall Material Signatures (`WallMaterialProfile`):**\n  - **Wool / Carpet / Sponge / Snow / Moss / Sculk:** Porous studio soundproofing (`340 Hz` overdamped roll-off, `-6 dB` mid-scoop, `0%` dead anechoic reflection; `~3` blocks virtually soundproofs a room).\n  - **Wood / Planks / Logs / Wooden Doors / Bookshelves:** Hollow resonant timber (`+6.5 dB @ 255 Hz` warm woody panel vibration and warm `0.44s` timber chamber body).\n  - **Stone / Bricks / Deepslate / Concrete / Obsidian:** High-mass masonry (`270 Hz` `-24 dB/oct` cutoff crushing vocals while letting `+6.0 dB @ 92 Hz` nightclub sub-bass throb through walls).\n  - **Glass / Window Panes / Ice / Amethyst:** Rigid window barrier (`135 Hz` high-pass cutting sub-bass while passing `+3.8 dB @ 1180 Hz` glass-pane coincidence resonance).\n  - **Metal / Iron / Copper / Anvils / Metal Doors:** Dense metallic barrier with tight low-cut and `+6.2 dB @ 740 Hz` narrow sheet-metal ring (`Q = 2.35`).\n  - **Soil, Foliage & Underwater Immersion:** Damped underground soil (`330 Hz`), gentle foliage HF shading (`2850 Hz`), and automatic `255 Hz` hydro-resonant underwater filtering when submerged.\n\n> **Requirements:** Minecraft `26.2`, Fabric Loader `>= 0.20.1`, Fabric API (`26.2`), Java `25+`"
+		},
+		{
+			"tag": "v1.3.5",
+			"published": "2026-11-07T00:25:33Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 872643918,
+					"name": "mp3player-1.3.5.jar",
+					"url": "https://github.com/XentusMaximus/Minecraft-MP3-ify/releases/download/v1.3.5/mp3player-1.3.5.jar",
+					"size": 1536302,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "91bcac239cd319c8de8ad5aedd4597f23d04a4a9d960ce2e5db1c97a38b78bd1",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "mp3player",
+							"version": "1.3.5",
+							"name": "MP3-Player",
+							"description": "In-game MP3-Player & placeable 3D Boombox (MP3, M4A, Opus, WAV, FLAC & OGG) with modern GUI, Minecraft Sound Options volume slider, and Essential-compatible Opus 3D spatial audio.",
+							"minecraft": "~26.2",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.2",
+								"java": ">=25"
+							},
+							"provides": [
+								"io_github_jaredmdobson_concentus",
+								"com_tianscar_javasound_jaad",
+								"org_jflac_jflac-codec",
+								"javazoom_jlayer"
+							],
+							"bundled": {
+								"io_github_jaredmdobson_concentus": "1.0.1",
+								"com_tianscar_javasound_jaad": "0.9.4",
+								"org_jflac_jflac-codec": "1.5.2",
+								"javazoom_jlayer": "1.0.1"
+							}
+						}
+					],
+					"icon": "8c2452f95026b4b9ca83b5d3bd5be39c7cb539bcc192d5d85dc003930a77e7e8.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Boombox",
+								"MP3 Player",
+								"Speaker",
+								"Speaker Controller"
+							],
+							"block": [
+								"Boombox",
+								"Speaker"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 663,
+						"jars": [
+							"META-INF/jars/concentus-1.0.1.jar",
+							"META-INF/jars/jaad-0.9.4.jar",
+							"META-INF/jars/jflac-codec-1.5.2.jar",
+							"META-INF/jars/jlayer-1.0.1.jar"
+						],
+						"capabilities": {
+							"exec": {
+								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class": [
+									"java/lang/ProcessBuilder.<init> in runYtDlpSearchDownload, verifyYtDlpWorks, ensureYtDlpUpdatedOnce",
+									"java/lang/ProcessBuilder.redirectErrorStream in runYtDlpSearchDownload, verifyYtDlpWorks, ensureYtDlpUpdatedOnce",
+									"java/lang/ProcessBuilder.start in runYtDlpSearchDownload, verifyYtDlpWorks, ensureYtDlpUpdatedOnce"
+								],
+								"de/vibecoded/mp3player/client/spotify/YtMusicManager.class": [
+									"java/lang/ProcessBuilder.<init> in streamPlaylistTracksFromYtDlp, runYtDlpDumpCommand, runYtDlpDirectVideoDownload",
+									"java/lang/ProcessBuilder.redirectError in streamPlaylistTracksFromYtDlp, runYtDlpDumpCommand",
+									"java/lang/ProcessBuilder.start in streamPlaylistTracksFromYtDlp, runYtDlpDumpCommand, runYtDlpDirectVideoDownload",
+									"java/lang/ProcessBuilder.redirectErrorStream in runYtDlpDirectVideoDownload"
+								]
+							},
+							"network": {
+								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class": [
+									"java/net/http/HttpClient.newBuilder in <init>",
+									"com/sun/net/httpserver/HttpServer.create in ensureCallbackServerRunning",
+									"com/sun/net/httpserver/HttpServer.createContext in ensureCallbackServerRunning",
+									"com/sun/net/httpserver/HttpServer.setExecutor in ensureCallbackServerRunning",
+									"com/sun/net/httpserver/HttpServer.start in ensureCallbackServerRunning",
+									"com/sun/net/httpserver/HttpServer.stop in stopCallbackServer",
+									"java/net/http/HttpClient.send in exchangeAuthorizationCode, refreshAccessTokenIfNeeded, fetchEmbedPlaylistAndCacheTracks, fetchRemainingPlaylistTracksViaPartnerApi, downloadAndParseTrack, fetchTrackPreviewUrlFromEmbed, downloadBinaryWithFallback, sendSpotifyApiGet",
+									"java/net/URL.openConnection in downloadBinaryWithFallback"
+								],
+								"de/vibecoded/mp3player/client/spotify/YtMusicManager.class": [
+									"com/sun/net/httpserver/HttpServer.create in ensurePortalServerRunning",
+									"com/sun/net/httpserver/HttpServer.createContext in ensurePortalServerRunning",
+									"com/sun/net/httpserver/HttpServer.setExecutor in ensurePortalServerRunning",
+									"com/sun/net/httpserver/HttpServer.start in ensurePortalServerRunning",
+									"com/sun/net/httpserver/HttpServer.stop in stopPortalServer"
+								],
+								"META-INF/jars/jaad-0.9.4.jar!net/sourceforge/jaad/spi/javasound/AACAudioFileReader.class": [
+									"java/net/URL.openStream in getAudioFileFormat, getAudioInputStream"
+								],
+								"META-INF/jars/jflac-codec-1.5.2.jar!org/jflac/sound/spi/FlacAudioFileReader.class": [
+									"java/net/URL.openStream in getAudioFileFormat, getAudioInputStream"
+								],
+								"META-INF/jars/jlayer-1.0.1.jar!javazoom/jl/player/jlp.class": [
+									"java/net/URL.openStream in getURLInputStream"
+								],
+								"META-INF/jars/jlayer-1.0.1.jar!javazoom/jl/player/PlayerApplet.class": [
+									"java/net/URL.openStream in getAudioStream"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"open.spotify.com": [
+								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class"
+							],
+							"developer.spotify.com": [
+								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class"
+							],
+							"accounts.spotify.com": [
+								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class"
+							],
+							"api.spotify.com": [
+								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class"
+							],
+							"github.com": [
+								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class"
+							],
+							"127.0.0.1": [
+								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class",
+								"de/vibecoded/mp3player/client/spotify/YtMusicManager.class"
+							],
+							"api-partner.spotify.com": [
+								"de/vibecoded/mp3player/client/spotify/SpotifyManager.class"
+							],
+							"music.youtube.com": [
+								"de/vibecoded/mp3player/client/spotify/YtMusicManager.class"
+							],
+							"www.youtube.com": [
+								"de/vibecoded/mp3player/client/spotify/YtMusicManager.class"
+							],
+							"www.javazoom.net": [
+								"META-INF/jars/jlayer-1.0.1.jar!javazoom/jl/converter/jlc$jlcArgs.class"
+							],
+							"www.server.com": [
+								"META-INF/jars/jlayer-1.0.1.jar!javazoom/jl/player/jlp.class"
+							],
+							"www.shoutcastserver.com": [
+								"META-INF/jars/jlayer-1.0.1.jar!javazoom/jl/player/jlp.class"
+							]
+						},
+						"unreadable": []
+					},
+					"replaced": [
+						{
+							"id": 719134481,
+							"sha256": "54ce61dc51384881b457baffb3c1bfb90b30b70379353a39a1a8ea9451e61b86",
+							"until": "2026-12-13T03:08:42.511Z"
+						}
+					]
 				}
 			],
 			"notes": "## [1.3.5] - 2026-11-07\n\n### Added\n- **YouTube Music Integration (ViewTab.YTMUSIC / YTM Tab)**:\n  - Added a dedicated YTM tab in the MP3 Player, Boombox, and Speaker Controller GUI with account linking via the local browser portal (http://127.0.0.1:8889/ytmusic) or direct in-game input (@Handle, channel URL, playlist URL, or \browser:<name>).\n  - Full playlist loading without 100-song limits (--flat-playlist -j), live in-game YouTube Music search (+ / Search), and 1:1 exact video ID audio resolution (ytm_<id>.m4a/.mp3) across Headphones, 3D Boomboxes, and Linked Speaker Networks (+ Queue).\n- **Saved Third-Party Playlists & Albums Import (YouTube Music & Spotify)**:\n  - Automatically discovers playlists created by other users that were saved to the user's YouTube / YouTube Music library (youtube.com/feed/playlists and @Handle/playlists) as well as YouTube Music library browse links (music.youtube.com/browse/VL..., \browse/MPREb_..., OLAK5uy_...).\n  - Added automatic loading of saved third-party albums from the user's Spotify library (/v1/me/albums) alongside saved playlists (/v1/me/playlists).\n- **Bilingual Browser Linking Portals (EN | DE)**:\n  - Both the Spotify (/spotify) and YouTube Music (/ytmusic) browser portals and confirmation pages now automatically detect Minecraft's active language (English or German) and provide a live EN | DE language toggle button in the top right corner.\n\n### Changed\n- **Expanded GUI Scaling & De-Cluttered Track Rows**:\n  - Increased maximum player window dimensions from 368x278 to 448x310 with 24px row height and inner scissor padding so header playlist titles and two-line track entries have ample breathing room.\n  - Replaced repetitive per-row SPOT / YTM pills on uncached tracks with a compact check indicator only on cached tracks, and separated the YouTube Music vs. Spotify buffering status labels on the bottom deck.\n\n### Fixed\n- **YouTube Music Liked Music (LM / LL) & Large 800+ Track Playlist Streaming (Hotfix)**:\n  - Switched YouTube Music playlist track loading from buffered --dump-single-json to progressive line-by-line JSON streaming (--flat-playlist -j with --extractor-args \"youtubetab:skip=authcheck\" and ProcessBuilder.Redirect.DISCARD on stderr), preventing 4 KB stderr pipe buffer deadlocks on large playlists (800+ songs) and streaming tracks into the UI in real time every 25 songs.\n  - Combined music.youtube.com/playlist?list=LM and www.youtube.com/playlist?list=LL for Liked Music, removed the 404-retrying music.youtube.com/library/playlists probe, and added cookies.txt support (mp3s/cookies.txt or direct paste in the /ytmusic portal) alongside Firefox / Opera GX auto-probing for Chromium browsers on Windows that lock cookies via DPAPI v20."

@@ -16,6 +16,105 @@
 	],
 	"releases": [
 		{
+			"tag": "1.1.0",
+			"published": "2026-12-13T20:08:45Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 876123347,
+					"name": "hunterbuddy-1.1.0.jar",
+					"url": "https://github.com/Likon69/HunterBuddy/releases/download/1.1.0/hunterbuddy-1.1.0.jar",
+					"size": 8381736,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "b8c1b011639a9fcf8c9e3dac82bbb09b90102df4a3ef0949f4e472d9528c6a54",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "hunterbuddy",
+							"version": "1.1.0",
+							"name": "HunterBuddy",
+							"minecraft": "1.21.11",
+							"environment": "client",
+							"depends": [
+								"java",
+								"minecraft",
+								"meteor-client"
+							],
+							"dependsVersions": {
+								"java": ">=21",
+								"minecraft": "1.21.11"
+							},
+							"provides": []
+						}
+					],
+					"icon": "c5acaeb222bdbdfaf1e23729cccf12c8ed20bd9872fe38526871551e6af077e8.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 3498,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"com/hunterbuddy/mcp/server/McpServer.class": [
+									"java/net/ServerSocket.<init> in <init>",
+									"java/net/ServerSocket.setReuseAddress in <init>",
+									"java/net/ServerSocket.bind in <init>",
+									"java/net/ServerSocket.close in <init>, close",
+									"java/net/ServerSocket.getLocalPort in port",
+									"java/net/ServerSocket.accept in accept",
+									"java/net/Socket.getInetAddress in accept",
+									"java/net/Socket.close in accept, writeResponse, release",
+									"java/net/Socket.getInputStream in read",
+									"java/net/Socket.setSoTimeout in timeout",
+									"java/net/Socket.getOutputStream in respond"
+								],
+								"com/hunterbuddy/mcp/server/McpStdioBridge.class": [
+									"java/net/http/HttpClient.newBuilder in main",
+									"java/net/http/HttpClient.send in main"
+								],
+								"com/hunterbuddy/modules/OldChunkNotifier.class": [
+									"java/net/http/HttpClient.newBuilder in <init>",
+									"java/net/http/HttpClient.send in sendWebhookRequest"
+								],
+								"com/hunterbuddy/modules/regear/util/DiscordWebhook.class": [
+									"java/net/URL.openConnection in open"
+								],
+								"com/hunterbuddy/modules/stash/StashDiscord.class": [
+									"java/net/http/HttpClient.newBuilder in <init>",
+									"java/net/http/HttpClient.send in post"
+								]
+							}
+						},
+						"signals": {
+							"webhook": {
+								"com/hunterbuddy/modules/OldChunkNotifier.class": [
+									"A discord webhook link. Looks like this: https://discord.com/api/webhooks/webhookUserId/webHookTokenOrSomething"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"127.0.0.1": [
+								"com/hunterbuddy/mcp/game/McpConnection.class"
+							],
+							"discord.com": [
+								"com/hunterbuddy/modules/OldChunkNotifier.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## New\n\n### HunterBot\n\nHunterBot follows trails of previously loaded chunks in search of stashes and bases. Start on a Nether trail and it looks for the next stretch to fly. It keeps track of the ground it has covered and the trail exits it can come back to. When it finds a place worth checking, it can reuse or build a portal, search in the Overworld, and try to return through the arrival portal to continue the hunt.\n\n<img width=\"1920\" height=\"1001\" alt=\"12-hunt-this-area\" src=\"https://github.com/user-attachments/assets/903d5a45-9958-427c-b39d-06adf7290d9f\" />\n\n\n#### First flight\n\n1. Enable Baritone's `elytraAutoJump` and turn on **Palette New Chunks** in XaeroPlus. Save the XaeroPlus setting.\n2. In Meteor, enable **h-mine** in `PACKET` mode with `rotate` off. Stop other Baritone tasks and turn off other flight or movement modules before starting.\n3. Bring an elytra, plain rockets, a chestplate, flint and steel, and a pickaxe that can mine obsidian. Pack spare rockets, elytras, enchanted golden apples, totems and obsidian in supply shulkers.\n4. In **Hunt → TreeJava**, leave `bot` on `hunterbot` and `hunter-autopilot` on. Choose **Open map** or bind `hunter-open-map`. The map opens even while TreeJava is off.\n5. Find a visible trail in the Nether and click **Start** on the map or turn on **TreeJava**. Watch the first flight and use **Pause** if you need to take over. **Land & Stop** asks the bot to land before stopping.\n\nHunterBot has been tested on 2b2t. For a short first run, enable `hunter-show-advanced` and set `hunter-budget-km` to `1`. The default limits are 1,000 km or 12 hours. The bot disconnects by default when a run ends. Set `hunter-end-action` to `STOP` to stay online. If it cannot return and ends up in water, it still disconnects.\n\n#### Map and orders\n\nDrag to pan and scroll to zoom. The map shows modern and 1.12 trails, grouped markers, and the route and coverage for your selection. Use the dimension picker to inspect the Nether or Overworld, **Open in Xaero** to switch maps, and **Hide coords** when sharing the screen.\n\n| To do this | Use this |\n| --- | --- |\n| Start from an exit | Click an exit marker, then **Follow from this exit**. |\n| Fly selected branches | Click a branch and use **Ctrl+click** to add or remove branches. Right-drag can select several at once. Choose **Follow selection**. |\n| Hunt inside a rectangle | Right-drag on the map in the bot's dimension, then click **Hunt this area**. HunterBot picks eligible trail exits inside the boundary and reports whether the hunt finished with any candidates left over. Use **Cancel area** to end the area hunt. |\n| Search across a portal | Choose **Cross here and look** for a spot, or **Cross and follow selection** for a route. Click twice to confirm. |\n| Fly to a spot or add a stop | Choose **Fly here** on a trail cell. For an inspection along a planned route, use **Add a look point** and click inside the band. |\n\nSelect a trail or marker to see which commands apply. **Cancel order** stays in the bot card, and the controls for the selected exit and branches sit above the scrollable details.\n\n<img width=\"1920\" height=\"1001\" alt=\"02-trail-markers\" src=\"https://github.com/user-attachments/assets/67699ab0-49d1-4efa-9260-bf3932a2969d\" />\n\n<img width=\"1920\" height=\"1001\" alt=\"07-overworld-flight\" src=\"https://github.com/user-attachments/assets/35bf06f4-ef6a-433d-924e-5dceadda97c6\" />\n\n\n<img width=\"1920\" height=\"1001\" alt=\"08-look-point-placing\" src=\"https://github.com/user-attachments/assets/0f31f95f-cad4-4d06-b16b-0e9d3a8fc377\" />\n\n\nAdd **HunterMinimap** from the HunterBuddy HUD group to see the local trail, current activity, and distance to the goal while flying.\n\n<img width=\"229\" height=\"280\" alt=\"11-minimap\" src=\"https://github.com/user-attachments/assets/b7d527e8-807a-49f3-b7b7-8995c5dd316f\" />\n\n\n### Other modules\n\n- **highway-taxi** flies along Nether highways to your Xaero temporary waypoints and can stop or disconnect on arrival.\n\n..."
+		},
+		{
 			"tag": "1.0.7",
 			"published": "2026-11-17T13:10:20Z",
 			"prerelease": false,

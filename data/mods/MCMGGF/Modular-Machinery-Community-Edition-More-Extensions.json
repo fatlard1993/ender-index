@@ -5,8 +5,63 @@
 	"stars": 4,
 	"archived": false,
 	"created": "2026-02-28T10:53:34Z",
-	"pushed": "2026-11-03T13:40:11Z",
+	"pushed": "2026-12-13T11:16:47Z",
 	"releases": [
+		{
+			"tag": "1.5.0",
+			"published": "2026-12-13T14:02:03Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 874846408,
+					"name": "Modular-Machinery-Community-Edition-More-Extensions-1.5.0.jar",
+					"url": "https://github.com/MCMGGF/Modular-Machinery-Community-Edition-More-Extensions/releases/download/1.5.0/Modular-Machinery-Community-Edition-More-Extensions-1.5.0.jar",
+					"size": 1018302,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "6b8ce309ae75d524a3b7a64b7aeb5829df448205a9dccb6ebe0c40365eba927e",
+					"mods": [],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"MMCEME Parallel Controller I",
+								"MMCEME Parallel Controller II",
+								"MMCEME Parallel Controller III",
+								"MMCEME Parallel Controller IV",
+								"MMCEME Parallel Controller IX",
+								"MMCEME Parallel Controller V",
+								"MMCEME Parallel Controller VI",
+								"MMCEME Parallel Controller VII",
+								"MMCEME Parallel Controller VIII",
+								"MMCEME Parallel Controller X",
+								"MMCEME Parallel Controller XI",
+								"MMCEME Parallel Controller XII",
+								"MMCEME Parallel Controller XIII",
+								"MMCEME Parallel Controller XIV",
+								"MMCEME Parallel Controller XV",
+								"MMCEME Parallel Controller XVI"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 338,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "**Minecraft 1.12.2 · Modular Machinery Community Edition · Mekanism**\n\n## 安装与升级\n\n从 1.4.1 或 1.4.2-beta.1 可直接升级。备份存档后，在客户端和服务端的 `mods/` 中用 `Modular-Machinery-Community-Edition-More-Extensions-1.5.0.jar` 替换旧版，然后完整重启。已有配置继续使用 `config/mmceguiext/`，脚本继续使用 `mods.mmceguiext`。`-sources.jar` 供开发者查阅源码。\n\n## 1.5.0 新功能\n\n- 控制器文本、按钮、滑块和智能接口编辑器支持独立的**文字样式**。用 `textStyle` 设置缩放、对齐、颜色、阴影、字距和自动换行。旧版平铺字段仍可使用。\n- **工厂控制器**可通过 `threadLayout: \"slots\"` 启用固定线程槽。在 `threadSlots` 中按核心线程名或索引匹配线程，用优先级控制分配顺序。原有队列布局可继续使用。\n- **模态子窗口**可配置遮罩、点击外部关闭、点击和滚轮拦截，以及拖动范围。窗口拥有独立的滚动和提示状态。\n- **仓室和三类经典 ME 总线**可复用外部样式文件。混合输出总线支持带间隔的容量卡槽索引。\n\n[1.5.0 配置示例](https://github.com/MCMGGF/Modular-Machinery-Community-Edition-More-Extensions/blob/1.5.0/.agents/skills/mmceme-authoring/references/gui-1.5.md) · [整合包编写 Skill 和离线检查器](https://github.com/MCMGGF/mmceme-authoring)\n\n## 从 1.4.1 升级包含的修复\n\n- [#8](https://github.com/MCMGGF/Modular-Machinery-Community-Edition-More-Extensions/issues/8) 开启方块掉落时，爆炸摧毁自定义仓室会生成一个携带内部物品、流体、气体和能量的仓室物品。重新放置即可恢复。\n- [#9](https://github.com/MCMGGF/Modular-Machinery-Community-Edition-More-Extensions/issues/9) 修复 Cleanroom 拒绝加载 `MixinRecipeCraftingContext` 的问题。自定义混合输入总线可在初次筛选为空时恢复物品、流体和气体候选。\n- 经典 AE2 总线改进网络访问失败后的重试、旧气罐存档迁移和大容量读写。自定义 ME 总线需要 `appliedenergistics2` 与 `mekeng`。\n- 实验性 Long V2 修正数量精度、并行上限和实际收发量校验。`experimental.enableLongFluidGasRequirements` 默认关闭，适用于配方开始和结束时的流体、气体需求。\n\n## Installation and changes since 1.4.1\n\nBack up the world, replace the previous MMCEME JAR on both client and server with `Modular-Machinery-Community-Edition-More-Extensions-1.5.0.jar`, then restart. You can upgrade directly from 1.4.1 or 1.4.2-beta.1. Keep your existing `config/mmceguiext/` files and `mods.mmceguiext` scripts. The `-sources.jar` is for developers.\n\n- Style text, buttons, sliders and Smart Interface editors, assign factory threads to fixed slots, and configure modal input and dragging. Hatches and all three classic ME buses can share external styles.\n- Custom hatches destroyed by an explosion drop one item containing their own inventory, fluids, gases and energy when block drops are enabled (#8). Cleanroom now applies all three mixed-input candidate recovery hooks (#9).\n- Classic AE2 buses improve network retries, legacy gas storage migration, capacity-card indexing and large transfers. Custom ME buses require `appliedenergistics2` and `mekeng`.\n- Long V2 improves precision, parallelism bounds and transfer checks for start and finish requirements. It remains opt-in.\n\n## 验证 / Verification\n\nAll 222 JUnit tests passed, and the offline checker validated 14 example JSON files. In Cleanroom 0.6.13-alpha with MMCE 2.3.2 and Mekanism 9.8.3.390, we checked ten GUI screens, survival and explosion drops, and all three mixed-input recovery hooks using the integrated server. [GitHub Actions build](https://github.com/MCMGGF/Modular-Machinery-Community-Edition-More-Extensions/actions/runs/49108595903)\n\n| SHA-256 | File |\n| --- | --- |\n| `6b8ce309ae75d524a3b7a64b7aeb5829df448205a9dccb6ebe0c40365eba927e` | 1.5.0 runtime |\n| `ed85df34453c9e3f52748b768883809545a4fb3d8f3dccc11ac862a8573ce90b` | 1.5.0 sources |"
+		},
 		{
 			"tag": "1.4.2-beta.1",
 			"published": "2026-11-03T13:40:44Z",
@@ -242,12 +297,12 @@
 	"funding": [],
 	"pictures": [],
 	"contributors": {
-		"commits": 54,
+		"commits": 142,
 		"more": 0,
 		"people": [
 			{
 				"login": "wu-xiao-ya",
-				"commits": 54,
+				"commits": 142,
 				"name": "兀小雅",
 				"funding": []
 			}

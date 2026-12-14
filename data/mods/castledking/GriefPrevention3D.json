@@ -10,6 +10,112 @@
 	"forkOf": "GriefPrevention/GriefPrevention",
 	"releases": [
 		{
+			"tag": "v19.3.1",
+			"published": "2026-12-13T22:27:55Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 876691333,
+					"name": "GriefPrevention3D.jar",
+					"url": "https://github.com/castledking/GriefPrevention3D/releases/download/v19.3.1/GriefPrevention3D.jar",
+					"size": 4011707,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "6b0074d95d2eb9d5cc2f6c918828b1b3744f374f23ac5f7f6088609cfd55602d",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "griefprevention3d",
+							"version": "19.3.1",
+							"name": "GriefPrevention3D",
+							"description": "Native Fabric adapter for GriefPrevention3D claim protection.",
+							"minecraft": ">=26.1 <26.5- || >=1.21.2 <1.21.12-",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api-base",
+								"fabric-command-api-v2",
+								"fabric-events-interaction-v0",
+								"fabric-lifecycle-events-v1",
+								"fabric-message-api-v1",
+								"fabric-networking-api-v1",
+								"minecraft",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.18.2",
+								"minecraft": ">=26.1 <26.5- || >=1.21.2 <1.21.12-",
+								"java": ">=21"
+							},
+							"provides": []
+						},
+						{
+							"loader": "neoforge",
+							"id": "griefprevention3d",
+							"version": "19.3.1",
+							"name": "GriefPrevention3D",
+							"description": "Native NeoForge adapter for GriefPrevention3D claim protection.",
+							"minecraft": "[1.21.3,1.21.11),[1.21.11,1.21.12),[26.1.2,26.5)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.3,21.11),[21.11,21.12),[26.1.2,26.5)",
+								"minecraft": "[1.21.3,1.21.11),[1.21.11,1.21.12),[26.1.2,26.5)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 1639,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"com/griefprevention/metrics/Metrics$MetricsBase.class": [
+									"java/net/URL.openConnection in sendData"
+								]
+							},
+							"classloading": {
+								"me/ryanhamshire/GriefPrevention/DatabaseConnectionPool.class": [
+									"java/net/URLClassLoader.<init> in loadExternalDriver",
+									"java/net/URLClassLoader.close in loadExternalDriver, close"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"yaml.org": [
+								"com/griefprevention/internal/lib/snakeyaml/DumperOptions.class"
+							],
+							"bstats.org": [
+								"com/griefprevention/metrics/Metrics$MetricsBase.class",
+								"com/griefprevention/metrics/Metrics.class"
+							],
+							"github.com": [
+								"me/ryanhamshire/GriefPrevention/Alias.class"
+							],
+							"dev.bukkit.org": [
+								"me/ryanhamshire/GriefPrevention/GriefPrevention.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# GriefPrevention3D v19.3.1\n\n**Update right away if your server runs Paper 26.1 or 26.2.**\n\n- **Duplication fix (Spigot, Paper, Purpur, Folia):** a player could duplicate blocks, including shulker boxes and filled chests, by putting the last eye into an end portal whose opening was partly inside someone else's claim. Minecraft breaks the blocks inside the frame and drops them when the portal opens. GP3D then cancelled the portal, and the server put the blocks back without removing the drops. GP3D now refuses that eye before anything breaks, so no Paper build can duplicate this way. Paper's own fix, \"Don't leak drops of reverted block changes\", is only in 1.21.11, 26.3 and 26.4 builds from December 12 onward. Paper 26.1 and 26.2 have no fix.\n- **Claimed blocks can no longer be taken with a portal (Fabric, NeoForge):** putting an eye in a frame now needs build trust, as on Paper. An eye that would open a portal over claimed blocks now needs build trust for those blocks too. Before this, an untrusted player could light a portal that broke claimed blocks and dropped them as items.\n- Trusted players, and portals in unclaimed land, work as before."
+		},
+		{
 			"tag": "v19.3.0",
 			"published": "2026-12-10T11:09:14Z",
 			"prerelease": false,
@@ -1913,7 +2019,7 @@
 		"gp logo 170x170.png"
 	],
 	"contributors": {
-		"commits": 1676,
+		"commits": 1681,
 		"more": 60,
 		"people": [
 			{
@@ -1924,7 +2030,7 @@
 			},
 			{
 				"login": "castledking",
-				"commits": 368,
+				"commits": 373,
 				"name": "Jack",
 				"funding": []
 			},

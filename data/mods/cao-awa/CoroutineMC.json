@@ -6,8 +6,66 @@
 	"archived": false,
 	"license": "NOASSERTION",
 	"created": "2026-12-06T19:49:26Z",
-	"pushed": "2026-12-11T18:21:31Z",
+	"pushed": "2026-12-12T11:03:42Z",
 	"releases": [
+		{
+			"tag": "1.0.0-rc9",
+			"published": "2026-12-13T15:57:38Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 875274196,
+					"name": "CoroutineMC-1.0.0-rc9.jar",
+					"url": "https://github.com/cao-awa/CoroutineMC/releases/download/1.0.0-rc9/CoroutineMC-1.0.0-rc9.jar",
+					"size": 378846,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "f9f0de9f5bc6c8d45251c1bd5fb7c8bcb7575db3c6a1c9c62a55a75c276957ba",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "coroutinemc",
+							"version": "1.0.0-rc9",
+							"name": "CoroutineMC",
+							"description": "A Minecraft optimization mod using coroutine",
+							"minecraft": "26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-language-kotlin",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"fabric-language-kotlin": ">=1.14.4+kotlin.2.5.0",
+								"minecraft": "26.3"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 43,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# CoroutineMC 1.0.0-rc9\n\n## Fixed\n\n- **ConcurrentModificationException in LivingEntity.hurtServer (effect\n  map) (#7)**: a pufferfish ticking on one worker stings a mob in another\n  chunk group — hurtServer iterates the live HashMap view of\n  `activeEffects` while the victim's own worker mutates it. The field is\n  `private final`, so the map cannot be swapped for a concurrent one; a\n  `@Redirect` on the constructor store fails with `IllegalAccessError`\n  (final-field write outside `<init>`). Instead every one of the 17\n  `Map` calls vanilla makes on `activeEffects` is wrapped and serialized\n  on a lazily created per-entity monitor; `getActiveEffects` returns a\n  copy taken under the lock; `tickEffects`' key iterator is redirected\n  through a snapshot whose `remove()` deletes the live entry under the\n  lock. All guarded sections are pure in-memory operations, so the lock\n  can never wrap a server-thread hop.\n\n- **ArrayIndexOutOfBoundsException in CombatTracker.recordDamage\n  (cross-group damage bookkeeping) (#7)**: same pufferfish path, second\n  casualty. Two workers concurrently record damage on a freshly spawned\n  mob — the backing ArrayList starts as the shared EMPTY array and the\n  first concurrent `add` can observe `size=1` against the stale\n  zero-length array, skip the grow, and write out of bounds (\"Index 1\n  out of bounds for length 0\"). recordDamage, recheckStatus and\n  getDeathMessage are now whole-method synchronized on the tracker's\n  own monitor (one tracker per entity); the guarded code is pure\n  in-memory, no main-thread hop.\n\n- **Entity.getVoicePitch crashed servers under load**: `Entity.random`\n  is a `LegacyRandomSource` that throws on multi-thread access; the\n  voice-pitch read (and every other entity RandomSource use) now goes\n  through `RandomSource.createThreadSafe()`.\n\n- **Enchanting table random was not thread-safe**: the static\n  `EnchantingTableBlockEntity.RANDOM` (bookshelf glyph animation seed\n  selection) is shared by every table on every worker; it is now\n  thread-safe too."
+		},
 		{
 			"tag": "1.0.0-rc8",
 			"published": "2026-12-12T10:31:10Z",
@@ -76,7 +134,7 @@
 					"name": "CoroutineMC-1.0.0-rc7.jar",
 					"url": "https://github.com/cao-awa/CoroutineMC/releases/download/1.0.0-rc7/CoroutineMC-1.0.0-rc7.jar",
 					"size": 371442,
-					"downloads": 1,
+					"downloads": 4,
 					"inspection": 2,
 					"sha256": "e96507ac0e376da5999525f68404e5850f676c740468d2f004a711081ee38eaa",
 					"mods": [
