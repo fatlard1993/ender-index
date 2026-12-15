@@ -9,6 +9,81 @@
 	"pushed": "2026-12-09T22:04:52Z",
 	"releases": [
 		{
+			"tag": "v1.0",
+			"published": "2026-12-15T05:20:45Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 883444290,
+					"name": "AFKFish-1.0.jar",
+					"url": "https://github.com/godkyo98/AFKFish/releases/download/v1.0/AFKFish-1.0.jar",
+					"size": 210028,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "3a79bb637349d058e9d30ac50494c28bc3e57aee237a837c2eecaed12ef7903d",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "afkfish",
+							"version": "1.0",
+							"name": "AFKFish",
+							"description": "It automatically retrieves the line and casts the rod when you catch a fish.",
+							"minecraft": ">=26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"minecraft": ">=26.3",
+								"java": ">=25"
+							},
+							"provides": []
+						},
+						{
+							"loader": "neoforge",
+							"id": "afkfish",
+							"version": "1.0",
+							"name": "AFKFish",
+							"description": "It automatically retrieves the line and casts the rod when you catch a fish.",
+							"minecraft": "[26.3,)",
+							"environment": "client",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[26.4,)",
+								"minecraft": "[26.3,)"
+							}
+						}
+					],
+					"icon": "11c3293044b8eaeb0dbcdd0f12fe828d65f89842de048fc88c2784b6ead66e9d.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 20,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Changes\n\n- Restructured the project into a MultiLoader layout (`common`, `fabric`, `neoforge`) that builds a single universal `.jar` (`AFKFish-1.0.jar`) supporting both **Fabric** and **NeoForge** on **Minecraft 26.4** (Java 25).\n- Replaced **Cloth Config** with a native vanilla `OptionsSubScreen` (`AFKFishConfigScreen`) featuring `OptionsList`, `CycleButton`, `RecastDelaySlider`, live regex validation in `EditBox`, and `Reset` / `Cancel` / `Done` actions — eliminating external UI mod dependencies.\n- Standardized the mod ID, packages, mixin config, assets, language keys, and config file (`afkfish.config`) from `autofish` to `afkfish` / `AFKFish` (with automatic migration from legacy `autofish.config`).\n- Added NeoForge `IConfigScreenFactory`, `RegisterKeyMappingsEvent`, `ClientTickEvent.Post`, and `iconFile` metadata support in `META-INF/neoforge.mods.toml`.\n\n## Bug Fixes & Minecraft 26.4 Updates\n\n- Fixed `FishMonitorMPMotion` for Minecraft 26.4 by replacing the broken `BlockStateProperties.LEVEL_COMPOSTER` and deprecated `FluidTags.WATER` checks with `hook.isInWater()` + `FluidIds.WATER`, and updating velocity thresholds to `Vec3` blocks/tick (`PACKET_MOTION_Y_THRESHOLD = -0.04375D`, `PACKET_MOTION_XZ_THRESHOLD = 0.01D`).\n- Added `ClientboundSoundEntityPacket` handling alongside `ClientboundSoundPacket` in `MixinClientPlayNetworkHandler` and `FishMonitorMPSound`, matching `SoundEvents.FISHING_BOBBER_SPLASH.location()`.\n- Replaced hardcoded durability threshold (`>= 63`) with Minecraft 26.4's native `ItemStack.nextDamageWillBreak()`, and switched `switchToFirstRod` to `Inventory.getSelectionSize()` + `isItemFishingRod`.\n- Fixed `persistentMode` and `AFKFishScheduler` so repeating/queued tasks do not run when AFKFish is disabled or when a rod is about to break.\n- Added pattern caching and `PatternSyntaxException` handling for `clearLagRegex` to prevent client crashes on invalid regex input.\n- Removed early `Minecraft.getInstance()` caching in `AFKFish` constructor to fix the `NullPointerException` crash on NeoForge when joining/creating a world.\n\n## Notes\n\n- Supports Minecraft `26.4` on both **Fabric** (requires Fabric API; Mod Menu optional) and **NeoForge** (no extra mod dependencies required)."
+		},
+		{
 			"tag": "v0.21",
 			"published": "2026-12-09T22:04:53Z",
 			"prerelease": false,

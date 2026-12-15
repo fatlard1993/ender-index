@@ -1,0 +1,306 @@
+{
+	"repo": "MaxLananas/FAWE-ButInMods",
+	"host": "github",
+	"description": "The complete WorldEdit 7.3.17 + FastAsyncWorldEdit command set, running as a standalone Fabric mod for Minecraft 1.21.10. No plugin, no server software, no client mod, no placeholder commands.",
+	"stars": 1,
+	"archived": false,
+	"license": "NOASSERTION",
+	"created": "2026-09-22T23:13:24Z",
+	"pushed": "2026-11-28T15:15:14Z",
+	"releases": [
+		{
+			"tag": "v1.3.0",
+			"published": "2026-11-04T17:17:51Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 710288492,
+					"name": "FAWE-BIM-1.3.0.jar",
+					"url": "https://github.com/MaxLananas/FAWE-ButInMods/releases/download/v1.3.0/FAWE-BIM-1.3.0.jar",
+					"size": 1050251,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "9d3188e7594c1cd7c18accf27b736abd5c783bbea95f7c6a62a6332b470d385a",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "fawebim",
+							"version": "1.3.0",
+							"name": "FAWE-BIM",
+							"description": "The WorldEdit 7.4 and FastAsyncWorldEdit command set as a standalone Fabric mod for singleplayer and servers: a buffered engine in FAWE's style (bulk chunk queue, palette-packed sections, deferred side effects, history), brushes, tools, masks, patterns, transforms and schematics. Unofficial: not affiliated with EngineHub or IntellectualSites.",
+							"minecraft": "26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"fabric-api": ">=0.161.0",
+								"minecraft": "26.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"com_maxlananas_fawebim_core"
+							],
+							"bundled": {
+								"com_maxlananas_fawebim_core": "1.3.0"
+							},
+							"suggests": [
+								"modmenu"
+							],
+							"conflicts": [
+								"worldedit"
+							],
+							"conflictsVersions": {
+								"worldedit": "*"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 424,
+						"jars": [
+							"META-INF/jars/core-1.3.0.jar"
+						],
+						"capabilities": {
+							"classloading": {
+								"META-INF/jars/core-1.3.0.jar!com/maxlananas/fawebim/core/command/ScriptCommands.class": [
+									"javax/script/ScriptEngineManager.<init> in engineFor, engineForPlain",
+									"javax/script/ScriptEngineManager.getEngineByExtension in engineFor, engineForPlain",
+									"javax/script/ScriptEngineManager.getEngineByName in engineFor, engineForPlain"
+								]
+							},
+							"network": {
+								"META-INF/jars/core-1.3.0.jar!com/maxlananas/fawebim/core/function/ImageGen.class": [
+									"java/net/URL.openConnection in readUrl"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"discord.gg": [
+								"META-INF/jars/core-1.3.0.jar!com/maxlananas/fawebim/core/command/ConfigCommands.class",
+								"META-INF/jars/core-1.3.0.jar!com/maxlananas/fawebim/core/platform/Welcome.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\nEvery release of FAWE-BIM, newest first. The defect ledger behind these entries — cause, fix and file for\neach of the **72** defects found so far — is internal; the entries below quote the ones a builder feels.\n\n---\n\n## 1.3.0 — Minecraft 26.3\n\nThe mod is now built for **Minecraft 26.3** (Wilderness Bound, 15 September 2026), on Java 25, against\nFabric Loader 0.20.1 and Fabric API 0.165.2+26.3, with Loom 1.19 and Gradle 9.8.2 — the toolchain the\nFabric example mod for 26.3 ships with. Mod Menu 21.0.0 is the client's optional menu build, and the\nfiles the mod writes now declare data version **5023**.\n\n### The port\n\n26.3 is a data-driven release more than an API one, and the mod reads the game through the registries\n26.3 keeps rather than through the tables it removed.\n\n| Area | What 26.3 changed | What the mod does |\n| --- | --- | --- |\n| Features | `ConfiguredFeature` folded into `Feature`, configurations split into `FeatureConfiguration` | `//feature`, `//tree`, `//ores` place a feature through the registry, which is where 26.3 looks one up |\n| Worldgen data | features, material rules, material conditions, number providers and block state providers are registered in data packs | `//regen` copies the terrain the server generated; the mod registers nothing of its own there |\n| Registries | recipes and advancements joined the reloadable registries | the biome and feature tables are rebuilt on every `RegistryAccess` swap, as before |\n| Fluids and components | composting, fuel and block transformers became item components; `CompostingChanceRegistry`, `FuelRegistry`, `StrippableBlockRegistry`, `TillableBlockRegistry` and `FlattenableBlockRegistry` removed | none of them was used: the mod places blocks and states, it does not register items |\n| Input | GLFW replaced by SDL | the client screen uses `InputConstants` and vanilla widgets, so the SDL backend needs nothing from it |\n\nThe adapter already read the game through `Registries.CONFIGURED_FEATURE`, `Registries.PLACED_FEATURE`\nand the biome `RegistryAccess`, which is the path 26.3 keeps, so the port is a version bump plus the\n`//regen` message that names the version it cannot take a seed from.\n\n### Build and CI\n\n- **The workflow costs what a build costs and no more.** It used to run on every branch, keep an\n  artifact of every build against the ninety-day storage quota, and save the whole Gradle home under a\n  key derived from the commit — twenty-five caches, **6.5 GB** against a ten-gigabyte limit, written\n  again on every run.\n- It now runs on a **push to `main`, a pull request into `main` and a tag `v*`**, skips a push that only\n  touches prose, and cancels the previous run of the same ref. A feature branch costs nothing until it\n  is proposed.\n- **One job instead of three**: the release used to be a second job that checked out and built the same\n  jar again, and a third existed only to delete artifacts. On a tag the jar of the first job is\n  published as a **release asset** — no storage quota, no second compile.\n- **One cache entry**, keyed by the build files with a `restore-keys` prefix: a version bump restores\n  the previous entry and downloads only what is new.\n- **One weekly sweep** (a `schedule` run) deletes every artifact and any cache last read more than\n  three weeks ago, instead of a job on every push. The entries the old keys left behind were deleted\n  by hand.\n\n---\n\n## 1.2.0 — Minecraft 26.2\n\nThe mod is now built for **Minecraft 26.2**, on Java 25, against Fabric Loader 0.20.1 and Fabric API\n0.161.0+26.2, with Loom 1.19 and Gradle 9.8.2. It is not a recompile: 26.1 removed the obfuscation\ntables, renamed `ResourceLocation` to `Identifier`, moved NBT onto `ValueInput`/`ValueOutput`, made\n`ChunkAccess#getNoiseBiome` the biome path and changed how a ticket keeps a chunk loaded. Every one of\nthose is handled in the source, not papered over by a stub.\n\n### The port\n\n| Area | What 26.2 changed | What the mod does |\n| --- | --- | --- |\n\n..."
+		},
+		{
+			"tag": "v1.2.1",
+			"published": "2026-10-29T20:06:39Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 689761125,
+					"name": "FAWE-BIM-1.2.1.jar",
+					"url": "https://github.com/MaxLananas/FAWE-ButInMods/releases/download/v1.2.1/FAWE-BIM-1.2.1.jar",
+					"size": 1043716,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "22051330d84788af74fe0331c73c87988d9ab615420a056964015380961107f5",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "fawebim",
+							"version": "1.2.1",
+							"name": "FAWE-BIM",
+							"description": "The WorldEdit 7.3 and FastAsyncWorldEdit command set as a standalone Fabric mod for singleplayer and servers: a buffered engine in FAWE's style (bulk chunk queue, palette-packed sections, deferred side effects, history), brushes, tools, masks, patterns, transforms and schematics. Unofficial: not affiliated with EngineHub or IntellectualSites.",
+							"minecraft": "1.21.10",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.17.3",
+								"fabric-api": ">=0.136.0",
+								"minecraft": "1.21.10",
+								"java": ">=21"
+							},
+							"provides": [
+								"com_maxlananas_fawebim_core"
+							],
+							"bundled": {
+								"com_maxlananas_fawebim_core": "1.2.1"
+							},
+							"suggests": [
+								"modmenu"
+							],
+							"conflicts": [
+								"worldedit"
+							],
+							"conflictsVersions": {
+								"worldedit": "*"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 424,
+						"jars": [
+							"META-INF/jars/core-1.2.1.jar"
+						],
+						"capabilities": {
+							"classloading": {
+								"META-INF/jars/core-1.2.1.jar!com/maxlananas/fawebim/core/command/ScriptCommands.class": [
+									"javax/script/ScriptEngineManager.<init> in engineFor, engineForPlain",
+									"javax/script/ScriptEngineManager.getEngineByExtension in engineFor, engineForPlain",
+									"javax/script/ScriptEngineManager.getEngineByName in engineFor, engineForPlain"
+								]
+							},
+							"network": {
+								"META-INF/jars/core-1.2.1.jar!com/maxlananas/fawebim/core/function/ImageGen.class": [
+									"java/net/URL.openConnection in readUrl"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"discord.gg": [
+								"META-INF/jars/core-1.2.1.jar!com/maxlananas/fawebim/core/platform/Welcome.class",
+								"META-INF/jars/core-1.2.1.jar!com/maxlananas/fawebim/core/command/ConfigCommands.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\nEvery release of FAWE-BIM, newest first. The defect ledger behind these entries — cause, fix and file for\neach of the **33** defects found on this line — is [`BUGS.md`](BUGS.md).\n\n---\n\n## 1.2.1 — Minecraft 1.21.10\n\nThe mod for **Minecraft 1.21.10**: Java 21, Fabric Loader 0.17.3, Fabric API 0.136.0+1.21.10, Loom\n1.11.8, against the official Mojang mappings with the parchment layer. It is not a recompile of the\n26.2 build: the engine is the same one, the adapter is written for the 1.21.10 game.\n\n### 33 defects found and fixed\n\nThe audit of the 26.2 line was replayed on this port, and the CI of this branch boots the game with the\nmod in it and drives **512 commands** over rcon — every command the mod registers, its combinations, its\nrefusals and the counts that must be exactly right. It reads the log of the server while it runs: a\ncommand that answers politely while the engine logs the failure it did not expect is a defect, and the\nsweep names the command that caused it. The ones a builder would have felt:\n\n- **An unknown block name was worth air.** `BuiltInRegistries.BLOCK.getValue` answers the default value\n  of the registry for a key it does not hold — air for blocks — and the check for null was never true:\n  `//set notablock` filled the selection with air, and `//replace stone notablock` erased the stone\n  instead of refusing the name. The same was true of the features, the placed features, the structures\n  and the items: `//feature pasunefeature` placed the default feature, and an item that does not exist\n  gave the player an empty stack.\n- **`//setbiome` wrote three quarters of its biomes in the wrong cell** (`x & 3` instead of\n  `(x & 15) >> 2`), and the biome flush read the biomes of the bottom of the world for every section:\n  the section index was used where the height belongs, so `//setbiome` wrote the biome of y=0..12 into\n  the twenty-four sections above it.\n- **`//setbiome` walked its cells from the lowest block of the selection.** A biome cell covers 4×4×4\n  blocks, so a selection from y=70 to y=80 holds the cells 68, 72, 76 and 80, and the walk from 70\n  reached 68, 72 and 76: the top of every column kept its biome.\n- **The chunk cache could name a chunk the level had thrown away.** A chunk that is unloaded and loaded\n  again is a **new** object: the writes of a long edit went into the old one, and therefore nowhere. The\n  cache is tied to the tick now.\n- **The biome ids were only read at start-up.** `/reload` — or a datapack added on the fly — replaces\n  the registry access of the server, and a biome added in the middle renumbers all the ones after it,\n  because the ids are the sorted names: `//setbiome` named the wrong biome for half the alphabet, and\n  the ids written into a schematic or a history file pointed at their neighbours.\n- **The super pickaxe dropped the contents of a chest the player still had**, and ignored the tool in\n  hand, so fortune and silk touch did nothing: a super pickaxe on diamond ore gave a diamond, whatever\n  the pickaxe was.\n- **The scroll binding restored the held slot before the packet had moved it.** The injection was at the\n  `HEAD` of `handleSetCarriedItem`, and the vanilla body sets the slot *after* it: the restore was\n  undone two lines later, so a scroll on a bound tool moved the hotbar **and** fired the binding.\n- **The reach was a fixed pair of numbers**, so a datapack that moved the range of the block\n  interaction was ignored. The game answers now.\n- **A generator emptied a chest that was already there**: the block was written after its block entity,\n  so the chest was emptied when the level closed.\n- **`//count` refused to run without a mask**, though the mask is optional in WorldEdit and in FAWE.\n- **`//gmask clear` installed a mask that matched nothing** instead of clearing the global mask, and\n  `//smask clear` did the same for the brush mask.\n- **The wait for a regeneration was not bounded.** The temporary level drained the queue of the server's\n\n..."
+		},
+		{
+			"tag": "v1.2.0",
+			"published": "2026-10-29T19:48:49Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 689715491,
+					"name": "FAWE-BIM-1.2.0.jar",
+					"url": "https://github.com/MaxLananas/FAWE-ButInMods/releases/download/v1.2.0/FAWE-BIM-1.2.0.jar",
+					"size": 1050294,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "ea28eaf137478baf6ac96eaf7b895fccaeb82805a96edbdf37a560a72ed7948a",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "fawebim",
+							"version": "1.2.0",
+							"name": "FAWE-BIM",
+							"description": "The WorldEdit 7.4 and FastAsyncWorldEdit command set as a standalone Fabric mod for singleplayer and servers: a buffered engine in FAWE's style (bulk chunk queue, palette-packed sections, deferred side effects, history), brushes, tools, masks, patterns, transforms and schematics. Unofficial: not affiliated with EngineHub or IntellectualSites.",
+							"minecraft": "26.2",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"fabric-api": ">=0.161.0",
+								"minecraft": "26.2",
+								"java": ">=25"
+							},
+							"provides": [
+								"com_maxlananas_fawebim_core"
+							],
+							"bundled": {
+								"com_maxlananas_fawebim_core": "1.2.0"
+							},
+							"suggests": [
+								"modmenu"
+							],
+							"conflicts": [
+								"worldedit"
+							],
+							"conflictsVersions": {
+								"worldedit": "*"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 424,
+						"jars": [
+							"META-INF/jars/core-1.2.0.jar"
+						],
+						"capabilities": {
+							"classloading": {
+								"META-INF/jars/core-1.2.0.jar!com/maxlananas/fawebim/core/command/ScriptCommands.class": [
+									"javax/script/ScriptEngineManager.<init> in engineFor, engineForPlain",
+									"javax/script/ScriptEngineManager.getEngineByExtension in engineFor, engineForPlain",
+									"javax/script/ScriptEngineManager.getEngineByName in engineFor, engineForPlain"
+								]
+							},
+							"network": {
+								"META-INF/jars/core-1.2.0.jar!com/maxlananas/fawebim/core/function/ImageGen.class": [
+									"java/net/URL.openConnection in readUrl"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"discord.gg": [
+								"META-INF/jars/core-1.2.0.jar!com/maxlananas/fawebim/core/command/ConfigCommands.class",
+								"META-INF/jars/core-1.2.0.jar!com/maxlananas/fawebim/core/platform/Welcome.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\nEvery release of FAWE-BIM, newest first. The defect ledger behind these entries — cause, fix and file for\neach of the **72** defects found so far — is [`BUGS.md`](BUGS.md).\n\n---\n\n## 1.2.0 — Minecraft 26.2\n\nThe mod is now built for **Minecraft 26.2**, on Java 25, against Fabric Loader 0.20.1 and Fabric API\n0.161.0+26.2, with Loom 1.19 and Gradle 9.8.2. It is not a recompile: 26.1 removed the obfuscation\ntables, renamed `ResourceLocation` to `Identifier`, moved NBT onto `ValueInput`/`ValueOutput`, made\n`ChunkAccess#getNoiseBiome` the biome path and changed how a ticket keeps a chunk loaded. Every one of\nthose is handled in the source, not papered over by a stub.\n\n### The port\n\n| Area | What 26.2 changed | What the mod does |\n| --- | --- | --- |\n| Identifiers | `ResourceLocation` → `Identifier`, `fromNamespaceAndPath` | every registry key, tag key and pattern name |\n| NBT | reader/writer on `ValueInput` / `ValueOutput` | `.schem`, `.schematic`, `.nbt`, snapshots, clipboard files |\n| Biomes | 4×4×4 palette container per section | `//setbiome`, `//copy -b`, `//regen` write the palette directly |\n| Chunks | `TicketType` with flags, light thread | `LightTickets` holds a chunk with light work queued on it |\n| Blocks | unobfuscated class files, no mappings | plain `implementation` dependency, no remapping step |\n| Worldgen | `ChunkAccess#getNoiseBiome(x>>2, y>>2, z>>2)` | `//regen` reads the generator the way the game does |\n\nCommands: **300** spellings, **253** implemented commands plus **47** aliases, **255/255** upstream\nWorldEdit names answered, **146** console-runnable, **46** brushes, **43** configuration settings, and\n**1** mixin.\n\n### Engine throughput\n\nMeasured on the flat test world, 4 096-block edits unless stated otherwise.\n\n| Operation | Rate |\n| --- | --- |\n| `//undo` / `//redo` | 78–92 M blocks/s |\n| `//copy` | 68–72 M blocks/s |\n| writes without history | 63–66 M blocks/s |\n| `//set` | 41–43 M blocks/s |\n| `//sphere r40` | 32–43 M blocks/s |\n| `//paste` | 31–33 M blocks/s |\n| `//replace` | 30–33 M blocks/s |\n| writes with history | 34–38 M blocks/s |\n| mask checks | 262–294 M checks/s |\n\nHot-path work in this release: palette lookups 487 → 3.7 ns, mask tests 13 → 3.0 ns, buffer fills\n75.6 → 54.3 ms, `//hsphere` 2.0 → 0.9 ms, `//walls` 1.1 → 0.52 ms, expression evaluation 260 → 112 ns.\n\n### 72 defects found and fixed\n\nEight lots, in [`BUGS.md`](BUGS.md). The ones a builder would have felt:\n\n- **`LongObjectMap` lost keys behind a removal.** A linear-probe table emptied the slot of a removed\n  key, which hid every key inserted after it: an edit session dropping one chunk buffer made the\n  buffers beside it unreachable, and the writes they still held vanished without an error. The hole is\n  closed by shifting the cluster back, and a self test compares 100 000 `put`/`get`/`remove` against a\n  `HashMap` on 400 keys so the clusters pile up.\n- **The configuration did not reload what it had saved.** `MiniYaml` wrote strings raw, and its own\n  reader turns `2024` into an integer, `true` into a flag, `[a, b]` into a list and an empty value into\n  a section — so a schematic folder named `2024` did not survive a save.\n- **A corrupt region header crashed `//anvil`.** A 24-bit sector index times 4096 overflows an `int`;\n  the negative offset threw out of the whole scan instead of skipping one chunk.\n- **A deeply nested formula took the server thread with it.** `StackOverflowError` is an `Error`, not\n  something a command can catch; the expression parser now bounds its nesting at 128 levels.\n- **`//undo` of `//setbiome` counted cells it had not touched**, and a negative biome id was recorded in\n  the history where no undo could put it back.\n- **Text that reached the world as the wrong block**: biome holders are cached per id and per registry\n  generation, so a datapack reload can no longer renumber what `//copy -b` writes.\n- **Arguments that answered with a parse exception** — `#extrema[a]`, `#surface[abc]`,\n\n..."
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 308,
+		"more": 0,
+		"people": [
+			{
+				"login": "MaxLananas",
+				"commits": 308,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

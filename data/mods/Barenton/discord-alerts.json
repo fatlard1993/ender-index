@@ -1,0 +1,117 @@
+{
+	"repo": "Barenton/discord-alerts",
+	"host": "github",
+	"description": "Discord webhook alerts for Fabric server mods, with namespace routing and asynchronous delivery.",
+	"stars": 0,
+	"archived": false,
+	"license": "MIT",
+	"created": "2026-12-14T13:06:33Z",
+	"pushed": "2026-12-14T13:31:16Z",
+	"releases": [
+		{
+			"tag": "v0.1.0+mc26.4",
+			"published": "2026-12-14T13:30:28Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 879835267,
+					"name": "discord-alerts-0.1.0+mc26.4.jar",
+					"url": "https://github.com/Barenton/discord-alerts/releases/download/v0.1.0%2Bmc26.4/discord-alerts-0.1.0%2Bmc26.4.jar",
+					"size": 538337,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "cf2f7466f3ecd44f06c04cb518cb2e642a9e8eb5ed02cb8aed473443cf4505e4",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "discord-alerts",
+							"version": "0.1.0+mc26.4",
+							"name": "Discord Alerts",
+							"description": "Centralized Discord alert API for Minecraft mods with namespace-based routing and minimal integration overhead.",
+							"minecraft": "26.4",
+							"environment": "server",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "26.4"
+							},
+							"provides": [
+								"org_antlr_antlr4-runtime",
+								"org_tomlj_tomlj"
+							],
+							"bundled": {
+								"org_antlr_antlr4-runtime": "4.11.1",
+								"org_tomlj_tomlj": "1.1.1"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 352,
+						"jars": [
+							"META-INF/jars/antlr4-runtime-4.11.1.jar",
+							"META-INF/jars/tomlj-1.1.1.jar"
+						],
+						"capabilities": {
+							"network": {
+								"io/github/barenton/discordalerts/DiscordAlertsRuntimeState.class": [
+									"java/net/http/HttpClient.newBuilder in lambda$new$0"
+								],
+								"io/github/barenton/discordalerts/dispatch/AlertDispatcher.class": [
+									"java/net/http/HttpClient.shutdownNow in runLoop",
+									"java/net/http/HttpClient.shutdown in processAlert"
+								],
+								"io/github/barenton/discordalerts/dispatch/WebhookHttpClient.class": [
+									"java/net/http/HttpClient.send in deliver"
+								]
+							}
+						},
+						"signals": {
+							"webhook": {
+								"io/github/barenton/discordalerts/config/DiscordAlertsConfigLoader.class": [
+									"# Discord Alerts configuration\n# Set enabled = true after adding at least one webhook and any routes you want to deliver.\nenabled = false\nserver_name = \"\"\nqueue_capacity = 1000\nconnect_timeout_ms = 5000\nrequest_timeout_ms = 10000\nshutdown_flush_timeout_ms = 3000\n\n[defaults]\nfooter = \"discord-alerts\"\nallowed_mentions = false\n\n# Example:\n# [webhooks.main]\n# url = \"https://discord.com/api/webhooks/...\"\n#\n# [routes.\"alias\"]\n# webhook = \"main\"\n# color = 3447003\n"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"discord.com": [
+								"io/github/barenton/discordalerts/config/DiscordAlertsConfigLoader.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Discord Alerts lets Fabric mods send events to Discord while server admins choose which channels receive them. Webhook URLs stay in the server configuration.\n\n### Install on Minecraft 26.4\n\n1. Install **Java 25**, **Fabric Loader 0.20.1 or later**, and **Fabric API** for Minecraft 26.4. This release was tested with Fabric API 0.169.3+26.4.\n2. Put **discord-alerts-0.1.0+mc26.4.jar** in the server’s `mods/` directory. Players don't need to install anything.\n3. Start the server once, then add a webhook and a route to `config/discord-alerts.toml` and set `enabled = true`.\n4. Run `/discordalerts validate` and `/discordalerts reload`. Use `/discordalerts test <namespace>` to send a test message.\n\n### What’s included\n\n- Route events by namespace and override the channel, title, color or mention settings for individual events.\n- Queue alerts in the background. While one webhook waits to retry, other destinations can continue receiving alerts.\n- Inspect routing with `/discordalerts route <namespace>` and check delivery counts, retries and failures with `/discordalerts status`.\n\n[Server configuration](https://github.com/Barenton/discord-alerts/blob/v0.1.0+mc26.4/docs/CONFIGURATION.md) · [Mod integration](https://github.com/Barenton/discord-alerts/blob/v0.1.0+mc26.4/docs/INTEGRATION.md) · [Example mod](https://github.com/Barenton/discord-alerts/tree/v0.1.0+mc26.4/example)"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 8,
+		"more": 0,
+		"people": [
+			{
+				"login": "Barenton",
+				"commits": 8,
+				"name": "Gabe",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}
