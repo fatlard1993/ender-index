@@ -6,8 +6,124 @@
 	"archived": false,
 	"license": "NOASSERTION",
 	"created": "2026-12-06T19:49:26Z",
-	"pushed": "2026-12-13T16:00:58Z",
+	"pushed": "2026-12-16T10:49:54Z",
 	"releases": [
+		{
+			"tag": "1.0.0-rc12",
+			"published": "2026-12-16T18:23:18Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 891825661,
+					"name": "CoroutineMC-1.0.0-rc12.jar",
+					"url": "https://github.com/cao-awa/CoroutineMC/releases/download/1.0.0-rc12/CoroutineMC-1.0.0-rc12.jar",
+					"size": 394234,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "480576d85495329b566ec63aa56376f3ebdaa735bd6def9c89ea330c6604b52d",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "coroutinemc",
+							"version": "1.0.0-rc12",
+							"name": "CoroutineMC",
+							"description": "A Minecraft optimization mod using coroutine",
+							"minecraft": "26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-language-kotlin",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"fabric-language-kotlin": ">=1.14.4+kotlin.2.5.0",
+								"minecraft": "26.3"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 50,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# CoroutineMC 1.0.0-rc12\n\n## Added\n\n- **race_entity_retry (default on)**: an entity tick aborted by a\n  concurrent position sort race (TimSort's \"Comparison method violates its\n  general contract!\" — another worker moved an entity while vanilla sorted\n  live positions) is retried once on the same worker instead of being\n  silently dropped; a retry that races again is dropped and counted (bare\n  `/coroutinemc` shows the count). `/coroutinemc race_entity_retry`\n  toggles it at runtime.\n\n## Fixed\n\n- **The phase barrier and round-trip waits overslept their parks**: all\n  three waits (barrier heartbeat, worker round-trip, phase completion\n  detection) were blind 50us `LockSupport.parkNanos` calls, and timed\n  parks massively oversleep on some OS timers (measured avg 1.9ms, spikes\n  to 80ms) — every phase end and every worker hop was noticed a park\n  quantum late. They are now event-driven: the last group to finish and\n  every round-trip submission hand the waiter a permit\n  (`LockSupport.unpark`) that breaks the park instantly; the 50us\n  heartbeat only paces the chunk-executor pump.\n\n- **Lithium: ArrayIndexOutOfBoundsException in the entity-class-group\n  lookup**: lithium's `getAllOfGroupType` lazily creates per-group buckets\n  on the shared section copies, and the capture warm-up that should have\n  pre-populated them was DEAD code — `EntityClassGroup` is a plain class\n  whose instances live as static-final fields on holder classes, not enum\n  constants, so the enumConstants-based lookup always returned null. Every\n  section copy started the phase with cold group maps, and two workers\n  first-touching the same (section, group) corrupted the fastutil map\n  (`Reference2ReferenceArrayMap.put` — the crash). The warm-up now\n  enumerates the group constants from their holder classes, and a\n  degraded-mode guard serializes section consumers whenever lithium is\n  present but the warm-up cannot be built."
+		},
+		{
+			"tag": "1.0.0-rc11",
+			"published": "2026-12-16T14:47:41Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 890934671,
+					"name": "CoroutineMC-1.0.0-rc11.jar",
+					"url": "https://github.com/cao-awa/CoroutineMC/releases/download/1.0.0-rc11/CoroutineMC-1.0.0-rc11.jar",
+					"size": 389979,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "501d84b80a18cde21c486f64a4e53e2d4855266dac3a98f9c563aaf00d6fcdc3",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "coroutinemc",
+							"version": "1.0.0-rc11",
+							"name": "CoroutineMC",
+							"description": "A Minecraft optimization mod using coroutine",
+							"minecraft": "26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-language-kotlin",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"fabric-language-kotlin": ">=1.14.4+kotlin.2.5.0",
+								"minecraft": "26.3"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 49,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# CoroutineMC 1.0.0-rc11\n\n## Added\n\n- **neighbor_entity_tick: border-intersecting entities tick in ONE group**:\n  the rc9/r/rc10 crashes all shared one root — a worker ticking an entity\n  near a chunk boundary reaches into the neighbouring chunk's entities\n  (pufferfish sting → hurtServer, flapping game events) while their own\n  worker mutates them concurrently. The new grouping pass removes that\n  concurrency instead of tolerating it: every border entity (its AABB\n  strictly crossing one of its chunk column's edges) probes the phase's\n  lock-free entity index with its own box, and every hit in a different\n  ticking column unions the two chunks — transitively, via connected\n  components. Each merged component then ticks as ONE group: entities\n  inside it keep vanilla order (the list is rebuilt by walking the\n  original entity list, not by concatenating chunks), and untouched chunks\n  keep their per-chunk grouping. The probe is column- and section-bounded\n  — the box's Y range visits only its own vertical sections, so entities\n  stacked in other Y layers are never even candidates — and it finds\n  crossing×interior pairs an earlier border-pairs design missed (a\n  border-crossing AABB reaching into the neighbour's interior). The worker\n  snapshot ring is now computed from the pre-merge chunk keys, so chunks\n  folded into a component keep their full ±4 coverage. Default off (merged\n  components serialize; dense border areas like chunk-straddling pigman\n  towers lose some parallelism — that is the point); requires\n  atomic_chunk_tick and toggles at runtime via\n  `/coroutinemc neighbor_entity_tick`.\n\n## Changed\n\n- **atomic_chunk_tick now defaults to false**: dense chunks are split\n  across groups (count-balanced) so every worker stays busy; same-chunk\n  entities then tick concurrently and their interaction order is no\n  longer vanilla. Set it to `true` when intra-chunk ordering matters\n  (pushes, breeding, same-tile inventories keep vanilla order, at the\n  cost of serializing dense chunks). Existing config files that state\n  the key explicitly are unaffected — only fresh configs get the new\n  default. The performance table in the README was measured with\n  `false`."
+		},
 		{
 			"tag": "1.0.0-rc10",
 			"published": "2026-12-15T10:50:01Z",
@@ -76,7 +192,7 @@
 					"name": "CoroutineMC-1.0.0-rc9.jar",
 					"url": "https://github.com/cao-awa/CoroutineMC/releases/download/1.0.0-rc9/CoroutineMC-1.0.0-rc9.jar",
 					"size": 378846,
-					"downloads": 1,
+					"downloads": 2,
 					"inspection": 2,
 					"sha256": "f9f0de9f5bc6c8d45251c1bd5fb7c8bcb7575db3c6a1c9c62a55a75c276957ba",
 					"mods": [

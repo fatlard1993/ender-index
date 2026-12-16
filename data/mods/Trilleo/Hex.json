@@ -6,7 +6,7 @@
 	"archived": false,
 	"license": "CC0-1.0",
 	"created": "2026-07-17T03:36:54Z",
-	"pushed": "2026-12-06T08:06:18Z",
+	"pushed": "2026-12-16T04:35:10Z",
 	"topics": [
 		"minecraft",
 		"skyblock",
@@ -14,6 +14,106 @@
 		"utility"
 	],
 	"releases": [
+		{
+			"tag": "v1.12.4",
+			"published": "2026-12-16T04:37:04Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 888672199,
+					"name": "hex-1.12.4.jar",
+					"url": "https://github.com/Trilleo/Hex/releases/download/v1.12.4/hex-1.12.4.jar",
+					"size": 1915365,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "f87b70a3bef34426bf2d9c8538632b77a98ac4ac387796c4ec955037386ee077",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "hex",
+							"version": "1.12.4",
+							"name": "Hex",
+							"description": "A Hypixel Skyblock utility mod",
+							"minecraft": "~26.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"fabric-language-kotlin"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.2",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "6689c5795db8ff972dc33db91819e588927c68e14f0b16ea6e922a1cc5c341fe.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 743,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"net/trilleo/sync/TrilleoApi.class": [
+									"java/net/http/HttpClient.send in call",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"net/trilleo/update/UpdateChecker.class": [
+									"java/net/http/HttpClient.send in getJson"
+								],
+								"net/trilleo/update/UpdateDownloader.class": [
+									"java/net/http/HttpClient.send in download"
+								],
+								"net/trilleo/update/UpdateHttp.class": [
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							},
+							"exec": {
+								"net/trilleo/update/UpdateStaging.class": [
+									"java/lang/ProcessBuilder.<init> in spawnWindows, spawnUnix",
+									"java/lang/ProcessBuilder.start in spawnWindows, spawnUnix"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"textures.minecraft.net": [
+								"net/trilleo/itemcustom/ItemCustomizer.class"
+							],
+							"api.trilleo.net": [
+								"net/trilleo/sync/SyncConfig.class",
+								"net/trilleo/sync/SyncSettings.class",
+								"net/trilleo/sync/TrilleoApi.class"
+							],
+							"github.com": [
+								"net/trilleo/sync/TrilleoApi.class",
+								"net/trilleo/update/UpdateChecker.class",
+								"net/trilleo/update/UpdateDownloader.class",
+								"net/trilleo/update/UpdateFeature.class",
+								"net/trilleo/update/UpdateHttp.class"
+							],
+							"api.github.com": [
+								"net/trilleo/update/UpdateChecker.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### New Features\n\n#### Share to Chat\n\n+ Added **Share to chat**: press the **✉** button in the top-right corner of your inventory to open a panel that sends\n  where you are to chat in one click.\n    + Tick what to include: coordinates, island and area, server, held item, and the Skyblock date and time. Items with\n      nothing to show right now are greyed out and left out of the message.\n    + Pick the channel: all, party, guild, officer, co-op, or a private message to a player you name.\n    + A live preview shows the exact command, with a length counter against Hypixel's 256-character limit.\n    + **Send** sends it now, **Edit in chat** opens the chat box with it typed in, and **Copy** copies the message for\n      pasting elsewhere.\n    + Also opened with `/hexa share` or the unbound **Open Share To Chat** key. The panel remembers your last choices,\n      and the **Share to Chat** settings tab can hide the inventory button.\n\n### Improvements\n\n#### Freecam\n\n+ Your body now **glows** while the freecam is flying, so you can find it again through walls. Pick the colour (chroma\n  included) or turn it off in the **Freecam** settings tab.\n+ A **camera panel** just under the crosshair shows the camera's coordinates and block position, which way it faces\n  (with the axis and yaw/pitch), how far it is from you, and its current speed. It can be hidden in the settings.\n\n### Fixes\n\n#### Freecam\n\n+ Fixed terrain flickering in and out when the camera flies through solid blocks. The freecam now culls the world the\n  way vanilla spectator mode does, so the view stays steady inside walls.\n\n### Technical Details\n\n#### Freecam\n\n+ `CameraMixin` now answers `isSpectator()` as true inside `Camera.extractRenderState` while the freecam is active,\n  which turns the section occlusion graph (\"smart cull\") off whenever the camera is in a solid render block — the same\n  rule vanilla applies to spectators.\n+ The player glow writes `outlineColor` from `EntityRenderDispatcherMixin` after the highlight rules, through the new\n  `FreecamGlow`. `freecam.json` gains `glowPlayer`, `glowColor` and `showHud`.\n\n#### Share to Chat\n\n+ New `net.trilleo.chatshare` package. The inventory button is added through Fabric's `Screens.getWidgets` on\n  `InventoryScreen` only, and follows the panel every frame so the recipe book cannot strand it. Every channel is sent\n  as a Hypixel command (`/ac`, `/pc`, `/gc`, `/oc`, `/cc`, `/msg`), so `/chat` mode never changes where a message goes.\n  Settings are saved in `config/hex/chat_share.json` and follow config profiles."
+		},
 		{
 			"tag": "v1.12.3",
 			"published": "2026-12-06T08:08:52Z",

@@ -1,0 +1,248 @@
+{
+	"repo": "dazerdz/stream-announcement",
+	"host": "github",
+	"description": "Server-side Fabric mod for Minecraft 26.3 that announces live Twitch, Kick, and YouTube streams in chat.",
+	"stars": 0,
+	"archived": false,
+	"license": "GPL-3.0",
+	"created": "2026-12-14T07:52:35Z",
+	"pushed": "2026-12-15T17:57:30Z",
+	"releases": [
+		{
+			"tag": "v1.1.0",
+			"published": "2026-12-14T18:47:48Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 881194986,
+					"name": "stream-announcement-1.1.0.jar",
+					"url": "https://github.com/dazerdz/stream-announcement/releases/download/v1.1.0/stream-announcement-1.1.0.jar",
+					"size": 317540,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "ed9a5a6f6a045ae3c3fe56db8370cd05f972fa4fe3009a247ef842cfda240cf3",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "stream-announcement",
+							"version": "1.1.0",
+							"name": "Stream Announcement",
+							"description": "Server-side Fabric mod that announces live Twitch, Kick, and YouTube streams in chat with customizable [LIVE] badges, multi-language support, and placeholders.",
+							"minecraft": "~26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.3",
+								"java": ">=25",
+								"fabric-api": ">=0.169.0"
+							},
+							"provides": [],
+							"suggests": [
+								"easyauth",
+								"placeholder-api",
+								"fabric-permissions-api-v0"
+							]
+						}
+					],
+					"icon": "600c2f19404f11788c0d3969e6125a449a7dec429960b2ea4cc8d4f1ced6356f.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 104,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"com/dazerstudios/streamannouncement/api/OAuthApiSupport.class": [
+									"java/net/http/HttpClient.sendAsync in lambda$executeGet$0"
+								],
+								"com/dazerstudios/streamannouncement/api/OAuthTokenManager.class": [
+									"java/net/http/HttpClient.sendAsync in getAccessToken"
+								],
+								"com/dazerstudios/streamannouncement/api/youtube/YouTubeClient.class": [
+									"java/net/http/HttpClient.sendAsync in lookupViaApi, fetchPlaylistItems, fetchVideosChunk, fetchLimitedHtml"
+								],
+								"com/dazerstudios/streamannouncement/service/StreamAnnouncementRuntime.class": [
+									"java/net/http/HttpClient.newBuilder in <init>",
+									"java/net/http/HttpClient.shutdownNow in shutdown",
+									"java/net/http/HttpClient.awaitTermination in shutdown"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"id.kick.com": [
+								"com/dazerstudios/streamannouncement/api/kick/KickClient.class"
+							],
+							"api.kick.com": [
+								"com/dazerstudios/streamannouncement/api/kick/KickClient.class"
+							],
+							"id.twitch.tv": [
+								"com/dazerstudios/streamannouncement/api/twitch/TwitchClient.class"
+							],
+							"api.twitch.tv": [
+								"com/dazerstudios/streamannouncement/api/twitch/TwitchClient.class"
+							],
+							"www.googleapis.com": [
+								"com/dazerstudios/streamannouncement/api/youtube/YouTubeClient.class"
+							],
+							"www.youtube.com": [
+								"com/dazerstudios/streamannouncement/api/youtube/YouTubeClient.class",
+								"com/dazerstudios/streamannouncement/util/InputSanitizer.class"
+							],
+							"www": [
+								"com/dazerstudios/streamannouncement/api/youtube/YouTubeHtmlParser.class"
+							],
+							"kick.com": [
+								"com/dazerstudios/streamannouncement/util/InputSanitizer.class"
+							],
+							"twitch.tv": [
+								"com/dazerstudios/streamannouncement/util/InputSanitizer.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## [1.1.0] - 2026-12-14\n\n### Added\n- Dynamic `[LIVE]` badge rendering in **Chat / DisplayName** (`Player.getDisplayName()`) and **Tab List** (`ServerPlayer.getTabListDisplayName()`) via MixinExtras `@WrapMethod` mixins (`PlayerMixin`, `ServerPlayerMixin`), achieving full compatibility with vanilla `/team` prefixes, suffixes, colors, PvP rules, and selectors.\n- New `liveBadge` configuration options (`configVersion: 2`): `enabled`, `showInChat`, `showInTabList`, and `position` (`\"before_prefix\"`, `\"after_prefix\"`, `\"suffix\"`).\n- Automatic v1 -> v2 config migration preserving `useScoreboardTeam: false` as `liveBadge.enabled: false` and safely handling null/invalid fields.\n- One-shot startup cleanup (`cleanupLegacyScoreboardTeamOnStartup`) that restores any leftover `sa_live` team members from `stream_announcement_runtime.json`, removes the legacy `sa_live` scoreboard team, and batch-clears legacy `scoreboardEntries`.\n- Comprehensive unit test suite in `LiveBadgeServiceTest` and expanded migration tests in `ConfigAndStorageTest`.\n\n### Changed\n- Relicensed project from MIT to GNU GPLv3 (`GPL-3.0-or-later`).\n- Replaced `ScoreboardBadgeService` with `LiveBadgeService` (UUID-indexed in-memory state resilient to `PlayerList.respawn()` and throttled `ClientboundPlayerInfoUpdatePacket` `UPDATE_DISPLAY_NAME` sync).\n- Updated `AnnouncementService`, `StreamAnnouncementRuntime`, `StreamCommands`, and `README.md` for v1.1.0.\n\n### Removed\n- Removed active Scoreboard Team (`sa_live`) manipulation (`ScoreboardBadgeService`) and obsolete `useScoreboardTeam` / `preserveExistingTeams` config keys.\n\n### Fixed\n- Fixed conflict where `/team` prefixes/colors and `[LIVE]` badges overwrote each other or stripped team rules.\n- Added re-entrancy guard (`TAB_LIST_RESOLUTION_DEPTH`) so mods calling `%player:displayname%` inside Tab List formatting never produce duplicate `[LIVE] [LIVE]` badges."
+		},
+		{
+			"tag": "v1.0.0",
+			"published": "2026-12-14T08:02:44Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 878528001,
+					"name": "stream-announcement-1.0.0.jar",
+					"url": "https://github.com/dazerdz/stream-announcement/releases/download/v1.0.0/stream-announcement-1.0.0.jar",
+					"size": 307639,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "d29c0cd49a54ffe501e03891cd270e2c0aadcbc9a0f2bdf879b33322b723ef8e",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "stream-announcement",
+							"version": "1.0.0",
+							"name": "Stream Announcement",
+							"description": "Server-side Fabric mod that announces live Twitch, Kick, and YouTube streams in chat with customizable [LIVE] badges, multi-language support, and placeholders.",
+							"minecraft": "~26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.3",
+								"java": ">=25",
+								"fabric-api": ">=0.169.0"
+							},
+							"provides": [],
+							"suggests": [
+								"easyauth",
+								"placeholder-api",
+								"fabric-permissions-api-v0"
+							]
+						}
+					],
+					"icon": "600c2f19404f11788c0d3969e6125a449a7dec429960b2ea4cc8d4f1ced6356f.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 101,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"com/dazerstudios/streamannouncement/api/OAuthApiSupport.class": [
+									"java/net/http/HttpClient.sendAsync in lambda$executeGet$0"
+								],
+								"com/dazerstudios/streamannouncement/api/OAuthTokenManager.class": [
+									"java/net/http/HttpClient.sendAsync in getAccessToken"
+								],
+								"com/dazerstudios/streamannouncement/api/youtube/YouTubeClient.class": [
+									"java/net/http/HttpClient.sendAsync in lookupViaApi, fetchPlaylistItems, fetchVideosChunk, fetchLimitedHtml"
+								],
+								"com/dazerstudios/streamannouncement/service/StreamAnnouncementRuntime.class": [
+									"java/net/http/HttpClient.newBuilder in <init>",
+									"java/net/http/HttpClient.shutdownNow in shutdown",
+									"java/net/http/HttpClient.awaitTermination in shutdown"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"id.kick.com": [
+								"com/dazerstudios/streamannouncement/api/kick/KickClient.class"
+							],
+							"api.kick.com": [
+								"com/dazerstudios/streamannouncement/api/kick/KickClient.class"
+							],
+							"id.twitch.tv": [
+								"com/dazerstudios/streamannouncement/api/twitch/TwitchClient.class"
+							],
+							"api.twitch.tv": [
+								"com/dazerstudios/streamannouncement/api/twitch/TwitchClient.class"
+							],
+							"www.googleapis.com": [
+								"com/dazerstudios/streamannouncement/api/youtube/YouTubeClient.class"
+							],
+							"www.youtube.com": [
+								"com/dazerstudios/streamannouncement/api/youtube/YouTubeClient.class",
+								"com/dazerstudios/streamannouncement/util/InputSanitizer.class"
+							],
+							"www": [
+								"com/dazerstudios/streamannouncement/api/youtube/YouTubeHtmlParser.class"
+							],
+							"kick.com": [
+								"com/dazerstudios/streamannouncement/util/InputSanitizer.class"
+							],
+							"twitch.tv": [
+								"com/dazerstudios/streamannouncement/util/InputSanitizer.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Stream Announcement v1.0.0\n\n100% server-side Fabric mod for **Minecraft 26.3** by **Dazer Studios**, licensed under **GNU GPL-3.0-or-later**.\n\n### Requirements\n- **Minecraft:** `26.3`\n- **Fabric Loader:** `>= 0.20.1`\n- **Fabric API:** `>= 0.169.0+26.3`\n- **Java:** `25+`\n\n### Highlights\n- **Platforms:** Twitch Helix, Kick Public API v1, and YouTube (`hybrid` / `scrape` / `api`, without `search.list`, Premiere filtering, `UULV`/`UU` fallback, and `403 quotaExceeded` circuit breaker).\n- **Anti-spam & Deduplication:** Confirmed offline grace period, `UNKNOWN` pause & 15-minute TTL, `allowedGames` filter, staggered multistream suppression, and per-world session deduplication (`24h` TTL preserving active marathon streams).\n- **Hybrid / EasyAuth Safe:** Compatible with `online-mode`, offline servers, Floodgate/Bedrock usernames, and EasyAuth `3.5.3`.\n- **Integrations:** `fabric-permission-api-v1`, optional `fabric-permissions-api-v0`, optional Patbox Placeholder API, and `sa_live` Scoreboard Team badges.\n- **10 Built-in Languages:** `en_us`, `es_es`, `pt_br`, `fr_fr`, `de_de`, `it_it`, `ru_ru`, `zh_cn`, `ja_jp`, `ko_kr` with automatic per-client locale detection (`language: \"auto\"`)."
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 5,
+		"more": 0,
+		"people": [
+			{
+				"login": "dazerdz",
+				"commits": 5,
+				"name": "Dazer",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}
