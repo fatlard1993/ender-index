@@ -6,8 +6,176 @@
 	"archived": false,
 	"license": "MIT",
 	"created": "2026-10-26T12:45:13Z",
-	"pushed": "2026-12-13T17:10:07Z",
+	"pushed": "2026-12-15T13:45:59Z",
 	"releases": [
+		{
+			"tag": "v1.5.2",
+			"published": "2026-12-15T13:48:05Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 885337515,
+					"name": "render4u-1.5.2.jar",
+					"url": "https://github.com/Sanderovich2/Render4U/releases/download/v1.5.2/render4u-1.5.2.jar",
+					"size": 3675939,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "dcac42039eab83fc56c2a599bc60feabbee191f6f50bbbb1aff0edcbc5c83019",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "render4u",
+							"version": "1.5.2",
+							"name": "Render4U",
+							"description": "High-performance modern rendering utility for Minecraft Fabric with Vulkan and OpenGL support.",
+							"minecraft": "26.4",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "26.4"
+							},
+							"provides": []
+						}
+					],
+					"icon": "75ed063e837b7d029b3336e4d1459cedb8a38c83a9738aa40c47b855a5073cf0.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 179,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Обновление мирового рендера: примитивы `Render3D` переведены на мировой Gizmo-рендер, а 2D-оверлей `EventRender3D` вынесен под HUD.\n\n## Мировой 3D-рендер\n- `Render3D` больше не проецирует линии вручную через 2D-`Line`: `draw3DLine`, `draw3DBox` и перегрузка с матрицей теперь складывают сегменты в очередь и отправляют их через `World3D` / Gizmos в `LevelRendererMixin` с корректным near-clipping движка.\n- В `LevelRendererMixin` добавлены `Render3D.flushWorldLines()` и флаг `worldEmitActive`, чтобы линии из `EventWorld3D` и отложенные примитивы `Render3D` собирались в один проход `submitFeatures`.\n- Добавлена минимальная толщина линии `MIN_LINE_WIDTH = 0.5`, убраны лишние буферы проекции.\n\n## Слои рендера\n- `DisplayUtil` разделён на `renderWorldOverlay(...)` для `EventRender3D` и `renderHud(...)` для `EventDisplay`; общая логика вынесена в `beginScaledPass` / `endScaledPass`.\n- `HudMixin` теперь вызывает мировой оверлей на `HEAD` метода `extractRenderState` (с пропуском экрана загрузки мира), а HUD — на `TAIL`, так что `EventRender3D` больше не рисуется поверх HUD.\n- Метод `DisplayUtil.render(...)` сохранён как композитный вызов обоих проходов.\n\n**Full Changelog**: https://github.com/Sanderovich2/Render4U/compare/v1.5.1...v1.5.2"
+		},
+		{
+			"tag": "v1.5.1",
+			"published": "2026-12-15T13:01:35Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 885148183,
+					"name": "render4u-1.5.1.jar",
+					"url": "https://github.com/Sanderovich2/Render4U/releases/download/v1.5.1/render4u-1.5.1.jar",
+					"size": 3674280,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "240164a7bdb103b280f6491eb9f7588f9dfbe87b2a351d3e6ff213397ad39b14",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "render4u",
+							"version": "1.5.1",
+							"name": "Render4U",
+							"description": "High-performance modern rendering utility for Minecraft Fabric with Vulkan and OpenGL support.",
+							"minecraft": "26.4",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "26.4"
+							},
+							"provides": []
+						}
+					],
+					"icon": "75ed063e837b7d029b3336e4d1459cedb8a38c83a9738aa40c47b855a5073cf0.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 178,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "QoL-обновление: разделение 2D и 3D мирового рендера, единое поведение ховер-обводок в ClickGUI, исправление центровки текста и вынос захардкоженных цветов.\n\n## Разделение `Render2D` и `Render3D`\n- Все 2D-оверлеи (`drawLine`, `draw2DLine`, `draw2DElement`, `drawBox2D`, `drawCornerBox2D`, `drawTracer`, `drawNametag`, `drawDistanceTag`) вынесены из `Render3D` в отдельный класс `dev.render4u.render.world.Render2D`.\n- В `Render3D` оставлены проекции (`project`, `projectBox`, `ScreenBox`) и чистый 3D-рендер (`draw3DLine`, `draw3DBox`, `drawBox3D`).\n- Обновлены вызовы в `EntityRenderUtil`, вкладках `OnboardingScreen` и файлах локализации/документации (`onboarding_docs.json`, `ru_ru.json`, `en_us.json`, `README.md`).\n\n## ClickGUI и UI-фиксы\n- В `GuiStyle` добавлен единый хелпер `hoverOutlineColor(...)` для обводки контролов при наведении; на него переведены `BooleanSettingRender`, `KeybindSettingRender`, `StringSettingRender`, `NumberSettingRender`, `ColorSettingRender`, `ModeSettingRender`, `MultiModeSettingRender` и `OrderSettingRender`.\n- В `OrderSettingRender` убрана лишняя подсветка внешней рамки контейнера при наведении на отдельные чипы (`FPS`, `Игрок`, `Сервер`, `Пинг`) — теперь подсвечивается только конкретный элемент под курсором.\n- Исправлена вертикальная центровка текста в чипах `ModeSettingRender` и `MultiModeSettingRender` (переведено на `Text.centered(...)`).\n- Оставшиеся инлайн-вызовы `ColorUtil.rgb` / `ColorUtil.rgba` в GUI, рендерах настроек и `HUDModule` вынесены в общие токены `GuiStyle` и константы.\n\n**Full Changelog**: https://github.com/Sanderovich2/Render4U/compare/v1.5.0...v1.5.1"
+		},
+		{
+			"tag": "v1.5.0",
+			"published": "2026-12-15T12:22:45Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 884992888,
+					"name": "render4u-1.5.0.jar",
+					"url": "https://github.com/Sanderovich2/Render4U/releases/download/v1.5.0/render4u-1.5.0.jar",
+					"size": 3669786,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "ffc8997aca515e3b7ee4232f41ed1164bf92a3b5815950797e442aa8f01df9ae",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "render4u",
+							"version": "1.5.0",
+							"name": "Render4U",
+							"description": "High-performance modern rendering utility for Minecraft Fabric with Vulkan and OpenGL support.",
+							"minecraft": "26.4",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "26.4"
+							},
+							"provides": []
+						}
+					],
+					"icon": "75ed063e837b7d029b3336e4d1459cedb8a38c83a9738aa40c47b855a5073cf0.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 3,
+						"classes": 177,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Рендер-движок и 3D API\n\n- Вынесен централизованный реестр шейдеров **`Shaders`** (GUI и полноэкранные конвейеры), обновлены `Pipelines` и `Render4U`\n- Добавлен **Mid-GUI Blur** (`Blur` + `GuiRendererMixin`): размытые панели корректно размывают элементы интерфейса того же кадра с разделением render pass\n- Исправлена геометрия SDF-шейдеров (`circle.vsh`, `circle.fsh`, `line.fsh`, `Line`, `DrawOutline`) и очистка буфера батчера в `DisplayBatcher` (исправлен рендер ватермарки поверх открытых экранов)\n- Добавлен мировой 3D-рендер **`World3D`** с событием `EventWorld3D` (`LevelRendererMixin`) и контролем `depthTest` (залитые и контурные боксы, круги, кольца, цилиндры, стрелки, текст сквозь блоки и с глубиной)\n- Проекция **`Render3D`** сделана независимой от фиксированного скейла через `graphics.pose()`, `guiWidth()` и `guiHeight()`; добавлен хелпер `DisplayUtil.enableScissor` / `withScissor`\n\n## Шрифты, текстуры и ресурсы\n\n- Настроена очистка и пересборка GPU-ресурсов при перезагрузке ресурс-паков (`F3+T`) через `ShaderManagerMixin` и при закрытии игры (`MinecraftMixin`): `MsdfFonts.reload()`, `Images.reload()`, `Textures.clear()` и `GifTexture.close()`\n- Устранён рост атласа и обрезание глифов в `TTFFontRenderer`, добавлена поддержка `\\n` и синхронизированных LRU-кэшей в `TextLayout`, `MsdfFont` и `HeadSkins`\n\n## ClickGUI, Onboarding и чат-команды\n\n- Переработан **`OnboardingScreen`**: спокойный фон (`Draw.glow`, разреженная сетка, орбитальные дуги), вынесенные в `onboarding_docs.json` сниппеты, подсветка синтаксиса, нумерация строк, кнопка копирования кода, интерактивные демо-виджеты и единая кнопка пропуска\n- Добавлена система чат-команд **`CommandManager`** с префиксом `.` и нативным автодополнением в чате (`CommandSuggestionsMixin`, `ClientPacketListenerMixin`): `.help`, `.toggle`, `.bind` (включая `list`, `clear` и кнопки `[Clear]` / `[Clear All]`), `.config` (`list` с кнопкой `[Load]`, `save`, `load`, `delete`), `.memory`\n- В **`ConfigManager`** добавлены именованные пресеты в `configs/*.json`, а также исправлены `EventBus`, `KeyUtil`, `Setting`, `DragManager` и `OrderSettingRender` / `ThemeEditorRender`\n\n## Очистка кода и документация\n\n- Вычищены инлайновые цвета, дубликаты и захардкоженная версия в `Constants.java` (чтение из `FabricLoader`), проверено отсутствие комментариев в коде\n- Обновлён `README.md` под новые API, команды и конфигурацию\n\n**Full Changelog**: https://github.com/Sanderovich2/Render4U/compare/v1.4.0...v1.5.0"
+		},
 		{
 			"tag": "v1.4.0",
 			"published": "2026-12-13T17:10:07Z",
@@ -18,7 +186,7 @@
 					"name": "render4u-1.4.0.jar",
 					"url": "https://github.com/Sanderovich2/Render4U/releases/download/v1.4.0/render4u-1.4.0.jar",
 					"size": 3613595,
-					"downloads": 1,
+					"downloads": 2,
 					"inspection": 2,
 					"sha256": "dc845dc95f3a09ac7b97442975786feff525fc5193a60e65a9a9db73a58aa50a",
 					"mods": [
@@ -74,7 +242,7 @@
 					"name": "render4u-1.3.2.jar",
 					"url": "https://github.com/Sanderovich2/Render4U/releases/download/v1.3.2/render4u-1.3.2.jar",
 					"size": 20594059,
-					"downloads": 43,
+					"downloads": 44,
 					"inspection": 2,
 					"sha256": "c249c0f39ae3bab309700f2cca41c660bfb17ebdfdfac8ef54e1f2da4ba7b4a7",
 					"mods": [

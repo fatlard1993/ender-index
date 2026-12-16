@@ -9,6 +9,64 @@
 	"pushed": "2026-12-13T16:00:58Z",
 	"releases": [
 		{
+			"tag": "1.0.0-rc10",
+			"published": "2026-12-15T10:50:01Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 884644278,
+					"name": "CoroutineMC-1.0.0-rc10.jar",
+					"url": "https://github.com/cao-awa/CoroutineMC/releases/download/1.0.0-rc10/CoroutineMC-1.0.0-rc10.jar",
+					"size": 379784,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "223f4532d91ae487f720f56a52c0e4ddf6b777e02b2f88e4178dc68a09be1ac3",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "coroutinemc",
+							"version": "1.0.0-rc10",
+							"name": "CoroutineMC",
+							"description": "A Minecraft optimization mod using coroutine",
+							"minecraft": "26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-language-kotlin",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"fabric-language-kotlin": ">=1.14.4+kotlin.2.5.0",
+								"minecraft": "26.3"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 44,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# CoroutineMC 1.0.0-rc10\n\n## Fixed\n\n- **NullPointerException when a game event crossed a chunk border (#8)**:\n  a bat flapping its wings near a chunk edge posts a FLAP game event;\n  GameEventDispatcher.post walks every chunk column within the event's\n  notification radius — including columns that belong to OTHER chunk\n  groups — and each visit calls LevelChunk.getListenerRegistry, which\n  lazily creates the per-section listener registry with a fastutil\n  computeIfAbsent. Two workers reaching into the same border chunk can\n  run that lazy insert concurrently; the fastutil open-hash map then\n  corrupts (a racing reader observes a just-published key slot before\n  its value store lands and gets null back — the crash — or a same-key\n  double insert inflates the size counter until rehash indexes past the\n  array). getListenerRegistry is now whole-method synchronized on the\n  chunk's own monitor; the guarded code is pure in-memory (map insert\n  plus a registry allocation), so the lock never wraps a server-thread\n  hop. This is the same cross-group family as the rc9 effect-map and\n  combat-tracker fixes."
+		},
+		{
 			"tag": "1.0.0-rc9",
 			"published": "2026-12-13T15:57:38Z",
 			"prerelease": true,
