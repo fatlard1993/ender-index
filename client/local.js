@@ -423,6 +423,7 @@ export const local = {
 	setOptional: (name, key, on) => start('POST', `${named(name)}/optional`, { key, on }),
 	/** The versions of the gist pack an instance follows, newest first, and the one it holds, if it holds one. */
 	revisions: name => call('GET', `${named(name)}/revisions`),
+	support: name => call('GET', `${named(name)}/support`),
 	/** Hold an instance's pack at one of its versions, or 'latest' to follow the newest; answers the job that syncs it. */
 	holdRevision: (name, revision) => start('POST', `${named(name)}/revision`, { revision }),
 	finished,

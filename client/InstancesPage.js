@@ -27,6 +27,7 @@ import { heldBack, heldBuilds, lastSaid, local } from './local';
 import { confirmHeldBuilds, listingButton } from './controls';
 import { instanceNameOf, packDialog } from './packMaker';
 import { packOrMods, readPasted } from './pasted';
+import { madeBy, showsMakers } from './madeBy';
 import { keepsVersions, packVersions } from './packVersions';
 import { playerChoice } from './playersPanel';
 import { LOADERS } from './search';
@@ -567,6 +568,7 @@ const instanceCard = (instance, signal) => {
 				bar,
 				output,
 				...(versions ? [versions.panel] : []),
+				...(showsMakers(instance) ? [madeBy(instance)] : []),
 				mods,
 			],
 		}),
