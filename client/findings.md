@@ -124,7 +124,7 @@ Its code reads Minecraft's session token, the key that lets a program play and j
 
 **What to look at:** taking the session token is what most Minecraft malware is for. A mod that is not about accounts has no reason to touch it, and one that is should be the one you meant to install.
 
-**What grants it:** `User.getAccessToken` and `getSessionId`, by Minecraft's own names on Minecraft 26 and on NeoForge, by Fabric's names on 1.21 and before, and by Forge's SRG names from 1.17 to 1.20.4 and before 1.17; and strings naming `launcher_accounts.json`.
+**What grants it:** `User.getAccessToken` and `getSessionId`, by Minecraft's own names on Minecraft 26 and on NeoForge, by Fabric's names on 1.21 and before, and by Forge's SRG names from 1.17 to 1.20.4 and before 1.17; and strings naming Mojang's launcher's `launcher_accounts.json` or `launcher_msa_credentials`.
 
 ### Persistence
 
@@ -176,11 +176,11 @@ Classes in the release's jar that reach the network, other programs, native code
 
 ## Secrets
 
-Its code names where other programs keep what lets someone sign in as you: Discord's login token, a browser's saved logins and cookies, a cryptocurrency wallet, Telegram's session, Steam's sign in.
+Its code names where other programs keep what lets someone sign in as you: Discord's login token, a browser's saved logins and cookies, a cryptocurrency wallet, Telegram's session, Steam's sign in, or another Minecraft launcher's accounts, such as Lunar Client's, Feather's, Prism's or the Modrinth App's. Mojang's own launcher's accounts file is a [session](#session) warning instead, as an account switcher reads it.
 
 No mod has a reason to name these, which is why this is not a warning but an alarm: shown at the top of the mod's page, in red on its search card, and **ender will not install the jar** unless the command is run again with `--trust`, or, in ender web, its offer to install it anyway is pressed twice; either allows that jar alone, by its hash, so a later build is asked about again.
 
-If you installed a jar with this finding, treat what it names as taken: sign out of Discord everywhere and change your password, change the passwords a browser saved, and move what a wallet holds.
+If you installed a jar with this finding, treat what it names as taken: sign out of Discord everywhere and change your password, change the passwords a browser saved, move what a wallet holds, and sign out of the launcher it names and change your Microsoft account's password.
 
 If you are its author and the finding is wrong, [say so in an Explain a finding issue](https://github.com/fatlard1993/ender-index/issues/new?template=explain.yml): it is how the check gets refined.
 

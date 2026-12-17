@@ -431,6 +431,7 @@ export const SECRET_STORES = {
 	wallet: 'a cryptocurrency wallet',
 	telegram: "Telegram's session",
 	steam: "Steam's sign in",
+	launcher: "another Minecraft launcher's accounts",
 };
 
 /** What it means that a jar's code names other programs' secret stores, which no mod has a reason to. */
