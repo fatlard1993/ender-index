@@ -65,6 +65,7 @@ import {
 } from './search';
 import { crashReports } from './reportedCrashes';
 import { playedTogether } from './playedTogether';
+import { showsRelated } from './runWith';
 import { issuesUrl, trackerLine } from './tracker';
 import {
 	bestDownload,
@@ -1388,6 +1389,8 @@ export default class ModPage extends View {
 				)
 			: Promise.resolve(sameAuthor(entry, listing));
 		const related = relatedGroups(entry, data ? data.relations : relationsFrom(entry, listing));
+		const together = playedTogether(entry);
+		let runWithCount = 0;
 		// How many mods an owner has in the index, from the listing or from beside the pages
 		const modsOf = listing
 			? key => listing.filter(other => ownerOf(other) === key).length
@@ -1414,7 +1417,7 @@ export default class ModPage extends View {
 					...downloads.panel,
 				],
 			}),
-			related: new Stack({ append: [...related, playedTogether(entry)] }),
+			related: new Stack({ append: [...related, together.panel] }),
 			packs: new Stack(),
 			contributors: new Stack({ append: contributing.elements }),
 			author: new Stack({
@@ -1428,7 +1431,7 @@ export default class ModPage extends View {
 			...(shots.length > 0 ? [{ id: 'gallery', label: 'Gallery', count: shots.length }] : []),
 			{ id: 'players', label: 'Player shots', count: shared.length },
 			{ id: 'downloads', label: 'Downloads', count: downloads.count },
-			...(related.length > 0 ? [{ id: 'related', label: 'Related' }] : []),
+			...(showsRelated(related, runWithCount) ? [{ id: 'related', label: 'Related' }] : []),
 			...(packs.length > 0 ? [{ id: 'packs', label: 'Packs', count: packs.length }] : []),
 			...(contributorCount > 0 ? [{ id: 'contributors', label: 'Contributors', count: contributorCount }] : []),
 			...(authorCount > 0 ? [{ id: 'author', label: `More from ${owner}`, count: authorCount }] : []),
@@ -1438,6 +1441,10 @@ export default class ModPage extends View {
 			panels,
 			selected: 'readme',
 			style: { marginTop: theme.space.lg, overflowY: 'hidden' },
+		});
+		together.found.then(count => {
+			runWithCount = count;
+			if (count > 0 && related.length === 0 && !signal.aborted) tabs.options.tabs = tabsFor(shown);
 		});
 		others
 			.then(found => {

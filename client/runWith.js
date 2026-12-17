@@ -12,3 +12,6 @@ export const runWith = (suggestions, key) =>
 			return { other: { host: other.slice(0, split), repo: other.slice(split + 1) }, players, hours };
 		})
 		.toSorted((a, b) => b.players - a.players);
+
+/** Whether a mod's page has a Related tab: for any relation the listing gives it, or a mod ender players run it with. */
+export const showsRelated = (groups, together) => groups.length > 0 || together > 0;
