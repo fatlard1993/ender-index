@@ -8,11 +8,12 @@ const diagnosis = {
 		{
 			rule: 'mod-crashed',
 			said: 'A mod crashed as the game loaded it',
-			mods: [{ modId: 'sodium', spec: 'mr:sodium', version: '0.6.1', was: '0.6.0' }],
+			mods: [{ modId: 'sodium', key: 'modrinth:sodium', spec: 'mr:sodium', version: '0.6.1', was: '0.6.0' }],
 			fix: ['ender add mr:sodium@0.6.0'],
 		},
 	],
 	changes: { changed: [{ key: 'modrinth:sodium', from: '0.6.0', to: '0.6.1' }], added: [], removed: [] },
+	shareable: true,
 };
 const responses = { '/api/instances/survival/crash': diagnosis };
 
@@ -62,12 +63,19 @@ describe('why a game crashed, on its card', () => {
 		expect(panel.elem.textContent).toContain('A mod crashed as the game loaded it');
 		expect(panel.elem.textContent).toContain('mr:sodium 0.6.1, was 0.6.0 when it last worked');
 		expect(panel.elem.textContent).toContain('ender add mr:sodium@0.6.0');
+		expect(panel.elem.textContent).toContain('ender crash survival --share');
 		expect(asked).toBe(1);
 
 		show({ id: 'b', state: 'done' }, false);
 
 		expect(panel.elem.textContent).toBe('');
 	});
+});
+
+test('offers to tell the index only of a crash ender crash says it can tell', () => {
+	expect(crashed.shareCommand('survival', diagnosis)).toBe('ender crash survival --share');
+	expect(crashed.shareCommand('survival', { ...diagnosis, shareable: false })).toBeUndefined();
+	expect(crashed.shareCommand('survival', { findings: [] })).toBeUndefined();
 });
 
 describe('an update left for its player to review', () => {

@@ -14,6 +14,9 @@ export const findingParts = finding => [
 	...finding.fix.map(code => new Command({ code, copyButton: true })),
 ];
 
+/** The command that tells the index which mod crashed, when ender crash says it has one to tell; undefined otherwise. */
+export const shareCommand = (name, { shareable }) => (shareable ? `ender crash ${name} --share` : undefined);
+
 /**
  * Why an instance's game crashed, beside its card once a launch job ends that way: read once per job, and naming
  * what changed since it last worked when ender knows of no message it left.
@@ -36,7 +39,8 @@ export const crashPanel = name => {
 		readFor = job.id;
 		local
 			.crash(name)
-			.then(({ findings = [], changes }) => {
+			.then(diagnosis => {
+				const { findings = [], changes } = diagnosis;
 				const changed = changes ? changes.changed.length + changes.added.length + changes.removed.length : 0;
 
 				panel.content([
@@ -45,6 +49,16 @@ export const crashPanel = name => {
 						? []
 						: [new Meta({ tag: 'p', textContent: `${changed} of its mods changed since it last worked` })]),
 					new Command({ code: `ender crash ${name}`, copyButton: true }),
+					...(shareCommand(name, diagnosis)
+						? [
+								new Meta({
+									tag: 'p',
+									textContent:
+										"To tell the index which mod crashed, as your GitHub account in a public issue, so the mod's page can warn the next player:",
+								}),
+								new Command({ code: shareCommand(name, diagnosis), copyButton: true }),
+							]
+						: []),
 				]);
 			})
 			.catch(error => panel.content(new Meta({ textContent: `Why it crashed did not load: ${error.message}` })));
