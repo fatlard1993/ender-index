@@ -64,6 +64,7 @@ import {
 	writeQuery,
 } from './search';
 import { crashReports } from './reportedCrashes';
+import { issuesUrl, trackerLine } from './tracker';
 import {
 	bestDownload,
 	downloadLoaders,
@@ -1619,6 +1620,7 @@ export default class ModPage extends View {
 				style: { marginTop: theme.space.md },
 				append: [
 					stat(count(record.stars ?? 0), 'stars'),
+					...(record.issues ? [stat(count(record.issues.open), 'open issues')] : []),
 					...(entry.downloads === undefined ? [] : [stat(count(entry.downloads), 'downloads')]),
 					...(entry.usedBy ? [stat(count(entry.usedBy), 'used by')] : []),
 					stat(date(entry.latest?.published), 'latest release'),
@@ -1626,6 +1628,19 @@ export default class ModPage extends View {
 					stat(date(record.pushed), 'last pushed'),
 				],
 			}),
+			...(trackerLine(record.issues)
+				? [
+						new Meta({
+							tag: 'p',
+							append: [
+								`Of its open issues, its author's tracker has ${trackerLine(record.issues)}. `,
+								...(issuesUrl(record)
+									? [new Link({ href: issuesUrl(record), target: '_blank', textContent: 'Its issues' })]
+									: []),
+							],
+						}),
+					]
+				: []),
 			...(supportOf(entry).length > 0
 				? [
 						new SectionLabel({ level: 2, textContent: 'Support the author' }),

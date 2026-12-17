@@ -44,11 +44,16 @@ const queryEach = (names, fields) =>
 		})
 		.join(' ')} }`;
 
-/** One GraphQL query for each repository's details and its newest releases, as many as REST gives on a page. */
+/** How many labels a repository's open issues are counted under: enough for the trackers that label by area too. */
+export const LABELS = 50;
+
+const ISSUES = `hasIssuesEnabled openIssues: issues(states: OPEN) { totalCount } openPulls: pullRequests(states: OPEN) { totalCount } labels(first: ${LABELS}) { nodes { name issues(states: OPEN) { totalCount } } }`;
+
+/** One GraphQL query for each repository's details, open issues and newest releases, as many as REST gives on a page. */
 export const repositoriesQuery = (names, releases) =>
 	queryEach(
 		names,
-		`${DETAILS} releases(first: ${releases}, orderBy: { field: CREATED_AT, direction: DESC }) { nodes { tagName publishedAt isPrerelease isDraft description releaseAssets(first: ${ASSETS}) { nodes { id name size downloadUrl downloadCount } } } }`,
+		`${DETAILS} ${ISSUES} releases(first: ${releases}, orderBy: { field: CREATED_AT, direction: DESC }) { nodes { tagName publishedAt isPrerelease isDraft description releaseAssets(first: ${ASSETS}) { nodes { id name size downloadUrl downloadCount } } } }`,
 	);
 
 /** One GraphQL query for each repository's details, and its newest release's tag and how many assets it has. */
@@ -71,6 +76,18 @@ export const repoOf = node => ({
 	parent: node.parent ? { full_name: node.parent.nameWithOwner } : undefined,
 	fork: node.isFork,
 	topics: node.repositoryTopics?.nodes.map(({ topic }) => topic.name) ?? [],
+	...(node.openIssues
+		? {
+				issues: {
+					enabled: node.hasIssuesEnabled,
+					open: node.openIssues.totalCount,
+					pulls: node.openPulls?.totalCount ?? 0,
+					labels: (node.labels?.nodes ?? [])
+						.map(label => ({ name: label.name, open: label.issues.totalCount }))
+						.filter(label => label.open > 0),
+				},
+			}
+		: {}),
 });
 
 /**

@@ -63,6 +63,43 @@ const readerFailed = asset => asset.error !== undefined && asset.sha256 !== unde
 export const modAssets = release =>
 	(release.assets ?? []).filter(asset => asset.name.endsWith('.jar') && !NOT_A_MOD.test(asset.name));
 
+/** The kinds of open issue a mod's page counts, by the words its tracker's labels use for them. */
+export const ISSUE_KINDS = {
+	bug: /^(bugs?|defect|broken|regression)$/,
+	crash: /^(crash|crashes|crashing)$/,
+	request: /^(enhancements?|features?|requests?|suggestions?|ideas?|proposals?)$/,
+};
+
+/**
+ * A repository's open issues as its page counts them: all, its open pull requests, and each kind in ISSUE_KINDS by
+ * the label of that kind with the most open issues, as an issue often carries two labels of one kind. Undefined when
+ * the repository keeps no issues, or the answer did not say.
+ */
+export const issuesOf = issues => {
+	if (!issues?.enabled) return undefined;
+
+	const kinds = Object.fromEntries(
+		Object.entries(ISSUE_KINDS)
+			.map(([kind, word]) => [
+				kind,
+				Math.max(
+					0,
+					...issues.labels
+						.filter(label =>
+							label.name
+								.toLowerCase()
+								.split(/[^a-z]+/)
+								.some(each => word.test(each)),
+						)
+						.map(label => label.open),
+				),
+			])
+			.filter(([, open]) => open > 0),
+	);
+
+	return { open: issues.open, pulls: issues.pulls, ...kinds };
+};
+
 const about = (repo, host) => ({
 	repo: repo.full_name,
 	host,
@@ -74,10 +111,11 @@ const about = (repo, host) => ({
 	pushed: repo.pushed_at,
 	forkOf: repo.parent?.full_name,
 	topics: repo.topics?.length > 0 ? repo.topics : undefined,
+	issues: issuesOf(repo.issues),
 });
 
 /**
- * Keep a record's stars, last push and download counts as recorded until they are COUNTS_EVERY old: they move with
+ * Keep a record's stars, last push, open issues and download counts as recorded until they are COUNTS_EVERY old: they move with
  * every crawl, and taken hourly they made most of the index's history. Releases and jars are untouched, so a new one
  * lands as soon as it is seen. Answers whether the counts were taken now, so the caller notes when.
  */
@@ -86,6 +124,7 @@ export const holdCounts = (record, recorded, countedAt, now, every) => {
 
 	record.stars = recorded.stars;
 	record.pushed = recorded.pushed;
+	record.issues = recorded.issues;
 
 	const downloads = new Map(
 		(recorded.releases ?? []).flatMap(release => release.assets ?? []).map(asset => [asset.id, asset.downloads]),
