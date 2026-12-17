@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
-import { INDEX_ISSUES, INDEX_REPOSITORY, crashOf } from 'ender-launcher/indexIssues';
+import { INDEX_ISSUES, INDEX_REPOSITORY, MOD_FAULTS, crashOf } from 'ender-launcher/indexIssues';
 
 import { DATA, readJson, writeJson } from './crawl';
 import { githubApi } from './interest';
@@ -46,6 +46,14 @@ export const recordCrash = ({ body, login, accountCreated, now = Date.now(), cra
 			counted: false,
 			crashes,
 			say: 'This is not a crash report ender can read: it is filed by "ender crash --share", which writes its rule, mods and game.',
+		};
+	}
+
+	if (!MOD_FAULTS.has(report.rule)) {
+		return {
+			counted: false,
+			crashes,
+			say: `Thanks for reporting it. A crash ender found as ${report.rule} comes from how the game was set up, not from the mod's own code, so it is not counted against the mod; "ender crash" names the fix.`,
 		};
 	}
 

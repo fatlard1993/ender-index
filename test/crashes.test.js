@@ -38,7 +38,7 @@ describe('counting crash reports', () => {
 		expect(crashes.mods['github:me/shiny'].players).toContain(reporterOf('Ann'));
 	});
 
-	test('counts no report from a new account, and none that ender did not write', () => {
+	test("counts no report from a new account, none that ender did not write, and none that is not the mod's own fault", () => {
 		const young = recordCrash({
 			body: report([['github:me/shiny', '2.0']]),
 			login: 'fresh',
@@ -51,6 +51,18 @@ describe('counting crash reports', () => {
 		expect(recordCrash({ body: '### Mod\n\ngithub:me/shiny\n', login: 'ann', accountCreated: OLD }).counted).toBe(
 			false,
 		);
+		expect(
+			recordCrash({
+				body: report([['github:me/shiny', '2.0']], 'wrong-loader'),
+				login: 'ann',
+				accountCreated: OLD,
+				now: NOW,
+			}),
+		).toMatchObject({
+			counted: false,
+			crashes: { mods: {}, pairs: {} },
+			say: expect.stringContaining('not counted against the mod'),
+		});
 	});
 });
 
