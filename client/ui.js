@@ -1,5 +1,6 @@
 import { Card, Code, Component, Dialog, Link, Toolbar, TooltipWrapper, styled, theme } from '@vanilla-bean/components';
 
+import icon from 'ender-launcher/icon.svg' with { type: 'text' };
 import { local, updateReady } from './local';
 import { TILES } from './pageData';
 import { REPOSITORY, aboutOf, modPath, pictureUrl, readmeSources, titleOf } from './search';
@@ -248,9 +249,9 @@ const Places = styled.Component(
 export const LAUNCHER = hrefOf(ROUTES.get);
 
 /** ender's teals, as the launcher's readme draws its Get ender button. */
-const TEAL = { deep: '#0b4d47', side: '#0e5f55', face: '#127265', top: '#1ba08f', light: '#c8f7ef' };
+const TEAL = { deep: '#0b4d47', face: '#127265', top: '#1ba08f' };
 
-const ENDER_MARK = `<svg viewBox="0 0 32 32" aria-hidden="true"><path fill="${TEAL.face}" d="M16 2 29 9v14l-13 7-13-7V9z"/><path fill="${TEAL.top}" d="M16 2 29 9l-13 7L3 9z"/><path fill="${TEAL.side}" d="M16 16v14L3 23V9z"/><circle cx="16" cy="9" r="3.2" fill="${TEAL.light}"/></svg>`;
+const ENDER_MARK = icon.replace('<svg ', '<svg aria-hidden="true" ');
 
 /** The Get ender button the launcher's readme opens on, at a bar's height. */
 const GetEnderLink = styled(
