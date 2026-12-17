@@ -11,6 +11,7 @@ import PackPage from './PackPage';
 import PacksPage from './PacksPage';
 import SearchPage from './SearchPage';
 import SettingsPage from './SettingsPage';
+import { PLAIN_PAGE } from './pageData';
 import { ROUTES, addressOf, followLinks, hashRoute, navigate, routeOf } from './route';
 
 import '@vanilla-bean/components/app/reloadOnBuild';
@@ -31,6 +32,7 @@ const shared = hashRoute(location.hash);
 if (shared) history.replaceState(null, '', addressOf(shared));
 
 followLinks();
+document.getElementById(PLAIN_PAGE)?.remove();
 
 new Page({
 	appendTo: document.body,

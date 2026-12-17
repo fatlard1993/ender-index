@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { sitePages } from '../scripts/buildSite';
+import { SITEMAP_MOST, sitePages, sitemaps } from '../scripts/buildSite';
 import { ROUTES, addressOf, followsHere, hashRoute, hrefOf, routeOf, routeTo } from '../client/route';
 
 const SITE = 'https://fatlard1993.github.io/ender-index/';
@@ -51,6 +51,7 @@ describe('the pages GitHub Pages serves', () => {
 		'<base href="/" />',
 		'<meta name="description" content="Minecraft mods." />',
 		'</head>',
+		'<body></body>',
 	].join('\n');
 	const mod = {
 		repo: 'fatlard1993/armor-hud',
@@ -62,7 +63,12 @@ describe('the pages GitHub Pages serves', () => {
 	const pages = sitePages({
 		shell,
 		site: SITE,
-		mods: [mod, { repo: 'group/sub/odd name', host: 'gitlab' }, { repo: 'old/gone', host: 'github', archived: true }],
+		mods: [
+			mod,
+			{ repo: 'fatlard1993/zoom', host: 'github', latest: { mods: [{ name: 'Zoom <Plus>' }] } },
+			{ repo: 'group/sub/odd name', host: 'gitlab' },
+			{ repo: 'old/gone', host: 'github', archived: true },
+		],
 		packs: [
 			{ repo: 'a/pack', host: 'github', name: 'A Pack' },
 			{ repo: 'abc123', host: 'gist', name: 'Gist' },
@@ -92,6 +98,40 @@ describe('the pages GitHub Pages serves', () => {
 		expect(data.entry.repo).toBe('fatlard1993/armor-hud');
 		expect(Object.keys(data.relations)).toEqual(['needs', 'needed', 'works', 'clashes', 'alike']);
 		expect(pages.get('mod/github/old/gone.html')).not.toContain('id="mod-page"');
+	});
+
+	test("say a mod's name, owner and what it is in plain HTML, linking its owner's other mods, for a crawler that runs no script", () => {
+		const page = pages.get('mod/github/fatlard1993/armor-hud.html');
+
+		expect(page).toContain('<main id="plain-page"><h1>Armor HUD</h1>');
+		expect(page).toContain('<p>By <a href="./?author=fatlard1993">fatlard1993</a></p>');
+		expect(page).toContain('<p>Your armor beside the hotbar, "shaking" when hit &amp; more.</p>');
+		expect(page).toContain(
+			'<h2>More from fatlard1993</h2><ul><li><a href="./mod/github/fatlard1993/zoom">Zoom &lt;Plus&gt;</a></li></ul>',
+		);
+		expect(pages.get('mod/github/old/gone.html')).not.toContain('plain-page');
+		expect(pages.get('404.html')).not.toContain('plain-page');
+	});
+
+	test('name in sitemap.xml every page a search engine should list, and none only ender web fills', () => {
+		const sitemap = pages.get('sitemap.xml');
+		const listed = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(([, url]) => url);
+
+		expect(sitemap).toStartWith('<?xml version="1.0" encoding="UTF-8"?>\n<urlset');
+		expect(listed).toContain(SITE);
+		expect(listed).toContain(`${SITE}mod/github/fatlard1993/armor-hud`);
+		expect(listed).toContain(`${SITE}pack/github/a/pack`);
+		expect(listed).toContain(`${SITE}packs`);
+		expect(listed.filter(url => /instances|mine|gone|404/.test(url))).toEqual([]);
+	});
+
+	test('split a sitemap past the most one may hold into sitemaps a sitemap.xml names', () => {
+		const addresses = Array.from({ length: SITEMAP_MOST + 1 }, (_, at) => `${SITE}mod/github/a/${at}`);
+		const files = sitemaps(SITE, addresses);
+
+		expect([...files.keys()]).toEqual(['sitemap.xml', 'sitemap-1.xml', 'sitemap-2.xml']);
+		expect(files.get('sitemap.xml')).toContain(`<sitemap><loc>${SITE}sitemap-2.xml</loc></sitemap>`);
+		expect(files.get('sitemap-2.xml')).toContain(`<loc>${SITE}mod/github/a/${SITEMAP_MOST}</loc>`);
 	});
 
 	test('leave a route with no plain path, and every route listed since, to 404.html, the site as it is', () => {

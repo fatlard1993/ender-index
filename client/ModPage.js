@@ -72,7 +72,7 @@ import {
 	relationsOf,
 	sameAuthor,
 } from './related';
-import { PAGE_DATA, authorFile, pageDataFrom, pageDataIn } from './pageData';
+import { PAGE_DATA, RELATIONS, authorFile, pageDataFrom, pageDataIn } from './pageData';
 import { askControl, collectButton, installControls, starButton } from './controls';
 import { local } from './local';
 import {
@@ -528,13 +528,7 @@ const relatedGroup = (entry, relation, label, { count: total, tiles: mods }) => 
 const relatedGroups = (entry, relations) => {
 	const missing = notIndexed(entry);
 
-	return [
-		['needs', 'What it needs', missing],
-		['needed', 'What needs it'],
-		['works', 'Works with'],
-		['clashes', 'Does not work with'],
-		['alike', 'Alike in theme'],
-	]
+	return RELATIONS.map(([relation, label]) => (relation === 'needs' ? [relation, label, missing] : [relation, label]))
 		.filter(([relation, , more = []]) => relations[relation].count > 0 || more.length > 0)
 		.flatMap(([relation, label, more = []]) => [...relatedGroup(entry, relation, label, relations[relation]), ...more]);
 };

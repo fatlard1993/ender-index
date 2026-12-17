@@ -4,8 +4,10 @@ import { dirname, join, relative } from 'node:path';
 import { LIBRARY_STYLESHEETS, buildClient } from '@vanilla-bean/components/app';
 
 import { ROUTES } from '../client/route';
-import { authorFiles, pageDataOf, pageDataScript } from '../client/pageData';
-import { aboutOf, modPath, packRoute, pictureUrl, titleOf } from '../client/search';
+import { PLAIN_PAGE, RELATIONS, TILES, authorFiles, pageDataOf, pageDataScript } from '../client/pageData';
+import { sameAuthor } from '../client/related';
+import { aboutOf, authorPath, modPath, packRoute, pictureUrl, titleOf } from '../client/search';
+import { hrefOf } from '../client/route';
 
 const OUT = join(import.meta.dir, '..', 'client', 'build');
 const DATA = join(import.meta.dir, '..', 'data');
@@ -54,7 +56,7 @@ const brief = (text, most = 300) => (text.length <= most ? text : `${text.slice(
  * The site's page as one route's own: served under `site`, and naming what it shows in the tags a chat or a search
  * engine reads from a link, since neither runs the page's script to see it.
  */
-export const pageFor = (shell, site, { route, title, description, image, data }) => {
+export const pageFor = (shell, site, { route, title, description, image, data, body }) => {
 	const { pathname } = new URL(site);
 	const tags = [
 		['og:site_name', 'ender index'],
@@ -71,10 +73,41 @@ export const pageFor = (shell, site, { route, title, description, image, data })
 		.replace(/(<meta\s+name="description"\s+content=")[^"]*"/, (match, start) =>
 			description ? `${start}${attribute(description)}"` : match,
 		)
+		.replace(/<body>\s*<\/body>/, match =>
+			body ? `<body>\n\t\t<main id="${PLAIN_PAGE}">${body}</main>\n\t</body>` : match,
+		)
 		.replace(
 			'</head>',
 			`${tags.map(([property, content]) => `\t<meta property="${property}" content="${attribute(content)}" />`).join('\n')}\n\t<meta name="twitter:card" content="summary" />\n${data ? `\t${pageDataScript(data)}\n` : ''}</head>`,
 		);
+};
+
+const text = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+
+const linkList = (heading, mods) =>
+	mods.length === 0
+		? ''
+		: `<h2>${text(heading)}</h2><ul>${mods
+				.slice(0, TILES)
+				.map(mod => `<li><a href="${attribute(hrefOf(modPath(mod)))}">${text(titleOf(mod))}</a></li>`)
+				.join('')}</ul>`;
+
+/**
+ * What a mod's page says in plain HTML, for a search engine that does not run its script: its name, its owner, what it
+ * is, and links to the first of the mods its page relates it to and of its owner's others, along which a crawler finds
+ * the next page. `relations` is as its page's data has them.
+ */
+export const plainModPage = (entry, listing, relations) => {
+	const owner = entry.repo.split('/')[0];
+	const about = aboutOf(entry);
+
+	return [
+		`<h1>${text(titleOf(entry))}</h1>`,
+		`<p>By <a href="${attribute(authorPath(entry))}">${text(owner)}</a></p>`,
+		...(about ? [`<p>${text(about.text)}</p>`] : []),
+		...RELATIONS.map(([relation, label]) => linkList(label, relations[relation]?.tiles ?? [])),
+		linkList(`More from ${owner}`, sameAuthor(entry, listing)),
+	].join('');
 };
 
 /** Where a route's page is in the build: a path with no extension is served from its .html file. */
@@ -92,10 +125,14 @@ export const sitePages = ({ shell, site, mods, packs }) => {
 	const pages = new Map([['404.html', pageFor(shell, site, { route: ROUTES.mods })]]);
 	// What the pages list, as they list it: an archived mod's page says it is not in the index, and carries nothing
 	const listing = mods.filter(entry => !entry.archived);
-	const add = page => {
+	const found = [site];
+	const add = (page, { searched = true } = {}) => {
 		const route = plainRoute(page.route);
 
-		if (route) pages.set(fileOf(route), pageFor(shell, site, { ...page, route }));
+		if (!route) return;
+
+		pages.set(fileOf(route), pageFor(shell, site, { ...page, route }));
+		if (searched) found.push(new URL(route.replace(/^\//, ''), site).href);
 	};
 
 	pages.set('index.html', pageFor(shell, site, { route: ROUTES.mods }));
@@ -105,20 +142,32 @@ export const sitePages = ({ shell, site, mods, packs }) => {
 		[ROUTES.get, 'Get ender'],
 		[ROUTES.authors, 'For authors'],
 		[ROUTES.findings, 'What findings mean'],
-		[ROUTES.instances, 'Instances'],
-		[ROUTES.mine, 'Your mods'],
 	])
 		add({ route, title });
 
-	for (const entry of mods)
-		add({
-			route: modPath(entry),
-			title: titleOf(entry),
-			description: aboutOf(entry) && brief(aboutOf(entry).text),
-			image: pictureUrl(entry, 256),
-			// The mod's own entry and its relations, so its page needs no listing
-			data: entry.archived ? undefined : pageDataOf(entry, listing),
-		});
+	// What only ender web on the visitor's own machine can fill
+	for (const [route, title] of [
+		[ROUTES.instances, 'Instances'],
+		[ROUTES.mine, 'Your mods'],
+	])
+		add({ route, title }, { searched: false });
+
+	for (const entry of mods) {
+		// The mod's own entry and its relations, so its page needs no listing
+		const data = entry.archived ? undefined : pageDataOf(entry, listing);
+
+		add(
+			{
+				route: modPath(entry),
+				title: titleOf(entry),
+				description: aboutOf(entry) && brief(aboutOf(entry).text),
+				image: pictureUrl(entry, 256),
+				data,
+				body: data && plainModPage(entry, listing, data.relations),
+			},
+			{ searched: !entry.archived },
+		);
+	}
 
 	for (const pack of packs)
 		if (pack.repo.split('/').length === 2)
@@ -127,9 +176,38 @@ export const sitePages = ({ shell, site, mods, packs }) => {
 				title: pack.name,
 				description: pack.description && brief(pack.description),
 				image: pictureUrl(pack, 256),
+				body: `<h1>${text(pack.name)}</h1>${pack.description ? `<p>${text(pack.description)}</p>` : ''}`,
 			});
 
+	for (const [file, xml] of sitemaps(site, found)) pages.set(file, xml);
+
 	return pages;
+};
+
+/** The most addresses one sitemap may hold, as sitemaps.org sets it; past it, a sitemap names the sitemaps holding them. */
+export const SITEMAP_MOST = 50_000;
+
+const XML = '<?xml version="1.0" encoding="UTF-8"?>\n';
+const SITEMAP_SCHEMA = 'http://www.sitemaps.org/schemas/sitemap/0.9';
+
+/**
+ * sitemap.xml, naming every page a search engine should list, so one that runs no script finds pages that only the
+ * site's search links to. Past SITEMAP_MOST, sitemap.xml names sitemap-1.xml and on, each holding as many.
+ */
+export const sitemaps = (site, addresses) => {
+	const urlset = part =>
+		`${XML}<urlset xmlns="${SITEMAP_SCHEMA}">\n${part.map(url => `\t<url><loc>${attribute(url)}</loc></url>`).join('\n')}\n</urlset>\n`;
+
+	if (addresses.length <= SITEMAP_MOST) return new Map([['sitemap.xml', urlset(addresses)]]);
+
+	const files = new Map();
+
+	for (let start = 0; start < addresses.length; start += SITEMAP_MOST)
+		files.set(`sitemap-${files.size + 1}.xml`, urlset(addresses.slice(start, start + SITEMAP_MOST)));
+
+	const index = `${XML}<sitemapindex xmlns="${SITEMAP_SCHEMA}">\n${[...files.keys()].map(file => `\t<sitemap><loc>${attribute(new URL(file, site).href)}</loc></sitemap>`).join('\n')}\n</sitemapindex>\n`;
+
+	return new Map([['sitemap.xml', index], ...files]);
 };
 
 const writePages = async (site, out = OUT) => {

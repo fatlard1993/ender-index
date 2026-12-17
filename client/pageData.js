@@ -8,6 +8,18 @@ export const TILES = 6;
 /** The id of the script a mod's page carries its own data in, where its build put one: on GitHub Pages. */
 export const PAGE_DATA = 'mod-page';
 
+/** The id of what a page says in plain HTML for a reader that runs no script, which the site takes away as it starts. */
+export const PLAIN_PAGE = 'plain-page';
+
+/** A mod's relations as its page heads them, in the order it shows them. */
+export const RELATIONS = [
+	['needs', 'What it needs'],
+	['needed', 'What needs it'],
+	['works', 'Works with'],
+	['clashes', 'Does not work with'],
+	['alike', 'Alike in theme'],
+];
+
 /** What a tile says a mod is: its own description, or the summary the index made it. */
 const aboutFields = entry => {
 	if (entry.description) return { description: entry.description };
