@@ -416,7 +416,8 @@ export const local = {
 	/** Make an instance of a pack the page made, whole, under this name; answers the job that imports it. */
 	importMadePack: (pack, name) => start('POST', 'import', { pack, name }),
 	update: name => start('POST', `${named(name)}/update`),
-	launch: (name, { update = false } = {}) => start('POST', `${named(name)}/launch`, { update }),
+	launch: (name, { update = false, reviewed = false } = {}) =>
+		start('POST', `${named(name)}/launch`, { update, reviewed }),
 	remove: name => start('DELETE', named(name)),
 	dropFrom: (name, specs) => start('POST', `${named(name)}/drop`, { specs }),
 	/** Turn an optional entry a pack offers on or off, by the key ender lists it under; answers the job that syncs it. */

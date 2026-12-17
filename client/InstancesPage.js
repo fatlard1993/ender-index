@@ -19,6 +19,7 @@ import {
 } from '@vanilla-bean/components';
 import { specFor } from 'ender-launcher/spec';
 
+import { waitingChanges } from 'ender-launcher/review';
 import { collection } from './collection';
 import { loadListing, loadVersions } from './data';
 import { GROUPS, instanceItems, modrinthNamed } from './instanceMods';
@@ -27,6 +28,7 @@ import { heldBack, heldBuilds, lastSaid, local } from './local';
 import { confirmHeldBuilds, listingButton } from './controls';
 import { instanceNameOf, packDialog } from './packMaker';
 import { packOrMods, readPasted } from './pasted';
+
 import { crashPanel } from './crashed';
 import { madeBy, showsMakers } from './madeBy';
 import { keepsVersions, packVersions } from './packVersions';
@@ -292,11 +294,35 @@ export const heldBuildOffer = (job, runJob) => [
 	}),
 ];
 
+/**
+ * An update a launch left for its player to review, as they asked to review updates: what it would change, and a
+ * button taking it and playing.
+ */
+export const updateWaitingOffer = (job, runJob) => [
+	new Warning({
+		append: [
+			new Component({ tag: 'strong', textContent: `An update to ${job.instance} is waiting for your review.` }),
+			...waitingChanges(job.lines ?? [], job.instance).map(line => new Meta({ tag: 'div', textContent: line })),
+			new Row({
+				append: [
+					new Button({
+						variant: 'flat',
+						textContent: 'Update and play',
+						onPointerPress: () =>
+							runJob(() => local.launch(job.instance, { update: true, reviewed: true }), { quietWhenDone: true }),
+					}),
+				],
+			}),
+		],
+	}),
+];
+
 /** Whatever a finished job held for the player to decide, with its way past. */
 const heldOffer = (job, runJob) => {
 	if (!job || job.state === 'running') return [];
 	if (heldBack(job).length > 0) return trustOffer(job, runJob);
 	if (heldBuilds(job).length > 0) return heldBuildOffer(job, runJob);
+	if (job.instance && waitingChanges(job.lines ?? [], job.instance)) return updateWaitingOffer(job, runJob);
 
 	return [];
 };

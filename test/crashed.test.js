@@ -69,3 +69,26 @@ describe('why a game crashed, on its card', () => {
 		expect(panel.elem.textContent).toBe('');
 	});
 });
+
+describe('an update left for its player to review', () => {
+	test('shows what it would change, read from the launch, and a button that takes it and plays', () => {
+		const job = {
+			instance: 'survival',
+			state: 'done',
+			lines: [
+				':: Reading what an update would change in survival, for you to review',
+				':: An update would change survival:',
+				'  ~ modrinth:sodium 0.6.1 -> 0.6.2',
+				'  + github:a/new 1.0',
+				'An update is waiting for your review: "ender launch survival --update --reviewed" takes it',
+				':: Launching survival as Chase',
+			],
+		};
+		const [offer] = page.updateWaitingOffer(job, () => {});
+
+		expect(offer.elem.textContent).toContain('An update to survival is waiting for your review.');
+		expect(offer.elem.textContent).toContain('~ modrinth:sodium 0.6.1 -> 0.6.2');
+		expect(offer.elem.textContent).toContain('+ github:a/new 1.0');
+		expect(offer.elem.querySelector('button').textContent).toBe('Update and play');
+	});
+});
