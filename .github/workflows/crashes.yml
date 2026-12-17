@@ -1,0 +1,61 @@
+name: crashes
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+  # Each run counts every open report, so one GitHub cancels while it waits behind another is counted by the next
+  schedule:
+    - cron: '53 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: crashes
+
+jobs:
+  count:
+    # By title, as GitHub drops the labels of an issue opened through its API by anyone who cannot triage this repository
+    if: >-
+      github.event_name != 'issues' || (github.event.issue.state == 'open' && github.event.issue.title == 'My game crashed with this mod')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ender-index
+      # The data lives on its own branch, its history replaced nightly (data-squash.yml), and is checked out where the
+      # code reads it
+      - uses: actions/checkout@v4
+        with:
+          path: ender-index/data
+          ref: data
+          fetch-depth: 1
+      - uses: actions/checkout@v4
+        with:
+          repository: fatlard1993/ender-launcher
+          path: ender-launcher
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-download-url: https://github.com/oven-sh/bun/releases/download/bun-v1.4.0/bun-linux-x64.zip
+      - run: bun install
+        working-directory: ender-index
+      - name: count, and open or update each tracking issue
+        working-directory: ender-index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CRASH_REPLIES: ${{ runner.temp }}/replies.json
+        run: |
+          gh label create crash-tracking --color D93F0B --description "Players' crash reports about one mod or pair, kept together" 2>/dev/null || true
+          bun src/crashes.js count
+      - name: keep the counts
+        working-directory: ender-index
+        run: |
+          scripts/data-push 'Crashes: counted the open reports'
+      - name: answer and close each report
+        working-directory: ender-index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CRASH_REPLIES: ${{ runner.temp }}/replies.json
+        run: bun src/crashes.js reply

@@ -63,6 +63,7 @@ import {
 	titleOf,
 	writeQuery,
 } from './search';
+import { crashReports } from './reportedCrashes';
 import {
 	bestDownload,
 	downloadLoaders,
@@ -1590,6 +1591,7 @@ export default class ModPage extends View {
 			...(entry.replaced
 				? [new Warning({ textContent: 'A jar in one of its releases was changed after publishing' })]
 				: []),
+			crashReports(entry),
 			...(entry.fromSource
 				? [
 						new Warning({

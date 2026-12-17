@@ -143,6 +143,16 @@ const jsonOrNone = async name => {
 	return response.json();
 };
 
+let crashesRead;
+
+/** What ender players reported crashing, by mod and by pair, with each tracking issue; none before anyone has. */
+export const loadCrashes = () => {
+	crashesRead ??= jsonOrNone('crashes.json');
+	crashesRead.catch(() => (crashesRead = undefined));
+
+	return crashesRead;
+};
+
 let interestRead;
 
 /** What players asked of each mod's author, and when an author was told; none before anyone has asked. */
