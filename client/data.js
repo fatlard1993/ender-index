@@ -153,6 +153,16 @@ export const loadCrashes = () => {
 	return crashesRead;
 };
 
+let suggestionsRead;
+
+/** The pairs of mods ender players suggested go well together, as mod pages show them; none before any are. */
+export const loadSuggestions = () => {
+	suggestionsRead ??= jsonOrNone('suggestions.json');
+	suggestionsRead.catch(() => (suggestionsRead = undefined));
+
+	return suggestionsRead;
+};
+
 let interestRead;
 
 /** What players asked of each mod's author, and when an author was told; none before anyone has asked. */

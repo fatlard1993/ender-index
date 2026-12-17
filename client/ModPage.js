@@ -64,6 +64,7 @@ import {
 	writeQuery,
 } from './search';
 import { crashReports } from './reportedCrashes';
+import { playedTogether } from './playedTogether';
 import { issuesUrl, trackerLine } from './tracker';
 import {
 	bestDownload,
@@ -1413,7 +1414,7 @@ export default class ModPage extends View {
 					...downloads.panel,
 				],
 			}),
-			related: new Stack({ append: related }),
+			related: new Stack({ append: [...related, playedTogether(entry)] }),
 			packs: new Stack(),
 			contributors: new Stack({ append: contributing.elements }),
 			author: new Stack({

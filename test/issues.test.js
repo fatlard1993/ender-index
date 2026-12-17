@@ -1,16 +1,38 @@
 import { expect, test } from 'bun:test';
 
-import { INDEX_ISSUES, crashOf, issueBody } from 'ender-launcher/indexIssues';
+import { INDEX_ISSUES, crashOf, issueBody, suggestionOf } from 'ender-launcher/indexIssues';
 
 import { answerOf } from '../src/submit';
 
-const FORMS = { fund: 'fund.yml', release: 'release.yml', pack: 'pack.yml', mod: 'mod.yml', crash: 'crash.yml' };
+const FORMS = {
+	fund: 'fund.yml',
+	release: 'release.yml',
+	pack: 'pack.yml',
+	mod: 'mod.yml',
+	crash: 'crash.yml',
+	suggest: 'suggest.yml',
+};
 const WORKFLOWS = {
 	fund: 'interest.yml',
 	release: 'interest.yml',
 	pack: 'packs.yml',
 	mod: 'mods.yml',
 	crash: 'crashes.yml',
+	suggest: 'suggestions.yml',
+};
+
+/** Each form of several fields: an answer as ender writes it, how the index reads it, and what it reads. */
+const SEVERAL = {
+	crash: {
+		answer: { Rule: 'mixin', Mods: 'github:a/b 1.0', Game: 'Minecraft 26.3' },
+		read: crashOf,
+		expected: { rule: 'mixin', mods: [{ key: 'github:a/b', version: '1.0' }], game: 'Minecraft 26.3' },
+	},
+	suggest: {
+		answer: { Mods: 'github:a/b\ncodeberg:c/d', Hours: '50' },
+		read: suggestionOf,
+		expected: { mods: ['github:a/b', 'codeberg:c/d'], hours: 50 },
+	},
 };
 
 /** The title as a workflow's expression writes it, a quote doubled. */
@@ -35,13 +57,9 @@ test.each(Object.keys(INDEX_ISSUES))(
 		}
 
 		// A form of several fields: each heading ender writes is one of the form's, and reads back
-		const answer = { Rule: 'mixin', Mods: 'github:a/b 1.0', Game: 'Minecraft 26.3' };
+		const { answer, read, expected } = SEVERAL[kind];
 
 		for (const field of Object.keys(answer)) expect(form).toContain(`label: ${field}`);
-		expect(crashOf(issueBody(kind, answer))).toEqual({
-			rule: 'mixin',
-			mods: [{ key: 'github:a/b', version: '1.0' }],
-			game: 'Minecraft 26.3',
-		});
+		expect(read(issueBody(kind, answer))).toEqual(expected);
 	},
 );

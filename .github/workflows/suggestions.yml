@@ -1,0 +1,59 @@
+name: suggestions
+
+on:
+  issues:
+    types: [opened, edited, reopened]
+  # Each run counts every open report, so one GitHub cancels while it waits behind another is counted by the next
+  schedule:
+    - cron: '23 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  issues: write
+
+concurrency: suggestions
+
+jobs:
+  count:
+    # By title, as GitHub drops the labels of an issue opened through its API by anyone who cannot triage this repository
+    if: >-
+      github.event_name != 'issues' || (github.event.issue.state == 'open' && github.event.issue.title == 'These mods go well together')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ender-index
+      # The data lives on its own branch, its history replaced nightly (data-squash.yml), and is checked out where the
+      # code reads it
+      - uses: actions/checkout@v4
+        with:
+          path: ender-index/data
+          ref: data
+          fetch-depth: 1
+      - uses: actions/checkout@v4
+        with:
+          repository: fatlard1993/ender-launcher
+          path: ender-launcher
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-download-url: https://github.com/oven-sh/bun/releases/download/bun-v1.4.0/bun-linux-x64.zip
+      - run: bun install
+        working-directory: ender-index
+      - name: count, and work out the pairs mod pages show
+        working-directory: ender-index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUGGEST_REPLIES: ${{ runner.temp }}/replies.json
+        run: bun src/suggestions.js count
+      - name: keep the counts
+        working-directory: ender-index
+        run: |
+          scripts/data-push 'Suggestions: counted the open ones' suggestions.json
+      - name: answer and close each suggestion
+        working-directory: ender-index
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SUGGEST_REPLIES: ${{ runner.temp }}/replies.json
+        run: bun src/suggestions.js reply
