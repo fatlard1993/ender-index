@@ -31,6 +31,9 @@ const howTo = {
 		new Meta({ textContent: 'Homebrew keeps it:' }),
 		new Command({ code: 'brew upgrade ender', copyButton: true }),
 	],
+	package: () => [
+		new Meta({ textContent: 'A system package keeps it: the package manager that installed it brings it up to date' }),
+	],
 	checkout: upgrade =>
 		upgrade.checkout?.changed
 			? []
