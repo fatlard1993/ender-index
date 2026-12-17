@@ -31,9 +31,6 @@ const howTo = {
 		new Meta({ textContent: 'Homebrew keeps it:' }),
 		new Command({ code: 'brew upgrade ender', copyButton: true }),
 	],
-	package: () => [
-		new Meta({ textContent: 'A system package keeps it: the package manager that installed it brings it up to date' }),
-	],
 	checkout: upgrade =>
 		upgrade.checkout?.changed
 			? []
@@ -113,7 +110,7 @@ export const versionLine = upgrade => {
 			style: { flexWrap: 'wrap' },
 			append: [
 				new Meta({ textContent: `ender ${upgrade.latest} is out; this is ${upgrade.current}.` }),
-				...(howTo[upgrade.how] ?? howTo.checkout)(upgrade),
+				...(howTo[upgrade.how]?.(upgrade) ?? (upgrade.keptBy ? [new Meta({ textContent: `${upgrade.keptBy}.` })] : [])),
 			],
 		}),
 	];

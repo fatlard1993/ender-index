@@ -190,6 +190,14 @@ describe('bringing ender up to date', () => {
 		expect(shown.elem.textContent).toContain('Update to 0.2.1');
 	});
 
+	test("says what brings up to date an ender a package manager keeps, in ender's own words, offering no update", () => {
+		const keptBy = 'Scoop installed this ender; scoop update ender brings it up to date';
+		const shown = enderPanel.versionLine({ current: '0.4.8', latest: '0.4.9', how: 'scoop', keptBy })[0].elem;
+
+		expect(shown.textContent).toBe(`ender 0.4.9 is out; this is 0.4.8.${keptBy}.`);
+		expect(shown.querySelector('button')).toBeNull();
+	});
+
 	test("offers a checkout's ender a restart once its folder holds something else, in place of git pull", async () => {
 		const kept = responses['/api/upgrade'];
 		const text = parts => parts.map(part => part.elem.textContent).join(' ');
