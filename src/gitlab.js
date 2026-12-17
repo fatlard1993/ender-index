@@ -11,15 +11,17 @@ export const requestHeaders = () => ({
 	...(process.env.GITLAB_TOKEN ? { 'private-token': process.env.GITLAB_TOKEN } : {}),
 });
 
-const get = async path => {
+const answer = async path => {
 	const response = await fetchSteady(`${API}${path}`, { headers: requestHeaders() });
 
 	if (response.status === 429) throw limitedBy('GitLab', response);
 	if (!response.ok)
 		throw Object.assign(new Error(`GitLab ${response.status} for ${path}`), { status: response.status });
 
-	return response.json();
+	return response;
 };
+
+const get = async path => (await answer(path)).json();
 
 const project = fullName => `/projects/${encodeURIComponent(fullName)}`;
 
@@ -80,3 +82,47 @@ export const withTopic = async topic =>
 	(await get(`/projects?${new URLSearchParams({ topic, per_page: '100', order_by: 'star_count' })}`)).map(
 		repo => repo.path_with_namespace,
 	);
+
+/** GitLab's most labels on a page. */
+const LABEL_PAGE = 100;
+
+/** An answer GitLab gives for what a project keeps switched off, or keeps from a request without a token. */
+const withheld = error => [401, 403, 404].includes(error.status);
+
+const orNone = (asked, none) =>
+	asked.catch(error => {
+		if (withheld(error)) return none;
+
+		throw error;
+	});
+
+/**
+ * A project's open issues as its page counts them: its open issues and merge requests, and its labels each with its
+ * open issues, which each label carries, so none is searched for. GitLab lists labels only to a request with a token,
+ * as the crawl's is; without one the kinds are left uncounted. Not enabled for a project whose issues are switched off.
+ */
+export const issues = async fullName => {
+	const statistics = await orNone(get(`${project(fullName)}/issues_statistics`), undefined);
+
+	if (!statistics) return { enabled: false };
+
+	const merges = await orNone(answer(`${project(fullName)}/merge_requests?state=opened&per_page=1`), undefined);
+	const labels = [];
+
+	for (let page = 1, last; !last || last.length === LABEL_PAGE; ++page) {
+		last = await orNone(
+			get(
+				`${project(fullName)}/labels?${new URLSearchParams({ with_counts: 'true', per_page: String(LABEL_PAGE), page: String(page) })}`,
+			),
+			[],
+		);
+		labels.push(...last);
+	}
+
+	return {
+		enabled: true,
+		open: statistics.statistics.counts.opened,
+		pulls: Number(merges?.headers.get('x-total') ?? 0),
+		labels: labels.map(label => ({ name: label.name, open: label.open_issues_count ?? 0 })),
+	};
+};

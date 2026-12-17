@@ -115,3 +115,7 @@ export const withTopic = async topic => {
 
 	return data.map(repo => repo.full_name);
 };
+
+/** A repository's open issues as its page counts them, its labels read only when it keeps issues of its own. */
+export const issues = async (fullName, repo) =>
+	repo.issues?.enabled ? { ...repo.issues, labels: await issueLabels(fullName) } : repo.issues;

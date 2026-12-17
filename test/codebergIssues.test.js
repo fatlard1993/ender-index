@@ -77,6 +77,6 @@ describe("a Codeberg mod's issues", () => {
 	test('link to its own tracker, and to none on a host whose issues are not counted', () => {
 		expect(issuesUrl({ host: 'codeberg', repo: 'me/mod' })).toBe('https://codeberg.org/me/mod/issues');
 		expect(issuesUrl({ repo: 'me/mod' })).toBe('https://github.com/me/mod/issues');
-		expect(issuesUrl({ host: 'gitlab', repo: 'me/mod' })).toBeUndefined();
+		expect(issuesUrl({ host: 'gitlab', repo: 'g/s/mod' })).toBe('https://gitlab.com/g/s/mod/-/issues');
 	});
 });

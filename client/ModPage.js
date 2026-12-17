@@ -1636,12 +1636,12 @@ export default class ModPage extends View {
 					stat(date(record.pushed), 'last pushed'),
 				],
 			}),
-			...(trackerLine(record.issues)
+			...(trackerLine(record.issues, record.host)
 				? [
 						new Meta({
 							tag: 'p',
 							append: [
-								`Of its open issues, its author's tracker has ${trackerLine(record.issues)}. `,
+								`Of its open issues, its author's tracker has ${trackerLine(record.issues, record.host)}. `,
 								...(issuesUrl(record)
 									? [new Link({ href: issuesUrl(record), target: '_blank', textContent: 'Its issues' })]
 									: []),

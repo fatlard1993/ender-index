@@ -710,8 +710,8 @@ const crawlOne = async (
 		};
 		const countedAt = holdCounts(result.record, recorded, looked.counts, now, COUNTS_EVERY) ? now : looked.counts;
 
-		if (countedAt === now && repo.issues?.enabled && HOSTS[host].issueLabels) {
-			result.record.issues = issuesOf({ ...repo.issues, labels: await HOSTS[host].issueLabels(current) });
+		if (countedAt === now && HOSTS[host].issues) {
+			result.record.issues = issuesOf(await HOSTS[host].issues(current, repo));
 		}
 		const contributed =
 			host === 'github' ? await contributorsOf({ name: current, recorded: seen, now, people, readme: text }) : {};
