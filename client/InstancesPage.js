@@ -27,6 +27,7 @@ import { heldBack, heldBuilds, lastSaid, local } from './local';
 import { confirmHeldBuilds, listingButton } from './controls';
 import { instanceNameOf, packDialog } from './packMaker';
 import { packOrMods, readPasted } from './pasted';
+import { crashPanel } from './crashed';
 import { madeBy, showsMakers } from './madeBy';
 import { keepsVersions, packVersions } from './packVersions';
 import { playerChoice } from './playersPanel';
@@ -80,6 +81,9 @@ export const jobProgress = (lines = []) => {
 				: undefined,
 	};
 };
+
+/** Whether a job is a launch whose game did not close on its own, which ender crash has something to say about. */
+export const crashedLaunch = job => job?.state === 'failed' && jobProgress(job.lines ?? []).playing;
 
 export const jobLine = job => {
 	if (job === undefined) return '';
@@ -351,9 +355,12 @@ const instanceCard = (instance, signal) => {
 
 		return button;
 	};
+	const crash = crashPanel(instance.name);
 	const showJob = () => {
 		const job = local.jobFor(instance.name);
 		const working = job?.state === 'running';
+
+		crash.show(job, crashedLaunch(job));
 
 		for (const button of actions) button.options.disabled = working;
 
@@ -565,6 +572,7 @@ const instanceCard = (instance, signal) => {
 				}),
 				status,
 				trusting,
+				crash.panel,
 				bar,
 				output,
 				...(versions ? [versions.panel] : []),
