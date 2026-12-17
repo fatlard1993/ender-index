@@ -24,6 +24,11 @@ export const trackerLine = issues => {
 	return [kinds.length > 0 ? `labelled at least ${kinds.join(', ')}` : undefined, pulls].filter(Boolean).join('; ');
 };
 
-/** Where a mod's issues are read, on the host it is kept on. */
-export const issuesUrl = record =>
-	(record.host ?? 'github') === 'github' ? `https://github.com/${record.repo}/issues` : undefined;
+const TRACKERS = { github: 'https://github.com', codeberg: 'https://codeberg.org' };
+
+/** Where a mod's issues are read, on the host it is kept on; undefined on a host whose issues are not counted. */
+export const issuesUrl = record => {
+	const site = TRACKERS[record.host ?? 'github'];
+
+	return site && `${site}/${record.repo}/issues`;
+};

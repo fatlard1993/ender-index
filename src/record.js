@@ -70,6 +70,13 @@ export const ISSUE_KINDS = {
 	request: /^(enhancements?|features?|requests?|suggestions?|ideas?|proposals?)$/,
 };
 
+/** The kind in ISSUE_KINDS a tracker's label names by one of its words, such as "Type: Bug"; undefined for none. */
+export const issueKindOf = name => {
+	const words = name.toLowerCase().split(/[^a-z]+/);
+
+	return Object.keys(ISSUE_KINDS).find(kind => words.some(each => ISSUE_KINDS[kind].test(each)));
+};
+
 /**
  * A repository's open issues as its page counts them: all, its open pull requests, and each kind in ISSUE_KINDS by
  * the label of that kind with the most open issues, as an issue often carries two labels of one kind. Undefined when
@@ -79,19 +86,12 @@ export const issuesOf = issues => {
 	if (!issues?.enabled) return undefined;
 
 	const kinds = Object.fromEntries(
-		Object.entries(ISSUE_KINDS)
-			.map(([kind, word]) => [
+		Object.keys(ISSUE_KINDS)
+			.map(kind => [
 				kind,
 				Math.max(
 					0,
-					...issues.labels
-						.filter(label =>
-							label.name
-								.toLowerCase()
-								.split(/[^a-z]+/)
-								.some(each => word.test(each)),
-						)
-						.map(label => label.open),
+					...(issues.labels ?? []).filter(label => issueKindOf(label.name) === kind).map(label => label.open),
 				),
 			])
 			.filter(([, open]) => open > 0),
