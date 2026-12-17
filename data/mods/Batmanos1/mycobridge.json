@@ -6,8 +6,121 @@
 	"archived": false,
 	"license": "NOASSERTION",
 	"created": "2026-12-13T09:40:18Z",
-	"pushed": "2026-12-16T03:37:29Z",
+	"pushed": "2026-12-17T00:49:19Z",
 	"releases": [
+		{
+			"tag": "v1.0.7",
+			"published": "2026-12-17T00:49:20Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 893245336,
+					"name": "mycobridge-1.0.7+1.21.11.jar",
+					"url": "https://github.com/Batmanos1/mycobridge/releases/download/v1.0.7/mycobridge-1.0.7%2B1.21.11.jar",
+					"size": 952233,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "dbd6735add970adb94949c67a5b8d8d866f9257f814aeacbcba8a4a194a9e545",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "mycobridge",
+							"version": "1.0.7+1.21.11",
+							"name": "MycoBridge",
+							"description": "The MycoRealm [MYCR] guild's Discord, in game. Read and chat in Discord channels, relay guild chat, see pictures and get notifications without leaving Wynncraft. Mod users get a mushroom by their name, and you can pick a theme or draw your own. Type /dc to open Discord, or /mb help for every command.",
+							"minecraft": "~1.21.11",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.4",
+								"minecraft": "~1.21.11",
+								"java": ">=21"
+							},
+							"provides": []
+						}
+					],
+					"icon": "cdff6e675acadc6d2c6e5b7e3ed57882981be20abbd89eeea7aed74f224fe620.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 155,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"dev/mycobridge/discord/BridgeClient.class": [
+									"java/net/http/HttpClient.newHttpClient in <init>",
+									"java/net/http/HttpClient.newWebSocketBuilder in connect"
+								],
+								"dev/mycobridge/image/ImageLinks.class": [
+									"java/net/http/HttpClient.send in download",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"dev/mycobridge/theme/ThemeCatalogue.class": [
+									"java/net/http/HttpClient.send in download",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"dev/mycobridge/update/Updater.class": [
+									"java/net/http/HttpClient.send in download, lambda$fetchNotes$0, lambda$check$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							},
+							"exec": {
+								"dev/mycobridge/update/Updater.class": [
+									"java/lang/ProcessBuilder.<init> in lambda$scheduleAtExit$0",
+									"java/lang/ProcessBuilder.redirectErrorStream in lambda$scheduleAtExit$0",
+									"java/lang/ProcessBuilder.redirectOutput in lambda$scheduleAtExit$0",
+									"java/lang/ProcessBuilder.start in lambda$scheduleAtExit$0"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"dev/mycobridge/Compat.class": [
+									"net/minecraft/class_320.method_1674"
+								]
+							},
+							"clipboard": {
+								"dev/mycobridge/theme/PixelCanvas$SystemClipboard.class": [
+									"java/awt/Toolkit.getSystemClipboard",
+									"java/awt/datatransfer/Clipboard",
+									"java/awt/datatransfer/Clipboard.isDataFlavorAvailable",
+									"java/awt/datatransfer/Clipboard.getData"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"sporax.apps.bot-hosting.cloud": [
+								"dev/mycobridge/BridgeConfig.class"
+							],
+							"discord.com": [
+								"dev/mycobridge/theme/ThemesScreen.class",
+								"dev/mycobridge/ui/DiscordScreen.class"
+							],
+							"api.github.com": [
+								"dev/mycobridge/update/Updater.class"
+							],
+							"github.com": [
+								"dev/mycobridge/update/Updater.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# MycoBridge 1.0.7 (Minecraft 1.21.11)\n\n> This is the biggest update so far. MycoBridge now has its own guild ranks and badges, shows them as pills above everyone's head, and lets each rank see its own Discord channels. The command is now **/mb** too.\n\n## Guild ranks and badges\n\n### Ranks\nI wanted MycoRealm to have more than Wynncraft's six ranks, so the mod now keeps a rank list of its own, run by Sporax.\n- **The six Wynncraft ranks are always there:** Owner, Chief, Strategist, Captain, Recruiter and Recruit. You never have to give these: everyone gets theirs from their real in-game guild rank.\n- **On top of those, I can add the guild's own ranks**, each with a name and a colour.\n- **Each of our own ranks is either a Rank or a Badge** (its **Type** in the editor):\n  - **Rank:** shown as your guild rank.\n  - **Badge:** a badge or title, shown beside your rank. Think \"Recruiter\" or \"Builder\".\n- **Ranks are linked with Discord roles, both ways.** Get a rank in game and you get its role on Discord; get the role on Discord and you get the rank in game.\n- **Who may give what.** For each rank I pick which ranks its holders may give and take. A Chief could give \"Recruiter\" and \"Builder\", for example, while a Captain only gives \"Recruiter\".\n- You're told in chat when you get or lose a rank.\n\n### Renaming the Wynncraft ranks\n- I can now rename the Wynncraft ranks (for example \"Sporius Leader\"). They are still the same rank underneath: you keep getting it from your in-game rank, and its Discord role keeps working and takes the new name.\n- **The new name shows in guild chat.** Wynncraft's rank pill is redrawn with our name. If you'd rather see Wynncraft's own names, set `customRankPills` to false.\n- **In the editor** a gold **✦** marks the six Wynncraft ranks, and each one says which in-game rank it follows (\"In-game rank: Chief\"), whatever it's called.\n- **Set to default** puts a Wynncraft rank's own name and colour back. Its Discord role, what it may give and Colour on top stay as they are.\n\n### Colours and effects\n- **Colour on top.** When I switch this on for a rank, its holders' names and rank pill in guild chat take that rank's colour. Only the name and the pill change: the chat icon, the line on the left and your message keep their own colours.\n  - If you hold several ranks with a colour, the guild's own ranks win over the Wynncraft ones, and higher ranks in the list win over lower ones.\n- **Effects:** **Solid**, **Gradient** (into a second colour), **Animated** (that gradient moving), **Chroma** (a moving rainbow) or **Pulse** (the colour breathing). **Glow** adds a glowing shadow behind the letters.\n- Effects show in guild chat, in hover boxes, in `/mb rank` and in the editor. On the rank pill they use one colour at a time and no glow, so the pill's letters stay readable.\n- **Any colour:** the **…** after the 16 colours opens the full colour picker from the theme maker.\n- **Pick your own colour.** If you hold more than one coloured rank, choose which one colours your name: **Automatic** (your highest), **No colour**, or any of them. Use the **Shown in chat** button on your own row in the Ranks window's **Members** tab, or `/mb rank display <rank|auto|none>`. Everyone sees your pick.\n- Party chat and the other chats are never coloured.\n\n### Rank pills above players' heads\n- Every guild member now gets a line of rank pills above their head, just under their nametag. They're drawn like Wynncraft's guild rank pills, in each rank's colour and effect.\n  - It shows their highest badge first, then their ranks: the guild's own, then the Wynncraft one. There are 3 pills at most (`rankTagMax` goes up to 6).\n  - You don't need anyone to have the mod or a linked Discord to see their pills. They also show on Wynncraft's see-through \"ghosts\" of players on other worlds.\n  - They show up to 32 blocks away, and never on invisible players.\n\n..."
+		},
 		{
 			"tag": "v1.0.6",
 			"published": "2026-12-15T23:38:01Z",
@@ -18,7 +131,7 @@
 					"name": "mycobridge-1.0.6+1.21.11.jar",
 					"url": "https://github.com/Batmanos1/mycobridge/releases/download/v1.0.6/mycobridge-1.0.6%2B1.21.11.jar",
 					"size": 832141,
-					"downloads": 1,
+					"downloads": 14,
 					"inspection": 2,
 					"sha256": "f948dd1b2337401affb7d704af457893f6780257017729bfc431bd60f66aaa44",
 					"mods": [
@@ -231,7 +344,7 @@
 					"name": "mycobridge-1.0.4+1.21.11.jar",
 					"url": "https://github.com/Batmanos1/mycobridge/releases/download/v1.0.4/mycobridge-1.0.4%2B1.21.11.jar",
 					"size": 269785,
-					"downloads": 4,
+					"downloads": 5,
 					"inspection": 2,
 					"sha256": "08b1419f95e03bb04fe8f89ca5c84c9b3472a4fb1f5e06bdd70fd5927031df15",
 					"mods": [
@@ -682,12 +795,12 @@
 	"funding": [],
 	"pictures": [],
 	"contributors": {
-		"commits": 16,
+		"commits": 5,
 		"more": 0,
 		"people": [
 			{
 				"login": "Batmanos1",
-				"commits": 16,
+				"commits": 5,
 				"name": "Gorjy._",
 				"funding": []
 			}

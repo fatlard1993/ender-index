@@ -9,6 +9,97 @@
 	"pushed": "2026-12-09T05:16:26Z",
 	"releases": [
 		{
+			"tag": "v6.0.1-beta.1",
+			"published": "2026-12-17T07:54:40Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 894707359,
+					"name": "gestorage-6.0.1-beta.1.jar",
+					"url": "https://github.com/GGontry/Gestorage/releases/download/v6.0.1-beta.1/gestorage-6.0.1-beta.1.jar",
+					"size": 392908,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "288be800dc376934e1a63217385da0d1994751f9018173c590a0f666b7e387dd",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "gestorage",
+							"version": "6.0.1",
+							"name": "Gestorage",
+							"description": "A modular mod that improves every aspect of storage and inventory management.",
+							"minecraft": "~1.21.11",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"owo-lib"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~1.21.11",
+								"java": ">=21"
+							},
+							"provides": [
+								"owo-sentinel"
+							],
+							"bundled": {
+								"owo-sentinel": "0.13.0+1.21.11"
+							},
+							"suggests": [
+								"lithium",
+								"modmenu"
+							]
+						}
+					],
+					"icon": "f6dfe4adea9dab8ea9863d26ceb2a3b062555e9a6175d87752f3968de9b3798e.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 195,
+						"jars": [
+							"META-INF/jars/owo-sentinel-0.13.0+1.21.11.jar"
+						],
+						"capabilities": {
+							"network": {
+								"META-INF/jars/owo-sentinel-0.13.0+1.21.11.jar!io/wispforest/owosentinel/OwoSentinel.class": [
+									"java/net/URL.openStream in downloadAndInstall"
+								]
+							},
+							"exec": {
+								"META-INF/jars/owo-sentinel-0.13.0+1.21.11.jar!io/wispforest/owosentinel/SentinelWindow.class": [
+									"java/awt/Desktop.browse in lambda$open$3"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.modrinth.com": [
+								"META-INF/jars/owo-sentinel-0.13.0+1.21.11.jar!io/wispforest/owosentinel/OwoSentinel.class"
+							],
+							"modrinth.com": [
+								"META-INF/jars/owo-sentinel-0.13.0+1.21.11.jar!io/wispforest/owosentinel/SentinelConsole.class"
+							],
+							"github.com": [
+								"META-INF/jars/owo-sentinel-0.13.0+1.21.11.jar!io/wispforest/owosentinel/SentinelWindow.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# 6.0.1\n\n## Changed\n\n- **Stackable Shulkers is now one global rule.** `/gestorage shulkerstack true` makes empty shulkers stack everywhere, including hoppers and hopper minecarts; `/gestorage shulkerstack false` restores the vanilla limit of 1. The old `players` / `hoppers` command syntax, the `gestorage:hopper_stackable_shulkers` game rule and the hopper-specific compatibility machinery are gone (the legacy rule key is ignored on upgraded worlds). The state packet keeps its reserved boolean so the wire format is unchanged.\n\n## Fixed\n\n- **Tree Capitator no longer destroys a neighbouring tree's canopy.** Leaf ownership now uses vanilla's own `LeavesBlock.DISTANCE` value: a leaf is only removed when the closest felled log is exactly as near as the distance vanilla recorded when the tree grew. A leaf whose nearest log belongs to another tree is left standing instead of being swept up by a simple radius check.\n- **Tree Capitator works again in dense forests.** When every leaf near a tree was also within range of a neighbouring tree's log, the canopy filter left no leaves at all and the whole tree was skipped, including its logs. The connected logs of a real tree are now still felled in that case; the filter only decides which leaves are removed. The leaf search now covers vanilla's full 6-block decay range (was 3), so outer leaves no longer hang in the air, and the safety cap was raised so large trees are not cut short.\n- **Inspector no longer shows a \"No target\" panel when aiming at air.** A missed crosshair raycast is technically a block hit at the end of the reach distance, so the Inspector used to request that far-away air block and display the server's \"No target\" fallback. Missed hits are now ignored and the HUD stays hidden until the crosshair is on an actual block or entity.\n- **Inspector Toggle Mode can be turned off reliably.** Turning the module off reset the key's previous-pressed state while the key was still held, which immediately toggled it back on. The toggle latch now changes only on a real key press.\n- **Tree Capitator never removes player-placed wood.** Logs placed with a block item are now recorded per world (`gestorage_placed_logs`) and always excluded from felling, even when they touch leaves or an adjacent natural trunk that previously fooled the `LeavesBlock.DISTANCE` ownership check. World-generated logs and logs grown from a sapling (including with bone meal) are not recorded, so those trees are still felled, and leaves still supported by a neighbouring tree are left untouched. Builds placed before this version are not marked retroactively; every log placed from now on is protected.\n- **Gestorage stays inert while a replay is playing.** A replay's playback server accepts modded client-to-server packets, so pressing a Gestorage keybind while watching a Flashback replay could open the enhanced ender chest (or the tool wheel) inside the replay itself, as if the recording had replayed the opening. Keybinds, restock links and module toggles are now ignored whenever a replay is being played back, and Gestorage sends no packets of its own until playback ends. Flashback remains an optional dependency: without it, or while playing and recording normally, nothing changes."
+		},
+		{
 			"tag": "v6.0.1",
 			"published": "2026-11-20T23:46:51Z",
 			"prerelease": true,
@@ -18,7 +109,7 @@
 					"name": "gestorage-6.0.1-beta.jar",
 					"url": "https://github.com/GGontry/Gestorage/releases/download/v6.0.1/gestorage-6.0.1-beta.jar",
 					"size": 392372,
-					"downloads": 2,
+					"downloads": 3,
 					"inspection": 2,
 					"sha256": "6e9896ba7240352cc8e7507c594aaa09b7f0fc2d9f3602c090d3bc1b2cdea5ca",
 					"mods": [

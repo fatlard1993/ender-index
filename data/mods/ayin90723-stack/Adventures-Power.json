@@ -9,6 +9,101 @@
 	"pushed": "2026-12-11T09:34:51Z",
 	"releases": [
 		{
+			"tag": "v1.4.9.11",
+			"published": "2026-12-17T10:35:25Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 895308212,
+					"name": "adventure_power-1.4.9.11.jar",
+					"url": "https://github.com/ayin90723-stack/Adventures-Power/releases/download/v1.4.9.11/adventure_power-1.4.9.11.jar",
+					"size": 634786,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "dad92ef88a5d4ec1d05c1a6180bbe4e32b7e57681788015f3f9189c8079ec2f5",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "adventure_power",
+							"version": "1.4.9.11",
+							"name": "Adventure's Power",
+							"description": "Adventure's Power — 冒险的力量。以冒险旅程驱动成长的 Minecraft 模组。\n经历 10 个里程碑，解锁 30 种内在能力。力量属于冒险者自身，而非装备。",
+							"minecraft": "[1.20.1,1.21)",
+							"environment": "*",
+							"depends": [
+								"forge",
+								"minecraft",
+								"curios"
+							],
+							"dependsVersions": {
+								"forge": "[47,)",
+								"minecraft": "[1.20.1,1.21)",
+								"curios": "[5.14,)"
+							}
+						}
+					],
+					"icon": "45db89860237abde79222de019b7388af4ae40da1ba16093ee67ed82e0c24503.webp",
+					"funding": [],
+					"content": {
+						"names": {
+							"group": [
+								"Adventure's Power"
+							],
+							"item": [
+								"Adventure's Beginning",
+								"Adventure's End",
+								"◇ The journey has just begun. Complete adventures to unlock more..."
+							],
+							"effect": [
+								"Healing Block"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 252,
+						"jars": [],
+						"capabilities": {
+							"unsafe": {
+								"com/ayin90723/adventure_power/util/ClassPointerGuard.class": [
+									"sun/misc/Unsafe.getInt in record",
+									"sun/misc/Unsafe.objectFieldOffset in isCompressedClassPointerLayout",
+									"sun/misc/Unsafe.putInt in restore"
+								],
+								"com/ayin90723/adventure_power/util/probe/jvm/JvmSnapshotService.class": [
+									"sun/misc/Unsafe.staticFieldBase in enableSelfAttach",
+									"sun/misc/Unsafe.staticFieldOffset in enableSelfAttach",
+									"sun/misc/Unsafe.putBoolean in enableSelfAttach"
+								]
+							},
+							"classloading": {
+								"com/ayin90723/adventure_power/util/probe/jvm/JvmSnapshotService.class": [
+									"java/lang/instrument/Instrumentation.isModifiableClass in getRuntimeBytes",
+									"java/lang/instrument/Instrumentation.addTransformer in getRuntimeBytes",
+									"java/lang/instrument/Instrumentation.retransformClasses in getRuntimeBytes",
+									"java/lang/instrument/Instrumentation.removeTransformer in getRuntimeBytes",
+									"\"com.sun.tools.attach.VirtualMachine\" by name"
+								]
+							},
+							"network": {
+								"com/ayin90723/adventure_power/util/probe/jvm/JvmSnapshotService.class": [
+									"java/net/URL.openConnection in locateModJar"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## 冒险的力量 v1.4.9.11\n\n本版本对应 v1.4.9.10 全面代码审查报告（8 条 P1 / 47 条 P2 / 26 条 P3）的全量修复，并在修复后完成 5 域二次审验与新发现闭环。\n\n### 修复范围\n- **8 条 P1 全部关闭**：淬魂/审判致死兜底血量写回、疾跑饱食补偿口径、HealthUtil override 值闸指向、多存储合成血还原、反演层回滚、Gate 新梯级状态机、进程内异常隔离等。\n- **47 条 P2 / 26 条 P3 全部落地**：引擎探针、GateOracle/GateAnalyzer、战斗与处决、防御真血/禁疗、进度/里程碑、客户端输入/网络、容器审计与重建、构建 refmap/资源/文档。\n- **二次审验新发现闭环**：Gate 4 项 AUDx + 重复 die() 守卫；L1/L4 上限改写快照还原；容器 removalReason 读取失效写侧 fail-closed；AllSeeing 外部隐藏夜视来源认领与恩赐永驻清理冲突；Y 技能乐观切换；鼠标 Pre/Post 双发；`/ap activate` 全解锁文案；夜视刷新注释/文档；XpBoost 登记项清理。\n\n### 版本与附件\n- 版本 **1.4.9.11**；Minecraft 1.20.1 / Forge 47.4.10 / JDK 17。\n- 附件 `adventure_power-1.4.9.11.jar`（634,786 bytes）。\n\n### 验证（JDK17）\n- `compileJava verifyMixinRefmap --offline`：BUILD SUCCESSFUL（13 个 accessor/invoker mixin、19 个成员目标匹配）。\n- `build -x test --offline`：BUILD SUCCESSFUL。\n- `runGameTestServer --offline`：BUILD SUCCESSFUL in 45s，GameTestServer 启动成功（仓库无自动化测试用例，0 required tests passed）。\n\n### 实机回归建议\n- PVP 禁疗 × 死亡抗拒、多存储/位打包 Boss、整合服 ProgressCache、Gate 真实 Boss 样本、`isDeadOrDying` 覆写或回血拉回型 Boss（P2-16 残余边界）、容器 accessor 失效、鼠标键位与 Y→G 连按。"
+		},
+		{
 			"tag": "v1.4.9.10",
 			"published": "2026-12-11T09:34:51Z",
 			"prerelease": false,

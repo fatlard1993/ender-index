@@ -17,6 +17,90 @@
 	],
 	"releases": [
 		{
+			"tag": "v2.1.1",
+			"published": "2026-12-16T21:00:59Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 892442254,
+					"name": "groupchat-fabric-2.1.1.jar",
+					"url": "https://github.com/ThermedWolf/group-chat/releases/download/v2.1.1/groupchat-fabric-2.1.1.jar",
+					"size": 90031,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "810d578e6b364e0cf19d9797adaabbaba0ff46734f4b9a7c4b7ed9ebdb3ae128",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "groupchat",
+							"version": "2.1.1",
+							"name": "GroupChat",
+							"description": "Group chat with an offline mailbox.",
+							"minecraft": ">=26.4",
+							"environment": "server",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": ">=26.4"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 32,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 892442253,
+					"name": "groupchat-paper-2.1.1.jar",
+					"url": "https://github.com/ThermedWolf/group-chat/releases/download/v2.1.1/groupchat-paper-2.1.1.jar",
+					"size": 112982,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "be24795ed88b6a96c76822a536af41433b87e57301a1fe03687fbdb97014e63a",
+					"mods": [],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 52,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Version 2.1.1 — 2026-12-16\n\n## Changed\n\n- `build: target Minecraft 26.4 on both platforms` — built against Minecraft 26.4: Loom 1.18.2 → 1.20.2, fabric-loader 0.19.5 → 0.20.1, fabric-api 0.160.6+26.3 → 0.169.4+26.4, paper-api 26.3.build.8-alpha → 26.4.build.70-alpha. No functional changes: same commands, same data files, no migration needed.\n- `build: gradle wrapper 9.7.0 → 9.9.4` (also `mise.toml`) — Loom 1.20.2 requires Gradle ≥ 9.9.0; 9.7.0 can no longer configure the plugin.\n- Declared support ranges cover 26.4 and 26.4.1: `fabric.mod.json` `minecraft >=26.4` (Fabric's semver matching includes 26.4.1) and Paper's `api-version: \"26.4\"` (accepted by a 26.4.1 server). The `fabricloader` minimum rose to `>=0.20.1` with the loader bump. 26.4.1 was release-candidate at build time — no stable 26.4.1 on Mojang's Maven and no Paper 26.4.1 builds yet — so the compile target stays on stable 26.4 until then.\n- `fix(fabric): SharedSuggestionProvider → SuggestionContext rename` — 26.4 removed `net.minecraft.commands.SharedSuggestionProvider`; its static `suggest(...)` helpers moved to `net.minecraft.commands.suggestions.SuggestionContext`. Updated the import and the 3 tab-completion call sites in `GroupChatCommands.java` (both `Iterable` and `Stream` overloads — identical signatures to the removed 26.3 class, verified with `javap` against the real 26.4 jar).\n- `docs: README, DESCRIPTION and changelog for 2.1.1` — the README build section documents the 26.4 toolchain matrix and the 26.4.1 range support; `DESCRIPTION.MD` requirements now read Minecraft 26.4+.\n\n## Technical notes\n\n- Both modules still compile against unobfuscated Mojang-mapped Minecraft (no `mappings(...)` entry); the rename above was the only source change 26.4 required — every other vanilla API the mod touches (`MinecraftServer.services().nameToIdCache()`, `NameAndId`, `AnvilMenu`/`ChestMenu`/`Slot`/`DataComponents`, `Player.sendOverlayMessage(Component)`, `Permission.HasCommandLevel(PermissionLevel.GAMEMASTERS)`, `PlayerChatMessage.signedContent()`) is present unchanged in 26.4.\n- Verified: `./gradlew clean build` on JDK 26 with Gradle 9.9.4 — BUILD SUCCESSFUL, 14 tasks, core test suite 14/14 green. Jars inspected post-build: `fabric.mod.json` → version 2.1.1, `minecraft >=26.4`, `fabricloader >=0.20.1`; `plugin.yml` → version 2.1.1, `api-version: \"26.4\"`. Pre-release review found no release-blocking issues.\n- Not yet verified: runtime behaviour on a live 26.4/26.4.1 server — this release is compile- and unit-test-verified only. Upgrading: replace the jar and restart; existing data files work as-is, no migration.\n- Build outputs attached: `groupchat-paper-2.1.1.jar`, `groupchat-fabric-2.1.1.jar`.\n- No external runtime dependencies beyond Fabric API on Fabric; Gson remains `compileOnly` (provided by Paper/vanilla)."
+		},
+		{
 			"tag": "v2.1.0",
 			"published": "2026-10-23T14:33:59Z",
 			"prerelease": false,
