@@ -38,8 +38,8 @@ import {
 import {
 	Chip,
 	Clamped,
+	getEnderButton,
 	ScrollTabs,
-	LAUNCHER,
 	Meta,
 	Row,
 	Stack,
@@ -465,14 +465,12 @@ export default class PackPage extends View {
 				],
 			}),
 			...packWarnings(pack),
-			installRow(pack, importButton(pack)),
+			installRow(pack, importButton(pack), forStrangers(getEnderButton())),
 			forStrangers(
 				new Meta({
 					tag: 'p',
-					append: [
-						'The command makes an instance of it with ender, the launcher this index is made for, every mod installed. ',
-						new Link({ href: LAUNCHER, textContent: 'Get ender' }),
-					],
+					textContent:
+						'The command makes an instance of it, every mod installed, with ender: the launcher this index is made for.',
 				}),
 			),
 			new Row({

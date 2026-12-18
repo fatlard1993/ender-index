@@ -323,7 +323,7 @@ const GetEnderLink = styled(
 	`,
 );
 
-const getEnderButton = () =>
+export const getEnderButton = () =>
 	new GetEnderLink({
 		href: LAUNCHER,
 		tooltip: false,
