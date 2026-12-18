@@ -6,7 +6,7 @@ import { LIBRARY_STYLESHEETS, buildClient } from '@vanilla-bean/components/app';
 import { ABOUT_ENDER, BREW, DOWNLOADS, INSTALLS, THE_ICON, THE_SCRIPT } from '../client/getEnder';
 import { findingsMarkup, guideMarkup } from '../client/guide';
 import { BADGE_FILE, badgeSvg } from '../client/badge';
-import { HOME_TITLE, MOD_KIND, PACK_KIND, pageTitle } from '../client/pageTitle';
+import { HOME_TITLE, MOD_KIND, modNaming, packNaming, pageTitle, scanned } from '../client/pageTitle';
 import { ROUTES } from '../client/route';
 import { PLAIN_PAGE, RELATIONS, TILES, authorFiles, pageDataOf, pageDataScript } from '../client/pageData';
 import { packRows, rowName } from '../client/packMods';
@@ -261,18 +261,6 @@ export const packSentence = pack => {
 	return `A modpack${pack.count ? ` of ${pack.count} mods` : ''}${runsOn ? ` for ${runsOn}` : ''}.`;
 };
 
-/**
- * A pack's title, naming it the list of its mods its page is, in the longest form a search result shows whole;
- * undefined for a pack with no mods to list, or a name too long for any, which keep their own name.
- */
-export const packTitle = pack => {
-	if (!(pack.count > 0)) return undefined;
-
-	return [`${pack.name} mod list: every mod in it, A to Z`, `${pack.name} mod list`].find(
-		form => form.length <= TITLE_SHOWN,
-	);
-};
-
 /** Where a pack's mods come from, each kind with how many, as its page's tabs count them. */
 const packSources = pack => {
 	const indexed = pack.matched?.length ?? 0;
@@ -364,28 +352,6 @@ export const plainPackPage = (pack, byKey) => {
 
 /** Words joined as a sentence lists them: `a`, `a and b`, `a, b and c`. */
 const listed = words => (words.length <= 1 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
-
-/** Whether the index read a jar its author published, and so has a scan of what its code can reach to show. */
-const scanned = entry => !entry.fromSource && Array.isArray(entry.latest?.capabilities);
-
-/** How long a title a search result shows before it cuts it; the site's name after it is the part to lose. */
-export const TITLE_SHOWN = 60;
-
-/**
- * A scanned mod's title, naming what its page answers that a mod's other pages elsewhere do not, in the longest form a
- * search result shows whole; undefined for a mod with no scan, or a name too long for any, which keep their own name.
- */
-export const modHeadline = entry => {
-	if (!scanned(entry)) return undefined;
-
-	const name = titleOf(entry);
-
-	return [
-		`${name}: what its code can reach, versions, and who made it`,
-		`${name}: what its code can reach, and versions`,
-		`${name}: what its code can reach`,
-	].find(form => form.length <= TITLE_SHOWN);
-};
 
 const RELEASE = /\d+(?:\.\d+)+/;
 
@@ -711,14 +677,11 @@ export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions 
 			together: runWith(suggestions, collectionKey(entry)),
 		};
 
-		const headline = data && modHeadline(entry);
-
 		add(
 			{
 				route: modPath(entry),
-				title: headline ?? titleOf(entry),
+				...(data ? modNaming(entry) : { title: titleOf(entry), kind: MOD_KIND }),
 				description: data && scanned(entry) ? modDescription(entry, listing, known) : plainDescription(entry),
-				kind: headline ? undefined : MOD_KIND,
 				image: pictureUrl(entry, 256),
 				data,
 				body: data && plainModPage(entry, listing, data.relations, known),
@@ -731,8 +694,7 @@ export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions 
 	for (const pack of paged)
 		add({
 			route: packRoute(pack),
-			title: packTitle(pack) ?? pack.name,
-			kind: packTitle(pack) ? undefined : PACK_KIND,
+			...packNaming(pack),
 			description: packDescription(pack),
 			image: pictureUrl(pack, 256),
 			body: plainPackPage(pack, archivedToo),

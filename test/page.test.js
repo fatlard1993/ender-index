@@ -423,6 +423,41 @@ describe("a mod's page", () => {
 		page.destroy();
 	});
 
+	test("is titled as the build titles it, so a search engine running the page's script keeps the build's title", async () => {
+		const { sitePages } = await import('../scripts/buildSite');
+		const built = sitePages({
+			shell: '<title>ender index</title>\n</head>\n<body></body>',
+			site: 'https://x.example/ender-index/',
+			mods: listing,
+			packs: [{ host: 'github', repo: 'me/family', name: 'Family', count: 1, mods: [] }],
+		});
+		const titleIn = file => built.get(file).match(/<title>([^<]*)<\/title>/)[1];
+		const { default: ModPage } = await import('../client/ModPage');
+		const { default: PackPage } = await import('../client/PackPage');
+
+		document.body.innerHTML = '';
+		document.title = '';
+
+		const page = new ModPage({ appendTo: document.body, host: 'github', owner: 'CaffeineMC', name: 'lithium' });
+
+		await settle(() => document.title !== '');
+		expect(titleIn('mod/github/CaffeineMC/lithium.html')).toBe(
+			'Lithium: what its code can reach, versions, and who made it - ender index',
+		);
+		expect(document.title).toBe(titleIn('mod/github/CaffeineMC/lithium.html'));
+		page.destroy();
+
+		document.body.innerHTML = '';
+		document.title = '';
+
+		const pack = new PackPage({ appendTo: document.body, host: 'github', owner: 'me', name: 'family' });
+
+		await settle(() => document.title !== '');
+		expect(titleIn('pack/github/me/family.html')).toBe('Family mod list: every mod in it, A to Z - ender index');
+		expect(document.title).toBe(titleIn('pack/github/me/family.html'));
+		pack.destroy();
+	});
+
 	test("shows its author's explanation beside the finding it answers, as theirs and unchecked", async () => {
 		document.body.innerHTML = '';
 

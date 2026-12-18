@@ -3,7 +3,6 @@ import { describe, expect, test } from 'bun:test';
 import {
 	SITEMAP_MOST,
 	modDescription,
-	packTitle,
 	plainModPage,
 	saysTooLittle,
 	sitePages,
@@ -11,6 +10,7 @@ import {
 	versionSpan,
 } from '../scripts/buildSite';
 import { pageDataOf } from '../client/pageData';
+import { packTitle } from '../client/pageTitle';
 import { ROUTES, addressOf, followsHere, hashRoute, hrefOf, routeOf, routeTo } from '../client/route';
 
 const SITE = 'https://fatlard1993.github.io/ender-index/';

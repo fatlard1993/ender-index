@@ -110,7 +110,7 @@ import {
 } from './ui';
 import { hrefOf } from './route';
 import { BADGE_FILE, BADGE_TEXT, badgeMarkdown } from './badge';
-import { MOD_KIND, pageTitle } from './pageTitle';
+import { modNaming, pageTitle } from './pageTitle';
 
 /** A readme as its host would show it, kept to this column: wide images and tables scale or scroll, never the page. */
 export const Prose = styled.Component(
@@ -1593,7 +1593,7 @@ export default class ModPage extends View {
 		const shares = entry.shares ?? sharing(entry, listing ?? []);
 		const author = authorOf(entry, listing ?? []);
 
-		document.title = pageTitle(title, MOD_KIND);
+		document.title = pageTitle(modNaming(entry).title, modNaming(entry).kind);
 		this.bar.trail({ label: title });
 		collection.subscribe(redrawControls, signal);
 		local.subscribe(redrawControls, signal);

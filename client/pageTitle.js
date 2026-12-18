@@ -1,3 +1,5 @@
+import { titleOf } from './search';
+
 /** What a page is called where a browser's tab and a search result show it: its name, its kind, then the site. */
 export const pageTitle = (...parts) => [...parts.filter(Boolean), 'ender index'].join(' - ');
 
@@ -6,3 +8,51 @@ export const HOME_TITLE = 'Search Minecraft mods and modpacks';
 export const MOD_KIND = 'Minecraft mod';
 
 export const PACK_KIND = 'Minecraft modpack';
+
+/** How long a title a search result shows before it cuts it; the site's name after it is the part to lose. */
+export const TITLE_SHOWN = 60;
+
+/** Whether the index read a jar its author published, and so has a scan of what its code can reach to show. */
+export const scanned = entry => !entry.fromSource && Array.isArray(entry.latest?.capabilities);
+
+/**
+ * A scanned mod's title, naming what its page answers that a mod's other pages elsewhere do not, in the longest form a
+ * search result shows whole; undefined for a mod with no scan, or a name too long for any, which keep their own name.
+ */
+export const modHeadline = entry => {
+	if (!scanned(entry)) return undefined;
+
+	const name = titleOf(entry);
+
+	return [
+		`${name}: what its code can reach, versions, and who made it`,
+		`${name}: what its code can reach, and versions`,
+		`${name}: what its code can reach`,
+	].find(form => form.length <= TITLE_SHOWN);
+};
+
+/**
+ * A pack's title, naming it the list of its mods its page is, in the longest form a search result shows whole;
+ * undefined for a pack with no mods to list, or a name too long for any, which keep their own name.
+ */
+export const packTitle = pack => {
+	if (!(pack.count > 0)) return undefined;
+
+	return [`${pack.name} mod list: every mod in it, A to Z`, `${pack.name} mod list`].find(
+		form => form.length <= TITLE_SHOWN,
+	);
+};
+
+/** A mod page's title and kind, as pageTitle takes them: its headline alone, else its name as a Minecraft mod. */
+export const modNaming = entry => {
+	const headline = modHeadline(entry);
+
+	return headline ? { title: headline } : { title: titleOf(entry), kind: MOD_KIND };
+};
+
+/** A pack page's title and kind, as pageTitle takes them: the list of its mods alone, else its name as a modpack. */
+export const packNaming = pack => {
+	const title = packTitle(pack);
+
+	return title ? { title } : { title: pack.name, kind: PACK_KIND };
+};
