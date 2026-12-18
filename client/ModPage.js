@@ -106,6 +106,7 @@ import {
 	tiles,
 	siteFooter,
 	ScrollTabs,
+	supportButton,
 } from './ui';
 import { hrefOf } from './route';
 
@@ -1177,16 +1178,7 @@ const forkedFrom = entry => {
 const originalSupport = entry => [
 	new SectionLabel({ level: 2, textContent: `Support the author of ${entry.forkOf.repo}` }),
 	new Row({
-		append: supportOf(entry.forkOf).map(
-			({ url, label }) =>
-				new Link({
-					variant: 'raised',
-					href: url,
-					target: '_blank',
-					attributes: { rel: 'noopener noreferrer' },
-					textContent: label,
-				}),
-		),
+		append: supportOf(entry.forkOf).map(supportButton),
 	}),
 	new Meta({
 		tag: 'p',
@@ -1275,16 +1267,7 @@ const contributorCard = ({ entry, person, commits, modsOf }) => {
 				...(takesSupport(person)
 					? [
 							new Row({
-								append: contributorSupportOf(person).map(
-									({ url, label }) =>
-										new Link({
-											variant: 'raised',
-											href: url,
-											target: '_blank',
-											attributes: { rel: 'noopener noreferrer' },
-											textContent: label,
-										}),
-								),
+								append: contributorSupportOf(person).map(supportButton),
 							}),
 						]
 					: []),
@@ -1692,16 +1675,7 @@ export default class ModPage extends View {
 				? [
 						new SectionLabel({ level: 2, textContent: 'Support the author' }),
 						new Row({
-							append: supportOf(entry).map(
-								({ url, label }) =>
-									new Link({
-										variant: 'raised',
-										href: url,
-										target: '_blank',
-										attributes: { rel: 'noopener noreferrer' },
-										textContent: label,
-									}),
-							),
+							append: supportOf(entry).map(supportButton),
 						}),
 						new Meta({
 							tag: 'p',

@@ -3,7 +3,7 @@ import { hoursOf, namesItsMakers } from 'ender-launcher/played';
 
 import { local } from './local';
 import { authorPath } from './search';
-import { Meta, Row, Stack } from './ui';
+import { Meta, Row, Stack, supportButton } from './ui';
 
 /** Whether a card names the people who made its instance's mods: a client played past the first mark. */
 export const showsMakers = instance => instance.type === 'client' && namesItsMakers(instance.playedMs ?? 0);
@@ -33,16 +33,7 @@ export const madeBy = instance => {
 									textContent: author.owner,
 								}),
 								new Meta({ textContent: author.mods.map(repo => repo.split('/')[1]).join(', ') }),
-								...author.links.map(
-									({ url, label }) =>
-										new Link({
-											variant: 'raised',
-											href: url,
-											target: '_blank',
-											attributes: { rel: 'noopener noreferrer' },
-											textContent: label,
-										}),
-								),
+								...author.links.map(supportButton),
 							],
 						}),
 				),

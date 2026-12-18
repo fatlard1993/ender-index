@@ -850,3 +850,34 @@ describe("a mod's Related tab", () => {
 		expect(relatedTabsOf({ ...relations, needed: none, clashes: none })).toEqual([]);
 	});
 });
+
+describe('a way to support someone', () => {
+	test('is one style everywhere: a link away, named for its site, with what it is for in a tooltip', async () => {
+		const { supportButton } = await import('../client/ui');
+		const plain = supportButton({ url: 'https://ko-fi.com/ada', label: 'Ko-fi' });
+		const named = supportButton({
+			url: 'https://patreon.com/ada',
+			label: 'Patreon',
+			text: 'Support',
+			tooltip: 'Support the author on Patreon',
+		});
+
+		expect(plain.elem.getAttribute('href')).toBe('https://ko-fi.com/ada');
+		expect(plain.elem.getAttribute('target')).toBe('_blank');
+		expect(plain.elem.getAttribute('rel')).toBe('noopener noreferrer');
+		expect(plain.elem.textContent).toStartWith('Ko-fi');
+		expect(plain.elem.textContent).toContain('Support them on Ko-fi');
+		expect(named.elem.textContent).toStartWith('Support');
+		expect(named.elem.textContent).toContain('Support the author on Patreon');
+	});
+
+	test('is drawn by every page through supportButton, not a link of its own', async () => {
+		const sources = await Promise.all(
+			['ModPage', 'SearchPage', 'madeBy', 'InstancesPage', 'PackPage'].map(name =>
+				Bun.file(`client/${name}.js`).text(),
+			),
+		);
+
+		for (const source of sources) expect(source).not.toMatch(/\{ url, label \}\) =>\s*new Link\(/);
+	});
+});

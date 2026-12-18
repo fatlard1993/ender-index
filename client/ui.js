@@ -712,3 +712,43 @@ export const ScrollTabs = styled(
 		white-space: nowrap;
 	`,
 );
+
+const SupportButton = styled(
+	Link,
+	({ colors, fontSize, radius, space }) => `
+		display: inline-block;
+		max-width: 100%;
+		padding: 2px ${space.sm};
+		border: 1px solid ${colors.alpha(colors.danger, 0.5)};
+		border-radius: ${radius.pill};
+		font-size: ${fontSize.sm};
+		text-decoration: none;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+		vertical-align: middle;
+
+		&:before {
+			margin-right: 0.35em;
+			color: ${colors.danger};
+		}
+
+		&:hover {
+			background: ${colors.alpha(colors.danger, 0.12)};
+		}
+	`,
+);
+
+/**
+ * A way to support someone, as every page draws one: a red heart and the site's name in a pill, cut short with an
+ * ellipsis where it does not fit. `text` names it otherwise, and `tooltip` says more.
+ */
+export const supportButton = ({ url, label, text = label, tooltip = `Support them on ${label}` }) =>
+	new SupportButton({
+		href: url,
+		target: '_blank',
+		attributes: { rel: 'noopener noreferrer' },
+		icon: 'heart',
+		textContent: text,
+		tooltip,
+	});
