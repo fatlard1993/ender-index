@@ -45,6 +45,16 @@ replay() {
 	GIT_EDITOR=true git rebase --continue > /dev/null
 }
 
+# A mod record both sides changed is kept whole, never merged hunk by hunk: see scripts/keepNewer.js
+settle() {
+	comm -12 \
+		<(git diff --no-renames --name-only "$mine~1" "$mine" -- mods | sort) \
+		<(git diff --no-renames --name-only "$mine~1" FETCH_HEAD -- mods | sort) |
+		bun "$root/scripts/keepNewer.js" "$mine" FETCH_HEAD
+	git add -A -- mods
+	git diff --cached --quiet || git commit -q --amend --no-edit
+}
+
 cd "$data"
 git config user.name > /dev/null || git config user.name 'ender-index'
 git config user.email > /dev/null || git config user.email 'ender-index@users.noreply.github.com'
@@ -60,6 +70,7 @@ if git diff --cached --quiet; then
 fi
 
 git commit -qm "$message"
+mine="$(git rev-parse HEAD)"
 
 for attempt in 1 2 3 4 5; do
 	git -c advice.pushUpdateRejected=false push -q origin HEAD:data && exit 0
@@ -68,6 +79,7 @@ for attempt in 1 2 3 4 5; do
 	echo "data moved while committing; replaying this commit onto it (attempt $attempt of 5)"
 	git fetch -q --depth=1 origin data
 	replay
+	settle
 
 	if $relist; then
 		(cd "$root" && bun run lists)

@@ -5,6 +5,7 @@ import {
 	NOTES_KEPT,
 	VERSION_LIMIT,
 	WINDOW,
+	newestPublished,
 	notesOf,
 	updateRecord,
 	vanish,
@@ -350,4 +351,18 @@ describe('the releases worth downloading', () => {
 
 		expect(watchedReleases(releases, many)).toHaveLength(VERSION_LIMIT);
 	});
+});
+
+test("a record's newest release is when the newest of its releases was published, and none is never newer", () => {
+	expect(
+		newestPublished({
+			releases: [
+				{ published: '2026-10-01T00:00:00Z' },
+				{ published: '2026-12-18T18:53:57Z' },
+				{ published: undefined },
+			],
+		}),
+	).toBe(Date.parse('2026-12-18T18:53:57Z'));
+	expect(newestPublished({ releases: [] })).toBe(0);
+	expect(newestPublished(undefined)).toBe(0);
 });

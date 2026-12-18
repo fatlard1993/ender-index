@@ -57,6 +57,10 @@ export const watchedReleases = (releases, gameVersions = new Set()) => {
 	return candidates.filter(release => watched.has(release));
 };
 
+/** When a record's newest release was published, in milliseconds; 0 for one with none. */
+export const newestPublished = record =>
+	Math.max(0, ...(record?.releases ?? []).map(release => Date.parse(release.published) || 0));
+
 /** The bytes came down and the reader could not open them; a later reader may. A download that failed has no hash. */
 const readerFailed = asset => asset.error !== undefined && asset.sha256 !== undefined;
 

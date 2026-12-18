@@ -1,6 +1,6 @@
 # Running it
 
-`data/` is the `data` branch, which the crawl and every listing commit to. Until 2026-12-22, `main` also carries a copy of it a day old; after that, check it out where the code reads it with `git worktree add data data`, and `scripts/data-push` commits and pushes what changed there.
+`data/` is the `data` branch, which the crawl and every listing commit to. Until 2026-12-22, `main` also carries a copy of it a day old; after that, check it out where the code reads it with `git worktree add data data`, and `scripts/data-push` commits and pushes what changed there. A writer whose push finds the branch moved replays its commit onto it, its files winning, except a mod's record that another writer changed too: that is kept whole, as whichever copy read the newer release, so an hourly crawl that read a mod before a release cannot undo a List a mod issue that read it after.
 
 ```
 bun install
