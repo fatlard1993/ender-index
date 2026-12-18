@@ -6,7 +6,7 @@
 	"archived": false,
 	"license": "MIT",
 	"created": "2026-12-15T00:15:18Z",
-	"pushed": "2026-12-16T18:38:08Z",
+	"pushed": "2026-12-18T01:54:56Z",
 	"topics": [
 		"fabric",
 		"fabric-mod",
@@ -26,18 +26,83 @@
 	],
 	"releases": [
 		{
+			"tag": "v3.5.0+mc26.4",
+			"published": "2026-12-18T01:58:32Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 898867384,
+					"name": "ijwfps-3.5.0+mc26.4.jar",
+					"url": "https://github.com/hihumanzone/ijwfps/releases/download/v3.5.0%2Bmc26.4/ijwfps-3.5.0%2Bmc26.4.jar",
+					"size": 223804,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "7fee0149155b69bdca1ff6330b6bc46e9da4e8392bba8a3a0dc0d78c80329f89",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "ijwfps",
+							"version": "3.5.0+mc26.4",
+							"name": "I Just Want FPS (IJWFPS)",
+							"description": "Zero-configuration Fabric optimization mod for Minecraft 26.4 targeting RenderPearl Vulkan command submission, Sodium/MoreCulling/Lithium interop, particle lighting caches, worldgen noise, and palette/tick allocation hotspots with strict 1:1 vanilla parity.",
+							"minecraft": "~26.4-",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4-",
+								"java": ">=25"
+							},
+							"provides": [],
+							"breaks": [
+								"moonrise",
+								"particle_core"
+							],
+							"breaksVersions": {
+								"moonrise": "*",
+								"particle_core": "*"
+							}
+						}
+					],
+					"icon": "44c00ae66ba8ec8cdc6ba4e5b2e1d09b4ac161c637d724bc33c2b930a711a7cb.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 117,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## What's Changed in `3.5.0+mc26.4`\n\n- **Comprehensive V3 audit & refinement (`-54.1%` mixins, `-44.9%` JAR size):** Audited and ablated all 135 mixins and 67 helpers; removed 73 mixins and 31 helpers that gave no measurable benefit, regressed performance, or risked vanilla parity (`406 KiB -> 224 KiB` JAR).\n- **Removed regressive & parity-risking optimizations:** Removed all 5 net-negative lighting mixins (`-28.3%` faster light reads vs. `3.0.1`), all remaining audio mixins (100% vanilla sound path), unsafe object/glyph/armor-stand/VRAM pools, defeated 3-deep pipelining, dead/obsolete mixins, and parity-risking world/GUI/network tweaks.\n- **Fixed Vulkan, native lifecycle & concurrency bugs:** Deferred framebuffer/scratch teardown until after `VulkanQueue.waitIdle()`, corrected Vulkan Sync2 barrier masks (`DRAW_INDIRECT`, `TRANSFER_WRITE`, post-blit WAR) and `VK_IMAGE_LAYOUT_GENERAL`, stripped diagnostic GPU checkpoints before `vkCreateDevice`, rewrote `IjwfpsSmallTagMap` (`48 B -> 32 B/instance`) fixing `Map` view/`shallowCopy` bugs, fixed worker-thread `ThreadLocal` leaks and off-thread `biomeBlendRadius` reads, upgraded `SodiumVertexSerializerCacheMixin` to a 16-slot direct-mapped cache, and replaced heavy `@Overwrite`s with minimal `@Redirect`/`@Inject`/`@WrapMethod` hooks.\n\n### Requirements\n- **Minecraft:** `26.4`\n- **Fabric Loader:** `>= 0.20.1`\n- **Java:** `>= 25`\n\nDrop `ijwfps-3.5.0+mc26.4.jar` into your `mods` folder — zero configuration required."
+		},
+		{
 			"tag": "v3.0.1+mc26.4",
 			"published": "2026-12-16T13:35:11Z",
 			"prerelease": false,
 			"assets": [
 				{
-					"id": 890633347,
+					"id": 891690018,
 					"name": "ijwfps-3.0.1+mc26.4.jar",
 					"url": "https://github.com/hihumanzone/ijwfps/releases/download/v3.0.1%2Bmc26.4/ijwfps-3.0.1%2Bmc26.4.jar",
-					"size": 399427,
+					"size": 406163,
 					"downloads": 2,
 					"inspection": 2,
-					"sha256": "4fa8e266ddd2e6d722c44a9e542fa34da00bcc29b59a30aaa287d0ac02c82723",
+					"sha256": "5ed0180738c00232f45ecd78ad5c0d14db72fc520da51768d55cac4051293bd7",
 					"mods": [
 						{
 							"loader": "fabric",
@@ -68,7 +133,7 @@
 							}
 						}
 					],
-					"icon": "cc376d9cb1d34ec3ae0b7aede1defbf3e2e6a9c4d50c5362015b8edd03e3e6fc.png",
+					"icon": "44c00ae66ba8ec8cdc6ba4e5b2e1d09b4ac161c637d724bc33c2b930a711a7cb.png",
 					"funding": [],
 					"content": {
 						"names": {},
@@ -76,7 +141,7 @@
 						"shaders": false
 					},
 					"scan": {
-						"version": 3,
+						"version": 4,
 						"classes": 231,
 						"jars": [],
 						"capabilities": {},
@@ -85,10 +150,17 @@
 						"hidden": [],
 						"hosts": {},
 						"unreadable": []
-					}
+					},
+					"replaced": [
+						{
+							"id": 890633347,
+							"sha256": "4fa8e266ddd2e6d722c44a9e542fa34da00bcc29b59a30aaa287d0ac02c82723",
+							"until": "2026-12-18T02:26:12.919Z"
+						}
+					]
 				}
 			],
-			"notes": "## Bug Fix\n\n- **Fixed random missing sounds and silent in-game music:** Sounds (including eating, block breaking, combat, water splashes/swimming, and background music) were randomly dropped when uncached sound buffers or audio streams loaded asynchronously across a tick boundary. Pooled OpenAL sources were reset with `alSourceStop` into `AL_STOPPED` (`4116`) instead of `AL_INITIAL` (`4113`), causing `ChannelAccess.scheduleTick()` to release and null channels before playback began. Removed OpenAL `Channel` source pooling (`LibraryChannelPoolMixin`, `IjwfpsChannelPoolAccess`) while preserving allocation-free `Channel.setSelfPosition` (`AL10.alSource3f`) and `Listener` orientation updates.\n\n## Compatibility & Build Info\n\n- **Minecraft:** `26.4` (`Fabric Loader >= 0.20.1`, `Java >= 25`)\n- **Artifact:** `ijwfps-3.0.1+mc26.4.jar` (`399,427 bytes`, SHA-256 `4FA8E266DDD2E6D722C44A9E542FA34DA00BCC29B59A30AAA287D0AC02C82723`)"
+			"notes": "## Bug Fix\n\n- **Fixed random missing sounds and silent in-game music:** Sounds (including eating, block breaking, combat, water splashes/swimming, and background music) were randomly dropped when uncached sound buffers or audio streams loaded asynchronously across a tick boundary. Pooled OpenAL sources were reset with `alSourceStop` into `AL_STOPPED` (`4116`) instead of `AL_INITIAL` (`4113`), causing `ChannelAccess.scheduleTick()` to release and null channels before playback began. Removed OpenAL `Channel` source pooling (`LibraryChannelPoolMixin`, `IjwfpsChannelPoolAccess`) while preserving allocation-free `Channel.setSelfPosition` (`AL10.alSource3f`) and `Listener` orientation updates.\n\n## Compatibility & Build Info\n\n- **Minecraft:** `26.4` (`Fabric Loader >= 0.20.1`, `Java >= 25`)\n- **Artifact:** `ijwfps-3.0.1+mc26.4.jar` (`406,163 bytes`, SHA-256 `5ED0180738C00232F45ECD78AD5C0D14DB72FC520DA51768D55CAC4051293BD7`)"
 		},
 		{
 			"tag": "v3.0.0+mc26.4",

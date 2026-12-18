@@ -1,0 +1,101 @@
+{
+	"repo": "Aliheydar121/eoslan",
+	"host": "github",
+	"description": "Lightweight Fabric mod to host and join Minecraft singleplayer worlds over Epic Online Services P2P.",
+	"stars": 0,
+	"archived": false,
+	"license": "MIT",
+	"created": "2026-12-17T19:52:55Z",
+	"pushed": "2026-12-17T20:27:02Z",
+	"issues": {
+		"open": 0,
+		"pulls": 0
+	},
+	"releases": [
+		{
+			"tag": "v1.0.1",
+			"published": "2026-12-17T20:27:02Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 897686877,
+					"name": "eoslan-1.0.1.jar",
+					"url": "https://github.com/Aliheydar121/eoslan/releases/download/v1.0.1/eoslan-1.0.1.jar",
+					"size": 9252008,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "526aba67188c90d82dbcfe777366438b854042bc19bc2d60031fc452f6e92c09",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "eoslan",
+							"version": "1.0.1",
+							"name": "EOSLAN",
+							"description": "Host and join singleplayer worlds with friends over Epic Online Services P2P.",
+							"minecraft": ">=26.1 <26.5",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": ">=26.1 <26.5",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "a78bcde872a60723b3b69743abafb9b36e1a8e4ebb026b4ec67b69b485bd69bb.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 23,
+						"jars": [],
+						"capabilities": {
+							"native": {
+								"org/eoslan/nativebridge/NativeLoader.class": [
+									"java/lang/System.load in ensureLoaded"
+								]
+							},
+							"network": {
+								"org/eoslan/ui/IntegratedServerPublisher.class": [
+									"java/net/ServerSocket.<init> in findFreePort",
+									"java/net/ServerSocket.getLocalPort in findFreePort",
+									"java/net/ServerSocket.close in findFreePort"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## EOSLAN v1.0.1\n\nFixes the join failure where guests waited ~25 seconds and then saw “Could not reach host” (followed by “Connection closed”).\n\n### Fixes\n- **P2P join fixed:** EOS signaling topics are case-sensitive. Join codes carry uppercase hex Product User IDs for readability, and passing that uppercase string to `EOS_ProductUserId_FromString` caused peers to signal the wrong topic so the host never received the connection request. Product User IDs are now canonicalized to lowercase before EOS calls. Real EOS P2P was retested end to end.\n- **Longer handshake timeout (45 s):** gives strict NAT / relay negotiation more time before reporting failure.\n- **Clearer join errors:** a late EOS close callback no longer overwrites the original failure reason with “Connection closed”.\n- **Better native diagnostics:** `config/eoslan/eoslan.log` now records incoming P2P requests, accepts, handshake steps and failed control sends.\n\n### Technical overview\n- **Minecraft integration:** the host publishes the singleplayer integrated server on a local TCP port (with a Minecraft 26.1 API fallback) and a native C++ JNI bridge tunnels that TCP connection over EOS P2P. On the guest, a temporary localhost listener is opened and Minecraft connects to it as a normal server, so vanilla login, encryption, skins, chat and all game traffic pass through unchanged.\n- **Transport:** EOS P2P reliable-ordered channels with relay fallback, 1170-byte frames, TCP half-close preservation, keepalives, bounded queues with backpressure and a long idle timeout.\n- **Security:** the join code carries the host's EOS Product User ID and a random per-session 64-bit secret, encoded with Crockford Base32 + CRC-16. The EOS socket name is derived from the secret and the tunnel uses an HMAC-SHA256 challenge-response handshake. Failed attempts are rate-limited and handshakes expire.\n- **Versions:** one jar for Minecraft 26.1–26.4.x, Java 25, Fabric Loader 0.20.1+, no Fabric API dependency. Windows 10/11 x64. Guest authentication uses Minecraft's normal online-mode flow.\n\n### Verification\n- Real EOS P2P between two distinct EOS Product User IDs using the real join code format, in both **Direct** and **Relayed** (forced relay) modes: handshake succeeded and a 100 KB bidirectional echo completed.\n- Full two-client Minecraft 26.4.1 host/guest integration test over the developer loopback transport (host published world, guest joined, disconnected cleanly on stop); Minecraft 26.1.2 host publish/unpublish and UI verified.\n- JUnit join-code tests, SHA-256/HMAC test vectors, EOS SDK 1.20.1.3 Device ID login against the live backend.\n\n### Notes\n- EOS client credentials for the application are embedded in this release jar so it works out of the box. They are not present in the source repository, commit history or release notes. EOS client credentials are client-side identifiers; access is controlled by the EOS client policy.\n- Closing the EOSLAN screen keeps hosting active; reopen it from the pause menu to copy the code or stop hosting.\n\n### Download\n`eoslan-1.0.1.jar` — SHA-256: `526aba67188c90d82dbcfe777366438b854042bc19bc2d60031fc452f6e92c09`"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 2,
+		"more": 0,
+		"people": [
+			{
+				"login": "Aliheydar121",
+				"commits": 2,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

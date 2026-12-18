@@ -6,7 +6,7 @@
 	"archived": false,
 	"license": "MIT",
 	"created": "2026-11-17T16:06:39Z",
-	"pushed": "2026-12-14T22:53:41Z",
+	"pushed": "2026-12-17T21:24:00Z",
 	"topics": [
 		"fabric",
 		"litematica",
@@ -15,6 +15,115 @@
 		"schematic"
 	],
 	"releases": [
+		{
+			"tag": "v2.0.0-alpha.93+mc26.3",
+			"published": "2026-12-17T21:24:00Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 897900835,
+					"name": "vitruvius-2.0.0-alpha.93+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.93%2Bmc26.3/vitruvius-2.0.0-alpha.93%2Bmc26.3.jar",
+					"size": 2441761,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "4250577816fcb2f7c5167c4025286adc794e55013746bce9a43b7a239a50f0ed",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.93+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 771,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Parallel Python generators\n\nAdd `# @parallel 16 workers=4` as the first line of a Python node to generate independent pieces concurrently. Each task has a private interpreter, empty output and seeded random stream. The Workbench combines blocks, groups and console output in task order. Existing scripts keep their normal sequential behavior.\n\nKeep the task count fixed and change only the worker count to tune performance. See the [grove example and limits](https://github.com/GermanCGArtist/Vitruvius/blob/d635a5a/docs/user-guide/assembly-workbench.md#parallel-generation).\n\n## Workbench\n\n- Choose graph-only, model-only or split view. Toggle the assembly tree from Layout.\n- Reduce redundant wire calculations and reuse unchanged ghost projections.\n- Preserve region offsets when baking and reimporting schematics.\n- Improve Python block writes, cancellation and interpreter lookups.\n\n## Local benchmarks\n\nMedian generation time across seven measured runs after two warmups per configuration. Block order, block states, groups and printed output matched across worker counts. Results depend on hardware and script design.\n\n| Workload | 1 worker | 2 workers | 4 workers |\n|---|---:|---:|---:|\n| 24-floor tower, 197,400 blocks | 105.5 ms | 53.2 ms | 43.1 ms |\n| 256-tree forest, 141,808 blocks | 175.4 ms | 90.7 ms | 53.1 ms |\n\n[Reproduce the benchmark](https://github.com/GermanCGArtist/Vitruvius/blob/d635a5a/tools-dev/PythonTaskBenchmark.java) with JDK 25 and the attached JAR."
+		},
 		{
 			"tag": "v2.0.0-alpha.92+mc26.3",
 			"published": "2026-12-14T22:53:48Z",
@@ -25,7 +134,7 @@
 					"name": "vitruvius-2.0.0-alpha.92+mc26.3.jar",
 					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.92%2Bmc26.3/vitruvius-2.0.0-alpha.92%2Bmc26.3.jar",
 					"size": 2422586,
-					"downloads": 1,
+					"downloads": 2,
 					"inspection": 2,
 					"sha256": "16f704058a9e64261c4830104d8e5cb97918a9485ccd4867149e3c8dbd2218ba",
 					"mods": [

@@ -6,7 +6,7 @@
 	"archived": false,
 	"license": "MIT",
 	"created": "2026-01-29T01:44:16Z",
-	"pushed": "2026-12-15T07:01:34Z",
+	"pushed": "2026-12-17T08:08:15Z",
 	"forkOf": "gliscowo/isometric-renders",
 	"topics": [
 		"isometric-graphics",
@@ -14,6 +14,396 @@
 		"minecraft-mod"
 	],
 	"releases": [
+		{
+			"tag": "2.6.1-26.4",
+			"published": "2026-12-18T13:21:51Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 901210984,
+					"name": "wikirenderer-2.6.1+26.4.jar",
+					"url": "https://github.com/skyblock-wiki/WikiRenderer/releases/download/2.6.1-26.4/wikirenderer-2.6.1%2B26.4.jar",
+					"size": 23616266,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "612088f5184e25c9de1c0901b8f9be453c4e1a70c0d61b19757aaa526f9ec4ff",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "wikirenderer",
+							"version": "2.6.1+26.4",
+							"name": "WikiRenderer",
+							"description": "Creates high-resolution renders of game objects.",
+							"minecraft": ">=26.4",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.0",
+								"minecraft": ">=26.4"
+							},
+							"provides": [],
+							"breaks": [
+								"optifabric"
+							],
+							"breaksVersions": {
+								"optifabric": "*"
+							}
+						}
+					],
+					"icon": "7eed44bc80db816f21abb0df309bb17b917f7c9deea4f1d61af69e55031c3b21.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 4,
+						"classes": 371,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"com/pigicial/wikirenderer/render/export/animation/ffmpeg/FFmpegDispatcher.class": [
+									"java/lang/ProcessBuilder.<init> in findFFmpegPath, exportAnimation, lambda$detectFFmpeg$0",
+									"java/lang/ProcessBuilder.start in findFFmpegPath, exportAnimation, lambda$detectFFmpeg$0",
+									"java/lang/ProcessBuilder.redirectErrorStream in exportAnimation",
+									"java/lang/ProcessBuilder.directory in exportAnimation",
+									"java/lang/ProcessBuilder.redirectError in lambda$detectFFmpeg$0"
+								],
+								"com/pigicial/wikirenderer/render/export/animation/ffmpeg/live/FFmpegSession.class": [
+									"java/lang/ProcessBuilder.<init> in <init>",
+									"java/lang/ProcessBuilder.redirectError in <init>",
+									"java/lang/ProcessBuilder.start in <init>"
+								],
+								"com/pigicial/wikirenderer/render/export/animation/ffmpeg/live/LiveRenderFFmpegFFmpegAnimationHandler.class": [
+									"java/lang/ProcessBuilder.<init> in exportFinalFromMaster",
+									"java/lang/ProcessBuilder.redirectErrorStream in exportFinalFromMaster",
+									"java/lang/ProcessBuilder.start in lambda$exportFinalFromMaster$0"
+								],
+								"com/pigicial/wikirenderer/render/export/animation/gifski/GifskiDispatcher.class": [
+									"java/lang/ProcessBuilder.<init> in exportAnimation",
+									"java/lang/ProcessBuilder.redirectErrorStream in exportAnimation",
+									"java/lang/ProcessBuilder.directory in exportAnimation",
+									"java/lang/ProcessBuilder.start in exportAnimation"
+								]
+							},
+							"unsafe": {
+								"com/pigicial/wikirenderer/render/particle/AlwaysTrueFrustum.class": [
+									"sun/misc/Unsafe.objectFieldOffset in <init>",
+									"sun/misc/Unsafe.putObject in <init>"
+								]
+							},
+							"network": {
+								"com/pigicial/wikirenderer/render/skyblock/misc/SkyBlockItemsBatchRender.class": [
+									"java/net/http/HttpClient.newHttpClient in lambda$getSBItems$0",
+									"java/net/http/HttpClient.send in lambda$getSBItems$0",
+									"java/net/http/HttpClient.close in lambda$getSBItems$0"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [
+							"assets/wikirenderer/gifski/mac/gifski"
+						],
+						"hosts": {
+							"github.com": [
+								"com/pigicial/wikirenderer/command/WikiRendererCommand.class"
+							],
+							"hypixelskyblock.minecraft.wiki": [
+								"com/pigicial/wikirenderer/render/area/side_view/MinimapCalibratorData.class"
+							],
+							"api.hypixel.net": [
+								"com/pigicial/wikirenderer/render/skyblock/misc/SkyBlockItemsBatchRender.class"
+							],
+							"ffmpeg.org": [
+								"com/pigicial/wikirenderer/screen/RenderScreen.class"
+							],
+							"textures.minecraft.net": [
+								"com/pigicial/wikirenderer/textures/PlayerTextureUtils.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "- Updated to Minecraft 26.4\n- Decreased the chunk section size from 32x32x32 down to 16x16x16 to match vanilla and fix certain issues\n- Changed the render targeted entity keybind and command to use the camera position instead of the player's head position, allowing for Freecam mods to render entities (https://github.com/skyblock-wiki/WikiRenderer/issues/45)\n- Fixed bad vertex data on blocks in area renders at too high of coordinates caused by floating point precision errors, sometimes causing borderline unusable renders, or some unintentional z-fighting (like sign text it seems)\n- Fixed inconsistent default entity scaling on non-live entities in entity renders when the selected entity is a sitting entity, due to the new, non-live \"selected entity\" changing to the vehicle entity, which can sometimes be an invisible armor stand, causing incorrect scaling. The scaling calculation now considers the vertex bounding box of all entities in the frame, instead of just the selected one\n- Fixed gifski ignoring the set width/height if the resolution is too high on animation exports\n- Fixed the batch rendering menu ignoring the \"Allow Scaling with Mouse\" option on item-based renders\n- Fixed a memory leak related to area rendering (https://github.com/skyblock-wiki/WikiRenderer/pull/46)\n- Fixed a crash when rendering dropped items on the ground\n- Fixed the crafting result slot being empty in container screen renders / generally improved inventory handling of container screen renders (https://github.com/skyblock-wiki/WikiRenderer/pull/51) \n- Fixed some glitchy scroll zoom handling\n- Fixed a null pointer exception related to item models on certain batch exports (including from `/wikirender group item namespace minecraft batch items`)\n- Fixed extra lines appearing above entity heads sometimes, again (bad sampler check fix)\n- Fixed minimap data exports having incorrect Y values (mostly just a fix for the SkyBlock wiki)\n\nThere are some other GitHub issues / feature requests, I'll look into a few of those later, some are also not feasible though\n\nI have also decided to stop maintaining 26.1, as Hypixel no longer supports this version on SkyBlock, and my philosophy with this project is for me to just maintain the supported versions for that game"
+		},
+		{
+			"tag": "2.6.1-26.3",
+			"published": "2026-12-18T13:16:17Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 901107358,
+					"name": "wikirenderer-2.6.1+26.3.jar",
+					"url": "https://github.com/skyblock-wiki/WikiRenderer/releases/download/2.6.1-26.3/wikirenderer-2.6.1%2B26.3.jar",
+					"size": 23625683,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "64f6da8fe35e2be1ebbe602e425c6a55cf202676681ada4ceb393e108959d053",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "wikirenderer",
+							"version": "2.6.1+26.3",
+							"name": "WikiRenderer",
+							"description": "Creates high-resolution renders of game objects.",
+							"minecraft": ">=26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"minecraft": ">=26.3"
+							},
+							"provides": [],
+							"breaks": [
+								"optifabric"
+							],
+							"breaksVersions": {
+								"optifabric": "*"
+							}
+						}
+					],
+					"icon": "7eed44bc80db816f21abb0df309bb17b917f7c9deea4f1d61af69e55031c3b21.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 4,
+						"classes": 377,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"com/pigicial/wikirenderer/render/export/animation/ffmpeg/FFmpegDispatcher.class": [
+									"java/lang/ProcessBuilder.<init> in findFFmpegPath, exportAnimation, lambda$detectFFmpeg$0",
+									"java/lang/ProcessBuilder.start in findFFmpegPath, exportAnimation, lambda$detectFFmpeg$0",
+									"java/lang/ProcessBuilder.redirectErrorStream in exportAnimation",
+									"java/lang/ProcessBuilder.directory in exportAnimation",
+									"java/lang/ProcessBuilder.redirectError in lambda$detectFFmpeg$0"
+								],
+								"com/pigicial/wikirenderer/render/export/animation/ffmpeg/live/FFmpegSession.class": [
+									"java/lang/ProcessBuilder.<init> in <init>",
+									"java/lang/ProcessBuilder.redirectError in <init>",
+									"java/lang/ProcessBuilder.start in <init>"
+								],
+								"com/pigicial/wikirenderer/render/export/animation/ffmpeg/live/LiveRenderFFmpegFFmpegAnimationHandler.class": [
+									"java/lang/ProcessBuilder.<init> in exportFinalFromMaster",
+									"java/lang/ProcessBuilder.redirectErrorStream in exportFinalFromMaster",
+									"java/lang/ProcessBuilder.start in lambda$exportFinalFromMaster$0"
+								],
+								"com/pigicial/wikirenderer/render/export/animation/gifski/GifskiDispatcher.class": [
+									"java/lang/ProcessBuilder.<init> in exportAnimation",
+									"java/lang/ProcessBuilder.redirectErrorStream in exportAnimation",
+									"java/lang/ProcessBuilder.directory in exportAnimation",
+									"java/lang/ProcessBuilder.start in exportAnimation"
+								]
+							},
+							"unsafe": {
+								"com/pigicial/wikirenderer/render/particle/AlwaysTrueFrustum.class": [
+									"sun/misc/Unsafe.objectFieldOffset in <init>",
+									"sun/misc/Unsafe.putObject in <init>"
+								]
+							},
+							"network": {
+								"com/pigicial/wikirenderer/render/skyblock/misc/SkyBlockItemsBatchRender.class": [
+									"java/net/http/HttpClient.newHttpClient in lambda$getSBItems$0",
+									"java/net/http/HttpClient.send in lambda$getSBItems$0",
+									"java/net/http/HttpClient.close in lambda$getSBItems$0"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [
+							"assets/wikirenderer/gifski/mac/gifski"
+						],
+						"hosts": {
+							"github.com": [
+								"com/pigicial/wikirenderer/command/WikiRendererCommand.class"
+							],
+							"hypixelskyblock.minecraft.wiki": [
+								"com/pigicial/wikirenderer/render/area/side_view/MinimapCalibratorData.class"
+							],
+							"api.hypixel.net": [
+								"com/pigicial/wikirenderer/render/skyblock/misc/SkyBlockItemsBatchRender.class"
+							],
+							"ffmpeg.org": [
+								"com/pigicial/wikirenderer/screen/RenderScreen.class"
+							],
+							"textures.minecraft.net": [
+								"com/pigicial/wikirenderer/textures/PlayerTextureUtils.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "- Changed the render targeted entity keybind and command to use the camera position instead of the player's head position, allowing for Freecam mods to render entities (https://github.com/skyblock-wiki/WikiRenderer/issues/45)\n- Fixed a crash with area renders on Lunar Client (just on 26.3, not 26.4 yet, if it's an issue there) (https://github.com/skyblock-wiki/WikiRenderer/pull/44)\n- Fixed bad vertex data on blocks in area renders at too high of coordinates caused by floating point precision errors, sometimes causing borderline unusable renders, or some unintentional z-fighting (like sign text it seems)\n- Fixed inconsistent default entity scaling on non-live entities in entity renders when the selected entity is a sitting entity, due to the new, non-live \"selected entity\" changing to the vehicle entity, which can sometimes be an invisible armor stand, causing incorrect scaling. The scaling calculation now considers the vertex bounding box of all entities in the frame, instead of just the selected one\n- Fixed gifski ignoring the set width/height if the resolution is too high on animation exports\n- Fixed the batch rendering menu ignoring the \"Allow Scaling with Mouse\" option on item-based renders\n- Fixed a memory leak related to area rendering (https://github.com/skyblock-wiki/WikiRenderer/pull/46)\n- Fixed a crash when rendering dropped items on the ground\n- Fixed the crafting result slot being empty in container screen renders / generally improved inventory handling of container screen renders (https://github.com/skyblock-wiki/WikiRenderer/pull/51) \n- Fixed some glitchy scroll zoom handling\n- Fixed a null pointer exception related to item models on certain batch exports (including from `/wikirender group item namespace minecraft batch items`)\n- Fixed extra lines appearing above entity heads sometimes, again (bad sampler check fix)\n- Fixed minimap data exports having incorrect Y values (mostly just a fix for the SkyBlock wiki)\n\nThere are some other GitHub issues / feature requests, I'll look into a few of those later, some are also not feasible though\n\nI have also decided to stop maintaining 26.1, as Hypixel no longer supports this version on SkyBlock, and my philosophy with this project is for me to just maintain the supported versions for that game."
+		},
+		{
+			"tag": "2.5.4-26.2",
+			"published": "2026-12-18T13:12:38Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 901167148,
+					"name": "wikirenderer-2.5.4+26.2.jar",
+					"url": "https://github.com/skyblock-wiki/WikiRenderer/releases/download/2.5.4-26.2/wikirenderer-2.5.4%2B26.2.jar",
+					"size": 23425244,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "3bfdfbb5b425bd36bccf47e8ef59ec399c38e68f5bbc14cf20dadf704c66b79a",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "wikirenderer",
+							"version": "2.5.4+26.2",
+							"name": "WikiRenderer",
+							"description": "Creates high-resolution renders of game objects.",
+							"minecraft": ">=26.1",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"owo",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.18.5",
+								"minecraft": ">=26.1",
+								"owo": ">=0.13.1"
+							},
+							"provides": [
+								"owo-sentinel"
+							],
+							"bundled": {
+								"owo-sentinel": "0.13.1+26.2"
+							},
+							"breaks": [
+								"optifabric"
+							],
+							"breaksVersions": {
+								"optifabric": "*"
+							}
+						}
+					],
+					"icon": "7eed44bc80db816f21abb0df309bb17b917f7c9deea4f1d61af69e55031c3b21.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 4,
+						"classes": 283,
+						"jars": [
+							"META-INF/jars/owo-sentinel-0.13.1+26.2.jar"
+						],
+						"capabilities": {
+							"exec": {
+								"com/pigicial/wikirenderer/render/export/animation/ffmpeg/FFmpegDispatcher.class": [
+									"java/lang/ProcessBuilder.<init> in findFFmpegPath, exportAnimation, lambda$detectFFmpeg$0",
+									"java/lang/ProcessBuilder.start in findFFmpegPath, exportAnimation, lambda$detectFFmpeg$0",
+									"java/lang/ProcessBuilder.redirectErrorStream in exportAnimation",
+									"java/lang/ProcessBuilder.directory in exportAnimation",
+									"java/lang/ProcessBuilder.redirectError in lambda$detectFFmpeg$0"
+								],
+								"com/pigicial/wikirenderer/render/export/animation/ffmpeg/live/FFmpegSession.class": [
+									"java/lang/ProcessBuilder.<init> in <init>",
+									"java/lang/ProcessBuilder.redirectError in <init>",
+									"java/lang/ProcessBuilder.start in <init>"
+								],
+								"com/pigicial/wikirenderer/render/export/animation/ffmpeg/live/LiveRenderFFmpegFFmpegAnimationHandler.class": [
+									"java/lang/ProcessBuilder.<init> in exportFinalFromMaster",
+									"java/lang/ProcessBuilder.redirectErrorStream in exportFinalFromMaster",
+									"java/lang/ProcessBuilder.start in lambda$exportFinalFromMaster$0"
+								],
+								"com/pigicial/wikirenderer/render/export/animation/gifski/GifskiDispatcher.class": [
+									"java/lang/ProcessBuilder.<init> in exportAnimation",
+									"java/lang/ProcessBuilder.redirectErrorStream in exportAnimation",
+									"java/lang/ProcessBuilder.directory in exportAnimation",
+									"java/lang/ProcessBuilder.start in exportAnimation"
+								],
+								"META-INF/jars/owo-sentinel-0.13.1+26.2.jar!io/wispforest/owosentinel/SentinelWindow.class": [
+									"java/awt/Desktop.browse in lambda$open$3"
+								]
+							},
+							"unsafe": {
+								"com/pigicial/wikirenderer/render/particle/AlwaysTrueFrustum.class": [
+									"sun/misc/Unsafe.objectFieldOffset in <init>",
+									"sun/misc/Unsafe.putObject in <init>"
+								]
+							},
+							"network": {
+								"com/pigicial/wikirenderer/render/skyblock/misc/SkyBlockItemsBatchRender.class": [
+									"java/net/http/HttpClient.newHttpClient in lambda$getSBItems$0",
+									"java/net/http/HttpClient.send in lambda$getSBItems$0",
+									"java/net/http/HttpClient.close in lambda$getSBItems$0"
+								],
+								"META-INF/jars/owo-sentinel-0.13.1+26.2.jar!io/wispforest/owosentinel/OwoSentinel.class": [
+									"java/net/URL.openStream in downloadAndInstall"
+								]
+							}
+						},
+						"signals": {
+							"clipboard": {
+								"com/pigicial/wikirenderer/mixin/MixinPlugin.class": [
+									"java/awt/Toolkit.getSystemClipboard"
+								],
+								"com/pigicial/wikirenderer/util/ClipboardUtil.class": [
+									"java/awt/Toolkit.getSystemClipboard",
+									"java/awt/datatransfer/Clipboard.setContents",
+									"java/awt/datatransfer/Clipboard"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [
+							"assets/wikirenderer/gifski/mac/gifski"
+						],
+						"hosts": {
+							"github.com": [
+								"com/pigicial/wikirenderer/command/WikiRendererCommand.class",
+								"META-INF/jars/owo-sentinel-0.13.1+26.2.jar!io/wispforest/owosentinel/SentinelWindow.class"
+							],
+							"hypixelskyblock.minecraft.wiki": [
+								"com/pigicial/wikirenderer/render/area/side_view/MinimapCalibratorData.class"
+							],
+							"api.hypixel.net": [
+								"com/pigicial/wikirenderer/render/skyblock/misc/SkyBlockItemsBatchRender.class"
+							],
+							"ffmpeg.org": [
+								"com/pigicial/wikirenderer/screen/RenderScreen.class"
+							],
+							"textures.minecraft.net": [
+								"com/pigicial/wikirenderer/textures/PlayerTextureUtils.class"
+							],
+							"api.modrinth.com": [
+								"META-INF/jars/owo-sentinel-0.13.1+26.2.jar!io/wispforest/owosentinel/OwoSentinel.class"
+							],
+							"modrinth.com": [
+								"META-INF/jars/owo-sentinel-0.13.1+26.2.jar!io/wispforest/owosentinel/SentinelConsole.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "- Changed the render targeted entity keybind and command to use the camera position instead of the player's head position, allowing for Freecam mods to render entities (https://github.com/skyblock-wiki/WikiRenderer/issues/45)\n- Fixed bad vertex data on blocks in area renders at too high of coordinates caused by floating point precision errors, sometimes causing borderline unusable renders, or some unintentional z-fighting (like sign text it seems)\n- Fixed blocks sometimes disappearing in area renders if you zoom in too far\n- Fixed inconsistent default entity scaling on non-live entities in entity renders when the selected entity is a sitting entity, due to the new, non-live \"selected entity\" changing to the vehicle entity, which can sometimes be an invisible armor stand, causing incorrect scaling. The scaling calculation now considers the vertex bounding box of all entities in the frame, instead of just the selected one\n- Fixed gifski ignoring the set width/height if the resolution is too high on animation exports\n- Fixed the batch rendering menu ignoring the \"Allow Scaling with Mouse\" option on item-based renders\n- Fixed a memory leak related to area rendering (https://github.com/skyblock-wiki/WikiRenderer/pull/47)\n- Fixed a crash when rendering dropped items on the ground\n- Fixed the crafting result slot being empty in container screen renders / generally improved inventory handling of container screen renders (https://github.com/skyblock-wiki/WikiRenderer/pull/51) \n- Fixed a potential null pointer exception related to item models on certain batch exports (this was an issue in 26.3 that I copied the code over to on 26.2, although I did not have this issue on 26.2)\n- Fixed minimap data exports having incorrect Y values (mostly just a fix for the SkyBlock wiki)\n\nThere are some other GitHub issues / feature requests, I'll look into a few of those later, some are also not feasible though\n\nI have also decided to stop maintaining 26.1, as Hypixel no longer supports this version on SkyBlock, and my philosophy with this project is for me to just maintain the supported versions for that game. It is possible that this will be the last version I do for 26.2 as well, not sure though"
+		},
 		{
 			"tag": "2.6-26.3",
 			"published": "2026-09-20T07:37:58Z",
