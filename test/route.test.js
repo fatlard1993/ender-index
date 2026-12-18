@@ -183,6 +183,31 @@ describe('the pages GitHub Pages serves', () => {
 		expect(empty).not.toContain('What mods are in');
 	});
 
+	test("list a pack's mod whose repository its author archived among the rest A to Z, as archived, with its source", () => {
+		const page = sitePages({
+			shell,
+			site: SITE,
+			mods: [mod, { repo: 'old/gone', host: 'github', archived: true, latest: { mods: [{ name: 'Gone Mod' }] } }],
+			packs: [
+				{
+					repo: 'a/kept',
+					host: 'github',
+					name: 'Kept',
+					count: 2,
+					matched: ['github:fatlard1993/armor-hud', 'github:old/gone'],
+					mods: [
+						{ name: 'armor-hud', key: 'github:fatlard1993/armor-hud' },
+						{ name: 'gone', key: 'github:old/gone' },
+					],
+				},
+			],
+		}).get('pack/github/a/kept.html');
+
+		expect(page).toContain(
+			'<ul><li><a href="./mod/github/fatlard1993/armor-hud">Armor HUD</a>, from its author\'s releases</li><li>Gone Mod, its repository archived by its author, <a href="https://github.com/old/gone">its source</a></li></ul>',
+		);
+	});
+
 	test("keep the plain HTML out of sight wherever the page's script runs, which replaces it, and in sight where none does", async () => {
 		const { PLAIN_PAGE } = await import('../client/pageData');
 		const page = await Bun.file(new URL('../client/index.html', import.meta.url)).text();

@@ -311,9 +311,16 @@ const ROW_SOURCES = {
 	none: 'no download',
 };
 
-/** A row of a pack's list: the mod, a link to its page where the index has it, and where its jar comes from. */
+/**
+ * A row of a pack's list: the mod, a link to its page where the index has it, and where its jar comes from; a mod whose
+ * repository its author archived, whose page says it is not in the index, by its source.
+ */
 const packRow = row => {
 	const name = text(rowName(row));
+
+	if (row.indexed?.archived)
+		return `<li>${name}, its repository archived by its author${sourceOf(row.indexed) ? `, <a href="${attribute(sourceOf(row.indexed))}">its source</a>` : ''}</li>`;
+
 	const called = row.indexed ? `<a href="${attribute(hrefOf(modPath(row.indexed)))}">${name}</a>` : name;
 	const source = !row.indexed && row.mod.source ? `, <a href="${attribute(row.mod.source)}">its source</a>` : '';
 
@@ -653,7 +660,7 @@ export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions 
 	};
 
 	const paged = packs.filter(pack => pack.repo.split('/').length === 2);
-	const byKey = new Map(listing.map(entry => [`${entry.host ?? 'github'}:${entry.repo}`, entry]));
+	const archivedToo = new Map(mods.map(entry => [`${entry.host ?? 'github'}:${entry.repo}`, entry]));
 
 	const home = {
 		route: ROUTES.mods,
@@ -728,7 +735,7 @@ export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions 
 			kind: packTitle(pack) ? undefined : PACK_KIND,
 			description: packDescription(pack),
 			image: pictureUrl(pack, 256),
-			body: plainPackPage(pack, byKey),
+			body: plainPackPage(pack, archivedToo),
 			schema: packSchema(pack),
 		});
 
