@@ -8,6 +8,7 @@ import {
 	saysTooLittle,
 	sitePages,
 	sitemaps,
+	versionSpan,
 } from '../scripts/buildSite';
 import { pageDataOf } from '../client/pageData';
 import { ROUTES, addressOf, followsHere, hashRoute, hrefOf, routeOf, routeTo } from '../client/route';
@@ -494,7 +495,7 @@ describe("a scanned mod's page", () => {
 
 	test('is described by what its jar reaches, what it runs on, what players report and run it with, then its own words', () => {
 		expect(descriptionOf('mod/github/CaffeineMC/lithium.html')).toBe(
-			'Lithium by CaffeineMC, a Minecraft mod for Fabric and NeoForge, Minecraft 1.21.1 to 26.3 on GitHub. A scan of its latest jar found none of what the index looks for, as talking to the internet or starting other programs. 3 ender players reported crashing with it. Ender players run it with Sodium.',
+			'Lithium by CaffeineMC, a Minecraft mod for Fabric and NeoForge, Minecraft 26.3+, 26.3.x and 1.21.1 on GitHub. A scan of its latest jar found none of what the index looks for, as talking to the internet or starting other programs. 3 ender players reported crashing with it. Ender players run it with...',
 		);
 		expect(modDescription({ ...lithium, targets: [] }, [])).toBe(
 			'Lithium by CaffeineMC, a Minecraft mod. A scan of its latest jar found none of what the index looks for, as talking to the internet or starting other programs. A performance mod.',
@@ -506,6 +507,16 @@ describe("a scanned mod's page", () => {
 			),
 		);
 		expect(descriptionOf('mod/github/someone/source.html')).toBe('A performance mod.');
+	});
+
+	test('names the game versions its jars name, newest first, and none they do not', () => {
+		const runsOn = minecraft => versionSpan(minecraft.map(range => ({ loader: 'fabric', minecraft: range })));
+
+		expect(runsOn(['~1.19.3', '>=26.2 <=26.4'])).toBe('Minecraft 26.2 to 26.4 and 1.19.3+');
+		expect(runsOn(['1.21.1', '1.21.1 || 26.1', '*'])).toBe('Minecraft 26.1 and 1.21.1');
+		expect(runsOn(['1.18.2', '1.19.2', '1.20.1', '1.21.1', '26.1'])).toBe('Minecraft 26.1, 1.21.1, 1.20.1 and 2 older');
+		expect(runsOn(['*'])).toBeUndefined();
+		expect(runsOn([])).toBeUndefined();
 	});
 
 	test('heads in plain HTML what is searched for, where the page has something to say under it', () => {

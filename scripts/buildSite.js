@@ -391,16 +391,28 @@ const byRelease = (a, b) => {
 	return 0;
 };
 
-/** The game versions a mod's jars name, from the oldest to the newest each of their ranges starts at; undefined for none. */
+/** Where a range of game versions starts, for ordering ranges; a range naming no version starts nowhere. */
+const startOf = range => range.match(RELEASE)?.[0] ?? '0';
+
+/** The game versions a description names before counting the rest. */
+const VERSIONS_NAMED = 3;
+
+/**
+ * The game versions a mod's jars name, each range as its page's versions say it, newest first and the rest counted,
+ * so nothing between two ranges reads as covered; undefined for none.
+ */
 export const versionSpan = targets => {
-	const starts = targets
-		.flatMap(target => (target.minecraft ?? '').split('||').map(range => range.match(RELEASE)?.[0]))
-		.filter(Boolean)
-		.toSorted(byRelease);
+	const ranges = [...new Set(targets.flatMap(target => rangeLabel(target.minecraft).split(', ')))]
+		.filter(range => RELEASE.test(range))
+		.toSorted((a, b) => byRelease(startOf(b), startOf(a)));
 
-	if (starts.length === 0) return undefined;
+	if (ranges.length === 0) return undefined;
 
-	return starts[0] === starts.at(-1) ? `Minecraft ${starts[0]}` : `Minecraft ${starts[0]} to ${starts.at(-1)}`;
+	const older = ranges.length - VERSIONS_NAMED;
+
+	return older > 0
+		? `Minecraft ${ranges.slice(0, VERSIONS_NAMED).join(', ')} and ${older} older`
+		: `Minecraft ${listed(ranges)}`;
 };
 
 const loaderNames = targets => [
@@ -526,9 +538,6 @@ const crashSection = (crashed, name, listing) =>
 		),
 		"<p>Players' reports from ender crash --share, not what the mod declares.</p>",
 	].join('');
-
-/** Where a range of game versions starts, for ordering ranges; a range naming no version starts nowhere. */
-const startOf = range => range.match(RELEASE)?.[0] ?? '0';
 
 /** Each loader it runs on, with the game versions its jars name for it, newest first, a line a search for both finds. */
 const versionsSection = (entry, name) => {
