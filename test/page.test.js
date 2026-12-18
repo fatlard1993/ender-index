@@ -550,17 +550,30 @@ describe('a pack page', () => {
 		expect(entryCard({ name: 'Lone', jar: 'none' }).elem.textContent).toContain('Lone');
 	});
 
-	test("warns of a pack's mods from Modrinth or CurseForge apart from those nothing can fetch", async () => {
-		const { packWarnings } = await import('../client/packs');
+	test("marks a pack's mods from Modrinth or CurseForge with a chip of each, and warns only of those nothing can fetch", async () => {
+		const { packWarnings, sourceChips } = await import('../client/packs');
 		const said = pack =>
 			packWarnings(pack)
 				.map(warning => warning.elem.textContent)
 				.join('\n');
+		const chips = pack =>
+			sourceChips(pack).map(chip => [chip.elem.textContent, chip.elem.className, chip.options.tooltip]);
 
-		expect(said({ fromModrinth: 2, fromCurseforge: 3, missing: 1 })).toContain('3 of its mods come from CurseForge');
-		expect(said({ fromModrinth: 2, fromCurseforge: 3, missing: 1 })).toContain('2 of its mods come from Modrinth');
+		expect(chips({ fromModrinth: 2, fromCurseforge: 3, missing: 1 })).toEqual([
+			[
+				expect.stringMatching(/^2 from Modrinth/),
+				expect.stringContaining('modrinth'),
+				expect.stringContaining('put on Modrinth'),
+			],
+			[
+				expect.stringMatching(/^3 from CurseForge/),
+				expect.stringContaining('curseforge'),
+				expect.stringContaining('put on CurseForge'),
+			],
+		]);
+		expect(chips({ missing: 1 })).toEqual([]);
+		expect(said({ fromModrinth: 2, fromCurseforge: 3 })).toBe('');
 		expect(said({ missing: 1 })).toContain('1 of its mods have no jar the index can find');
-		expect(said({ fromCurseforge: 3 })).not.toContain('cannot install');
 		expect(said({ missing: 1 })).not.toContain('key');
 	});
 

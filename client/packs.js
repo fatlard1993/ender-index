@@ -46,31 +46,32 @@ const onModrinthChip = pack =>
 			]
 		: [];
 
-/**
- * What a player should know before installing a pack: how many of its mods come from Modrinth or CurseForge rather
- * than from where their source is, and how many have no jar to be found at all.
- */
-export const packWarnings = pack => [
-	...[
-		[pack.fromModrinth, 'Modrinth'],
-		[pack.fromCurseforge, 'CurseForge'],
-	].flatMap(([from, site]) =>
-		from > 0
-			? [
-					new Warning({
-						textContent: `${count(from)} of its mods come from ${site}: the index has no jar of theirs from their source, so the jar is the one their author put on ${site}.`,
-					}),
-				]
+/** Why a pack's mod comes from Modrinth or CurseForge rather than from where its source is. */
+export const sourceNote = site =>
+	`The index has no jar of theirs from their source, so the jar is the one their author put on ${site}.`;
+
+const SOURCES = [
+	['fromModrinth', 'modrinth', 'Modrinth'],
+	['fromCurseforge', 'curseforge', 'CurseForge'],
+];
+
+/** How many of a pack's mods come from Modrinth or CurseForge, each a chip in that site's color that says why. */
+export const sourceChips = pack =>
+	SOURCES.flatMap(([field, id, site]) =>
+		pack[field] > 0
+			? [new Chip({ addClass: id, textContent: `${count(pack[field])} from ${site}`, tooltip: sourceNote(site) })]
 			: [],
-	),
-	...(pack.missing > 0
+	);
+
+/** What a player must know before installing a pack: how many of its mods have no jar to be found at all. */
+export const packWarnings = pack =>
+	pack.missing > 0
 		? [
 				new Warning({
 					textContent: `${count(pack.missing)} of its mods have no jar the index can find: the pack names no Modrinth or CurseForge project and no link for them, so ender import cannot install those.`,
 				}),
 			]
-		: []),
-];
+		: [];
 
 export const packChips = pack => [
 	...onModrinthChip(pack),
@@ -115,6 +116,7 @@ export const packCard = pack =>
 						new Row({
 							append: [
 								...packChips(pack),
+								...sourceChips(pack),
 								new Meta({
 									textContent: `${count(pack.count)} mods, ${count(pack.matched.length)} of them in the index`,
 								}),

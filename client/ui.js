@@ -5,6 +5,7 @@ import { local, updateReady } from './local';
 import { TILES } from './pageData';
 import { REPOSITORY, aboutOf, modPath, pictureUrl, readmeSources, titleOf } from './search';
 import { ROUTES, hrefOf, routeTo } from './route';
+import { BRAND } from './brands';
 
 export const count = number => number.toLocaleString('en-US');
 
@@ -52,6 +53,16 @@ export const Chip = styled(
 		&.finding {
 			border-color: ${colors.alpha(colors.warning, 0.6)};
 			color: ${colors.warning};
+		}
+
+		&.modrinth {
+			border-color: ${colors.alpha(BRAND.modrinth, 0.6)};
+			color: ${BRAND.modrinth};
+		}
+
+		&.curseforge {
+			border-color: ${colors.alpha(BRAND.curseforge, 0.6)};
+			color: ${BRAND.curseforge};
 		}
 
 		&.common {

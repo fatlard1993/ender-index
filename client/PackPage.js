@@ -19,7 +19,8 @@ import { loadListing, loadPackPage, loadPacks } from './data';
 import { modrinthProjects } from './modrinthProjects';
 import { local } from './local';
 import { Prose, renderReadme } from './ModPage';
-import { installRow, packCard, packChips, packFace, packWarnings } from './packs';
+import { BRAND } from './brands';
+import { installRow, packCard, packChips, packFace, packWarnings, sourceNote } from './packs';
 import { readMoreOf } from './instanceMods';
 import {
 	aboutOf,
@@ -55,11 +56,11 @@ import { ROUTES, hrefOf, navigate } from './route';
 
 /** Where a pack's mods come from, each kind a share of one bar, told again beneath it in words. */
 const KINDS = [
-	{ id: 'indexed', label: 'in the index', color: 'success' },
-	{ id: 'link', label: 'from their own link', color: 'accent' },
-	{ id: 'modrinth', label: 'from Modrinth', color: 'warning' },
-	{ id: 'curseforge', label: 'from CurseForge', color: 'orange' },
-	{ id: 'none', label: 'no jar found', color: 'danger' },
+	{ id: 'indexed', label: 'in the index', color: () => BRAND.ender },
+	{ id: 'link', label: 'from their own link', color: colors => colors.accent },
+	{ id: 'modrinth', label: 'from Modrinth', color: () => BRAND.modrinth, note: sourceNote('Modrinth') },
+	{ id: 'curseforge', label: 'from CurseForge', color: () => BRAND.curseforge, note: sourceNote('CurseForge') },
+	{ id: 'none', label: 'no jar found', color: colors => colors.danger },
 ];
 
 const Bar = styled.Component(
@@ -75,7 +76,7 @@ const Bar = styled.Component(
 			height: 100%;
 		}
 
-		${KINDS.map(kind => `& > .${kind.id} { background: ${colors[kind.color]}; }`).join('\n')}
+		${KINDS.map(kind => `& > .${kind.id} { background: ${kind.color(colors)}; }`).join('\n')}
 	`,
 );
 
@@ -87,7 +88,7 @@ const Swatch = styled.Component(
 		margin-right: ${space.xs};
 		border-radius: 2px;
 
-		${KINDS.map(kind => `&.${kind.id} { background: ${colors[kind.color]}; }`).join('\n')}
+		${KINDS.map(kind => `&.${kind.id} { background: ${kind.color(colors)}; }`).join('\n')}
 	`,
 );
 
@@ -116,6 +117,7 @@ const coverage = mods => {
 				append: counted.map(
 					kind =>
 						new Meta({
+							...(kind.note ? { attributes: { title: kind.note } } : {}),
 							append: [new Swatch({ tag: 'span', addClass: kind.id }), `${count(kind.count)} ${kind.label}`],
 						}),
 				),
