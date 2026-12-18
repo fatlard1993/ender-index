@@ -4,7 +4,7 @@ A search for Minecraft mods and modpacks. It finds each mod where its source cod
 
 Search it at **[fatlard1993.github.io/ender-index](https://fatlard1993.github.io/ender-index/)**, or from a terminal with [ender](https://github.com/fatlard1993/ender-launcher)'s `ender search`. Both rank the same way.
 
-<!-- A screenshot of a mod's page here: its scan with each finding's level and plain words, beside its releases. -->
+![A mod's page on the index: who made it and how to support them, then each release with what its jar's code can reach, each finding by level](assets/mod-page.png)
 
 ## Why it exists
 
