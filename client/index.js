@@ -15,6 +15,7 @@ import { PLAIN_PAGE } from './pageData';
 import { ROUTES, addressOf, followLinks, hashRoute, navigate, routeOf } from './route';
 
 import '@vanilla-bean/components/app/reloadOnBuild';
+import { HOME_TITLE, pageTitle } from './pageTitle';
 
 /** The router of a site served under a base: its path is the page's below the base. */
 class SiteRouter extends Router {
@@ -56,7 +57,7 @@ new Page({
 					[ROUTES.mine]: MinePage,
 					[ROUTES.mod]: ModPage,
 				},
-				onRenderView: () => (document.title = 'ender index'),
+				onRenderView: () => (document.title = pageTitle(HOME_TITLE)),
 			}),
 			new CollectionBar(),
 		],

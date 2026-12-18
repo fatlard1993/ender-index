@@ -17,6 +17,7 @@ import { yourMods } from './mine';
 import { modPath, pictureUrl, titleOf } from './search';
 import { Meta, Row, Stack, Title, Warning, authorsPath, avatar, count, date, siteBar, siteFooter } from './ui';
 import { hrefOf } from './route';
+import { pageTitle } from './pageTitle';
 
 /** What each lack costs a mod, said to its author, with the part of the guide that says how to mend it. */
 const LACKS = {
@@ -122,7 +123,7 @@ export default class MinePage extends View {
 	build() {
 		const body = new Stack({ append: new EmptyState({ loading: true, title: 'Asking ender who you are on GitHub' }) });
 
-		document.title = 'Your mods :: ender index';
+		document.title = pageTitle('Your mods');
 		this.content([
 			siteBar(undefined, { label: 'Your mods' }),
 			new Content({ column: 900, style: { paddingBlock: theme.space.md }, append: [body, siteFooter()] }),

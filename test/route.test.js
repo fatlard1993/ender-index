@@ -70,7 +70,15 @@ describe('the pages GitHub Pages serves', () => {
 			{ repo: 'old/gone', host: 'github', archived: true },
 		],
 		packs: [
-			{ repo: 'a/pack', host: 'github', name: 'A Pack' },
+			{
+				repo: 'a/pack',
+				host: 'github',
+				name: 'A Pack </script>',
+				minecraft: '1.21.1',
+				loader: 'neoforge',
+				count: 40,
+				matched: ['github:fatlard1993/armor-hud', 'github:not/listed'],
+			},
 			{ repo: 'abc123', host: 'gist', name: 'Gist' },
 		],
 	});
@@ -78,22 +86,23 @@ describe('the pages GitHub Pages serves', () => {
 	test("name what a mod's link shows, in the tags a chat's preview reads", () => {
 		const page = pages.get('mod/github/fatlard1993/armor-hud.html');
 
-		expect(page).toContain('<title>Armor HUD - ender index</title>');
+		expect(page).toContain('<title>Armor HUD - Minecraft mod - ender index</title>');
 		expect(page).toContain('<base href="/ender-index/" />');
 		expect(page).toContain('content="Your armor beside the hotbar, &quot;shaking&quot; when hit &amp; more."');
 		expect(page).toContain(`<meta property="og:url" content="${SITE}mod/github/fatlard1993/armor-hud" />`);
 		expect(page).toContain(
 			'<meta property="og:image" content="https://raw.githubusercontent.com/fatlard1993/ender-index/data/icons/abc.png" />',
 		);
-		expect(pages.get('pack/github/a/pack.html')).toContain('<meta property="og:title" content="A Pack" />');
+		expect(pages.get('pack/github/a/pack.html')).toContain(
+			'<meta property="og:title" content="A Pack &lt;/script&gt;" />',
+		);
 	});
 
 	test('sum the site up for language models in llms.txt, its counts those the pages list and each link one the site has', () => {
 		const llms = pages.get('llms.txt');
 
-		expect(llms).toStartWith(
-			'# ender index\n\n> A search for Minecraft mods and modpacks, 3 mods and 2 packs at the last build.',
-		);
+		expect(llms).toStartWith('# ender index\n\n> A search for Minecraft mods and modpacks.');
+		expect(llms).toContain('3 mods and 1 packs at the last build.');
 
 		const own = llms.match(/(?<=\]\()https:\/\/fatlard1993\.github\.io\/ender-index\/[^)]*/g);
 		const served = new Set([
@@ -104,6 +113,65 @@ describe('the pages GitHub Pages serves', () => {
 
 		expect(own.length).toBe(7);
 		for (const link of own) expect(served).toContain(link);
+	});
+
+	test('say in plain HTML what every page holds, for a crawler that runs no script', () => {
+		const plain = file => pages.get(file).match(/<main id="plain-page">(.*)<\/main>/s)?.[1] ?? '';
+
+		expect(pages.get('index.html')).toContain('<title>Search Minecraft mods and modpacks - ender index</title>');
+		expect(plain('index.html')).toContain('<h1>ender index: Minecraft mods and modpacks');
+		expect(plain('index.html')).toContain('<a href="./mod/github/fatlard1993/armor-hud">Armor HUD</a>');
+		expect(plain('index.html')).toContain('<a href="./packs">Modpacks</a>');
+		expect(plain('packs.html')).toContain(
+			'<a href="./pack/github/a/pack">A Pack &lt;/script&gt;</a>, Minecraft 1.21.1 on NeoForge',
+		);
+		expect(plain('packs.html')).not.toContain('Gist');
+		expect(plain('get.html')).toContain('install.sh | sh</code></pre>');
+		expect(plain('get.html')).toContain('brew install fatlard1993/tap/ender');
+		expect(plain('findings.html')).toMatch(/<h[12] id=/);
+		expect(plain('authors.html')).toMatch(/<h[12] id=/);
+
+		const pack = plain('pack/github/a/pack.html');
+
+		expect(pages.get('pack/github/a/pack.html')).toContain(
+			'<title>A Pack &lt;/script&gt; - Minecraft modpack - ender index</title>',
+		);
+		expect(pack).toContain('A modpack of 40 mods for Minecraft 1.21.1 on NeoForge.');
+		expect(pack).toContain('<a href="https://github.com/a/pack">a/pack</a>');
+		expect(pack).toContain(
+			'<h2>Its mods in the index</h2><ul><li><a href="./mod/github/fatlard1993/armor-hud">Armor HUD</a></li></ul>',
+		);
+	});
+
+	test("keep the plain HTML out of sight wherever the page's script runs, which replaces it, and in sight where none does", async () => {
+		const { PLAIN_PAGE } = await import('../client/pageData');
+		const page = await Bun.file(new URL('../client/index.html', import.meta.url)).text();
+		const [hidden, noscript] = page.split('<noscript>');
+
+		expect(hidden).toMatch(new RegExp(`#${PLAIN_PAGE} \\{\\s*display: none;`));
+		expect(noscript).toMatch(new RegExp(`#${PLAIN_PAGE} \\{\\s*display: block;`));
+	});
+
+	test('say what each page is as schema.org data, closed only where it ends', () => {
+		const schemaOf = file =>
+			JSON.parse(pages.get(file).match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+
+		expect(schemaOf('index.html')).toMatchObject({ '@type': 'WebSite', name: 'ender index', url: SITE });
+		expect(schemaOf('mod/github/fatlard1993/armor-hud.html')).toMatchObject({
+			'@type': 'SoftwareApplication',
+			name: 'Armor HUD',
+			applicationSubCategory: 'Minecraft mod',
+			url: `${SITE}mod/github/fatlard1993/armor-hud`,
+			sameAs: 'https://github.com/fatlard1993/armor-hud',
+		});
+		expect(schemaOf('pack/github/a/pack.html')).toMatchObject({
+			name: 'A Pack </script>',
+			applicationSubCategory: 'Minecraft modpack',
+			operatingSystem: 'Minecraft 1.21.1',
+			keywords: 'NeoForge',
+		});
+		expect(pages.get('mod/github/old/gone.html')).not.toContain('ld+json');
+		expect(pages.get('404.html')).not.toContain('ld+json');
 	});
 
 	test('name each page its own canonical address, the one the sitemap lists, and none for the page that stands in for the rest', () => {

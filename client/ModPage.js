@@ -109,6 +109,7 @@ import {
 	supportButton,
 } from './ui';
 import { hrefOf } from './route';
+import { MOD_KIND, pageTitle } from './pageTitle';
 
 /** A readme as its host would show it, kept to this column: wide images and tables scale or scroll, never the page. */
 export const Prose = styled.Component(
@@ -1532,7 +1533,7 @@ export default class ModPage extends View {
 		const shares = entry.shares ?? sharing(entry, listing ?? []);
 		const author = authorOf(entry, listing ?? []);
 
-		document.title = `${title} :: ender index`;
+		document.title = pageTitle(title, MOD_KIND);
 		this.bar.trail({ label: title });
 		collection.subscribe(redrawControls, signal);
 		local.subscribe(redrawControls, signal);

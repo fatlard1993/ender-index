@@ -368,7 +368,7 @@ describe('the Get ender page', () => {
 	afterAll(() => restore());
 
 	test("offers first what the visitor's own system installs from", async () => {
-		const { DOWNLOADS, installFor, systemOf } = await import('../client/GetPage');
+		const { DOWNLOADS, installFor, systemOf } = await import('../client/getEnder');
 
 		expect(systemOf('Mozilla/5.0 (Windows NT 10.0; Win64; x64)')).toBe('windows');
 		expect(systemOf('Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0)')).toBe('mac');
@@ -381,7 +381,7 @@ describe('the Get ender page', () => {
 	});
 
 	test('downloads the files a release carries, both Mac chips, each saying what its first open asks', async () => {
-		const { DOWNLOADS } = await import('../client/GetPage');
+		const { DOWNLOADS } = await import('../client/getEnder');
 		const files = Object.values(DOWNLOADS).flatMap(download => download.files.map(file => file.href.split('/').at(-1)));
 
 		expect(files).toEqual(['Ender-mac-arm64.dmg', 'Ender-mac-x64.dmg', 'Ender-Setup.exe']);

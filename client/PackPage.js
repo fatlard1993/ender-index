@@ -57,6 +57,7 @@ import {
 	siteFooter,
 } from './ui';
 import { ROUTES, hrefOf, navigate } from './route';
+import { PACK_KIND, pageTitle } from './pageTitle';
 
 /** Where a pack's mods come from, each kind a share of one bar, told again beneath it in words. */
 const KINDS = [
@@ -389,7 +390,7 @@ export default class PackPage extends View {
 					return;
 				}
 
-				document.title = `${pack.name} :: ender index`;
+				document.title = pageTitle(pack.name, PACK_KIND);
 				bar.trail({ label: pack.name });
 				this.show(pack, new Map(listing.map(entry => [collectionKey(entry), entry])));
 			})

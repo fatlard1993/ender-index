@@ -37,6 +37,7 @@ import { keepsVersions, packVersions } from './packVersions';
 import { playerChoice } from './playersPanel';
 import { LOADERS } from './search';
 import { Alarm, Chip, Command, LAUNCHER, Meta, Row, Stack, Title, Warning, avatar, siteBar, siteFooter } from './ui';
+import { pageTitle } from './pageTitle';
 
 const INSTANCE_LOADERS = { ...LOADERS, vanilla: 'Vanilla' };
 
@@ -849,7 +850,7 @@ const newInstanceDialog = pageSignal => {
 
 export default class InstancesPage extends View {
 	build() {
-		document.title = 'Instances :: ender index';
+		document.title = pageTitle('Instances');
 
 		const body = new Stack({ append: new EmptyState({ loading: true, title: 'Asking ender for its instances' }) });
 

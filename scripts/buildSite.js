@@ -3,10 +3,13 @@ import { dirname, join, relative } from 'node:path';
 
 import { LIBRARY_STYLESHEETS, buildClient } from '@vanilla-bean/components/app';
 
+import { ABOUT_ENDER, BREW, DOWNLOADS, INSTALLS, THE_ICON, THE_SCRIPT } from '../client/getEnder';
+import { findingsMarkup, guideMarkup } from '../client/guide';
+import { HOME_TITLE, MOD_KIND, PACK_KIND, pageTitle } from '../client/pageTitle';
 import { ROUTES } from '../client/route';
 import { PLAIN_PAGE, RELATIONS, TILES, authorFiles, pageDataOf, pageDataScript } from '../client/pageData';
 import { sameAuthor } from '../client/related';
-import { aboutOf, authorPath, modPath, packRoute, pictureUrl, titleOf } from '../client/search';
+import { LOADERS, aboutOf, authorPath, modPath, packRoute, pictureUrl, titleOf } from '../client/search';
 import { hrefOf } from '../client/route';
 
 const OUT = join(import.meta.dir, '..', 'client', 'build');
@@ -56,7 +59,11 @@ const brief = (text, most = 300) => (text.length <= most ? text : `${text.slice(
  * The site's page as one route's own: served under `site`, and naming what it shows in the tags a chat or a search
  * engine reads from a link, since neither runs the page's script to see it.
  */
-export const pageFor = (shell, site, { route, title, description, image, data, body, canonical = true }) => {
+export const pageFor = (
+	shell,
+	site,
+	{ route, title, kind, description, image, data, body, schema, canonical = true },
+) => {
 	const { pathname } = new URL(site);
 	const address = new URL(route.replace(/^\//, ''), site).href;
 	const tags = [
@@ -70,7 +77,7 @@ export const pageFor = (shell, site, { route, title, description, image, data, b
 
 	return shell
 		.replace(/<base href="[^"]*" \/>/, `<base href="${attribute(pathname)}" />`)
-		.replace(/<title>[^<]*<\/title>/, match => (title ? `<title>${attribute(title)} - ender index</title>` : match))
+		.replace(/<title>[^<]*<\/title>/, match => (title ? `<title>${attribute(pageTitle(title, kind))}</title>` : match))
 		.replace(/(<meta\s+name="description"\s+content=")[^"]*"/, (match, start) =>
 			description ? `${start}${attribute(description)}"` : match,
 		)
@@ -79,19 +86,141 @@ export const pageFor = (shell, site, { route, title, description, image, data, b
 		)
 		.replace(
 			'</head>',
-			`${canonical ? `\t<link rel="canonical" href="${attribute(address)}" />\n` : ''}${tags.map(([property, content]) => `\t<meta property="${property}" content="${attribute(content)}" />`).join('\n')}\n\t<meta name="twitter:card" content="summary" />\n${data ? `\t${pageDataScript(data)}\n` : ''}</head>`,
+			`${canonical ? `\t<link rel="canonical" href="${attribute(address)}" />\n` : ''}${tags.map(([property, content]) => `\t<meta property="${property}" content="${attribute(content)}" />`).join('\n')}\n\t<meta name="twitter:card" content="summary" />\n${schema ? `\t${schemaScript(schema(address))}\n` : ''}${data ? `\t${pageDataScript(data)}\n` : ''}</head>`,
 		);
 };
 
 const text = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
-const linkList = (heading, mods) =>
+/** What a page is, as schema.org says it, for a search engine or a model to read without reading the page. */
+const schemaScript = value =>
+	`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...value }).replaceAll('<', '\\u003c')}</script>`;
+
+/** What the index is, in two sentences: the home page's plain words and llms.txt's summary. */
+export const ABOUT_INDEX =
+	'A search for Minecraft mods and modpacks. Each mod is found where its source code lives on GitHub, Codeberg or GitLab, and its jars are read for their game versions, loaders, sides and dependencies and scanned for what their code can reach, shown as findings, not verdicts.';
+
+const HOSTS = { github: 'github.com', codeberg: 'codeberg.org', gitlab: 'gitlab.com' };
+
+/** Where a repository is on its host, or undefined for a pack kept elsewhere, as on Modrinth or in a gist. */
+const sourceOf = ({ host = 'github', repo }) => (HOSTS[host] ? `https://${HOSTS[host]}/${repo}` : undefined);
+
+const known = value => (value ? value : undefined);
+
+/** A mod as schema.org's SoftwareApplication: a game's add-on, with what it runs on and where its source is. */
+export const modSchema = entry => address => {
+	const targets = entry.targets ?? [];
+	const versions = [...new Set(targets.map(target => target.minecraft))];
+	const loaders = [...new Set(targets.map(target => LOADERS[target.loader] ?? target.loader))];
+
+	return {
+		'@type': 'SoftwareApplication',
+		name: titleOf(entry),
+		description: known(aboutOf(entry)?.text),
+		url: address,
+		image: known(pictureUrl(entry, 256)),
+		applicationCategory: 'GameApplication',
+		applicationSubCategory: 'Minecraft mod',
+		operatingSystem: 'Minecraft',
+		keywords: known([...loaders, ...versions].join(', ')),
+		softwareVersion: known(entry.latest?.tag),
+		license: entry.license && entry.license !== 'NOASSERTION' ? entry.license : undefined,
+		dateModified: known(entry.pushed),
+		sameAs: known(sourceOf(entry)),
+	};
+};
+
+/** A pack as schema.org's SoftwareApplication, on the one game version and loader it is made for. */
+export const packSchema = pack => address => ({
+	'@type': 'SoftwareApplication',
+	name: pack.name,
+	description: known(pack.description),
+	url: address,
+	applicationCategory: 'GameApplication',
+	applicationSubCategory: 'Minecraft modpack',
+	operatingSystem: pack.minecraft ? `Minecraft ${pack.minecraft}` : 'Minecraft',
+	keywords: known(LOADERS[pack.loader] ?? pack.loader),
+	softwareVersion: known(pack.version),
+	dateModified: known(pack.pushed),
+	sameAs: known(sourceOf(pack)),
+});
+
+const linkList = (heading, mods, most = TILES) =>
 	mods.length === 0
 		? ''
 		: `<h2>${text(heading)}</h2><ul>${mods
-				.slice(0, TILES)
+				.slice(0, most)
 				.map(mod => `<li><a href="${attribute(hrefOf(modPath(mod)))}">${text(titleOf(mod))}</a></li>`)
 				.join('')}</ul>`;
+
+const byStars = list => [...list].sort((a, b) => (b.stars ?? 0) - (a.stars ?? 0));
+
+const packLine = pack =>
+	`<li><a href="${attribute(hrefOf(packRoute(pack)))}">${text(pack.name)}</a>${pack.minecraft ? `, Minecraft ${text(pack.minecraft)}` : ''}${pack.loader ? ` on ${text(LOADERS[pack.loader] ?? pack.loader)}` : ''}</li>`;
+
+const PLACES = [
+	[ROUTES.packs, 'Modpacks'],
+	[ROUTES.get, 'Get ender, the launcher that installs them'],
+	[ROUTES.findings, 'What findings mean'],
+	[ROUTES.authors, 'For mod authors'],
+];
+
+/** The home page in plain HTML: what the index is, its places, and the mods and packs most starred, for a crawler to go on from. */
+export const plainHomePage = (listing, packs) =>
+	[
+		'<h1>ender index: Minecraft mods and modpacks, found where their source lives</h1>',
+		`<p>${text(ABOUT_INDEX)} ${listing.length.toLocaleString('en-US')} mods and ${packs.length.toLocaleString('en-US')} packs.</p>`,
+		`<ul>${PLACES.map(([route, label]) => `<li><a href="${attribute(hrefOf(route))}">${text(label)}</a></li>`).join('')}</ul>`,
+		linkList('Most starred mods', byStars(listing), 100),
+		`<h2>Most starred modpacks</h2><ul>${byStars(packs).slice(0, 30).map(packLine).join('')}</ul>`,
+	].join('');
+
+/** The packs page in plain HTML: the packs most starred, each a link to its page. */
+export const plainPacksPage = packs =>
+	[
+		'<h1>Minecraft modpacks</h1>',
+		'<p>Modpacks found where they are kept, each with every mod it installs and where each comes from.</p>',
+		`<ul>${byStars(packs).slice(0, 300).map(packLine).join('')}</ul>`,
+	].join('');
+
+const command = line => `<pre><code>${text(line)}</code></pre>`;
+
+/** The Get ender page in plain HTML: what ender is, and every way to install it. */
+export const plainGetPage = () =>
+	[
+		'<h1>Get ender</h1>',
+		`<p>${text(ABOUT_ENDER)}</p>`,
+		`<p>${text(THE_ICON)}</p>`,
+		...Object.values(DOWNLOADS).flatMap(download => [
+			`<h2>Download for ${text(download.label)}</h2>`,
+			...(download.requires ? [`<p>Needs ${text(download.requires)}.</p>`] : []),
+			`<ul>${download.files.map(file => `<li><a href="${attribute(file.href)}">${text(file.label)}</a></li>`).join('')}</ul>`,
+			`<p>${text(download.steps)}</p>`,
+		]),
+		...Object.values(INSTALLS).flatMap(install => [
+			`<h2>From a terminal on ${text(install.label)}</h2>`,
+			command(install.command),
+		]),
+		`<p>${text(THE_SCRIPT)}</p>`,
+		'<h2>With Homebrew</h2>',
+		command(BREW),
+	].join('');
+
+/** A pack's page in plain HTML: what it is, what it runs on, and its mods the index lists, each a link to its page. */
+export const plainPackPage = (pack, byKey) => {
+	const mods = (pack.matched ?? []).map(key => byKey.get(key)).filter(Boolean);
+	const runsOn = [pack.minecraft && `Minecraft ${pack.minecraft}`, pack.loader && (LOADERS[pack.loader] ?? pack.loader)]
+		.filter(Boolean)
+		.join(' on ');
+	const source = sourceOf(pack);
+
+	return [
+		`<h1>${text(pack.name)}</h1>`,
+		...(pack.description ? [`<p>${text(pack.description)}</p>`] : []),
+		`<p>A modpack${pack.count ? ` of ${pack.count} mods` : ''}${runsOn ? ` for ${text(runsOn)}` : ''}.${source ? ` Its source is <a href="${attribute(source)}">${text(pack.repo)}</a>.` : ''}</p>`,
+		linkList('Its mods in the index', mods, Infinity),
+	].join('');
+};
 
 /**
  * What a mod's page says in plain HTML, for a search engine that does not run its script: its name, its owner, what it
@@ -137,15 +266,27 @@ export const sitePages = ({ shell, site, mods, packs }) => {
 		if (searched) found.push(new URL(route.replace(/^\//, ''), site).href);
 	};
 
-	pages.set('index.html', pageFor(shell, site, { route: ROUTES.mods }));
+	const paged = packs.filter(pack => pack.repo.split('/').length === 2);
+	const byKey = new Map(listing.map(entry => [`${entry.host ?? 'github'}:${entry.repo}`, entry]));
 
-	for (const [route, title] of [
-		[ROUTES.packs, 'Packs'],
-		[ROUTES.get, 'Get ender'],
-		[ROUTES.authors, 'For authors'],
-		[ROUTES.findings, 'What findings mean'],
+	pages.set(
+		'index.html',
+		pageFor(shell, site, {
+			route: ROUTES.mods,
+			title: HOME_TITLE,
+			description: ABOUT_INDEX,
+			body: plainHomePage(listing, paged),
+			schema: address => ({ '@type': 'WebSite', name: 'ender index', url: address, description: ABOUT_INDEX }),
+		}),
+	);
+
+	for (const [route, title, body] of [
+		[ROUTES.packs, 'Packs', plainPacksPage(paged)],
+		[ROUTES.get, 'Get ender', plainGetPage()],
+		[ROUTES.authors, 'For authors', guideMarkup()],
+		[ROUTES.findings, 'What findings mean', findingsMarkup()],
 	])
-		add({ route, title });
+		add({ route, title, body });
 
 	// What only ender web on the visitor's own machine can fill
 	for (const [route, title] of [
@@ -163,27 +304,30 @@ export const sitePages = ({ shell, site, mods, packs }) => {
 				route: modPath(entry),
 				title: titleOf(entry),
 				description: aboutOf(entry) && brief(aboutOf(entry).text),
+				kind: MOD_KIND,
 				image: pictureUrl(entry, 256),
 				data,
 				body: data && plainModPage(entry, listing, data.relations),
+				schema: data && modSchema(entry),
 			},
 			{ searched: !entry.archived },
 		);
 	}
 
-	for (const pack of packs)
-		if (pack.repo.split('/').length === 2)
-			add({
-				route: packRoute(pack),
-				title: pack.name,
-				description: pack.description && brief(pack.description),
-				image: pictureUrl(pack, 256),
-				body: `<h1>${text(pack.name)}</h1>${pack.description ? `<p>${text(pack.description)}</p>` : ''}`,
-			});
+	for (const pack of paged)
+		add({
+			route: packRoute(pack),
+			title: pack.name,
+			kind: PACK_KIND,
+			description: pack.description && brief(pack.description),
+			image: pictureUrl(pack, 256),
+			body: plainPackPage(pack, byKey),
+			schema: packSchema(pack),
+		});
 
 	for (const [file, xml] of sitemaps(site, found)) pages.set(file, xml);
 
-	pages.set('llms.txt', llmsText(site, { mods: listing.length, packs: packs.length }));
+	pages.set('llms.txt', llmsText(site, { mods: listing.length, packs: paged.length }));
 
 	return pages;
 };
@@ -198,7 +342,7 @@ export const llmsText = (site, { mods, packs }) => {
 
 	return `# ender index
 
-> A search for Minecraft mods and modpacks, ${count(mods)} mods and ${count(packs)} packs at the last build. Each mod is found where its source code lives on GitHub, Codeberg or GitLab, and its jars are read for their game versions, loaders, sides and dependencies and scanned for what their code can reach, shown as findings, not verdicts.
+> ${ABOUT_INDEX} ${count(mods)} mods and ${count(packs)} packs at the last build.
 
 Every mod has a page at \`mod/<host>/<owner>/<repo>\` and every pack at \`pack/<host>/<owner>/<repo>\`, under ${site}: its title and description in the page's head, its readme, releases, findings, the packs that install it, and its contributors with how each takes support.
 

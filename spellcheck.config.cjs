@@ -60,6 +60,7 @@ module.exports = {
 		'kotlinx',
 		'kts',
 		'labelled',
+		'ld',
 		'lfx',
 		'liberapay',
 		'lightbox',

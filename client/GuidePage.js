@@ -2,6 +2,7 @@ import { Content, View, theme } from '@vanilla-bean/components';
 
 import { Prose } from './ModPage';
 import { siteBar, siteFooter } from './ui';
+import { pageTitle } from './pageTitle';
 
 /**
  * A page of the index's prose, linked by part as authors/funding: its markup, the title its tab takes, the name its bar
@@ -14,7 +15,7 @@ export const guidePage = ({ markup, title, label, path }) =>
 			const prose = new Prose();
 
 			prose.elem.innerHTML = markup();
-			document.title = `${title} :: ender index`;
+			document.title = pageTitle(title);
 
 			this.content([
 				siteBar(undefined, ...(part ? [{ label, href: path() }] : []), {

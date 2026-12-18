@@ -4,11 +4,12 @@ import { enderPanel } from './enderPanel';
 import { local } from './local';
 import { playersPanel } from './playersPanel';
 import { Command, LAUNCHER, Row, Stack, siteBar, siteFooter } from './ui';
+import { pageTitle } from './pageTitle';
 
 /** The ender serving this page, kept apart from the instances it keeps: its version and update, and who plays. */
 export default class SettingsPage extends View {
 	build() {
-		document.title = 'Settings :: ender index';
+		document.title = pageTitle('Settings');
 
 		const body = new Stack({ append: new EmptyState({ loading: true, title: 'Asking ender about itself' }) });
 
