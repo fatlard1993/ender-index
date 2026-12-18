@@ -2,7 +2,6 @@ import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 
 import { INDEX_ISSUES, INDEX_REPOSITORY, suggestionOf } from 'ender-launcher/indexIssues';
-import { ownerOf } from 'ender-launcher/rank';
 
 import { tileOf } from '../client/pageData';
 
@@ -70,7 +69,7 @@ export const recordSuggestion = ({ body, login, accountCreated, now = Date.now()
 
 /**
  * The pairs mod pages show: suggested by SHOWN_FROM players or more, both mods listed and not archived, and not yet
- * affiliated, by one owner or by either declaring it suggests or needs the other. Each by its mods' keys as the
+ * affiliated, by either declaring it suggests or needs the other. Each by its mods' keys as the
  * listing spells them and each mod's tile, so a page shows them without the listing, with how many players and the most
  * hours behind it.
  */
@@ -87,7 +86,7 @@ export const shownPairs = (pairs, listing) => {
 	return Object.entries(pairs)
 		.filter(([, kept]) => kept.players.length >= SHOWN_FROM)
 		.map(([pair, kept]) => [pair.split(' + ').map(key => byKey.get(key.toLowerCase())), kept])
-		.filter(([[a, b]]) => a && b && ownerOf(a) !== ownerOf(b) && !names(a, b) && !names(b, a))
+		.filter(([[a, b]]) => a && b && !names(a, b) && !names(b, a))
 		.map(([[a, b], kept]) => ({
 			mods: [keyOf(a), keyOf(b)],
 			tiles: [tileOf(a), tileOf(b)],

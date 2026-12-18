@@ -32,7 +32,7 @@ export const playedTogether = entry => {
 				other => {
 					const { players, hours } = pairs.find(pair => pair.other === other);
 
-					return `${players} players, up to ${hours} hours together`;
+					return hours > 0 ? `${players} players, up to ${hours} hours together` : `${players} players`;
 				},
 			),
 		]);

@@ -32,6 +32,7 @@ import { packOrMods, readPasted } from './pasted';
 import { crashPanel } from './crashed';
 import { madeBy, showsMakers } from './madeBy';
 import { suggestingPanel } from './suggesting';
+import { offersSuggesting } from './suggestOffer';
 import { keepsVersions, packVersions } from './packVersions';
 import { playerChoice } from './playersPanel';
 import { LOADERS } from './search';
@@ -604,7 +605,7 @@ const instanceCard = (instance, signal) => {
 				output,
 				...(versions ? [versions.panel] : []),
 				...(showsMakers(instance) ? [madeBy(instance)] : []),
-				...(showsMakers(instance) ? [suggestingPanel(instance)] : []),
+				...(offersSuggesting(instance) ? [suggestingPanel(instance)] : []),
 				mods,
 			],
 		}),

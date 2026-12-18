@@ -84,9 +84,14 @@ describe('the pairs mod pages show', () => {
 		]);
 	});
 
-	test("leave out a pair of one owner's mods, one either mod declares or needs, and one with a mod no longer listed", () => {
+	test("show a pair of one owner's mods, which the owner has not declared together", () => {
+		expect(shownPairs(Object.fromEntries([suggested('github:me/other', 'github:me/third')]), listing)).toEqual([
+			expect.objectContaining({ mods: ['github:me/other', 'github:me/third'] }),
+		]);
+	});
+
+	test('leave out a pair either mod declares or needs, and one with a mod no longer listed', () => {
 		const pairs = Object.fromEntries([
-			suggested('github:me/other', 'github:me/third'),
 			suggested('github:caffeinemc/sodium', 'github:declares/addon'),
 			suggested('codeberg:me/map', 'github:needs/lib'),
 			suggested('github:caffeinemc/sodium', 'github:old/gone'),
