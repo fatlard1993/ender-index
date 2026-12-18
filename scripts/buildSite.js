@@ -10,7 +10,9 @@ import { HOME_TITLE, MOD_KIND, PACK_KIND, pageTitle } from '../client/pageTitle'
 import { ROUTES } from '../client/route';
 import { PLAIN_PAGE, RELATIONS, TILES, authorFiles, pageDataOf, pageDataScript } from '../client/pageData';
 import { sameAuthor } from '../client/related';
-import { LOADERS, aboutOf, authorPath, modPath, packRoute, pictureUrl, titleOf } from '../client/search';
+import { reportedCrashes } from '../client/crashesReported';
+import { runWith } from '../client/runWith';
+import { LOADERS, aboutOf, authorPath, collectionKey, modPath, packRoute, pictureUrl, titleOf } from '../client/search';
 import { hrefOf } from '../client/route';
 import { INDEXNOW_KEY, KEY_FILE, MANIFEST_FILE, fingerprint } from './indexNow';
 
@@ -68,6 +70,9 @@ export const writeSiteFiles = async (out = OUT) => {
 	await Bun.write(join(out, PREVIEW_FILE), Bun.file(join(LAUNCHER_PACKAGE, 'assets', 'ender.png')));
 };
 
+/** What asks a search engine to leave a page out of its results and still follow its links to the pages that are in. */
+export const UNLISTED = '<meta name="robots" content="noindex, follow" />';
+
 /**
  * The site's page as one route's own: served under `site`, and naming what it shows in the tags a chat or a search
  * engine reads from a link, since neither runs the page's script to see it.
@@ -75,7 +80,7 @@ export const writeSiteFiles = async (out = OUT) => {
 export const pageFor = (
 	shell,
 	site,
-	{ route, title, kind, description, image, data, body, schema, canonical = true },
+	{ route, title, kind, description, image, data, body, schema, canonical = true, listed = true },
 ) => {
 	const { pathname } = new URL(site);
 	const address = new URL(route.replace(/^\//, ''), site).href;
@@ -99,7 +104,7 @@ export const pageFor = (
 		)
 		.replace(
 			'</head>',
-			`${canonical ? `\t<link rel="canonical" href="${attribute(address)}" />\n` : ''}${tags.map(([property, content]) => `\t<meta property="${property}" content="${attribute(content)}" />`).join('\n')}\n\t<meta name="twitter:card" content="summary" />\n${schema ? `\t${schemaScript(schema(address))}\n` : ''}${data ? `\t${pageDataScript(data)}\n` : ''}</head>`,
+			`${canonical ? `\t<link rel="canonical" href="${attribute(address)}" />\n` : ''}${listed ? '' : `\t${UNLISTED}\n`}${tags.map(([property, content]) => `\t<meta property="${property}" content="${attribute(content)}" />`).join('\n')}\n\t<meta name="twitter:card" content="summary" />\n${schema ? `\t${schemaScript(schema(address))}\n` : ''}${data ? `\t${pageDataScript(data)}\n` : ''}</head>`,
 		);
 };
 
@@ -259,6 +264,22 @@ export const plainModPage = (entry, listing, relations) => {
 	].join('');
 };
 
+/**
+ * Whether a mod's page says too little for a search engine to list it: only its source, no jar its author published,
+ * so nothing scanned; no words about it, its repository's or the crawl's; and nothing the index knows of it from
+ * elsewhere, as a pack installing it, a mod needing it, a mod declaring it works with it or not, or what ender players
+ * report of it. `relations` is as its page's data has them; `known` is what players report, as the build reads it. A
+ * rebuild that finds any of these lists it again.
+ */
+export const saysTooLittle = (entry, relations, { crashed, together = [] } = {}) =>
+	Boolean(entry.fromSource) &&
+	!aboutOf(entry) &&
+	!(entry.packs > 0) &&
+	!(entry.usedBy > 0) &&
+	['needed', 'works', 'clashes'].every(relation => !(relations[relation]?.count > 0)) &&
+	!crashed &&
+	together.length === 0;
+
 /** Where a route's page is in the build: a path with no extension is served from its .html file. */
 const fileOf = route => `${route.replace(/^\//, '')}.html`;
 
@@ -271,7 +292,7 @@ const plainRoute = route => (route.split('/').every(part => part === decodeURICo
  * 404.html, the site as it is, which shows the route all the same. Each page names its own address as canonical, since
  * Pages answers it with and without .html; 404.html names none, since it stands in for every page that has no file.
  */
-export const sitePages = ({ shell, site, mods, packs }) => {
+export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions = {} }) => {
 	const pages = new Map([['404.html', pageFor(shell, site, { route: ROUTES.mods, canonical: false })]]);
 	// What the pages list, as they list it: an archived mod's page says it is not in the index, and carries nothing
 	const listing = mods.filter(entry => !entry.archived);
@@ -287,7 +308,7 @@ export const sitePages = ({ shell, site, mods, packs }) => {
 
 		if (!route) return;
 
-		pages.set(fileOf(route), pageFor(shell, site, { ...page, route }));
+		pages.set(fileOf(route), pageFor(shell, site, { ...page, route, listed: searched }));
 		if (searched) {
 			found.push(new URL(route.replace(/^\//, ''), site).href);
 			print(route, page);
@@ -341,6 +362,10 @@ export const sitePages = ({ shell, site, mods, packs }) => {
 	for (const entry of mods) {
 		// The mod's own entry and its relations, so its page needs no listing
 		const data = entry.archived ? undefined : pageDataOf(entry, listing);
+		const known = data && {
+			crashed: reportedCrashes(crashes, collectionKey(entry)),
+			together: runWith(suggestions, collectionKey(entry)),
+		};
 
 		add(
 			{
@@ -355,7 +380,7 @@ export const sitePages = ({ shell, site, mods, packs }) => {
 				body: data && plainModPage(entry, listing, data.relations),
 				schema: data && modSchema(entry),
 			},
-			{ searched: !entry.archived },
+			{ searched: Boolean(data) && !saysTooLittle(entry, data.relations, known) },
 		);
 	}
 
@@ -443,7 +468,14 @@ export const sitemaps = (site, addresses) => {
 const writePages = async (site, out = OUT) => {
 	const shell = await Bun.file(join(out, 'index.html')).text();
 	const read = async file => ((await Bun.file(join(DATA, file)).exists()) ? Bun.file(join(DATA, file)).json() : []);
-	const pages = sitePages({ shell, site, mods: await read('search.json'), packs: await read('packs.json') });
+	const pages = sitePages({
+		shell,
+		site,
+		mods: await read('search.json'),
+		packs: await read('packs.json'),
+		crashes: await read('crashes.json'),
+		suggestions: await read('suggestions.json'),
+	});
 
 	for (const [file, html] of pages) await Bun.write(join(out, file), html);
 

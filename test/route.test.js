@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
-import { SITEMAP_MOST, sitePages, sitemaps } from '../scripts/buildSite';
+import { SITEMAP_MOST, saysTooLittle, sitePages, sitemaps } from '../scripts/buildSite';
+import { pageDataOf } from '../client/pageData';
 import { ROUTES, addressOf, followsHere, hashRoute, hrefOf, routeOf, routeTo } from '../client/route';
 
 const SITE = 'https://fatlard1993.github.io/ender-index/';
@@ -268,6 +269,74 @@ describe('the pages GitHub Pages serves', () => {
 		expect(pages.get('404.html')).toContain('<base href="/ender-index/" />');
 		expect(pages.get('404.html')).toContain('<title>ender index</title>');
 		expect(pages.has('packs.html')).toBe(true);
+	});
+});
+
+describe('a page that says too little to be listed', () => {
+	const shell = '<title>ender index</title>\n<base href="/" />\n</head>\n<body></body>';
+	const bare = {
+		repo: 'someone/bare',
+		host: 'github',
+		fromSource: true,
+		targets: [{ loader: 'fabric', minecraft: '1.21.1' }],
+	};
+	const listed = [
+		bare,
+		{ ...bare, repo: 'someone/described', description: 'Boats that float.' },
+		{ ...bare, repo: 'someone/packed', packs: 2 },
+		{ ...bare, repo: 'someone/needed' },
+		{ ...bare, repo: 'someone/needing', needs: ['github:someone/needed'] },
+		{ ...bare, repo: 'someone/crashing' },
+		{ ...bare, repo: 'someone/played' },
+		{ repo: 'someone/jar', host: 'github', latest: { mods: [{ name: 'Jar' }], capabilities: [] } },
+		{ repo: 'old/gone', host: 'github', archived: true },
+	];
+	const crashes = {
+		mods: { 'github:someone/crashing': { players: ['a', 'b', 'c'] } },
+		pairs: {},
+		tracking: { 'github:someone/crashing': { url: 'https://github.com/x/y/issues/1' } },
+	};
+	const suggestions = { shown: [{ mods: ['github:someone/played', 'github:someone/jar'], players: 3, hours: 9 }] };
+	const pages = sitePages({ shell, site: SITE, mods: listed, packs: [], crashes, suggestions });
+	const NOINDEX = '<meta name="robots" content="noindex, follow" />';
+	const inSitemap = repo => pages.get('sitemap.xml').includes(`<loc>${SITE}mod/github/${repo}</loc>`);
+	const printed = repo => `mod/github/${repo}` in JSON.parse(pages.get('indexnow.json'));
+
+	test('is a mod with only its source, no words about it, and nothing else the index knows of it', () => {
+		expect(saysTooLittle(bare, pageDataOf(bare, listed).relations)).toBe(true);
+		expect(
+			saysTooLittle({ ...bare, summary: { text: 'Boats', from: 'readme' } }, pageDataOf(bare, listed).relations),
+		).toBe(false);
+		expect(saysTooLittle({ ...bare, usedBy: 1 }, pageDataOf(bare, listed).relations)).toBe(false);
+	});
+
+	test('asks a search engine not to list it, and to follow its links, and is in no sitemap nor told to IndexNow', () => {
+		expect(pages.get('mod/github/someone/bare.html')).toContain(NOINDEX);
+		expect(inSitemap('someone/bare')).toBe(false);
+		expect(printed('someone/bare')).toBe(false);
+		expect(pages.get('mod/github/someone/bare.html')).toContain('<main id="plain-page"><h1>');
+	});
+
+	test('is listed again once a rebuild finds words about it, a pack or a mod using it, or what players report of it', () => {
+		for (const repo of [
+			'someone/described',
+			'someone/packed',
+			'someone/needed',
+			'someone/crashing',
+			'someone/played',
+			'someone/jar',
+		]) {
+			expect(pages.get(`mod/github/${repo}.html`)).not.toContain('name="robots"');
+			expect(inSitemap(repo)).toBe(true);
+			expect(printed(repo)).toBe(true);
+		}
+	});
+
+	test('is also each page the sitemap leaves out: a mod no longer listed, and what only ender web fills', () => {
+		for (const file of ['mod/github/old/gone.html', 'instances.html', 'mine.html'])
+			expect(pages.get(file)).toContain(NOINDEX);
+		for (const file of ['index.html', 'packs.html', 'get.html', '404.html'])
+			expect(pages.get(file)).not.toContain('name="robots"');
 	});
 });
 

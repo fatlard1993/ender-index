@@ -90,6 +90,7 @@ module.exports = {
 		'naver',
 		'neo',
 		'neoforge',
+		'noindex',
 		'noreferrer',
 		'og',
 		'oid',
