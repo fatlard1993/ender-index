@@ -88,6 +88,19 @@ describe('the pages GitHub Pages serves', () => {
 		expect(pages.get('pack/github/a/pack.html')).toContain('<meta property="og:title" content="A Pack" />');
 	});
 
+	test('name each page its own canonical address, the one the sitemap lists, and none for the page that stands in for the rest', () => {
+		expect(pages.get('mod/github/fatlard1993/armor-hud.html')).toContain(
+			`<link rel="canonical" href="${SITE}mod/github/fatlard1993/armor-hud" />`,
+		);
+		expect(pages.get('index.html')).toContain(`<link rel="canonical" href="${SITE}" />`);
+		expect(pages.get('404.html')).not.toContain('rel="canonical"');
+
+		const canonicalOf = html => html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+		const canonicals = [...pages].filter(([file]) => file.endsWith('.html')).map(([, html]) => canonicalOf(html));
+
+		for (const listed of pages.get('sitemap.xml').match(/(?<=<loc>)[^<]+/g)) expect(canonicals).toContain(listed);
+	});
+
 	test("carry a mod's own data, so its page fetches no listing, and none for a mod the pages do not list", async () => {
 		const { pageDataIn } = await import('../client/pageData');
 		const data = pageDataIn(pages.get('mod/github/fatlard1993/armor-hud.html'), {

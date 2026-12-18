@@ -56,12 +56,13 @@ const brief = (text, most = 300) => (text.length <= most ? text : `${text.slice(
  * The site's page as one route's own: served under `site`, and naming what it shows in the tags a chat or a search
  * engine reads from a link, since neither runs the page's script to see it.
  */
-export const pageFor = (shell, site, { route, title, description, image, data, body }) => {
+export const pageFor = (shell, site, { route, title, description, image, data, body, canonical = true }) => {
 	const { pathname } = new URL(site);
+	const address = new URL(route.replace(/^\//, ''), site).href;
 	const tags = [
 		['og:site_name', 'ender index'],
 		['og:type', 'website'],
-		['og:url', new URL(route.replace(/^\//, ''), site).href],
+		['og:url', address],
 		...(title ? [['og:title', title]] : []),
 		...(description ? [['og:description', description]] : []),
 		...(image ? [['og:image', image]] : []),
@@ -78,7 +79,7 @@ export const pageFor = (shell, site, { route, title, description, image, data, b
 		)
 		.replace(
 			'</head>',
-			`${tags.map(([property, content]) => `\t<meta property="${property}" content="${attribute(content)}" />`).join('\n')}\n\t<meta name="twitter:card" content="summary" />\n${data ? `\t${pageDataScript(data)}\n` : ''}</head>`,
+			`${canonical ? `\t<link rel="canonical" href="${attribute(address)}" />\n` : ''}${tags.map(([property, content]) => `\t<meta property="${property}" content="${attribute(content)}" />`).join('\n')}\n\t<meta name="twitter:card" content="summary" />\n${data ? `\t${pageDataScript(data)}\n` : ''}</head>`,
 		);
 };
 
@@ -119,10 +120,11 @@ const plainRoute = route => (route.split('/').every(part => part === decodeURICo
 /**
  * Every page the site has a link to, each its own file, for GitHub Pages: it serves files and nothing else, so a mod's
  * link answers with a page naming the mod. A route with no page of its own, as a mod listed since, is answered by
- * 404.html, the site as it is, which shows the route all the same.
+ * 404.html, the site as it is, which shows the route all the same. Each page names its own address as canonical, since
+ * Pages answers it with and without .html; 404.html names none, since it stands in for every page that has no file.
  */
 export const sitePages = ({ shell, site, mods, packs }) => {
-	const pages = new Map([['404.html', pageFor(shell, site, { route: ROUTES.mods })]]);
+	const pages = new Map([['404.html', pageFor(shell, site, { route: ROUTES.mods, canonical: false })]]);
 	// What the pages list, as they list it: an archived mod's page says it is not in the index, and carries nothing
 	const listing = mods.filter(entry => !entry.archived);
 	const found = [site];
