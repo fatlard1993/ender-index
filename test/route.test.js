@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { SITEMAP_MOST, saysTooLittle, sitePages, sitemaps } from '../scripts/buildSite';
+import { SITEMAP_MOST, modDescription, plainModPage, saysTooLittle, sitePages, sitemaps } from '../scripts/buildSite';
 import { pageDataOf } from '../client/pageData';
 import { ROUTES, addressOf, followsHere, hashRoute, hrefOf, routeOf, routeTo } from '../client/route';
 
@@ -337,6 +337,180 @@ describe('a page that says too little to be listed', () => {
 			expect(pages.get(file)).toContain(NOINDEX);
 		for (const file of ['index.html', 'packs.html', 'get.html', '404.html'])
 			expect(pages.get(file)).not.toContain('name="robots"');
+	});
+});
+
+describe("a scanned mod's page", () => {
+	const shell =
+		'<title>ender index</title>\n<base href="/" />\n<meta name="description" content="Minecraft mods." />\n</head>\n<body></body>';
+	const lithium = {
+		repo: 'CaffeineMC/lithium',
+		host: 'github',
+		description: 'A performance mod.',
+		targets: [
+			{ loader: 'fabric', minecraft: '~26.3' },
+			{ loader: 'neoforge', minecraft: '[26.3, 26.4)' },
+			{ loader: 'fabric', minecraft: '1.21.1' },
+		],
+		latest: { mods: [{ name: 'Lithium' }], capabilities: [] },
+	};
+	const sodium = {
+		...lithium,
+		repo: 'CaffeineMC/sodium',
+		description: undefined,
+		latest: { mods: [{ name: 'Sodium' }], capabilities: [] },
+	};
+	const voice = {
+		repo: 'someone/voice',
+		host: 'github',
+		replaced: true,
+		targets: [{ loader: 'fabric', minecraft: '1.21.1' }],
+		latest: {
+			mods: [{ name: 'Voice' }],
+			capabilities: ['exec', 'network'],
+			warnings: ['clipboard'],
+			secrets: ['discord'],
+			gained: ['exec'],
+		},
+	};
+	const named = name => ({
+		...voice,
+		repo: `someone/${name.length}`,
+		replaced: false,
+		targets: [],
+		latest: { mods: [{ name }], capabilities: [] },
+	});
+	const source = {
+		...lithium,
+		repo: 'someone/source',
+		fromSource: true,
+		latest: { mods: [{ name: 'Source' }], capabilities: [] },
+	};
+	const crashes = {
+		mods: { 'github:CaffeineMC/lithium': { players: ['a', 'b', 'c'] } },
+		pairs: {},
+		tracking: { 'github:CaffeineMC/lithium': { url: 'https://github.com/fatlard1993/ender-index/issues/9' } },
+	};
+	const suggestions = {
+		shown: [
+			{
+				mods: ['github:CaffeineMC/lithium', 'github:CaffeineMC/sodium'],
+				tiles: [lithium, sodium],
+				players: 3,
+				hours: 9,
+			},
+		],
+	};
+	const pages = sitePages({
+		shell,
+		site: SITE,
+		mods: [
+			lithium,
+			sodium,
+			voice,
+			source,
+			named('Twenty Characters Ok'),
+			named('Thirty Five Characters In A Name!!'),
+			named('A Name So Long That Nothing But The Name Fits In It'),
+		],
+		packs: [],
+		crashes,
+		suggestions,
+	});
+	const titleOf = file => pages.get(file).match(/<title>([^<]*)<\/title>/)[1];
+	const descriptionOf = file => pages.get(file).match(/<meta name="description" content="([^"]*)"/)[1];
+	const plain = file => pages.get(file).match(/<main id="plain-page">(.*)<\/main>/s)[1];
+	const headings = file => [...plain(file).matchAll(/<h2>([^<]*)<\/h2>/g)].map(([, heading]) => heading);
+
+	test('is titled for what it answers, shorter for a longer name, and by name alone past what a result shows', () => {
+		expect(titleOf('mod/github/CaffeineMC/lithium.html')).toBe(
+			'Lithium: what its code can reach, versions, and who made it - ender index',
+		);
+		expect(titleOf('mod/github/someone/20.html')).toBe(
+			'Twenty Characters Ok: what its code can reach, and versions - ender index',
+		);
+		expect(titleOf('mod/github/someone/34.html')).toBe(
+			'Thirty Five Characters In A Name!!: what its code can reach - ender index',
+		);
+		expect(titleOf('mod/github/someone/51.html')).toBe(
+			'A Name So Long That Nothing But The Name Fits In It - Minecraft mod - ender index',
+		);
+		expect(titleOf('mod/github/someone/source.html')).toBe('Source - Minecraft mod - ender index');
+	});
+
+	test('is described by what its jar reaches, what it runs on, what players report and run it with, then its own words', () => {
+		expect(descriptionOf('mod/github/CaffeineMC/lithium.html')).toBe(
+			'Lithium by CaffeineMC, a Minecraft mod for Fabric and NeoForge, Minecraft 1.21.1 to 26.3 on GitHub. A scan of its latest jar found none of what the index looks for, as talking to the internet or starting other programs. 3 ender players reported crashing with it. Ender players run it with Sodium.',
+		);
+		expect(modDescription({ ...lithium, targets: [] }, [])).toBe(
+			'Lithium by CaffeineMC, a Minecraft mod. A scan of its latest jar found none of what the index looks for, as talking to the internet or starting other programs. A performance mod.',
+		);
+		expect(descriptionOf('mod/github/someone/voice.html')).toBe(
+			'Voice by someone, a Minecraft mod for Fabric, Minecraft 1.21.1 on GitHub. A scan of its latest jar finds that it names Discord&#39;s login token, starts other programs, uses your clipboard and talks to the internet: findings, not verdicts.'.replaceAll(
+				'&#39;',
+				"'",
+			),
+		);
+		expect(descriptionOf('mod/github/someone/source.html')).toBe('A performance mod.');
+	});
+
+	test('heads in plain HTML what is searched for, where the page has something to say under it', () => {
+		expect(headings('mod/github/CaffeineMC/lithium.html')).toEqual([
+			'Is Lithium safe?',
+			'Lithium crashes',
+			'Lithium versions and loaders',
+			'What ender players run with Lithium',
+			'More from CaffeineMC',
+		]);
+		expect(headings('mod/github/someone/source.html')).toEqual(['Source versions and loaders', 'More from someone']);
+		expect(headings('mod/github/someone/20.html').filter(heading => /versions/.test(heading))).toEqual([]);
+
+		const page = plain('mod/github/CaffeineMC/lithium.html');
+
+		expect(page).toContain('A finding is not a verdict');
+		expect(page).toContain('found none of what the index looks for');
+		expect(page).toContain('<a href="./findings">What findings mean</a>');
+		expect(page).toContain(
+			'<li>Lithium for Fabric: Minecraft 26.3+, 1.21.1</li><li>Lithium for NeoForge: Minecraft 26.3.x</li>',
+		);
+		expect(page).toContain(
+			'<p>What its releases on GitHub name. A build its author publishes only elsewhere, as on Modrinth, is not counted here.</p>',
+		);
+		expect(page).toContain(
+			'3 ender players reported crashing with it. <a href="https://github.com/fatlard1993/ender-index/issues/9">The reports</a>',
+		);
+		expect(page).toContain(
+			'<li><a href="./mod/github/CaffeineMC/sodium">Sodium</a>, 3 players, up to 9 hours together</li>',
+		);
+	});
+
+	test('lays out every finding of its latest jar, what each usually means, and what changed', () => {
+		const page = plain('mod/github/someone/voice.html');
+
+		expect(page).toContain("Its code names where Discord's login token is kept.");
+		expect(page).toContain('<li>It starts other programs: usually to open a folder or a link; few mods need it.</li>');
+		expect(page).toContain('<li>It talks to the internet: usually update checks, skins, voice chat or telemetry.</li>');
+		expect(page).toContain('New in its latest release: starts other programs.');
+		expect(page).toContain('A jar in one of its releases was changed after publishing.');
+		expect(page.indexOf('starts other programs:')).toBeLessThan(page.indexOf('talks to the internet:'));
+	});
+
+	test('lists the game versions for each loader once each, the newest first', () => {
+		const targets = ['1.20.1', '1.21 || 1.21.1', '~26.3', '1.21'].map(minecraft => ({ loader: 'fabric', minecraft }));
+
+		expect(plainModPage({ ...source, targets }, [], {})).toContain(
+			'<li>Source for Fabric: Minecraft 26.3+, 1.21.1, 1.21, 1.20.1</li>',
+		);
+	});
+
+	test('names the mods like it after it, and heads nothing it has none of', () => {
+		const tile = { host: 'github', repo: 'a/b', latest: { mods: [{ name: 'Starlight' }] } };
+		const relations = { alike: { tiles: [tile] }, works: { tiles: [] } };
+
+		expect(plainModPage(source, [source], relations)).toContain(
+			'<h2>Mods like Source</h2><ul><li><a href="./mod/github/a/b">Starlight</a></li></ul>',
+		);
+		expect(plainModPage(source, [source], relations)).not.toContain('Works with');
 	});
 });
 
