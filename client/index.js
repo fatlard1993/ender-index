@@ -5,6 +5,7 @@ import FindingsPage from './FindingsPage';
 import CollectionBar from './CollectionBar';
 import GetPage from './GetPage';
 import InstancesPage from './InstancesPage';
+import JoinPage from './JoinPage';
 import MinePage from './MinePage';
 import ModPage from './ModPage';
 import PackPage from './PackPage';
@@ -48,6 +49,7 @@ new Page({
 					[ROUTES.packs]: PacksPage,
 					[ROUTES.pack]: PackPage,
 					[ROUTES.get]: GetPage,
+					[ROUTES.join]: JoinPage,
 					[ROUTES.authors]: AuthorsPage,
 					[ROUTES.authorsPart]: AuthorsPage,
 					[ROUTES.findings]: FindingsPage,

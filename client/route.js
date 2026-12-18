@@ -60,6 +60,7 @@ export const ROUTES = Object.freeze({
 	packs: '/packs',
 	pack: '/pack/:host/:owner/:name',
 	get: '/get',
+	join: '/join',
 	authors: '/authors',
 	authorsPart: '/authors/:part',
 	findings: '/findings',

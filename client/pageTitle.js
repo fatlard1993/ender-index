@@ -5,6 +5,9 @@ export const pageTitle = (...parts) => [...parts.filter(Boolean), 'ender index']
 
 export const HOME_TITLE = 'Search Minecraft mods and modpacks';
 
+/** An invite's title, the same for every pack, since the build cannot know which pack a link will name. */
+export const JOIN_TITLE = 'An invite to play a Minecraft modpack';
+
 export const MOD_KIND = 'Minecraft mod';
 
 export const PACK_KIND = 'Minecraft modpack';

@@ -4,12 +4,12 @@ import { ABOUT_ENDER, BREW, DOWNLOADS, THE_ICON, THE_SCRIPT, installFor, systemO
 import { Command, Meta, Row, Stack, siteBar, siteFooter } from './ui';
 import { pageTitle } from './pageTitle';
 
-const commandRow = command => new Row({ append: new Command({ code: command, copyButton: true }) });
+export const commandRow = command => new Row({ append: new Command({ code: command, copyButton: true }) });
 
 const downloadButton = file =>
 	new Link({ variant: 'button', href: file.href, icon: 'download', textContent: file.label });
 
-const downloadSection = (system, level = 2) => {
+export const downloadSection = (system, level = 2) => {
 	const download = DOWNLOADS[system];
 
 	return [

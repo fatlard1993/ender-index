@@ -55,3 +55,7 @@ export const THE_ICON =
 
 export const THE_SCRIPT =
 	'It downloads the build for your system, checks it against the sha256 its release lists, and installs nothing that differs. It adds the Ender icon to your app menu, and if the folder it installs to is not on your PATH yet, it prints the line that puts it there. ender upgrade brings it up to date later.';
+
+/** What an invite to a pack says of ender, to someone who has never heard of it. */
+export const ABOUT_INVITE =
+	'Someone sent you this Minecraft modpack to play together. ender is a free program that installs Minecraft with the same game version, loader and mods they play, and when they change the pack, ender update brings the change to yours. It runs on Windows, macOS and Linux, and fetches the Java the game needs by itself.';

@@ -3,10 +3,10 @@ import { dirname, join, relative } from 'node:path';
 
 import { LIBRARY_STYLESHEETS, buildClient } from '@vanilla-bean/components/app';
 
-import { ABOUT_ENDER, BREW, DOWNLOADS, INSTALLS, THE_ICON, THE_SCRIPT } from '../client/getEnder';
+import { ABOUT_ENDER, ABOUT_INVITE, BREW, DOWNLOADS, INSTALLS, THE_ICON, THE_SCRIPT } from '../client/getEnder';
 import { findingsMarkup, guideMarkup } from '../client/guide';
 import { BADGE_FILE, badgeSvg } from '../client/badge';
-import { HOME_TITLE, MOD_KIND, modNaming, packNaming, pageTitle, scanned } from '../client/pageTitle';
+import { HOME_TITLE, JOIN_TITLE, MOD_KIND, modNaming, packNaming, pageTitle, scanned } from '../client/pageTitle';
 import { ROUTES } from '../client/route';
 import { PLAIN_PAGE, RELATIONS, TILES, authorFiles, pageDataOf, pageDataScript } from '../client/pageData';
 import { packRows, rowName } from '../client/packMods';
@@ -250,6 +250,18 @@ export const plainGetPage = () =>
 		`<p>${text(THE_SCRIPT)}</p>`,
 		'<h2>With Homebrew</h2>',
 		command(BREW),
+	].join('');
+
+/** What a link to an invite previews with, whichever pack it names, since the build cannot know which. */
+export const INVITE_DESCRIPTION =
+	'Someone sent you a Minecraft modpack to play together. This page lists its mods and shows how to install it with ender, a free launcher for Windows, macOS and Linux, in one command.';
+
+/** An invite in plain HTML: which pack it names is in its address, read only by the page's script. */
+export const plainJoinPage = () =>
+	[
+		`<h1>${text(JOIN_TITLE)}</h1>`,
+		`<p>${text(ABOUT_INVITE)}</p>`,
+		`<p>The pack's mods are listed here once the page's script reads the pack. To play it, <a href="${attribute(hrefOf(ROUTES.get))}">get ender</a>, then run the ender import line this page shows.</p>`,
 	].join('');
 
 /** What a pack is in one sentence: how many mods, for which game version and loader. */
@@ -661,6 +673,11 @@ export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions 
 		],
 	])
 		add({ route, title, description, body });
+
+	add(
+		{ route: ROUTES.join, title: JOIN_TITLE, description: INVITE_DESCRIPTION, body: plainJoinPage() },
+		{ searched: false },
+	);
 
 	// What only ender web on the visitor's own machine can fill
 	for (const [route, title] of [
