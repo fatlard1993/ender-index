@@ -27,3 +27,11 @@ describe("who made an instance's mods, on its card", () => {
 		expect(made.makersLine(10 * HOUR, 1)).toBe('10 hours played. One author of its mods takes support:');
 	});
 });
+
+describe('the star a check-in asks for ender', () => {
+	test('is a button where ender can star for the player, a link to GitHub where it cannot, and nothing once given', () => {
+		expect(made.enderStarAsk({ starred: false, canStar: true })).toBe('button');
+		expect(made.enderStarAsk({ starred: false, canStar: false })).toBe('link');
+		expect(made.enderStarAsk({ starred: true, canStar: true })).toBe('none');
+	});
+});
