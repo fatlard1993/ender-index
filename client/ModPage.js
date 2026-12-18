@@ -76,7 +76,7 @@ import {
 	relationsOf,
 	sameAuthor,
 } from './related';
-import { PAGE_DATA, RELATIONS, authorFile, pageDataFrom, pageDataIn } from './pageData';
+import { PAGE_DATA, authorFile, pageDataFrom, pageDataIn, relatedTabsOf } from './pageData';
 import { askControl, collectButton, installControls, starButton } from './controls';
 import { local } from './local';
 import {
@@ -105,6 +105,7 @@ import {
 	TILES,
 	tiles,
 	siteFooter,
+	ScrollTabs,
 } from './ui';
 import { hrefOf } from './route';
 
@@ -526,15 +527,53 @@ const relatedGroup = (entry, relation, label, { count: total, tiles: mods }) => 
 };
 
 /**
- * What it needs and what needs it, what its author or theirs says works with it or does not, and other authors' mods
- * sharing its traits: the empty ones left out.
+ * What it needs and what needs it, what its author or theirs says works with it or does not, other authors' mods sharing
+ * its traits, and the mods ender players run it with: one at a time, a tab each with how many, the empty ones left out.
+ * `count` is how many tabs it has before the players' suggestions load.
  */
-const relatedGroups = (entry, relations) => {
+const relatedPanel = (entry, relations, together) => {
 	const missing = notIndexed(entry);
+	const groups = relatedTabsOf(relations, missing.length > 0);
+	const built = new Map();
+	const shown = new Stack({ style: { gap: theme.space.sm } });
+	const contentOf = id => {
+		if (!built.has(id)) {
+			const label = groups.find(group => group.id === id)?.label;
 
-	return RELATIONS.map(([relation, label]) => (relation === 'needs' ? [relation, label, missing] : [relation, label]))
-		.filter(([relation, , more = []]) => relations[relation].count > 0 || more.length > 0)
-		.flatMap(([relation, label, more = []]) => [...relatedGroup(entry, relation, label, relations[relation]), ...more]);
+			built.set(
+				id,
+				id === 'together'
+					? [together.panel]
+					: [
+							...(relations[id].count > 0 ? relatedGroup(entry, id, label, relations[id]) : []),
+							...(id === 'needs' ? missing : []),
+						],
+			);
+		}
+
+		return built.get(id);
+	};
+	const tabs = new ScrollTabs({
+		variant: 'segmented',
+		tabs: groups,
+		...(groups.length > 0 ? { selected: groups[0].id } : {}),
+		onChange: ({ value }) => shown.content(contentOf(value)),
+	});
+
+	if (groups.length > 0) shown.content(contentOf(groups[0].id));
+
+	together.found.then(found => {
+		if (found === 0) return;
+
+		tabs.options.tabs = [...groups, { id: 'together', label: 'Ender players run it with', count: found }];
+
+		if (groups.length === 0) {
+			tabs.options.selected = 'together';
+			shown.content(contentOf('together'));
+		}
+	});
+
+	return { panel: new Stack({ style: { gap: theme.space.sm }, append: [tabs, shown] }), count: groups.length };
 };
 
 /** Where a mod's own page is, as the site's build wrote it: the page a link to the mod opens at. */
@@ -1388,8 +1427,8 @@ export default class ModPage extends View {
 					found.filter(other => other.repo !== entry.repo || other.host !== (entry.host ?? 'github')),
 				)
 			: Promise.resolve(sameAuthor(entry, listing));
-		const related = relatedGroups(entry, data ? data.relations : relationsFrom(entry, listing));
 		const together = playedTogether(entry);
+		const related = relatedPanel(entry, data ? data.relations : relationsFrom(entry, listing), together);
 		let runWithCount = 0;
 		// How many mods an owner has in the index, from the listing or from beside the pages
 		const modsOf = listing
@@ -1417,7 +1456,7 @@ export default class ModPage extends View {
 					...downloads.panel,
 				],
 			}),
-			related: new Stack({ append: [...related, together.panel] }),
+			related: related.panel,
 			packs: new Stack(),
 			contributors: new Stack({ append: contributing.elements }),
 			author: new Stack({
@@ -1431,7 +1470,7 @@ export default class ModPage extends View {
 			...(shots.length > 0 ? [{ id: 'gallery', label: 'Gallery', count: shots.length }] : []),
 			{ id: 'players', label: 'Player shots', count: shared.length },
 			{ id: 'downloads', label: 'Downloads', count: downloads.count },
-			...(showsRelated(related, runWithCount) ? [{ id: 'related', label: 'Related' }] : []),
+			...(showsRelated(related.count, runWithCount) ? [{ id: 'related', label: 'Related' }] : []),
 			...(packs.length > 0 ? [{ id: 'packs', label: 'Packs', count: packs.length }] : []),
 			...(contributorCount > 0 ? [{ id: 'contributors', label: 'Contributors', count: contributorCount }] : []),
 			...(authorCount > 0 ? [{ id: 'author', label: `More from ${owner}`, count: authorCount }] : []),
@@ -1444,7 +1483,7 @@ export default class ModPage extends View {
 		});
 		together.found.then(count => {
 			runWithCount = count;
-			if (count > 0 && related.length === 0 && !signal.aborted) tabs.options.tabs = tabsFor(shown);
+			if (count > 0 && related.count === 0 && !signal.aborted) tabs.options.tabs = tabsFor(shown);
 		});
 		others
 			.then(found => {

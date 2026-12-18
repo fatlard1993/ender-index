@@ -20,6 +20,15 @@ export const RELATIONS = [
 	['alike', 'Alike in theme'],
 ];
 
+/**
+ * The tabs of a mod's Related tab, one for each relation it has, with how many: `missing` adds what it needs that the
+ * index has not got to a tab of what it needs, whether or not the index has any of them.
+ */
+export const relatedTabsOf = (relations, missing = false) =>
+	RELATIONS.filter(([relation]) => relations[relation]?.count > 0 || (relation === 'needs' && missing)).map(
+		([relation, label]) => ({ id: relation, label, count: relations[relation]?.count ?? 0 }),
+	);
+
 /** What a tile says a mod is: its own description, or the summary the index made it. */
 const aboutFields = entry => {
 	if (entry.description) return { description: entry.description };

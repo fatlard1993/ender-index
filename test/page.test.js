@@ -827,3 +827,26 @@ describe("a mod's page on GitHub Pages", () => {
 		}
 	});
 });
+
+describe("a mod's Related tab", () => {
+	test('has a tab for each relation it has, with how many, and one for what it needs that the index has not got', async () => {
+		const { relatedTabsOf } = await import('../client/pageData');
+		const none = { count: 0, tiles: [] };
+		const relations = {
+			needs: none,
+			needed: { count: 99, tiles: [] },
+			works: none,
+			clashes: { count: 3, tiles: [] },
+			alike: none,
+		};
+
+		expect(relatedTabsOf(relations)).toEqual([
+			{ id: 'needed', label: 'What needs it', count: 99 },
+			{ id: 'clashes', label: 'Does not work with', count: 3 },
+		]);
+		expect(relatedTabsOf({ ...relations, needed: none, clashes: none }, true)).toEqual([
+			{ id: 'needs', label: 'What it needs', count: 0 },
+		]);
+		expect(relatedTabsOf({ ...relations, needed: none, clashes: none })).toEqual([]);
+	});
+});

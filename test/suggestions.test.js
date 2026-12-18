@@ -132,8 +132,8 @@ describe("a mod page's Related tab", () => {
 	test('shows for a mod whose only relation is a mod ender players run it with', async () => {
 		const { showsRelated } = await import('../client/runWith');
 
-		expect(showsRelated([], 0)).toBe(false);
-		expect(showsRelated([], 2)).toBe(true);
-		expect(showsRelated(['group'], 0)).toBe(true);
+		expect(showsRelated(0, 0)).toBe(false);
+		expect(showsRelated(0, 2)).toBe(true);
+		expect(showsRelated(1, 0)).toBe(true);
 	});
 });

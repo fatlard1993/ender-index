@@ -17,5 +17,5 @@ export const runWith = (suggestions, key) =>
 		})
 		.toSorted((a, b) => b.players - a.players);
 
-/** Whether a mod's page has a Related tab: for any relation the listing gives it, or a mod ender players run it with. */
-export const showsRelated = (groups, together) => groups.length > 0 || together > 0;
+/** Whether a mod's page has a Related tab: for any of its relations' tabs, or a mod ender players run it with. */
+export const showsRelated = (groups, together) => groups > 0 || together > 0;
