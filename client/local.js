@@ -427,6 +427,7 @@ export const local = {
 	support: name => call('GET', `${named(name)}/support`),
 	suggestions: name => call('GET', `${named(name)}/suggest`),
 	suggest: (name, mods) => call('POST', `${named(name)}/suggest`, { mods }),
+	notNow: name => call('POST', `${named(name)}/suggest`, { dismiss: true }),
 	crash: name => call('GET', `${named(name)}/crash`),
 	/** Hold an instance's pack at one of its versions, or 'latest' to follow the newest; answers the job that syncs it. */
 	holdRevision: (name, revision) => start('POST', `${named(name)}/revision`, { revision }),
