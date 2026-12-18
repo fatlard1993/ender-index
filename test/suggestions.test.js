@@ -72,7 +72,15 @@ describe('the pairs mod pages show', () => {
 		]);
 
 		expect(shownPairs(pairs, listing)).toEqual([
-			{ mods: ['github:CaffeineMC/sodium', 'github:IrisShaders/Iris'], players: SHOWN_FROM, hours: 50 },
+			{
+				mods: ['github:CaffeineMC/sodium', 'github:IrisShaders/Iris'],
+				tiles: [
+					expect.objectContaining({ host: 'github', repo: 'CaffeineMC/sodium' }),
+					expect.objectContaining({ host: 'github', repo: 'IrisShaders/Iris' }),
+				],
+				players: SHOWN_FROM,
+				hours: 50,
+			},
 		]);
 	});
 
@@ -103,6 +111,15 @@ describe("what a mod's page says ender players run it with", () => {
 			{ other: { host: 'github', repo: 'b/iris' }, players: 3, hours: 50 },
 		]);
 		expect(runWith({}, 'github:a/sodium')).toEqual([]);
+
+		const tile = { host: 'github', repo: 'b/iris', stars: 40, description: 'Shaders' };
+
+		expect(
+			runWith(
+				{ shown: [{ mods: ['github:a/sodium', 'github:b/iris'], tiles: [{}, tile], players: 3, hours: 10 }] },
+				'github:a/sodium',
+			),
+		).toEqual([{ other: tile, players: 3, hours: 10 }]);
 	});
 });
 

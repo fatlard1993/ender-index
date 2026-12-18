@@ -1,10 +1,9 @@
-import { Link, SectionLabel, theme } from '@vanilla-bean/components';
+import { SectionLabel, theme } from '@vanilla-bean/components';
 
 import { loadSuggestions } from './data';
 import { runWith } from './runWith';
-import { hrefOf } from './route';
-import { collectionKey, modPath } from './search';
-import { Meta, Row, Stack } from './ui';
+import { collectionKey } from './search';
+import { Meta, Stack, tiles } from './ui';
 
 /**
  * The mods ender players run a mod with, by their suggestions, kept apart from what its author or theirs declares:
@@ -27,15 +26,14 @@ export const playedTogether = entry => {
 				textContent:
 					"Suggested by players who play them together, not declared by either mod's author. A pair stops showing once one is.",
 			}),
-			...pairs.map(
-				({ other, players, hours }) =>
-					new Row({
-						style: { alignItems: 'center' },
-						append: [
-							new Link({ href: hrefOf(modPath(other)), textContent: other.repo }),
-							new Meta({ textContent: `${players} players, up to ${hours} hours together` }),
-						],
-					}),
+			tiles(
+				pairs.map(({ other }) => other),
+				pairs.length,
+				other => {
+					const { players, hours } = pairs.find(pair => pair.other === other);
+
+					return `${players} players, up to ${hours} hours together`;
+				},
 			),
 		]);
 	});

@@ -4,6 +4,8 @@ import { join } from 'node:path';
 import { INDEX_ISSUES, INDEX_REPOSITORY, suggestionOf } from 'ender-launcher/indexIssues';
 import { ownerOf } from 'ender-launcher/rank';
 
+import { tileOf } from '../client/pageData';
+
 import { ACCOUNT_DAYS, pairOf } from './crashes';
 import { DATA, readJson, writeJson } from './crawl';
 import { githubApi } from './interest';
@@ -69,7 +71,8 @@ export const recordSuggestion = ({ body, login, accountCreated, now = Date.now()
 /**
  * The pairs mod pages show: suggested by SHOWN_FROM players or more, both mods listed and not archived, and not yet
  * affiliated, by one owner or by either declaring it suggests or needs the other. Each by its mods' keys as the
- * listing spells them, with how many players and the most hours behind it.
+ * listing spells them and each mod's tile, so a page shows them without the listing, with how many players and the most
+ * hours behind it.
  */
 export const shownPairs = (pairs, listing) => {
 	const byKey = new Map(
@@ -85,7 +88,12 @@ export const shownPairs = (pairs, listing) => {
 		.filter(([, kept]) => kept.players.length >= SHOWN_FROM)
 		.map(([pair, kept]) => [pair.split(' + ').map(key => byKey.get(key.toLowerCase())), kept])
 		.filter(([[a, b]]) => a && b && ownerOf(a) !== ownerOf(b) && !names(a, b) && !names(b, a))
-		.map(([[a, b], kept]) => ({ mods: [keyOf(a), keyOf(b)], players: kept.players.length, hours: kept.hours }));
+		.map(([[a, b], kept]) => ({
+			mods: [keyOf(a), keyOf(b)],
+			tiles: [tileOf(a), tileOf(b)],
+			players: kept.players.length,
+			hours: kept.hours,
+		}));
 };
 
 /** Counts every open suggestion on the index, reading each suggester's account age; answers the counts and the replies. */

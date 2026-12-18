@@ -553,7 +553,7 @@ const Clamped = styled.Component(
 export { TILES };
 
 /** A mod in a few lines, leading to its page. */
-const modTile = other =>
+const modTile = (other, note) =>
 	new Card(
 		{ tag: 'a', attributes: { href: hrefOf(modPath(other)) }, interactive: true },
 		new Row({
@@ -566,14 +566,16 @@ const modTile = other =>
 						new Title({ textContent: titleOf(other) }),
 						...(aboutOf(other) ? [new Clamped({ textContent: aboutOf(other).text })] : []),
 						new Meta({ textContent: `${other.repo} · ${count(other.stars ?? 0)} stars` }),
+						...(note ? [new Meta({ textContent: note })] : []),
 					],
 				}),
 			],
 		}),
 	);
 
-/** Up to a row or two of mods, each a tile leading to its page. */
-export const tiles = (mods, most = TILES) => new Tiles({ append: mods.slice(0, most).map(modTile) });
+/** Up to a row or two of mods, each a tile leading to its page, with what `noteOf` says of it, if anything, beneath. */
+export const tiles = (mods, most = TILES, noteOf = () => undefined) =>
+	new Tiles({ append: mods.slice(0, most).map(mod => modTile(mod, noteOf(mod))) });
 
 const Lightbox = styled.Component(
 	({ radius, space }) => `
