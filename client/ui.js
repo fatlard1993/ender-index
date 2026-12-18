@@ -408,7 +408,8 @@ const Trail = styled.Component(
 		}
 
 		@media ${media.phone} {
-			& .between {
+			& .between,
+			& > span:last-child {
 				display: none;
 			}
 		}
@@ -418,14 +419,38 @@ const Trail = styled.Component(
 /**
  * The bar's heading, the view's own name, leaves the middle of a wide bar to the index's places: the far side holds
  * the half beside them, and the heading takes what the breadcrumb leaves before them, from nothing, so a long name is
- * cut short rather than wrapping the bar. A narrower bar wraps a name that doesn't fit onto a line of its own.
+ * cut short rather than wrapping the bar. A phone keeps the breadcrumb and the far side on the first line, leaving out
+ * the heading of a page that names itself below, and gives the places the second.
  */
 const SiteToolbar = styled(
 	Toolbar,
-	({ space }) => `
+	({ media, space }) => `
 		& > .heading {
 			flex: 0 1 auto;
 			margin-left: ${space.xs};
+		}
+
+		@media ${media.phone} {
+			flex-wrap: wrap;
+
+			& > .start {
+				flex: 1 1 0;
+			}
+
+			&:has(> .start:not(:empty)) > .heading {
+				display: none;
+			}
+
+			& > .end {
+				order: 1;
+			}
+
+			& > .places {
+				order: 2;
+				flex: 1 0 100%;
+				margin-left: 0;
+				overflow-x: auto;
+			}
 		}
 
 		@media ${BAR_WIDE} {
@@ -468,6 +493,7 @@ export const siteBar = (at, ...steps) => {
 			trail,
 			new Places({
 				tag: 'nav',
+				addClass: 'places',
 				append: Object.entries(PLACES).map(([place, { label, href, local: localOnly, marked }]) => {
 					const link = new Link({
 						variant: 'flat',
