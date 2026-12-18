@@ -433,3 +433,21 @@ describe('clashes', () => {
 		expect(holdsNow(undefined, undefined)).toBe(true);
 	});
 });
+
+describe('the listing', () => {
+	test('carries how many listed packs install each mod, a pack naming one twice counted once, and none where no pack does', async () => {
+		const { withPackCounts } = await import('../src/search');
+		const listing = [{ repo: 'a/sodium' }, { host: 'codeberg', repo: 'me/map' }, { repo: 'lone/mod' }];
+		const packs = [
+			{ matched: ['github:a/sodium', 'codeberg:me/map', 'github:a/sodium'] },
+			{ matched: ['github:a/sodium'] },
+			{},
+		];
+
+		expect(withPackCounts(listing, packs)).toEqual([
+			{ repo: 'a/sodium', packs: 2 },
+			{ host: 'codeberg', repo: 'me/map', packs: 1 },
+			{ repo: 'lone/mod' },
+		]);
+	});
+});

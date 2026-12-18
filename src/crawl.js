@@ -32,7 +32,7 @@ import {
 	packDemand,
 	packPage,
 } from './packs';
-import { buildSearch, latestAssets, themesOf } from './search';
+import { buildSearch, latestAssets, themesOf, withPackCounts } from './search';
 import { contributorsOf } from './contributors';
 import {
 	DONATIONS,
@@ -1258,9 +1258,10 @@ export const writeLists = async () => {
 		withheld,
 	);
 
-	await writeJsonLines(join(DATA, 'search.json'), search);
-	await Bun.write(join(DATA, 'providers.json'), providersText(buildProviders(search)));
 	const built = buildPacks(packs, search, records, await readJson(join(DATA, 'modrinth-ids.json'), {}));
+
+	await writeJsonLines(join(DATA, 'search.json'), withPackCounts(search, built));
+	await Bun.write(join(DATA, 'providers.json'), providersText(buildProviders(search)));
 
 	await writeJsonLines(
 		join(DATA, 'packs.json'),

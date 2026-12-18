@@ -348,3 +348,20 @@ export const buildSearch = (records, themes = themesOf(records), sources = {}, d
 
 	return relate(entries, listed, sources);
 };
+
+/**
+ * Each listed mod with how many listed packs install it, as `packs`, left out where none does: what a mod's page counts
+ * under Packs, so a launcher can tell a mod every pack carries from one few do without fetching the packs.
+ */
+export const withPackCounts = (entries, packs) => {
+	const counted = new Map();
+
+	for (const pack of packs)
+		for (const key of new Set(pack.matched ?? [])) counted.set(key, (counted.get(key) ?? 0) + 1);
+
+	return entries.map(entry => {
+		const packCount = counted.get(`${entry.host ?? 'github'}:${entry.repo}`) ?? 0;
+
+		return packCount > 0 ? { ...entry, packs: packCount } : entry;
+	});
+};
