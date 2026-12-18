@@ -3,6 +3,7 @@ module.exports = {
 	skipIfMatch: ['^[a-z][\\w]*(/[\\w]+)+$'],
 	skipWords: [
 		'alg',
+		'arial',
 		'awt',
 		'axe',
 		'bing',
@@ -45,6 +46,7 @@ module.exports = {
 		'graphql',
 		'grey',
 		'hasher',
+		'helvetica',
 		'homebrew',
 		'iat',
 		'ies',
@@ -122,6 +124,7 @@ module.exports = {
 		'rescanning',
 		'resized',
 		'resourcepacks',
+		'segoe',
 		'seznam',
 		'shader',
 		'shaderpacks',

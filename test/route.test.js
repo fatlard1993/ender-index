@@ -288,7 +288,7 @@ describe('the readme badge', () => {
 
 		expect(PUBLIC).toBe(SITE);
 		expect(badgeMarkdown(modPath({ host: 'github', repo: 'you/your-mod' }))).toBe(
-			`[![Listed on ender index](${SITE}badge.svg)](${SITE}mod/github/you/your-mod)`,
+			`[![Get it on ender index](${SITE}badge.svg)](${SITE}mod/github/you/your-mod)`,
 		);
 		expect(badgeMarkdown(modPath({ host: 'gitlab', repo: 'group/sub/mod' }))).toEndWith(
 			`(${SITE}${modPath({ host: 'gitlab', repo: 'group/sub/mod' }).slice(1)})`,
@@ -310,12 +310,13 @@ describe('the readme badge', () => {
 		const { writeSiteFiles } = await import('../scripts/buildSite');
 		const svg = badgeSvg();
 
-		expect(svg).toStartWith('<svg xmlns="http://www.w3.org/2000/svg" width="136" height="20"');
+		expect(svg).toStartWith('<svg xmlns="http://www.w3.org/2000/svg" width="178" height="44"');
 		expect(svg.trim()).toEndWith('</svg>');
 		expect(svg.match(/<svg/g)).toHaveLength(1);
 		expect(svg).toContain('fill="#6ef0dc"');
+		expect(svg).toContain('>GET IT ON</text>');
 		expect(svg).toContain('>ender index</text>');
-		expect(svg).toContain('>listed</text>');
+		expect(svg).toContain('aria-label="Get it on ender index"');
 
 		const out = `${process.env.TMPDIR ?? '/tmp'}/badge-${process.pid}`;
 

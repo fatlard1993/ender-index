@@ -68,10 +68,10 @@ Each mod has a page, made from what the repository already holds:
 Each mod's page ends with a badge that links to it, ready to copy into the mod's readme:
 
 ```markdown
-[![Listed on ender index](https://fatlard1993.github.io/ender-index/badge.svg)](https://fatlard1993.github.io/ender-index/mod/github/you/your-mod)
+[![Get it on ender index](https://fatlard1993.github.io/ender-index/badge.svg)](https://fatlard1993.github.io/ender-index/mod/github/you/your-mod)
 ```
 
-Players reading the repository find the mod's page, its releases and how to support you, and search engines find the page by the same link.
+It says where to get the mod: its page here has the command that installs it with what it needs, its jars to download, and how to support you, and search engines find the page by the same link.
 
 ## Explaining a finding
 

@@ -109,7 +109,7 @@ import {
 	supportButton,
 } from './ui';
 import { hrefOf } from './route';
-import { BADGE_FILE, badgeMarkdown } from './badge';
+import { BADGE_FILE, BADGE_TEXT, badgeMarkdown } from './badge';
 import { MOD_KIND, pageTitle } from './pageTitle';
 
 /** A readme as its host would show it, kept to this column: wide images and tables scale or scroll, never the page. */
@@ -326,7 +326,7 @@ const badgeOffer = entry => {
 				new Component({
 					tag: 'img',
 					style: { alignSelf: 'flex-start' },
-					attributes: { src: `./${BADGE_FILE}`, alt: 'ender index: listed', width: 136, height: 20 },
+					attributes: { src: `./${BADGE_FILE}`, alt: BADGE_TEXT, width: 178, height: 44 },
 				}),
 				new Command({ code: badgeMarkdown(modPath(entry)), copyButton: true }),
 			],
