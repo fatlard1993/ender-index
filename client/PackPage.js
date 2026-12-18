@@ -21,6 +21,7 @@ import { local } from './local';
 import { Prose, renderReadme } from './ModPage';
 import { BRAND } from './brands';
 import { installRow, packCard, packChips, packFace, packWarnings, sourceNote } from './packs';
+import { FILTERS, filtersFor, listed, packRows, rowName } from './packMods';
 import { readMoreOf } from './instanceMods';
 import {
 	aboutOf,
@@ -30,15 +31,19 @@ import {
 	similarPacks,
 	readmeSources,
 	repositoryUrl,
+	LOADERS,
 	titleOf,
 	writePackQuery,
 } from './search';
 import {
 	Chip,
+	Clamped,
+	ScrollTabs,
 	LAUNCHER,
 	Meta,
 	Row,
 	Stack,
+	Tiles,
 	Title,
 	about,
 	avatar,
@@ -49,7 +54,6 @@ import {
 	forStrangers,
 	siteBar,
 	stat,
-	tiles,
 	siteFooter,
 } from './ui';
 import { ROUTES, hrefOf, navigate } from './route';
@@ -127,11 +131,11 @@ const coverage = mods => {
 };
 
 const JARS = {
-	indexed: 'in the index',
+	indexed: "from its author's releases",
 	modrinth: 'jar from Modrinth',
 	curseforge: 'jar from CurseForge',
 	link: 'jar from its own link',
-	none: 'no jar found',
+	none: 'no download found',
 };
 
 /** JARS, for a resource or shader pack, which is a zip rather than a jar. */
@@ -139,7 +143,7 @@ const FILES = {
 	modrinth: 'from Modrinth',
 	curseforge: 'from CurseForge',
 	link: 'from its own link',
-	none: 'no file found',
+	none: 'no download found',
 };
 
 const KIND_WORDS = { resourcepacks: 'resource pack', shaderpacks: 'shader pack' };
@@ -164,10 +168,11 @@ export const entryCard = (mod, { project: asked, indexed } = {}) => {
 	const project = asked ?? (mod.icon || mod.summary ? { icon: mod.icon, description: mod.summary } : undefined);
 	const kind = indexed ? 'indexed' : mod.jar;
 	const readMore = readMoreOf(publishedAs(mod), indexed, mod.kind);
-	const about = mod.description ?? (indexed ? aboutOf(indexed)?.text : project?.description);
+	const name = indexed ? titleOf(indexed) : (project?.title ?? mod.name);
+	const about = (indexed ? aboutOf(indexed)?.text : project?.description) ?? mod.description;
 	const facts = [
 		KIND_WORDS[mod.kind],
-		mod.optional && (mod.default ? 'optional, on unless turned off' : 'optional, off unless turned on'),
+		mod.optional && (mod.default ? 'optional, on by default' : 'optional, off by default'),
 		(mod.kind ? FILES : JARS)[kind],
 	]
 		.filter(Boolean)
@@ -178,15 +183,15 @@ export const entryCard = (mod, { project: asked, indexed } = {}) => {
 		new Row({
 			style: { flexWrap: 'nowrap', alignItems: 'flex-start', gap: theme.space.md },
 			append: [
-				avatar(indexed ? pictureUrl(indexed, 80) : project?.icon, 40),
+				avatar(indexed ? pictureUrl(indexed, 80) : project?.icon, 40, name),
 				new Stack({
 					style: { flex: '1', minWidth: '0', overflowWrap: 'anywhere', gap: theme.space.xs },
 					append: [
-						new Title({ textContent: indexed ? titleOf(indexed) : (project?.title ?? mod.name) }),
-						...(about ? [new Meta({ textContent: about })] : []),
+						new Title({ tag: 'h3', textContent: name, style: { margin: 0 } }),
+						...(about ? [new Clamped({ textContent: about })] : []),
 						new Meta({ append: [...(kind ? [new Swatch({ tag: 'span', addClass: kind })] : []), facts] }),
 						new Row({
-							style: { columnGap: theme.space.md, rowGap: theme.space.xs },
+							style: { columnGap: theme.space.md, rowGap: theme.space.xs, fontSize: theme.fontSize.sm },
 							append: [
 								...(readMore
 									? [new Link({ href: readMore.href, textContent: readMore.label, ...(readMore.away ? away : {}) })]
@@ -201,169 +206,142 @@ export const entryCard = (mod, { project: asked, indexed } = {}) => {
 	);
 };
 
-const group = (title, explained, content) =>
-	new Stack({
-		style: { gap: theme.space.sm, marginTop: theme.space.md },
-		append: [
-			new SectionLabel({ level: 2, textContent: title }),
-			new Meta({ tag: 'p', textContent: explained }),
-			...content,
-		],
-	});
-
 /** The Modrinth projects a pack names among what it installs and the index has not got. */
 const modrinthNamed = entries => entries.filter(entry => !entry.key && entry.modrinth).map(entry => entry.modrinth);
 
-/**
- * What a pack carries beside the mods every player gets: the mods it offers as a choice, its resource and shader
- * packs, each as entryCard draws it from `byKey` (the index's listing) and `published` (what Modrinth says), and the
- * servers it adds to the multiplayer list. Nothing for a pack with none of them.
- */
-export const packExtras = (pack, byKey = new Map(), published = new Map()) => {
-	const optional = pack.mods.filter(mod => mod.optional);
-	const extras = pack.extras ?? [];
-	const servers = pack.servers ?? [];
-	const card = mod =>
-		entryCard(mod, {
-			indexed: mod.key ? byKey.get(mod.key) : undefined,
-			project: mod.modrinth ? published.get(mod.modrinth) : undefined,
-		});
-
-	return [
-		...(optional.length > 0
-			? [
-					group(
-						`Optional mods (${count(optional.length)})`,
-						'Each player chooses these: ender optional turns one on or off, and ender web has a switch for each.',
-						optional.map(card),
-					),
-				]
-			: []),
-		...(extras.length > 0
-			? [
-					group(
-						`Resource and shader packs (${count(extras.length)})`,
-						'Installed beside its mods into their own folders, and turned on when they are new to an instance.',
-						extras.map(card),
-					),
-				]
-			: []),
-		...(servers.length > 0
-			? [
-					group(
-						`Servers (${count(servers.length)})`,
-						"Added to the game's multiplayer list after a player's own, and taken off when the pack drops them.",
-						servers.map(
+/** The servers a pack adds to the game's multiplayer list, as a few lines under its mods; nothing when it adds none. */
+export const packServers = pack =>
+	(pack.servers ?? []).length > 0
+		? [
+				new Stack({
+					style: { gap: theme.space.sm, marginTop: theme.space.lg },
+					append: [
+						new SectionLabel({ level: 2, textContent: `Servers (${count(pack.servers.length)})` }),
+						new Meta({
+							tag: 'p',
+							textContent:
+								"Added to the game's multiplayer list after a player's own, and taken off when the pack drops them.",
+						}),
+						...pack.servers.map(
 							server =>
 								new Row({
 									append: [new Chip({ textContent: server.name }), new Meta({ textContent: server.address })],
 								}),
 						),
-					),
-				]
-			: []),
-	];
-};
+					],
+				}),
+			]
+		: [];
 
-/** packExtras, drawn again once Modrinth has said what the pack's choices and resource and shader packs are. */
-const extrasPanel = (pack, byKey, signal) => {
-	const panel = new Stack({ append: packExtras(pack, byKey) });
-
-	modrinthProjects(modrinthNamed([...pack.mods.filter(mod => mod.optional), ...(pack.extras ?? [])]))
-		.then(published => {
-			if (!signal.aborted && published.size > 0) panel.content(packExtras(pack, byKey, published));
-		})
-		.catch(() => {});
-
-	return panel;
-};
+/** A readme's opening paragraph, as a pack's summary where it gives none: the first of some length that is mostly words, not links or badges. */
+export const openingOf = prose =>
+	[...prose.querySelectorAll('p')]
+		.map(paragraph => ({
+			text: paragraph.textContent.replaceAll(/\s+/g, ' ').trim(),
+			linked: [...paragraph.querySelectorAll('a')].reduce((sum, link) => sum + link.textContent.length, 0),
+		}))
+		.find(({ text, linked }) => text.length >= 40 && linked < text.length / 2)?.text;
 
 /** What a pack pins and asks for, beside its version: who made it, its loader's exact version, and its memory. */
 export const packByline = pack => [
 	...(pack.version ? [new Meta({ textContent: `version ${pack.version}` })] : []),
 	...(pack.author ? [new Meta({ textContent: `by ${pack.author}` })] : []),
-	...(pack.loaderVersion ? [new Meta({ textContent: `${pack.loader} ${pack.loaderVersion}, pinned` })] : []),
+	...(pack.loaderVersion
+		? [new Meta({ textContent: `${LOADERS[pack.loader] ?? pack.loader} ${pack.loaderVersion}` })]
+		: []),
 	...(pack.memory ? [new Meta({ textContent: `asks for ${Math.round(pack.memory / 1024)} GB of memory` })] : []),
 ];
 
-/** Every mod the pack names, those matching what is typed alone, in the index first and then by where their jar is. */
-const modsPanel = (pack, byKey) => {
+const FilterTabs = styled(
+	ScrollTabs,
+	({ space }) => `
+		${FILTERS.filter(filter => filter.color)
+			.map(
+				filter => `& > [data-tab='${filter.id}']::before {
+			content: '';
+			display: inline-block;
+			width: 0.6em;
+			height: 0.6em;
+			margin-right: ${space.xs};
+			border-radius: 2px;
+			background: ${filter.color};
+		}`,
+			)
+			.join('\n')}
+	`,
+);
+
+/**
+ * Everything the pack installs, as one A to Z list of tiles: filtered by where each comes from, by whether a player
+ * chooses it, or to its resource and shader packs, and to those with every typed word in them.
+ */
+export const modsPanel = (pack, byKey) => {
+	const rows = packRows(pack, byKey);
 	const filter = new Input({
 		type: 'search',
 		placeholder: `Filter its ${count(pack.count)} mods`,
 		attributes: { 'aria-label': 'Filter its mods' },
 		style: { maxWidth: '320px' },
 	});
+	const said = new Meta({ tag: 'p' });
 	const shown = new Stack();
+	let chosen = 'all';
 	// What Modrinth says of the mods the index has not got, once it answers
 	let published = new Map();
+	const projectOf = row => (row.mod.modrinth ? published.get(row.mod.modrinth) : undefined);
+	const nameOf = row => rowName(row, projectOf(row));
+	const textOf = row =>
+		[
+			nameOf(row),
+			row.indexed?.repo,
+			row.indexed ? aboutOf(row.indexed)?.text : projectOf(row)?.description,
+			row.mod.file,
+			row.mod.summary,
+			row.mod.description,
+		]
+			.filter(Boolean)
+			.join(' ');
 	const draw = () => {
-		const words = String(filter.options.value).toLowerCase().split(/\s+/).filter(Boolean);
-		const fits = text => words.every(word => text.toLowerCase().includes(word));
-		const projectOf = mod => (mod.modrinth ? published.get(mod.modrinth) : undefined);
-		const indexed = [...new Set(pack.mods.filter(mod => mod.key).map(mod => mod.key))]
-			.map(key => byKey.get(key))
-			.filter(entry => entry && fits(`${entry.title ?? ''} ${entry.repo} ${entry.description ?? ''}`));
-		const outside = pack.mods.filter(
-			mod =>
-				!mod.key &&
-				fits(
-					`${mod.name} ${mod.file ?? ''} ${mod.summary ?? ''} ${projectOf(mod)?.title ?? ''} ${projectOf(mod)?.description ?? ''}`,
-				),
-		);
-		const sourced = outside.filter(mod => mod.source);
-		const noSource = outside.filter(mod => !mod.source);
+		const words = String(filter.options.value).split(/\s+/).filter(Boolean);
+		const found = listed(rows, chosen, words, nameOf, textOf);
 
-		shown.content([
-			...(indexed.length > 0
-				? [
-						group(
-							`In the index (${count(indexed.length)})`,
-							'Read from their source and its releases, as every mod in the index is.',
-							[tiles(indexed, indexed.length)],
-						),
-					]
-				: []),
-			...(sourced.length > 0
-				? [
-						group(
-							`Source known, not in the index (${count(sourced.length)})`,
-							'Their source is linked, but the index has no jar of theirs from it: their authors put their jars on Modrinth or elsewhere, or the crawl has not read them yet.',
-							sourced.map(mod => entryCard(mod, { project: projectOf(mod) })),
-						),
-					]
-				: []),
-			...(noSource.length > 0
-				? [
-						group(
-							`No source found (${count(noSource.length)})`,
-							'Nothing they are published with links a source the index can read.',
-							noSource.map(mod => entryCard(mod, { project: projectOf(mod) })),
-						),
-					]
-				: []),
-			...(indexed.length + outside.length === 0
-				? [
-						new EmptyState({
-							icon: 'magnifying-glass',
-							title: 'None of its mods match',
-							message: `No mod of the pack has every word of "${words.join(' ')}" in its name or description`,
-						}),
-					]
-				: []),
-		]);
+		said.elem.textContent = FILTERS.find(each => each.id === chosen)?.note ?? '';
+		shown.content(
+			found.length > 0
+				? new Tiles({
+						attributes: { 'aria-label': 'Its mods' },
+						append: found.map(row => entryCard(row.mod, { indexed: row.indexed, project: projectOf(row) })),
+					})
+				: new EmptyState({
+						icon: 'magnifying-glass',
+						title: 'None of its mods match',
+						message: `No mod of the pack has every word of "${words.join(' ')}" in its name or description`,
+					}),
+		);
 	};
+	const tabs = new FilterTabs({
+		variant: 'segmented',
+		tabs: filtersFor(rows).map(({ id, label, count: listing }) => ({ id, label, count: listing })),
+		selected: 'all',
+		onChange: ({ value }) => {
+			chosen = value;
+			draw();
+		},
+	});
 
 	filter.elem.addEventListener('input', draw);
 	draw();
-	modrinthProjects(modrinthNamed(pack.mods))
+	modrinthProjects(modrinthNamed([...pack.mods, ...(pack.extras ?? [])]))
 		.then(found => {
 			published = found;
 			if (found.size > 0) draw();
 		})
 		.catch(() => {});
 
-	return new Stack({ append: [filter, shown] });
+	return new Stack({
+		style: { gap: theme.space.sm },
+		append: [new Row({ style: { alignItems: 'center' }, append: [tabs, filter] }), said, shown, ...packServers(pack)],
+	});
 };
 
 const importButton = pack =>
@@ -452,6 +430,8 @@ export default class PackPage extends View {
 			style: { marginTop: theme.space.lg, overflowY: 'hidden' },
 		});
 
+		const summary = new Stack({ append: about(pack.description ? { text: pack.description } : undefined) });
+
 		this.body.content([
 			new Row({
 				style: { flexWrap: 'nowrap', alignItems: 'flex-start', gap: theme.space.lg },
@@ -460,14 +440,18 @@ export default class PackPage extends View {
 					new Stack({
 						style: { flex: '1', minWidth: '0', overflowWrap: 'anywhere', gap: theme.space.sm },
 						append: [
+							new Title({ tag: 'h1', textContent: pack.name, style: { margin: 0, fontSize: theme.fontSize.xxl } }),
+							summary,
+							new Row({ append: packChips(pack) }),
 							new Row({
+								style: { fontSize: theme.fontSize.sm },
 								append: [
 									new Link({
 										href: repositoryUrl(pack),
 										target: '_blank',
 										textContent:
-											{ gist: `a gist of ${owner}'s`, modrinth: 'Its page on Modrinth' }[pack.host] ??
-											`${pack.repo} on ${HOSTS[pack.host] ?? 'GitHub'}`,
+											{ gist: `A gist of ${owner}'s`, modrinth: 'Its page on Modrinth' }[pack.host] ??
+											`On ${HOSTS[pack.host] ?? 'GitHub'}`,
 									}),
 									new Link({
 										href: `${hrefOf(ROUTES.packs)}${writePackQuery({ query: owner })}`,
@@ -476,8 +460,6 @@ export default class PackPage extends View {
 									...packByline(pack),
 								],
 							}),
-							...about(pack.description ? { text: pack.description } : undefined),
-							new Row({ append: packChips(pack) }),
 						],
 					}),
 				],
@@ -497,14 +479,12 @@ export default class PackPage extends View {
 				style: { marginTop: theme.space.md },
 				append: [
 					stat(count(pack.count), 'mods'),
-					stat(count(pack.matched.length), 'in the index'),
 					...(pack.stars === undefined ? [] : [stat(count(pack.stars), 'stars')]),
 					...(pack.downloads === undefined ? [] : [stat(count(pack.downloads), 'downloads on Modrinth')]),
 					...(pack.pushed ? [stat(date(pack.pushed), pack.host === 'modrinth' ? 'last updated' : 'last pushed')] : []),
 				],
 			}),
 			coverage(pack.mods),
-			extrasPanel(pack, byKey, signal),
 			tabs,
 			...Object.values(panels),
 		]);
@@ -554,6 +534,10 @@ export default class PackPage extends View {
 
 					prose.elem.innerHTML = renderReadme(found.markdown, found.sources ?? readmeSources(entry));
 					readme.content(prose);
+
+					const opening = pack.description ? undefined : openingOf(prose.elem);
+
+					if (opening) summary.content(about({ text: opening }));
 				})
 				.catch(error => {
 					if (signal.aborted) return;

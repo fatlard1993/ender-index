@@ -1,4 +1,15 @@
-import { Card, Code, Component, Dialog, Link, Toolbar, TooltipWrapper, styled, theme } from '@vanilla-bean/components';
+import {
+	Card,
+	Code,
+	Component,
+	Dialog,
+	Link,
+	Tabs,
+	Toolbar,
+	TooltipWrapper,
+	styled,
+	theme,
+} from '@vanilla-bean/components';
 
 import icon from 'ender-launcher/icon.svg' with { type: 'text' };
 import { local, updateReady } from './local';
@@ -158,11 +169,27 @@ export const Avatar = styled.Component(
 	`,
 );
 
-export const avatar = (url, size = 48) => {
+/** A picture `size` pixels square; without one, the first letter of `name`, when given, in its place. */
+export const avatar = (url, size = 48, name) => {
 	const picture = new Avatar({
 		tag: url ? 'img' : 'div',
 		...(url ? { attributes: { src: url, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' } } : {}),
-		style: { width: `${size}px`, height: `${size}px` },
+		...(!url && name
+			? { textContent: name.trim().charAt(0).toUpperCase(), attributes: { 'aria-hidden': 'true' } }
+			: {}),
+		style: {
+			width: `${size}px`,
+			height: `${size}px`,
+			...(!url && name
+				? {
+						display: 'grid',
+						placeItems: 'center',
+						fontSize: `${Math.round(size / 2)}px`,
+						fontWeight: 'bold',
+						color: theme.colors.muted,
+					}
+				: {}),
+		},
 	});
 
 	// Mod icons are mostly pixel art, which smoothing blurs when it is drawn larger than it was made
@@ -542,7 +569,7 @@ export const screenshots = (title, shots) => {
 };
 
 /** Room for a tile per mod, as many to a row as the column fits. */
-const Tiles = styled.Component(
+export const Tiles = styled.Component(
 	({ space }) => `
 		display: grid;
 		grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
@@ -550,7 +577,7 @@ const Tiles = styled.Component(
 	`,
 );
 
-const Clamped = styled.Component(
+export const Clamped = styled.Component(
 	({ colors, fontSize }) => `
 		color: ${colors.muted};
 		font-size: ${fontSize.sm};
@@ -674,3 +701,14 @@ export const siteFooter = () =>
 			],
 		}),
 	});
+
+/** Segmented tabs that scroll sideways where they do not fit, rather than wrapping into a second row. */
+export const ScrollTabs = styled(
+	Tabs,
+	() => `
+		max-width: 100%;
+		overflow-x: auto;
+		flex-wrap: nowrap;
+		white-space: nowrap;
+	`,
+);

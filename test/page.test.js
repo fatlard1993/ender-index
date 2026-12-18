@@ -621,65 +621,102 @@ describe('a pack page', () => {
 		);
 	});
 
-	test('says who made a pack, what it pins and asks for, and what it carries beside its mods', async () => {
-		const { packByline, packExtras } = await import('../client/PackPage');
+	test('says who made a pack, what it asks for, and the servers it adds', async () => {
+		const { packByline, packServers } = await import('../client/PackPage');
 		const pack = {
 			version: '3',
 			author: 'Ada',
 			loader: 'fabric',
 			loaderVersion: '0.20.1',
 			memory: 6144,
+			mods: [],
+			servers: [{ name: 'Ours', address: 'play.example.com' }],
+		};
+		const holder = document.createElement('div');
+
+		for (const part of [...packByline(pack), ...packServers(pack)]) holder.append(part.elem);
+
+		for (const said of [
+			'version 3',
+			'by Ada',
+			'Fabric 0.20.1',
+			'asks for 6 GB of memory',
+			'Servers (1)',
+			'play.example.com',
+		])
+			expect(holder.textContent).toContain(said);
+
+		expect(holder.textContent).not.toContain('pinned');
+		expect(packServers({ mods: [] })).toEqual([]);
+	});
+
+	test('lists everything it installs as one A to Z list of tiles, filtered by tabs of where each comes from', async () => {
+		const { modsPanel } = await import('../client/PackPage');
+		const pack = {
+			count: 4,
 			mods: [
 				{ name: 'gh:b/named', key: 'github:b/named' },
-				{ name: 'Zoomify', optional: true, description: 'Zoom with C' },
+				{ name: 'gh:b/named again', key: 'github:b/named' },
+				{ name: 'Zeta', jar: 'modrinth', modrinth: 'zeta' },
+				{ name: 'alpha', jar: 'curseforge', curseforge: '7', optional: true, description: 'Zoom with C' },
 			],
 			extras: [
 				{
 					kind: 'shaderpacks',
-					name: 'complementary',
+					name: 'Complementary',
 					jar: 'modrinth',
 					modrinth: 'complementary',
 					optional: true,
 					default: true,
 				},
 			],
-			servers: [{ name: 'Ours', address: 'play.example.com' }],
 		};
-		const holder = document.createElement('div');
-
-		for (const part of [...packByline(pack), ...packExtras(pack)]) holder.append(part.elem);
-
-		for (const said of [
-			'version 3',
-			'by Ada',
-			'fabric 0.20.1, pinned',
-			'asks for 6 GB of memory',
-			'Optional mods (1)',
-			'Zoomify',
-			'optional, off unless turned on',
-			'Zoom with C',
-			'Resource and shader packs (1)',
-			'shader pack',
-			'optional, on unless turned off',
-			'Servers (1)',
-			'play.example.com',
-		]) {
-			expect(holder.textContent).toContain(said);
-		}
-
-		expect(packExtras({ mods: [{ name: 'a' }] })).toEqual([]);
-
-		const published = new Map([
-			['complementary', { title: 'Complementary Shaders', description: 'Shading', icon: 'https://cdn.example/c.png' }],
+		const byKey = new Map([
+			['github:b/named', { host: 'github', repo: 'b/named', latest: { mods: [{ id: 'middle', name: 'Middle' }] } }],
 		]);
-		const drawn = document.createElement('div');
+		const panel = modsPanel(pack, byKey).elem;
 
-		for (const part of packExtras(pack, new Map(), published)) drawn.append(part.elem);
+		document.body.replaceChildren(panel);
 
-		expect(drawn.textContent).toContain('Complementary Shaders');
-		expect(drawn.textContent).toContain('Shading');
-		expect(drawn.querySelector('img[src="https://cdn.example/c.png"]')).not.toBeNull();
-		expect([...drawn.querySelectorAll('a')].map(link => link.textContent)).toContain('Read more on Modrinth');
+		const tab = id => panel.querySelector(`[data-tab="${id}"]`);
+		const titles = () => [...panel.querySelectorAll('[aria-label="Its mods"] h3')].map(title => title.textContent);
+
+		expect([...panel.querySelectorAll('[data-tab]')].map(button => [button.dataset.tab, button.textContent])).toEqual([
+			['all', 'All4'],
+			['indexed', 'In the index1'],
+			['modrinth', 'Modrinth2'],
+			['curseforge', 'CurseForge1'],
+			['optional', 'Optional2'],
+			['extras', 'Resource and shader packs1'],
+		]);
+		expect(titles()).toEqual(['alpha', 'Complementary', 'Middle', 'Zeta']);
+		expect(panel.textContent).toContain('Everything the pack installs, A to Z.');
+		expect(panel.textContent).toContain('optional, off by default');
+		expect(panel.textContent).toContain('shader pack · optional, on by default · from Modrinth');
+
+		tab('modrinth').click();
+		expect(titles()).toEqual(['Complementary', 'Zeta']);
+		expect(panel.textContent).toContain('the jar is the one their author put on Modrinth');
+
+		tab('optional').click();
+		expect(titles()).toEqual(['alpha', 'Complementary']);
+
+		const filter = panel.querySelector('input[aria-label="Filter its mods"]');
+
+		filter.value = 'zoom';
+		filter.dispatchEvent(new Event('input', { bubbles: true }));
+		expect(titles()).toEqual(['alpha']);
+	});
+
+	test("takes a readme's opening paragraph of words, not of badges, as the pack's summary", async () => {
+		const { openingOf } = await import('../client/PackPage');
+		const prose = document.createElement('div');
+
+		prose.innerHTML =
+			'<p><a href="x">Discord badge</a> <a href="y">CurseForge downloads badge here</a></p><p>Short.</p><p>A GregTech pack about the long road from the stone age to space.</p><p>Later words.</p>';
+		expect(openingOf(prose)).toBe('A GregTech pack about the long road from the stone age to space.');
+		prose.innerHTML = '<p>Short.</p>';
+		expect(openingOf(prose)).toBeUndefined();
 	});
 });
 
