@@ -1,6 +1,14 @@
 import { describe, expect, test } from 'bun:test';
 
-import { SITEMAP_MOST, modDescription, plainModPage, saysTooLittle, sitePages, sitemaps } from '../scripts/buildSite';
+import {
+	SITEMAP_MOST,
+	modDescription,
+	packTitle,
+	plainModPage,
+	saysTooLittle,
+	sitePages,
+	sitemaps,
+} from '../scripts/buildSite';
 import { pageDataOf } from '../client/pageData';
 import { ROUTES, addressOf, followsHere, hashRoute, hrefOf, routeOf, routeTo } from '../client/route';
 
@@ -77,9 +85,26 @@ describe('the pages GitHub Pages serves', () => {
 				name: 'A Pack </script>',
 				minecraft: '1.21.1',
 				loader: 'neoforge',
-				count: 40,
-				matched: ['github:fatlard1993/armor-hud', 'github:not/listed'],
+				count: 5,
+				matched: ['github:fatlard1993/armor-hud'],
+				fromModrinth: 1,
+				fromCurseforge: 2,
+				missing: 1,
+				mods: [
+					{ name: 'armor-hud', key: 'github:fatlard1993/armor-hud' },
+					{ name: 'zeta', jar: 'curseforge', curseforge: 1 },
+					{ name: 'Beta', jar: 'none' },
+					{ jar: 'curseforge', curseforge: '462128' },
+					{
+						name: 'Ad Astra',
+						source: 'https://github.com/terrarium-earth/Ad-Astra',
+						jar: 'modrinth',
+						modrinth: 'ad-astra',
+					},
+				],
+				extras: [{ kind: 'shaderpacks', name: 'Complementary', jar: 'modrinth', modrinth: 'complementary' }],
 			},
+			{ repo: 'b/empty', host: 'github', name: 'Empty', count: 0, matched: [], mods: [] },
 			{ repo: 'abc123', host: 'gist', name: 'Gist' },
 		],
 	});
@@ -95,7 +120,7 @@ describe('the pages GitHub Pages serves', () => {
 			'<meta property="og:image" content="https://raw.githubusercontent.com/fatlard1993/ender-index/data/icons/abc.png" />',
 		);
 		expect(pages.get('pack/github/a/pack.html')).toContain(
-			'<meta property="og:title" content="A Pack &lt;/script&gt;" />',
+			'<meta property="og:title" content="A Pack &lt;/script&gt; mod list: every mod in it, A to Z" />',
 		);
 	});
 
@@ -103,7 +128,7 @@ describe('the pages GitHub Pages serves', () => {
 		const llms = pages.get('llms.txt');
 
 		expect(llms).toStartWith('# ender index\n\n> A search for Minecraft mods and modpacks.');
-		expect(llms).toContain('3 mods and 1 packs at the last build.');
+		expect(llms).toContain('3 mods and 2 packs at the last build.');
 
 		const own = llms.match(/(?<=\]\()https:\/\/fatlard1993\.github\.io\/ender-index\/[^)]*/g);
 		const served = new Set([
@@ -134,14 +159,27 @@ describe('the pages GitHub Pages serves', () => {
 
 		const pack = plain('pack/github/a/pack.html');
 
-		expect(pages.get('pack/github/a/pack.html')).toContain(
-			'<title>A Pack &lt;/script&gt; - Minecraft modpack - ender index</title>',
-		);
-		expect(pack).toContain('A modpack of 40 mods for Minecraft 1.21.1 on NeoForge.');
+		expect(pack).toContain('A modpack of 5 mods for Minecraft 1.21.1 on NeoForge.');
 		expect(pack).toContain('<a href="https://github.com/a/pack">a/pack</a>');
+	});
+
+	test("title a pack's page as the list of its mods it is, and say every one A to Z with where it comes from", () => {
+		const pack = pages.get('pack/github/a/pack.html');
+
+		expect(pack).toContain('<title>A Pack &lt;/script&gt; mod list: every mod in it, A to Z - ender index</title>');
 		expect(pack).toContain(
-			'<h2>Its mods in the index</h2><ul><li><a href="./mod/github/fatlard1993/armor-hud">Armor HUD</a></li></ul>',
+			'<meta name="description" content="A modpack of 5 mods for Minecraft 1.21.1 on NeoForge. Every mod in it, A to Z, with where each comes from: 1 in the index, 1 from Modrinth, 2 from CurseForge and 1 with no download." />',
 		);
+		expect(pack).toContain(
+			'<h2>What mods are in A Pack &lt;/script&gt;?</h2><p>Every mod it installs, A to Z, with where each jar comes from.</p><ul><li>Ad Astra, from Modrinth, <a href="https://github.com/terrarium-earth/Ad-Astra">its source</a></li><li><a href="./mod/github/fatlard1993/armor-hud">Armor HUD</a>, from its author\'s releases</li><li>Beta, no download</li><li>zeta, from CurseForge</li></ul><p>And 1 more the pack names only by number on CurseForge.</p><h2>Its resource and shader packs</h2><ul><li>Complementary, from Modrinth</li></ul>',
+		);
+		expect(packTitle({ name: 'A Pack Named At Such Length', count: 4 })).toBe('A Pack Named At Such Length mod list');
+		expect(packTitle({ name: 'A Pack Named At Such Length That It Will Not Fit In Any', count: 4 })).toBeUndefined();
+
+		const empty = pages.get('pack/github/b/empty.html');
+
+		expect(empty).toContain('<title>Empty - Minecraft modpack - ender index</title>');
+		expect(empty).not.toContain('What mods are in');
 	});
 
 	test("keep the plain HTML out of sight wherever the page's script runs, which replaces it, and in sight where none does", async () => {
@@ -172,8 +210,8 @@ describe('the pages GitHub Pages serves', () => {
 		}
 
 		expect(tag('packs.html', 'og:image')).toBe(`${SITE}ender.png`);
-		expect(tag('pack/github/a/pack.html', 'og:description')).toBe(
-			'A modpack of 40 mods for Minecraft 1.21.1 on NeoForge.',
+		expect(tag('pack/github/a/pack.html', 'og:description')).toStartWith(
+			'A modpack of 5 mods for Minecraft 1.21.1 on NeoForge.',
 		);
 		expect(tag('mod/github/fatlard1993/zoom.html', 'og:description')).toBe(
 			'Zoom &lt;Plus&gt;, a Minecraft mod by fatlard1993.',

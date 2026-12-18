@@ -9,6 +9,7 @@ import { BADGE_FILE, badgeSvg } from '../client/badge';
 import { HOME_TITLE, MOD_KIND, PACK_KIND, pageTitle } from '../client/pageTitle';
 import { ROUTES } from '../client/route';
 import { PLAIN_PAGE, RELATIONS, TILES, authorFiles, pageDataOf, pageDataScript } from '../client/pageData';
+import { packRows, rowName } from '../client/packMods';
 import { sameAuthor } from '../client/related';
 import { playersCount, reportedCrashes } from '../client/crashesReported';
 import { runWith } from '../client/runWith';
@@ -259,16 +260,97 @@ export const packSentence = pack => {
 	return `A modpack${pack.count ? ` of ${pack.count} mods` : ''}${runsOn ? ` for ${runsOn}` : ''}.`;
 };
 
-/** A pack's page in plain HTML: what it is, what it runs on, and its mods the index lists, each a link to its page. */
+/**
+ * A pack's title, naming it the list of its mods its page is, in the longest form a search result shows whole;
+ * undefined for a pack with no mods to list, or a name too long for any, which keep their own name.
+ */
+export const packTitle = pack => {
+	if (!(pack.count > 0)) return undefined;
+
+	return [`${pack.name} mod list: every mod in it, A to Z`, `${pack.name} mod list`].find(
+		form => form.length <= TITLE_SHOWN,
+	);
+};
+
+/** Where a pack's mods come from, each kind with how many, as its page's tabs count them. */
+const packSources = pack => {
+	const indexed = pack.matched?.length ?? 0;
+	const [modrinth, curseforge, none] = [pack.fromModrinth ?? 0, pack.fromCurseforge ?? 0, pack.missing ?? 0];
+
+	return [
+		[indexed, 'in the index'],
+		[modrinth, 'from Modrinth'],
+		[curseforge, 'from CurseForge'],
+		[(pack.count ?? 0) - indexed - modrinth - curseforge - none, "by the pack's own link"],
+		[none, 'with no download'],
+	]
+		.filter(([count]) => count > 0)
+		.map(([count, from]) => `${count} ${from}`);
+};
+
+/** A pack's description: what it is, then that its page lists every mod and where each comes from, then its own words. */
+export const packDescription = pack => {
+	const sources = packSources(pack);
+	const facts = [
+		packSentence(pack),
+		...(pack.count > 0
+			? [`Every mod in it, A to Z, with where each comes from${sources.length > 0 ? `: ${listed(sources)}` : ''}.`]
+			: []),
+	].join(' ');
+	const room = DESCRIBED - facts.length - 1;
+
+	return pack.description && room >= ENOUGH_WORDS ? `${facts} ${brief(pack.description, room)}` : brief(facts);
+};
+
+const ROW_SOURCES = {
+	indexed: "from its author's releases",
+	modrinth: 'from Modrinth',
+	curseforge: 'from CurseForge',
+	link: "by the pack's own link",
+	none: 'no download',
+};
+
+/** A row of a pack's list: the mod, a link to its page where the index has it, and where its jar comes from. */
+const packRow = row => {
+	const name = text(rowName(row));
+	const called = row.indexed ? `<a href="${attribute(hrefOf(modPath(row.indexed)))}">${name}</a>` : name;
+	const source = !row.indexed && row.mod.source ? `, <a href="${attribute(row.mod.source)}">its source</a>` : '';
+
+	return `<li>${called}, ${text(ROW_SOURCES[row.source] ?? row.source)}${source}</li>`;
+};
+
+const aToZ = rows => rows.toSorted((a, b) => rowName(a).localeCompare(rowName(b), undefined, { sensitivity: 'base' }));
+
+/**
+ * A pack's page in plain HTML: what it is and what it runs on, then every mod it installs A to Z, each with where its
+ * jar comes from and a link to its page where the index has it, as a search for what is in the pack asks. A pack read
+ * from the listing alone, with no mods of its own, lists those the index has.
+ */
 export const plainPackPage = (pack, byKey) => {
-	const mods = (pack.matched ?? []).map(key => byKey.get(key)).filter(Boolean);
 	const source = sourceOf(pack);
+	const rows = packRows({ ...pack, mods: pack.mods ?? (pack.matched ?? []).map(key => ({ key })) }, byKey).filter(
+		row => !row.mod.key || row.indexed,
+	);
+	const named = rows.filter(row => rowName(row));
+	const mods = aToZ(named.filter(row => !row.mod.kind));
+	const extras = aToZ(named.filter(row => row.mod.kind));
+	const unnamed = rows.length - named.length;
 
 	return [
 		`<h1>${text(pack.name)}</h1>`,
 		...(pack.description ? [`<p>${text(pack.description)}</p>`] : []),
 		`<p>${text(packSentence(pack))}${source ? ` Its source is <a href="${attribute(source)}">${text(pack.repo)}</a>.` : ''}</p>`,
-		linkList('Its mods in the index', mods, Infinity),
+		...(mods.length > 0
+			? [
+					`<h2>${text(`What mods are in ${pack.name}?`)}</h2>`,
+					'<p>Every mod it installs, A to Z, with where each jar comes from.</p>',
+					`<ul>${mods.map(packRow).join('')}</ul>`,
+				]
+			: []),
+		...(unnamed > 0 ? [`<p>${text(`And ${unnamed} more the pack names only by number on CurseForge.`)}</p>`] : []),
+		...(extras.length > 0
+			? ['<h2>Its resource and shader packs</h2>', `<ul>${extras.map(packRow).join('')}</ul>`]
+			: []),
 	].join('');
 };
 
@@ -631,9 +713,9 @@ export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions 
 	for (const pack of paged)
 		add({
 			route: packRoute(pack),
-			title: pack.name,
-			kind: PACK_KIND,
-			description: pack.description ? brief(pack.description) : packSentence(pack),
+			title: packTitle(pack) ?? pack.name,
+			kind: packTitle(pack) ? undefined : PACK_KIND,
+			description: packDescription(pack),
 			image: pictureUrl(pack, 256),
 			body: plainPackPage(pack, byKey),
 			schema: packSchema(pack),
@@ -709,6 +791,19 @@ export const sitemaps = (site, addresses) => {
 	return new Map([['sitemap.xml', index], ...files]);
 };
 
+/** Where the index keeps each pack's page, with every mod it names, by its host, as ender web reads it. */
+const PACK_PAGE_DIRECTORIES = { gist: 'gist/', modrinth: 'modrinth.com/' };
+
+/** Each pack with every mod it names, from its pack page beside the listing, which names only those the index has. */
+const withTheirMods = packs =>
+	Promise.all(
+		packs.map(async pack => {
+			const page = Bun.file(join(DATA, 'pack-pages', `${PACK_PAGE_DIRECTORIES[pack.host] ?? ''}${pack.repo}.json`));
+
+			return (await page.exists()) ? { ...pack, mods: (await page.json()).mods } : pack;
+		}),
+	);
+
 const writePages = async (site, out = OUT) => {
 	const shell = await Bun.file(join(out, 'index.html')).text();
 	const read = async file => ((await Bun.file(join(DATA, file)).exists()) ? Bun.file(join(DATA, file)).json() : []);
@@ -716,7 +811,7 @@ const writePages = async (site, out = OUT) => {
 		shell,
 		site,
 		mods: await read('search.json'),
-		packs: await read('packs.json'),
+		packs: await withTheirMods(await read('packs.json')),
 		crashes: await read('crashes.json'),
 		suggestions: await read('suggestions.json'),
 	});
