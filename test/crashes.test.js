@@ -3,6 +3,7 @@ import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 import { issueBody } from 'ender-launcher/indexIssues';
 
 import { SHOWN_FROM, pairOf, processCrashes, recordCrash, reporterOf, track, trackingIssue } from '../src/crashes';
+import { SHOWN_FROM as PAGE_SHOWS_FROM, reportedCrashes } from '../client/crashesReported';
 
 const OLD = '2020-01-01T00:00:00Z';
 const NOW = Date.parse('2026-12-17T00:00:00Z');
@@ -173,4 +174,15 @@ describe("a mod's page", () => {
 		expect(reportedCrashes(crashes, 'github:me/quiet')).toBeUndefined();
 		expect(reportedCrashes({}, 'github:me/shiny')).toBeUndefined();
 	});
+});
+
+test("a mod's page tells of crashes from as many players as open its tracking issue, and not from fewer", () => {
+	const reported = players => ({
+		mods: { 'github:me/shiny': { players: Array.from({ length: players }, (_, at) => `p${at}`) } },
+		tracking: { 'github:me/shiny': { url: 'https://github.com/fatlard1993/ender-index/issues/1' } },
+	});
+
+	expect(PAGE_SHOWS_FROM).toBe(SHOWN_FROM);
+	expect(reportedCrashes(reported(SHOWN_FROM), 'github:me/shiny')?.alone.players).toBe(SHOWN_FROM);
+	expect(reportedCrashes(reported(SHOWN_FROM - 1), 'github:me/shiny')).toBeUndefined();
 });

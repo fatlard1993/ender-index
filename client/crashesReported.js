@@ -1,5 +1,5 @@
-/** As src/crashes.js keeps it: how many players a report needs before a page says so. */
-const SHOWN_FROM = 3;
+/** How many players must report a mod, or two mods together, before its page says so. */
+export const SHOWN_FROM = 3;
 
 const open = (crashes, subject) => {
 	const tracking = crashes.tracking?.[subject];

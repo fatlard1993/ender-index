@@ -3,13 +3,14 @@ import { join } from 'node:path';
 
 import { INDEX_ISSUES, INDEX_REPOSITORY, MOD_FAULTS, crashOf } from 'ender-launcher/indexIssues';
 
+import { SHOWN_FROM } from '../client/crashesReported';
+
 import { DATA, readJson, writeJson } from './crawl';
 import { githubApi } from './interest';
 
 export const CRASHES = 'crashes.json';
 
-/** How many players must report a mod, or two mods together, before its page says so. */
-export const SHOWN_FROM = 3;
+export { SHOWN_FROM };
 
 /** How old a GitHub account must be for its report to count, so a handful of new accounts cannot mark a mod. */
 export const ACCOUNT_DAYS = 30;
