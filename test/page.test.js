@@ -481,6 +481,122 @@ describe("a mod's page", () => {
 	});
 });
 
+describe("a mod's Docs tab", () => {
+	const TREE = 'https://api.github.com/repos/CaffeineMC/lithium/git/trees/HEAD?recursive=1';
+	const RAW = 'https://raw.githubusercontent.com/CaffeineMC/lithium/HEAD/';
+	const serving = answers => {
+		const real = globalThis.fetch;
+		const asked = [];
+
+		globalThis.fetch = async (request, options) => {
+			const address = String(request?.url ?? request);
+
+			asked.push(address);
+
+			return address in answers ? answers[address]() : real(request, options);
+		};
+
+		return { asked, restore: () => (globalThis.fetch = real) };
+	};
+	const docsTab = () => document.querySelector('[data-tab="docs"]');
+	const docsPanel = () => document.getElementById(docsTab().getAttribute('aria-controls'));
+	const open = async () => {
+		const { default: ModPage } = await import('../client/ModPage');
+
+		document.body.innerHTML = '';
+		sessionStorage.clear();
+
+		const page = new ModPage({ appendTo: document.body, host: 'github', owner: 'CaffeineMC', name: 'lithium' });
+
+		await settle(() => docsTab() && document.body.textContent.includes('A mod.'));
+
+		return page;
+	};
+
+	test('lists the documents only once it is opened, with how many, shows one, and lists them again without asking', async () => {
+		const network = serving({
+			[TREE]: () =>
+				Response.json({
+					truncated: false,
+					tree: [
+						'README.md',
+						'LICENSE.md',
+						'.github/FUNDING.md',
+						'docs/guide/setup.md',
+						'docs/faq.md',
+						'CHANGELOG.md',
+					].map(path => ({ path, type: 'blob' })),
+				}),
+			[`${RAW}docs/guide/setup.md`]: () => new Response('# Setup\n\nPress the button.'),
+		});
+
+		try {
+			const page = await open();
+
+			expect(network.asked).not.toContain(TREE);
+			expect(docsTab().textContent).toBe('Docs');
+
+			docsTab().click();
+			await settle(() => docsPanel().textContent.includes('setup.md'));
+
+			expect(network.asked.filter(address => address === TREE)).toHaveLength(1);
+			expect(docsTab().textContent).toBe('Docs3');
+			expect([...docsPanel().querySelectorAll('a')].map(link => link.textContent)).toEqual([
+				'faq.md',
+				'setup.md',
+				'CHANGELOG.md',
+			]);
+
+			[...docsPanel().querySelectorAll('a')].find(link => link.textContent === 'setup.md').click();
+			await settle(() => docsPanel().textContent.includes('Setup'));
+
+			expect(docsPanel().querySelector('a[href$="/blob/HEAD/docs/guide/setup.md"]')?.textContent).toBe(
+				'docs/guide/setup.md on GitHub',
+			);
+			docsPanel().querySelector('button').click();
+			expect(docsPanel().textContent).toContain('CHANGELOG.md');
+			expect(network.asked.filter(address => address === TREE)).toHaveLength(1);
+
+			page.destroy();
+		} finally {
+			network.restore();
+		}
+	});
+
+	test('says when GitHub cut its listing short or would not give it, with the repository to read them in', async () => {
+		let answer = () => Response.json({ truncated: true, tree: [{ path: 'docs/usage.md', type: 'blob' }] });
+		const network = serving({ [TREE]: () => answer() });
+
+		try {
+			let page = await open();
+
+			docsTab().click();
+			await settle(() => docsPanel().textContent.includes('usage.md'));
+
+			expect(docsPanel().textContent).toContain(
+				'The repository has more files than GitHub lists in one answer, so documents past them are missing here.',
+			);
+			expect(docsPanel().querySelector('a[href="https://github.com/CaffeineMC/lithium"]')?.textContent).toBe(
+				'CaffeineMC/lithium on GitHub',
+			);
+			page.destroy();
+
+			answer = () => new Response('', { status: 403 });
+			page = await open();
+			docsTab().click();
+			await settle(() => docsPanel().textContent.includes('asks to wait'));
+
+			expect(docsPanel().textContent).toContain('GitHub asks to wait before listing the documents');
+			expect(docsPanel().textContent).toContain('60 times an hour');
+			expect(docsPanel().textContent).not.toContain('No documents');
+			expect(docsPanel().querySelector('a[href="https://github.com/CaffeineMC/lithium"]')).not.toBeNull();
+			page.destroy();
+		} finally {
+			network.restore();
+		}
+	});
+});
+
 describe('the search page before its index arrives', () => {
 	test('keeps its loading state when the collection changes meanwhile', async () => {
 		const { collection } = await import('../client/collection');

@@ -111,6 +111,7 @@ import {
 import { hrefOf } from './route';
 import { BADGE_FILE, BADGE_TEXT, badgeMarkdown } from './badge';
 import { modNaming, pageTitle } from './pageTitle';
+import { docFolders, docLinks, listDocs, listedDocs, listingWait } from './repoDocs';
 
 /** A readme as its host would show it, kept to this column: wide images and tables scale or scroll, never the page. */
 export const Prose = styled.Component(
@@ -1388,6 +1389,209 @@ const contributorsPanel = (entry, { commits, more, people }, modsOf) => {
 	};
 };
 
+/** A readme's or document's own links to its headings scroll to them in place, as on its host. */
+const followHeadings = (prose, signal) =>
+	prose.elem.addEventListener(
+		'click',
+		event => {
+			const anchor = event.target.closest(`a[href^="#${HEADING_PREFIX}"]`);
+
+			if (!anchor) return;
+
+			event.preventDefault();
+			prose.elem
+				.querySelector(`[id="${CSS.escape(anchor.getAttribute('href').slice(1))}"]`)
+				?.scrollIntoView({ behavior: 'smooth' });
+		},
+		{ signal },
+	);
+
+/**
+ * The repository's markdown documents besides its readme, listed from its host only once the tab opens, and each
+ * shown here as the readme is, sanitized the same way, its images and links from its own folder. A link from one to
+ * another opens it here; a listing the host cut short or would not give says so, with the repository to read them in.
+ * @param {object} entry - The mod
+ * @param {object} record - Its record, for the readme's path
+ * @param {object} options - What the panel tells the page
+ * @param {Function} options.counted - Hears how many documents there are once known
+ * @param {Function} options.toReadme - Shows the readme, for a document's link to it
+ * @param {AbortSignal} options.signal - The page's
+ * @returns {{panel: Stack, open: Function, count: (number|undefined)}} The panel, what lists its documents the first
+ *   time it opens, and how many there are when this session listed them already
+ */
+export const docsPanel = (entry, record, { counted, toReadme, signal }) => {
+	const panel = new Stack();
+	const host = HOSTS[entry.host ?? 'github'] ?? 'GitHub';
+	const top = readmeSources(entry, null);
+	const pageOf = path => top.page(path, { root: true });
+	const inRepository = () =>
+		new Meta({
+			tag: 'p',
+			append: [
+				'Every document is in the repository: ',
+				new Link({ href: repositoryUrl(entry), target: '_blank', textContent: `${entry.repo} on ${host}` }),
+			],
+		});
+	let listed;
+	let opened = false;
+
+	const open = (path, { scroll = false } = {}) => {
+		const leadsTo = docLinks(entry, listed.docs, record.readme);
+		const back = new Button({
+			variant: 'flat',
+			icon: 'arrow-left',
+			textContent: 'All documents',
+			onPointerPress: list,
+		});
+
+		if (scroll) panel.elem.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
+
+		panel.content([back, new EmptyState({ loading: true, title: `Fetching ${path}` })]);
+		fetchReadme(entry, path, signal)
+			.then(found => {
+				if (signal.aborted) return;
+
+				if (found === undefined) {
+					panel.content([
+						back,
+						new EmptyState({
+							icon: 'file-lines',
+							title: `${path} did not load`,
+							message: `${host} did not give the file at ${path}.`,
+							action: { textContent: 'Try again', onPointerPress: () => open(path) },
+						}),
+						inRepository(),
+					]);
+
+					return;
+				}
+
+				const prose = new Prose();
+
+				prose.elem.innerHTML = renderReadme(found.markdown, found.sources, window);
+				followHeadings(prose, signal);
+				prose.elem.addEventListener(
+					'click',
+					event => {
+						const anchor = event.target.closest('a[href]');
+						const target = anchor && leadsTo(anchor.href);
+
+						if (!target || !plainClick(event)) return;
+
+						event.preventDefault();
+						if (target === 'readme') toReadme();
+						else open(target, { scroll: true });
+					},
+					{ signal },
+				);
+				panel.content([
+					new Row({
+						append: [back, new Link({ href: pageOf(path), target: '_blank', textContent: `${path} on ${host}` })],
+					}),
+					prose,
+				]);
+			})
+			.catch(error => {
+				if (error.name === 'AbortError') return;
+
+				panel.content([
+					back,
+					new EmptyState({
+						icon: 'triangle-exclamation',
+						title: `${path} did not load`,
+						message: error.message,
+						action: { textContent: 'Try again', onPointerPress: () => open(path) },
+					}),
+				]);
+			});
+	};
+
+	const list = () => {
+		const { docs, truncated } = listed;
+
+		panel.content([
+			...(truncated
+				? [
+						new Warning({
+							tag: 'p',
+							textContent: `The repository has more files than ${host} lists in one answer, so documents past them are missing here.`,
+						}),
+					]
+				: []),
+			...(docs.length === 0
+				? [
+						new EmptyState({
+							icon: 'file-lines',
+							title: truncated ? 'No documents among the files listed' : 'No documents besides the readme',
+							message: truncated
+								? `None of the files ${host} listed is a markdown document besides the readme.`
+								: 'The repository has no markdown file besides its readme.',
+						}),
+					]
+				: docFolders(docs).map(
+						({ folder, paths }) =>
+							new Stack({
+								append: [
+									new SectionLabel({ textContent: folder || 'At the top of the repository' }),
+									...paths.map(path => {
+										const link = new Link({
+											href: pageOf(path),
+											textContent: folder ? path.slice(folder.length) : path,
+										});
+
+										link.onPointerPress(event => {
+											if (!plainClick(event)) return;
+
+											event.preventDefault();
+											open(path);
+										});
+
+										return link;
+									}),
+								],
+							}),
+					)),
+			...(truncated || docs.length === 0 ? [inRepository()] : []),
+		]);
+	};
+
+	const load = () => {
+		panel.content(new EmptyState({ loading: true, title: listingWait(entry.host ?? 'github') }));
+		listDocs(entry, record.readme, signal)
+			.then(found => {
+				if (signal.aborted) return;
+
+				listed = found;
+				counted(found.docs.length);
+				list();
+			})
+			.catch(error => {
+				if (error.name === 'AbortError') return;
+
+				panel.content([
+					new EmptyState({
+						icon: 'triangle-exclamation',
+						title: error.limited ? `${host} asks to wait before listing the documents` : 'The documents did not list',
+						message: error.message,
+						action: { textContent: 'Try again', onPointerPress: load },
+					}),
+					inRepository(),
+				]);
+			});
+	};
+
+	return {
+		panel,
+		count: listedDocs(entry, record.readme)?.docs.length,
+		open: () => {
+			if (opened) return;
+
+			opened = true;
+			load();
+		},
+	};
+};
+
 export default class ModPage extends View {
 	static schema = { host: {}, owner: {}, name: {} };
 
@@ -1484,8 +1688,17 @@ export default class ModPage extends View {
 		const contributing = record.contributors
 			? contributorsPanel(entry, record.contributors, modsOf)
 			: { elements: [], onlySupported: () => {} };
+		const docs = docsPanel(entry, record, {
+			counted: found => {
+				Object.assign(shown, { docs: found });
+				tabs.options.tabs = tabsFor(shown);
+			},
+			toReadme: () => (tabs.options.selected = 'readme'),
+			signal,
+		});
 		const panels = {
 			readme,
+			docs: docs.panel,
 			gallery,
 			players,
 			downloads: new Stack({
@@ -1509,8 +1722,9 @@ export default class ModPage extends View {
 		};
 		const funded = (record.contributors?.people ?? []).filter(takesSupport);
 		const contributorCount = (record.contributors?.people.length ?? 0) + (record.contributors?.more ?? 0);
-		const tabsFor = ({ shared, pictures: shots, packs = [] }) => [
+		const tabsFor = ({ shared, pictures: shots, packs = [], docs: documents }) => [
 			{ id: 'readme', label: 'Readme' },
+			{ id: 'docs', label: 'Docs', count: documents },
 			...(shots.length > 0 ? [{ id: 'gallery', label: 'Gallery', count: shots.length }] : []),
 			{ id: 'players', label: 'Player shots', count: shared.length },
 			{ id: 'downloads', label: 'Downloads', count: downloads.count },
@@ -1520,9 +1734,10 @@ export default class ModPage extends View {
 			...(authorCount > 0 ? [{ id: 'author', label: `More from ${owner}`, count: authorCount }] : []),
 		];
 		const tabs = new Tabs({
-			tabs: tabsFor({ shared: [], pictures }),
+			tabs: tabsFor({ shared: [], pictures, docs: docs.count }),
 			panels,
 			selected: 'readme',
+			onChange: ({ value }) => value === 'docs' && docs.open(),
 			style: { marginTop: theme.space.lg, overflowY: 'hidden' },
 		});
 		together.found.then(count => {
@@ -1544,6 +1759,7 @@ export default class ModPage extends View {
 		const shown = {
 			shared: [],
 			pictures,
+			docs: docs.count,
 			byKey: new Map(known.map(other => [collectionKey(other), other])),
 			loading: true,
 		};
@@ -1813,20 +2029,7 @@ export default class ModPage extends View {
 					const prose = new Prose();
 
 					prose.elem.innerHTML = renderReadme(found.markdown, found.sources, window, readmeNames(entry));
-					prose.elem.addEventListener(
-						'click',
-						event => {
-							const anchor = event.target.closest(`a[href^="#${HEADING_PREFIX}"]`);
-
-							if (!anchor) return;
-
-							event.preventDefault();
-							prose.elem
-								.querySelector(`[id="${CSS.escape(anchor.getAttribute('href').slice(1))}"]`)
-								?.scrollIntoView({ behavior: 'smooth' });
-						},
-						{ signal },
-					);
+					followHeadings(prose, signal);
 					readme.content(prose);
 				})
 				.catch(error => {
