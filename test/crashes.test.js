@@ -150,7 +150,7 @@ describe("a mod's page", () => {
 	afterAll(() => restore?.());
 
 	test('names what enough players reported, alone and beside another mod, and nothing closed or under the count', async () => {
-		const { reportedCrashes } = await import('../client/reportedCrashes');
+		const { reportedCrashes } = await import('../client/crashesReported');
 		const three = { players: ['a', 'b', 'c'] };
 		const crashes = {
 			mods: { 'github:me/shiny': three, 'github:me/quiet': { players: ['a'] } },
