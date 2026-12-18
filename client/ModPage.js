@@ -98,6 +98,8 @@ import {
 	lightbox,
 	plainClick,
 	forStrangers,
+	openInEnderButtons,
+	openInEnderNote,
 	findingsPath,
 	siteBar,
 	stat,
@@ -1911,13 +1913,13 @@ export default class ModPage extends View {
 					]
 				: []),
 			new Row({
-				append: [new Command({ code: command, copyButton: true }), controls],
+				append: [new Command({ code: command, copyButton: true }), controls, ...openInEnderButtons('mod', entry)],
 			}),
 			forStrangers(
 				new Meta({
 					tag: 'p',
 					append: [
-						'The command installs it with ender, the launcher this index is made for, with what it needs. ',
+						`The command installs it with ender, the launcher this index is made for, with what it needs.${openInEnderNote('Install')} `,
 						new Link({ href: LAUNCHER, textContent: 'Get ender' }),
 					],
 				}),

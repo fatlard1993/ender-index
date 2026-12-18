@@ -52,6 +52,8 @@ import {
 	fetchReadme,
 	forLocal,
 	forStrangers,
+	openInEnderButtons,
+	openInEnderNote,
 	siteBar,
 	stat,
 	siteFooter,
@@ -466,12 +468,11 @@ export default class PackPage extends View {
 				],
 			}),
 			...packWarnings(pack),
-			installRow(pack, importButton(pack), forStrangers(getEnderButton())),
+			installRow(pack, importButton(pack), ...openInEnderButtons('pack', pack), forStrangers(getEnderButton())),
 			forStrangers(
 				new Meta({
 					tag: 'p',
-					textContent:
-						'The command makes an instance of it, every mod installed, with ender: the launcher this index is made for.',
+					textContent: `The command makes an instance of it, every mod installed, with ender: the launcher this index is made for.${openInEnderNote('Import as an instance')}`,
 				}),
 			),
 			new Row({

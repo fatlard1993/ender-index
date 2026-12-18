@@ -459,6 +459,24 @@ describe("a mod's page", () => {
 		pack.destroy();
 	});
 
+	test('offers Open in ender beside its install command, an ender:// link, with Get ender for a visitor without it', async () => {
+		document.body.innerHTML = '';
+
+		const { default: ModPage } = await import('../client/ModPage');
+		const page = new ModPage({ appendTo: document.body, host: 'github', owner: 'CaffeineMC', name: 'lithium' });
+		const opener = () =>
+			[...document.querySelectorAll('a')].find(link => link.textContent.trim().startsWith('Open in ender'));
+
+		await settle(() => opener()?.style.display === '');
+
+		expect(opener().getAttribute('href')).toBe('ender://mod/github/CaffeineMC/lithium');
+		expect(opener().className).toContain('variant-button');
+		expect(document.body.textContent).toContain('ender add gh:CaffeineMC/lithium');
+		expect(document.body.textContent).toContain('if nothing happens, ender is not installed yet');
+		expect([...document.querySelectorAll('a')].some(link => link.textContent.trim() === 'Get ender')).toBe(true);
+		page.destroy();
+	});
+
 	test("shows its author's explanation beside the finding it answers, as theirs and unchecked", async () => {
 		document.body.innerHTML = '';
 
@@ -667,6 +685,45 @@ describe("a pack's page", () => {
 		expect(states().some(text => text.includes('None of its mods match') && text.includes('"zzz"'))).toBe(true);
 		page.destroy();
 	});
+});
+
+test("a pack's page offers Open in ender as an ender:// link beside its import command and Get ender", async () => {
+	document.body.innerHTML = '';
+
+	const { default: PackPage } = await import('../client/PackPage');
+	const page = new PackPage({ appendTo: document.body, host: 'github', owner: 'me', name: 'family' });
+	const opener = () =>
+		[...document.querySelectorAll('a')].find(link => link.textContent.trim().startsWith('Open in ender'));
+
+	await settle(() => opener()?.style.display === '');
+
+	expect(opener().getAttribute('href')).toBe('ender://pack/github/me/family');
+	expect(document.body.textContent).toContain('ender import gh:me/family');
+	expect([...document.querySelectorAll('a')].some(link => link.textContent.trim() === 'Get ender')).toBe(true);
+	page.destroy();
+});
+
+test('offers no Open in ender on a Mac, whose Ender.app cannot take the link yet, nor the words about it', async () => {
+	const { openInEnderButtons, openInEnderNote } = await import('../client/ui');
+	const mac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 Safari/605.1.15';
+	const windows = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/131.0';
+	const linux = 'Mozilla/5.0 (X11; Linux x86_64) Firefox/133.0';
+
+	expect(openInEnderButtons('mod', { repo: 'a/b' }, mac)).toEqual([]);
+	expect(openInEnderNote('Install', mac)).toBe('');
+	expect(openInEnderButtons('mod', { repo: 'a/b' }, windows)).toHaveLength(1);
+	expect(openInEnderButtons('pack', { repo: 'a/b' }, linux)[0].elem.getAttribute('href')).toBe(
+		'ender://pack/github/a/b',
+	);
+	expect(openInEnderNote('Install', linux)).toContain('if nothing happens, ender is not installed yet');
+});
+
+test("an ender:// link names a mod or a pack by its host and whole repository, a GitLab group's included", async () => {
+	const { enderLink } = await import('../client/ui');
+
+	expect(enderLink('mod', { repo: 'a/b' })).toBe('ender://mod/github/a/b');
+	expect(enderLink('mod', { host: 'gitlab', repo: 'group/sub/name' })).toBe('ender://mod/gitlab/group/sub/name');
+	expect(enderLink('pack', { host: 'modrinth', repo: 'someone/pack' })).toBe('ender://pack/modrinth/someone/pack');
 });
 
 test("closes a page with the index's license and whose work it shows", async () => {

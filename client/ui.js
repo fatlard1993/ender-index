@@ -12,6 +12,7 @@ import {
 } from '@vanilla-bean/components';
 
 import icon from 'ender-launcher/icon.svg' with { type: 'text' };
+import { systemOf } from './getEnder';
 import { local, updateReady } from './local';
 import { TILES } from './pageData';
 import { REPOSITORY, aboutOf, modPath, pictureUrl, readmeSources, titleOf } from './search';
@@ -348,6 +349,41 @@ export const forStrangers = component => {
 
 	return component;
 };
+
+/** The link asking the ender on this machine to show a mod's or a pack's page, as `ender open` reads it. */
+export const enderLink = (kind, { host = 'github', repo }) => `ender://${kind}/${host}/${repo}`;
+
+/** What Open in ender does, and what it does not: the browser says nothing when no ender is there to answer. */
+export const OPEN_IN_ENDER =
+	'Opens this page in ender, if it is installed, where nothing is installed until you press its button. If nothing happens, ender is not installed yet.';
+
+/** Whether this system's ender can be handed an ender:// link: a Mac's Ender.app cannot read one yet. */
+export const opensEnderLinks = (userAgent = navigator.userAgent) => systemOf(userAgent) !== 'mac';
+
+/**
+ * Open in ender, which opens the page in the ender on this machine, for a visitor whose system can hand it the link;
+ * none where ender is the server, or on a Mac.
+ */
+export const openInEnderButtons = (kind, entry, userAgent = navigator.userAgent) =>
+	opensEnderLinks(userAgent)
+		? [
+				forStrangers(
+					new Link({
+						variant: 'button',
+						icon: 'arrow-up-right-from-square',
+						href: enderLink(kind, entry),
+						tooltip: OPEN_IN_ENDER,
+						textContent: 'Open in ender',
+					}),
+				),
+			]
+		: [];
+
+/** What the words under an install command add when Open in ender is beside it, naming the button that installs. */
+export const openInEnderNote = (press, userAgent = navigator.userAgent) =>
+	opensEnderLinks(userAgent)
+		? ` Open in ender shows it in ender, where nothing is installed until you press ${press}; if nothing happens, ender is not installed yet.`
+		: '';
 
 /** Shown only when ender serves the page: what only this machine's ender can do. */
 /** A dot on the link to Settings once a newer ender is out, so the update is found without going looking. */
