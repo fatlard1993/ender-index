@@ -175,15 +175,48 @@ const HEADING_PREFIX = 'readme-';
 /** A form in a readme would post from this page's origin, which under ender web is the origin its api trusts. */
 const FORM_TAGS = ['form', 'input', 'button', 'select', 'textarea', 'option'];
 
+const plainName = text => text.toLowerCase().replace(/[^a-z0-9]/g, '');
+
+/** The names a readme's title would give a mod: its title, its repository's name, and each of its jars' mods. */
+export const readmeNames = entry => [
+	titleOf(entry),
+	entry.repo.split('/').at(-1),
+	...(entry.latest?.mods ?? []).map(mod => mod.name).filter(Boolean),
+];
+
+/**
+ * A readme as its page shows it, without what the page says already: a top heading naming the mod, and the badge
+ * linking to the page itself, which an author's readme carries for its readers elsewhere.
+ */
+const withoutOwnParts = (html, names, root) => {
+	const own = new Set(names.map(plainName));
+	const template = root.document.createElement('template');
+
+	template.innerHTML = html;
+	for (const heading of template.content.querySelectorAll('h1'))
+		if (own.has(plainName(heading.textContent))) heading.remove();
+	for (const badge of template.content.querySelectorAll(`img[src$="/ender-index/${BADGE_FILE}"]`)) {
+		const link = badge.closest('a') ?? badge;
+		const holder = link.parentElement;
+
+		link.remove();
+		if (holder?.tagName === 'P' && holder.textContent.trim() === '' && !holder.querySelector('img')) holder.remove();
+	}
+
+	return template.innerHTML;
+};
+
 /**
  * A readme as safe markup: it is anyone's HTML, so it is sanitized before it is shown, links leave in a new tab, and
- * every relative image and link is pointed back at its repository.
+ * every relative image and link is pointed back at its repository. What the page says already, its title and the
+ * badge linking to it, is left out.
  * @param {string} markdown - The readme
  * @param {object} sources - Where its relative images (`raw`) and links (`page`) point
  * @param {Window} [root] - The window whose HTML parser sanitizes it: the page's own, unless a test gives another
+ * @param {string[]} [names] - The mod's own names, so a top heading naming it is left to the page's title
  * @returns {string} The safe markup
  */
-export const renderReadme = (markdown, sources, root = window) => {
+export const renderReadme = (markdown, sources, root = window, names = []) => {
 	const renderer = new marked.Renderer();
 
 	renderer.heading = function ({ tokens, depth }) {
@@ -211,10 +244,14 @@ export const renderReadme = (markdown, sources, root = window) => {
 		}
 	});
 
-	return purify.sanitize(marked.parse(markdown, { renderer, gfm: true }), {
-		ADD_ATTR: ['target'],
-		FORBID_TAGS: FORM_TAGS,
-	});
+	return withoutOwnParts(
+		purify.sanitize(marked.parse(markdown, { renderer, gfm: true }), {
+			ADD_ATTR: ['target'],
+			FORBID_TAGS: FORM_TAGS,
+		}),
+		names,
+		root,
+	);
 };
 
 /** An author's explanation of a finding, set apart from it and said to be theirs: the index has not checked it. */
@@ -1775,7 +1812,7 @@ export default class ModPage extends View {
 
 					const prose = new Prose();
 
-					prose.elem.innerHTML = renderReadme(found.markdown, found.sources);
+					prose.elem.innerHTML = renderReadme(found.markdown, found.sources, window, readmeNames(entry));
 					prose.elem.addEventListener(
 						'click',
 						event => {
