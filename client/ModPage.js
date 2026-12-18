@@ -109,6 +109,7 @@ import {
 	supportButton,
 } from './ui';
 import { hrefOf } from './route';
+import { BADGE_FILE, badgeMarkdown } from './badge';
 import { MOD_KIND, pageTitle } from './pageTitle';
 
 /** A readme as its host would show it, kept to this column: wide images and tables scale or scroll, never the page. */
@@ -313,6 +314,28 @@ const levelChip = name =>
  * One finding folded: how much it matters and what it usually means, in plain words; opened, its own name, a link to
  * more, the classes behind it, and its author's word.
  */
+/** For a mod's author, at the foot of its page: the badge for its readme, linking here, ready to copy. */
+const badgeOffer = entry => {
+	const details = new Component({ tag: 'details', style: { marginTop: theme.space.xl } });
+
+	details.append(
+		new Meta({ tag: 'summary', textContent: 'Is it yours? Link to this page from its readme' }),
+		new Stack({
+			style: { gap: theme.space.sm, marginTop: theme.space.sm },
+			append: [
+				new Component({
+					tag: 'img',
+					style: { alignSelf: 'flex-start' },
+					attributes: { src: `./${BADGE_FILE}`, alt: 'ender index: listed', width: 136, height: 20 },
+				}),
+				new Command({ code: badgeMarkdown(modPath(entry)), copyButton: true }),
+			],
+		}),
+	);
+
+	return details;
+};
+
 const findingDetails = ({ asset, name, technical, linkText, classes, note }) => {
 	const guide = guideOf(name);
 	const details = new Component({ tag: 'details', style: { overflowWrap: 'anywhere' } });
@@ -1723,6 +1746,7 @@ export default class ModPage extends View {
 			...(entry.forkOf?.funding ? originalSupport(entry) : []),
 			tabs,
 			...Object.values(panels),
+			badgeOffer(entry),
 		]);
 
 		const loadReadme = () =>

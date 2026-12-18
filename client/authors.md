@@ -63,6 +63,16 @@ Each mod has a page, made from what the repository already holds:
 - **Pictures:** on GitHub, up to forty images in the repository outside its source, build and texture folders, and not named `icon`, `logo`, `badge` or `banner`. Players can add screenshots of their own.
 - **What its code reaches.** Each jar is scanned for what it can do beyond the game, like reaching the network or running programs. That is a finding, not a verdict: an update checker reaches the network. You can [explain a finding](#explaining-a-finding) beside it.
 
+### A badge for your readme
+
+Each mod's page ends with a badge that links to it, ready to copy into the mod's readme:
+
+```markdown
+[![Listed on ender index](https://fatlard1993.github.io/ender-index/badge.svg)](https://fatlard1993.github.io/ender-index/mod/github/you/your-mod)
+```
+
+Players reading the repository find the mod's page, its releases and how to support you, and search engines find the page by the same link.
+
 ## Explaining a finding
 
 Each jar's findings show on its page: what its code can reach beyond the game, like the network, what it warns of, like a chat webhook, and the hosts its strings name. [What each finding means](https://fatlard1993.github.io/ender-index/findings) says what grants it and what players read into it. You can answer one two ways. Change the mod so the finding goes away, or explain it: [open an Explain a finding issue](https://github.com/fatlard1993/ender-index/issues/new?template=explain.yml) naming the mod, the finding, and what the code does with it. Once the index has looked it over, it shows beside that finding on every jar that has it, labelled as yours and with the release it was written for, because the index has not checked what it says. Say what a player would want to know: why the mod opens a connection, and to where.

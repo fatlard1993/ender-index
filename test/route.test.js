@@ -152,6 +152,36 @@ describe('the pages GitHub Pages serves', () => {
 		expect(noscript).toMatch(new RegExp(`#${PLAIN_PAGE} \\{\\s*display: block;`));
 	});
 
+	test("preview every shared link with a title, a description and a picture, the site's own where a page has none", () => {
+		const tag = (file, property) =>
+			pages.get(file).match(new RegExp(`<meta property="${property}" content="([^"]*)"`))?.[1];
+
+		for (const file of [
+			'index.html',
+			'packs.html',
+			'get.html',
+			'authors.html',
+			'findings.html',
+			'pack/github/a/pack.html',
+			'mod/github/fatlard1993/zoom.html',
+		]) {
+			expect(tag(file, 'og:title')).toBeTruthy();
+			expect(tag(file, 'og:description')).toBeTruthy();
+			expect(tag(file, 'og:image')).toBeTruthy();
+		}
+
+		expect(tag('packs.html', 'og:image')).toBe(`${SITE}ender.png`);
+		expect(tag('pack/github/a/pack.html', 'og:description')).toBe(
+			'A modpack of 40 mods for Minecraft 1.21.1 on NeoForge.',
+		);
+		expect(tag('mod/github/fatlard1993/zoom.html', 'og:description')).toBe(
+			'Zoom &lt;Plus&gt;, a Minecraft mod by fatlard1993.',
+		);
+		expect(tag('mod/github/fatlard1993/armor-hud.html', 'og:image')).toBe(
+			'https://raw.githubusercontent.com/fatlard1993/ender-index/data/icons/abc.png',
+		);
+	});
+
 	test('say what each page is as schema.org data, closed only where it ends', () => {
 		const schemaOf = file =>
 			JSON.parse(pages.get(file).match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
@@ -249,4 +279,48 @@ test("builds every page's route from the one map the router reads, a pack's and 
 	expect(packRoute({ repo: 'me/family' })).toBe(routeTo('pack', { host: 'github', owner: 'me', name: 'family' }));
 	expect(modPath({ host: 'gitlab', repo: 'group/sub/project' })).toBe('/mod/gitlab/group%2Fsub/project');
 	expect(Object.values(ROUTES).every(route => route.startsWith('/'))).toBe(true);
+});
+
+describe('the readme badge', () => {
+	test('links a readme to the public page of the mod it is copied for, whichever host the mod is on', async () => {
+		const { SITE: PUBLIC, badgeMarkdown } = await import('../client/badge');
+		const { modPath } = await import('../client/search');
+
+		expect(PUBLIC).toBe(SITE);
+		expect(badgeMarkdown(modPath({ host: 'github', repo: 'you/your-mod' }))).toBe(
+			`[![Listed on ender index](${SITE}badge.svg)](${SITE}mod/github/you/your-mod)`,
+		);
+		expect(badgeMarkdown(modPath({ host: 'gitlab', repo: 'group/sub/mod' }))).toEndWith(
+			`(${SITE}${modPath({ host: 'gitlab', repo: 'group/sub/mod' }).slice(1)})`,
+		);
+	});
+
+	test('is the one the authors guide shows, and the site the build is published at', async () => {
+		const { badgeMarkdown } = await import('../client/badge');
+		const { modPath } = await import('../client/search');
+		const guide = await Bun.file(new URL('../client/authors.md', import.meta.url)).text();
+		const workflow = await Bun.file(new URL('../.github/workflows/site.yml', import.meta.url)).text();
+
+		expect(guide).toContain(badgeMarkdown(modPath({ host: 'github', repo: 'you/your-mod' })));
+		expect(workflow).toContain(`--pages ${SITE}`);
+	});
+
+	test("is one image carrying the site's icon and its words, written beside the pages with the preview picture", async () => {
+		const { badgeSvg } = await import('../client/badge');
+		const { writeSiteFiles } = await import('../scripts/buildSite');
+		const svg = badgeSvg();
+
+		expect(svg).toStartWith('<svg xmlns="http://www.w3.org/2000/svg" width="136" height="20"');
+		expect(svg.trim()).toEndWith('</svg>');
+		expect(svg.match(/<svg/g)).toHaveLength(1);
+		expect(svg).toContain('fill="#6ef0dc"');
+		expect(svg).toContain('>ender index</text>');
+		expect(svg).toContain('>listed</text>');
+
+		const out = `${process.env.TMPDIR ?? '/tmp'}/badge-${process.pid}`;
+
+		await writeSiteFiles(out);
+		expect(await Bun.file(`${out}/badge.svg`).text()).toBe(svg);
+		expect((await Bun.file(`${out}/ender.png`).bytes()).slice(1, 4)).toEqual(new TextEncoder().encode('PNG'));
+	});
 });

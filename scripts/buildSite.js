@@ -5,6 +5,7 @@ import { LIBRARY_STYLESHEETS, buildClient } from '@vanilla-bean/components/app';
 
 import { ABOUT_ENDER, BREW, DOWNLOADS, INSTALLS, THE_ICON, THE_SCRIPT } from '../client/getEnder';
 import { findingsMarkup, guideMarkup } from '../client/guide';
+import { BADGE_FILE, badgeSvg } from '../client/badge';
 import { HOME_TITLE, MOD_KIND, PACK_KIND, pageTitle } from '../client/pageTitle';
 import { ROUTES } from '../client/route';
 import { PLAIN_PAGE, RELATIONS, TILES, authorFiles, pageDataOf, pageDataScript } from '../client/pageData';
@@ -55,6 +56,17 @@ const attribute = text =>
 /** A description cut to what a chat's preview shows, at a word. */
 const brief = (text, most = 300) => (text.length <= most ? text : `${text.slice(0, most).replace(/\s+\S*$/, '')}...`);
 
+const LAUNCHER_PACKAGE = dirname(Bun.resolveSync('ender-launcher/package.json', import.meta.dir));
+
+/** The picture a shared link to a page with none of its own shows: ender's icon, as a PNG, which every preview reads. */
+export const PREVIEW_FILE = 'ender.png';
+
+/** The badge a readme links here with, and the picture a link previews with, beside the pages. */
+export const writeSiteFiles = async (out = OUT) => {
+	await Bun.write(join(out, BADGE_FILE), badgeSvg());
+	await Bun.write(join(out, PREVIEW_FILE), Bun.file(join(LAUNCHER_PACKAGE, 'assets', 'ender.png')));
+};
+
 /**
  * The site's page as one route's own: served under `site`, and naming what it shows in the tags a chat or a search
  * engine reads from a link, since neither runs the page's script to see it.
@@ -72,7 +84,7 @@ export const pageFor = (
 		['og:url', address],
 		...(title ? [['og:title', title]] : []),
 		...(description ? [['og:description', description]] : []),
-		...(image ? [['og:image', image]] : []),
+		['og:image', image ?? new URL(PREVIEW_FILE, site).href],
 	];
 
 	return shell
@@ -206,18 +218,24 @@ export const plainGetPage = () =>
 		command(BREW),
 	].join('');
 
-/** A pack's page in plain HTML: what it is, what it runs on, and its mods the index lists, each a link to its page. */
-export const plainPackPage = (pack, byKey) => {
-	const mods = (pack.matched ?? []).map(key => byKey.get(key)).filter(Boolean);
+/** What a pack is in one sentence: how many mods, for which game version and loader. */
+export const packSentence = pack => {
 	const runsOn = [pack.minecraft && `Minecraft ${pack.minecraft}`, pack.loader && (LOADERS[pack.loader] ?? pack.loader)]
 		.filter(Boolean)
 		.join(' on ');
+
+	return `A modpack${pack.count ? ` of ${pack.count} mods` : ''}${runsOn ? ` for ${runsOn}` : ''}.`;
+};
+
+/** A pack's page in plain HTML: what it is, what it runs on, and its mods the index lists, each a link to its page. */
+export const plainPackPage = (pack, byKey) => {
+	const mods = (pack.matched ?? []).map(key => byKey.get(key)).filter(Boolean);
 	const source = sourceOf(pack);
 
 	return [
 		`<h1>${text(pack.name)}</h1>`,
 		...(pack.description ? [`<p>${text(pack.description)}</p>`] : []),
-		`<p>A modpack${pack.count ? ` of ${pack.count} mods` : ''}${runsOn ? ` for ${text(runsOn)}` : ''}.${source ? ` Its source is <a href="${attribute(source)}">${text(pack.repo)}</a>.` : ''}</p>`,
+		`<p>${text(packSentence(pack))}${source ? ` Its source is <a href="${attribute(source)}">${text(pack.repo)}</a>.` : ''}</p>`,
 		linkList('Its mods in the index', mods, Infinity),
 	].join('');
 };
@@ -280,13 +298,28 @@ export const sitePages = ({ shell, site, mods, packs }) => {
 		}),
 	);
 
-	for (const [route, title, body] of [
-		[ROUTES.packs, 'Packs', plainPacksPage(paged)],
-		[ROUTES.get, 'Get ender', plainGetPage()],
-		[ROUTES.authors, 'For authors', guideMarkup()],
-		[ROUTES.findings, 'What findings mean', findingsMarkup()],
+	for (const [route, title, description, body] of [
+		[
+			ROUTES.packs,
+			'Packs',
+			'Minecraft modpacks found where they are kept, each with every mod it installs and where each comes from.',
+			plainPacksPage(paged),
+		],
+		[ROUTES.get, 'Get ender', ABOUT_ENDER, plainGetPage()],
+		[
+			ROUTES.authors,
+			'For authors',
+			'How a Minecraft mod gets into ender index, what its page shows, and how its author changes what the index says, from nothing more than the repository.',
+			guideMarkup(),
+		],
+		[
+			ROUTES.findings,
+			'What findings mean',
+			"What each finding on a Minecraft mod's jar means: what its code can reach beyond the game, how common that is, and when to look closer.",
+			findingsMarkup(),
+		],
 	])
-		add({ route, title, body });
+		add({ route, title, description, body });
 
 	// What only ender web on the visitor's own machine can fill
 	for (const [route, title] of [
@@ -303,7 +336,9 @@ export const sitePages = ({ shell, site, mods, packs }) => {
 			{
 				route: modPath(entry),
 				title: titleOf(entry),
-				description: aboutOf(entry) && brief(aboutOf(entry).text),
+				description: aboutOf(entry)
+					? brief(aboutOf(entry).text)
+					: `${titleOf(entry)}, a Minecraft mod by ${entry.repo.split('/')[0]}.`,
 				kind: MOD_KIND,
 				image: pictureUrl(entry, 256),
 				data,
@@ -319,7 +354,7 @@ export const sitePages = ({ shell, site, mods, packs }) => {
 			route: packRoute(pack),
 			title: pack.name,
 			kind: PACK_KIND,
-			description: pack.description && brief(pack.description),
+			description: pack.description ? brief(pack.description) : packSentence(pack),
 			image: pictureUrl(pack, 256),
 			body: plainPackPage(pack, byKey),
 			schema: packSchema(pack),
@@ -443,6 +478,7 @@ if (import.meta.main) {
 
 	await copyLibraryStylesheets();
 	await copyLibraryFiles();
+	await writeSiteFiles();
 
 	console.log(`Built the search page into ${OUT}`);
 

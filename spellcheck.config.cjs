@@ -38,6 +38,7 @@ module.exports = {
 		'gitlab',
 		'gitmodules',
 		'gl',
+		'glyphs',
 		'gradle',
 		'gradlew',
 		'graphql',
