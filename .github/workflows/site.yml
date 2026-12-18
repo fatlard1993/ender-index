@@ -3,7 +3,7 @@ name: site
 on:
   push:
     branches: [main]
-    paths: [client/**, scripts/buildSite.js, package.json, bun.lock, .github/workflows/site.yml]
+    paths: [client/**, scripts/buildSite.js, scripts/indexNow.js, package.json, bun.lock, .github/workflows/site.yml]
   # The ranking is ender-launcher's, bundled at build time; a daily build takes up its changes
   schedule:
     - cron: '47 3 * * *'
@@ -46,11 +46,22 @@ jobs:
           bun-download-url: https://github.com/oven-sh/bun/releases/download/bun-v1.4.0/bun-linux-x64.zip
       - run: bun install
         working-directory: ender-index
+      # The pages as they are live, before this build replaces them, to tell IndexNow only what changed since
+      - run: curl -fsSL https://fatlard1993.github.io/ender-index/indexnow.json -o previous-indexnow.json || echo "::notice::No IndexNow manifest is live yet; this deploy sets the baseline"
       - run: bun run build:site --pages https://fatlard1993.github.io/ender-index/
         working-directory: ender-index
+      - run: bun scripts/indexNow.js ../previous-indexnow.json client/build/indexnow.json ../indexnow https://fatlard1993.github.io/ender-index/
+        working-directory: ender-index
+        continue-on-error: true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: ender-index/client/build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: indexnow
+          path: indexnow
+          if-no-files-found: ignore
+          retention-days: 1
   # A job of its own, as GitHub's Pages workflow has it: the deploy looks the build's artifact up as it starts, and in
   # the build's own job it was not always listed yet, so the deploy failed with nothing to deploy
   deploy:
@@ -63,3 +74,27 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@v4
+  # After the deploy, so a search engine asked to read a page finds the new one. Bing and the others that take IndexNow
+  # read the key file the deploy published; a failure here leaves the pages to the sitemap, and never fails the deploy
+  indexnow:
+    needs: deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    continue-on-error: true
+    steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: indexnow
+          path: indexnow
+      - run: |
+          shopt -s nullglob
+          requests=(indexnow/*.json)
+          if [ ${#requests[@]} -eq 0 ]; then echo "No page changed since the last deploy: nothing sent to IndexNow"; exit 0; fi
+          for request in "${requests[@]}"; do
+            status=$(curl -sS -o response.txt -w '%{http_code}' -X POST https://api.indexnow.org/indexnow -H 'Content-Type: application/json; charset=utf-8' --data-binary @"$request") || status=000
+            case "$status" in
+              200|202) echo "IndexNow took $request ($status)" ;;
+              *) echo "::warning::IndexNow refused $request with HTTP $status: $(head -c 300 response.txt 2>/dev/null)" ;;
+            esac
+          done

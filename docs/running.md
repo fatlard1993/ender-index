@@ -18,6 +18,10 @@ A GitHub token is required, because code search refuses anonymous requests: `GIT
 
 ender is a sibling checkout (`../ender-launcher`), so the scanner is always the one the client runs.
 
+# The site
+
+`bun run build:site` builds the search page into `client/build`, which `ender web` serves from this checkout. `.github/workflows/site.yml` builds it with `--pages <address>` for GitHub Pages: a page of its own for every mod and pack, the sitemap, `llms.txt`, and `indexnow.json`, a fingerprint of what each page says. After each deploy it tells [IndexNow](https://www.indexnow.org) (Bing, and the search engines sharing it) which pages are new or say something else since the deploy before, by the key in `scripts/indexNow.js`, which the site serves beside the pages. The first deploy with no `indexnow.json` live sends nothing, and a refused request is a warning on the run, never a failed deploy.
+
 # Crawling
 
 [`.github/workflows/crawl.yml`](../.github/workflows/crawl.yml) crawls without stopping, each crawl starting the next as it ends and spending one hour of the App's limit, and commits whatever changed; an hourly schedule restarts the chain should it break, and cancelling a crawl stops it. Before crawling, the run started in the 04:00 UTC hour, and the schedule's 04:17 run when it comes, discovers, within forty minutes, and then reads every Modrinth mod's source link, within forty-five. Every run then looks over GraphQL for a jar in each repository found with no record, so no REST request is spent on those with none. Then every run checks the repositories found with no release for a source that builds, those that build weekly and the rest monthly.

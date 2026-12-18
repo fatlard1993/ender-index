@@ -12,6 +12,7 @@ import { PLAIN_PAGE, RELATIONS, TILES, authorFiles, pageDataOf, pageDataScript }
 import { sameAuthor } from '../client/related';
 import { LOADERS, aboutOf, authorPath, modPath, packRoute, pictureUrl, titleOf } from '../client/search';
 import { hrefOf } from '../client/route';
+import { INDEXNOW_KEY, KEY_FILE, MANIFEST_FILE, fingerprint } from './indexNow';
 
 const OUT = join(import.meta.dir, '..', 'client', 'build');
 const DATA = join(import.meta.dir, '..', 'data');
@@ -275,28 +276,37 @@ export const sitePages = ({ shell, site, mods, packs }) => {
 	// What the pages list, as they list it: an archived mod's page says it is not in the index, and carries nothing
 	const listing = mods.filter(entry => !entry.archived);
 	const found = [site];
+	const prints = {};
+	const print = (route, { title, kind, description, image, body, schema }) => {
+		const path = route.replace(/^\//, '');
+
+		prints[path] = fingerprint({ title, kind, description, image, body, schema: schema?.(new URL(path, site).href) });
+	};
 	const add = (page, { searched = true } = {}) => {
 		const route = plainRoute(page.route);
 
 		if (!route) return;
 
 		pages.set(fileOf(route), pageFor(shell, site, { ...page, route }));
-		if (searched) found.push(new URL(route.replace(/^\//, ''), site).href);
+		if (searched) {
+			found.push(new URL(route.replace(/^\//, ''), site).href);
+			print(route, page);
+		}
 	};
 
 	const paged = packs.filter(pack => pack.repo.split('/').length === 2);
 	const byKey = new Map(listing.map(entry => [`${entry.host ?? 'github'}:${entry.repo}`, entry]));
 
-	pages.set(
-		'index.html',
-		pageFor(shell, site, {
-			route: ROUTES.mods,
-			title: HOME_TITLE,
-			description: ABOUT_INDEX,
-			body: plainHomePage(listing, paged),
-			schema: address => ({ '@type': 'WebSite', name: 'ender index', url: address, description: ABOUT_INDEX }),
-		}),
-	);
+	const home = {
+		route: ROUTES.mods,
+		title: HOME_TITLE,
+		description: ABOUT_INDEX,
+		body: plainHomePage(listing, paged),
+		schema: address => ({ '@type': 'WebSite', name: 'ender index', url: address, description: ABOUT_INDEX }),
+	};
+
+	pages.set('index.html', pageFor(shell, site, home));
+	print(ROUTES.mods, home);
 
 	for (const [route, title, description, body] of [
 		[
@@ -363,6 +373,8 @@ export const sitePages = ({ shell, site, mods, packs }) => {
 	for (const [file, xml] of sitemaps(site, found)) pages.set(file, xml);
 
 	pages.set('llms.txt', llmsText(site, { mods: listing.length, packs: paged.length }));
+	pages.set(MANIFEST_FILE, JSON.stringify(prints));
+	pages.set(KEY_FILE, INDEXNOW_KEY);
 
 	return pages;
 };
