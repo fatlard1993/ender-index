@@ -88,6 +88,24 @@ describe('the pages GitHub Pages serves', () => {
 		expect(pages.get('pack/github/a/pack.html')).toContain('<meta property="og:title" content="A Pack" />');
 	});
 
+	test('sum the site up for language models in llms.txt, its counts those the pages list and each link one the site has', () => {
+		const llms = pages.get('llms.txt');
+
+		expect(llms).toStartWith(
+			'# ender index\n\n> A search for Minecraft mods and modpacks, 3 mods and 2 packs at the last build.',
+		);
+
+		const own = llms.match(/(?<=\]\()https:\/\/fatlard1993\.github\.io\/ender-index\/[^)]*/g);
+		const served = new Set([
+			SITE,
+			...[...pages.keys()].map(file => `${SITE}${file.replace(/\.html$/, '')}`),
+			`${SITE}search.json`,
+		]);
+
+		expect(own.length).toBe(7);
+		for (const link of own) expect(served).toContain(link);
+	});
+
 	test('name each page its own canonical address, the one the sitemap lists, and none for the page that stands in for the rest', () => {
 		expect(pages.get('mod/github/fatlard1993/armor-hud.html')).toContain(
 			`<link rel="canonical" href="${SITE}mod/github/fatlard1993/armor-hud" />`,

@@ -63,6 +63,8 @@ module.exports = {
 		'lfx',
 		'liberapay',
 		'lightbox',
+		'llms',
+		'llmstxt',
 		'matcher',
 		'mc',
 		'metafile',

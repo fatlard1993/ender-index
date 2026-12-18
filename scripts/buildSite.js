@@ -183,7 +183,44 @@ export const sitePages = ({ shell, site, mods, packs }) => {
 
 	for (const [file, xml] of sitemaps(site, found)) pages.set(file, xml);
 
+	pages.set('llms.txt', llmsText(site, { mods: listing.length, packs: packs.length }));
+
 	return pages;
+};
+
+/**
+ * The site in brief for a language model's tools, as llmstxt.org proposes: a markdown file at the site's own path,
+ * what it is, then its pages and its data, each a link.
+ */
+export const llmsText = (site, { mods, packs }) => {
+	const at = route => new URL(route.replace(/^\//, ''), site).href;
+	const count = number => number.toLocaleString('en-US');
+
+	return `# ender index
+
+> A search for Minecraft mods and modpacks, ${count(mods)} mods and ${count(packs)} packs at the last build. Each mod is found where its source code lives on GitHub, Codeberg or GitLab, and its jars are read for their game versions, loaders, sides and dependencies and scanned for what their code can reach, shown as findings, not verdicts.
+
+Every mod has a page at \`mod/<host>/<owner>/<repo>\` and every pack at \`pack/<host>/<owner>/<repo>\`, under ${site}: its title and description in the page's head, its readme, releases, findings, the packs that install it, and its contributors with how each takes support.
+
+## Pages
+
+- [Search](${at(ROUTES.mods)}): every mod, by name, theme or author, filtered by Minecraft version, loader and side
+- [Packs](${at(ROUTES.packs)}): modpacks, each with every mod it installs and where each comes from
+- [What findings mean](${at(ROUTES.findings)}): each thing a jar's code can reach, in plain words, for players and authors
+- [For authors](${at(ROUTES.authors)}): how a mod gets in, and how its author changes what the index says
+- [Get ender](${at(ROUTES.get)}): the launcher that installs from the index
+
+## Data
+
+- [The listing](${at('search.json')}): a JSON array, one summary per mod, as the search reads it
+- [Sitemap](${at('sitemap.xml')}): the address of every mod and pack page
+- [What the data holds](https://github.com/fatlard1993/ender-index/blob/main/docs/data.md): each file the index keeps and what it records
+
+## Optional
+
+- [ender](https://github.com/fatlard1993/ender-launcher): the launcher, whose \`ender search\` ranks the same way
+- [The index's source](https://github.com/fatlard1993/ender-index)
+`;
 };
 
 /** The most addresses one sitemap may hold, as sitemaps.org sets it; past it, a sitemap names the sitemaps holding them. */
