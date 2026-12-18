@@ -569,7 +569,8 @@ const togetherSection = (together, name) =>
  * What a mod's page says in plain HTML, for a search engine that does not run its script: its name, its owner, what it
  * is, then under a heading as it is searched for each thing the index knows of it that a mod's pages elsewhere do not
  * say, and links to the first of the mods its page relates it to and of its owner's others, along which a crawler finds
- * the next page. `relations` is as its page's data has them; `known` is what players report, as the build reads it.
+ * the next page. `relations` is as its page's data has them; `crashed` and `together` are what players report, as the
+ * build reads them.
  */
 export const plainModPage = (entry, listing, relations, { crashed, together = [] } = {}) => {
 	const owner = entry.repo.split('/')[0];
@@ -595,8 +596,8 @@ export const plainModPage = (entry, listing, relations, { crashed, together = []
  * Whether a mod's page says too little for a search engine to list it: only its source, no jar its author published,
  * so nothing scanned; no words about it, its repository's or the crawl's; and nothing the index knows of it from
  * elsewhere, as a pack installing it, a mod needing it, a mod declaring it works with it or not, or what ender players
- * report of it. `relations` is as its page's data has them; `known` is what players report, as the build reads it. A
- * rebuild that finds any of these lists it again.
+ * report of it. `relations` is as its page's data has them; `crashed` and `together` are what players report, as the
+ * build reads them. A rebuild that finds any of these lists it again.
  */
 export const saysTooLittle = (entry, relations, { crashed, together = [] } = {}) =>
 	Boolean(entry.fromSource) &&
