@@ -650,7 +650,7 @@ describe('a pack page', () => {
 		expect(packServers({ mods: [] })).toEqual([]);
 	});
 
-	test('lists everything it installs as one A to Z list of tiles, filtered by tabs of where each comes from', async () => {
+	test('lists its mods as one A to Z list of tiles, filtered by tabs of where each comes from, its resource and shader packs in a tab of their own', async () => {
 		const { modsPanel } = await import('../client/PackPage');
 		const pack = {
 			count: 4,
@@ -682,24 +682,29 @@ describe('a pack page', () => {
 		const titles = () => [...panel.querySelectorAll('[aria-label="Its mods"] h3')].map(title => title.textContent);
 
 		expect([...panel.querySelectorAll('[data-tab]')].map(button => [button.dataset.tab, button.textContent])).toEqual([
-			['all', 'All4'],
+			['all', 'All3'],
 			['indexed', 'In the index1'],
-			['modrinth', 'Modrinth2'],
+			['modrinth', 'Modrinth1'],
 			['curseforge', 'CurseForge1'],
-			['optional', 'Optional2'],
+			['optional', 'Optional1'],
 			['extras', 'Resource and shader packs1'],
 		]);
-		expect(titles()).toEqual(['alpha', 'Complementary', 'Middle', 'Zeta']);
-		expect(panel.textContent).toContain('Everything the pack installs, A to Z.');
+		expect(titles()).toEqual(['alpha', 'Middle', 'Zeta']);
+		expect(panel.textContent).toContain('Every mod the pack installs, A to Z.');
 		expect(panel.textContent).toContain('optional, off by default');
-		expect(panel.textContent).toContain('shader pack · optional, on by default · from Modrinth');
 
 		tab('modrinth').click();
-		expect(titles()).toEqual(['Complementary', 'Zeta']);
+		expect(titles()).toEqual(['Zeta']);
 		expect(panel.textContent).toContain('the jar is the one their author put on Modrinth');
 
 		tab('optional').click();
-		expect(titles()).toEqual(['alpha', 'Complementary']);
+		expect(titles()).toEqual(['alpha']);
+
+		tab('extras').click();
+		expect(titles()).toEqual(['Complementary']);
+		expect(panel.textContent).toContain('shader pack · optional, on by default · from Modrinth');
+
+		tab('optional').click();
 
 		const filter = panel.querySelector('input[aria-label="Filter its mods"]');
 

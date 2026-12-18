@@ -24,10 +24,11 @@ export const rowName = (row, project) => (row.indexed ? titleOf(row.indexed) : (
 
 /**
  * The tabs a pack's Mods tab filters by, each with what it lists, what it says of them, and the color of its source:
- * every row, then by where its file comes from, then the optional ones and the resource and shader packs.
+ * every mod, then by where its jar comes from, then the optional ones, each counting its mods as the pack's bar does;
+ * and the resource and shader packs, which are in their tab alone.
  */
 export const FILTERS = [
-	{ id: 'all', label: 'All', fits: () => true, note: 'Everything the pack installs, A to Z.' },
+	{ id: 'all', label: 'All', fits: () => true, note: 'Every mod the pack installs, A to Z.' },
 	{
 		id: 'indexed',
 		label: 'In the index',
@@ -71,13 +72,17 @@ export const FILTERS = [
 		id: 'extras',
 		label: 'Resource and shader packs',
 		fits: row => Boolean(row.mod.kind),
+		extras: true,
 		note: 'Installed into their own folders beside the mods, and turned on when they are new to an instance.',
 	},
 ];
 
+/** Whether a filter lists a row: the resource and shader packs only in their own tab, every mod in the rest that fit it. */
+const lists = (filter, row) => Boolean(row.mod.kind) === Boolean(filter.extras) && filter.fits(row);
+
 /** The filters a pack's rows fill, each with how many it lists: All always, the rest only when they list any. */
 export const filtersFor = rows =>
-	FILTERS.map(filter => ({ ...filter, count: rows.filter(filter.fits).length })).filter(
+	FILTERS.map(filter => ({ ...filter, count: rows.filter(row => lists(filter, row)).length })).filter(
 		filter => filter.id === 'all' || filter.count > 0,
 	);
 
@@ -87,6 +92,6 @@ export const listed = (rows, filterId, words, nameOf, textOf) => {
 	const lower = words.map(word => word.toLowerCase());
 
 	return rows
-		.filter(row => filter.fits(row) && lower.every(word => textOf(row).toLowerCase().includes(word)))
+		.filter(row => lists(filter, row) && lower.every(word => textOf(row).toLowerCase().includes(word)))
 		.toSorted((a, b) => nameOf(a).localeCompare(nameOf(b), undefined, { sensitivity: 'base' }));
 };
