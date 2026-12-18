@@ -7,6 +7,7 @@ import {
 	WINDOW,
 	newestPublished,
 	notesOf,
+	unreadRelease,
 	updateRecord,
 	vanish,
 	watchedReleases,
@@ -350,6 +351,32 @@ describe('the releases worth downloading', () => {
 		const releases = [...many].map((version, index) => release(`mod+${version}`, [asset(`mod+${version}.jar`, index)]));
 
 		expect(watchedReleases(releases, many)).toHaveLength(VERSION_LIMIT);
+	});
+});
+
+describe('a release the record has not read', () => {
+	const recorded = { releases: [{ tag: 'v1', published: '2026-10-01T00:00:00Z', assets: [{ id: 1 }] }] };
+
+	test('is the newest one with a mod jar, when the record lacks it or a jar on it', () => {
+		expect(unreadRelease([release('v2', [asset('m-2.jar', 2)], 2), release('v1', [asset('m.jar', 1)])], recorded)).toBe(
+			'v2',
+		);
+		expect(unreadRelease([release('v1', [asset('m.jar', 1), asset('m-fix.jar', 3)])], recorded)).toBe('v1');
+		expect(unreadRelease([release('v1', [asset('m.jar', 1)])], undefined)).toBe('v1');
+	});
+
+	test('is one the record holds whose notes now opt it out', () => {
+		expect(unreadRelease([{ ...release('v1', [asset('m.jar', 1)]), opted_out: true }], recorded)).toBe('v1');
+		expect(unreadRelease([{ ...release('v0', [asset('m.jar', 0)]), opted_out: true }], recorded)).toBeUndefined();
+	});
+
+	test('is none when the record has every jar on the newest, whatever else the host carries', () => {
+		expect(unreadRelease([release('v1', [asset('m.jar', 1), asset('m-sources.jar', 9)])], recorded)).toBeUndefined();
+		expect(
+			unreadRelease([release('notes', [asset('changes.txt', 8)], 3), release('v1', [asset('m.jar', 1)])], recorded),
+		).toBeUndefined();
+		expect(unreadRelease([{ ...release('v2', [asset('m-2.jar', 2)], 2), draft: true }], recorded)).toBeUndefined();
+		expect(unreadRelease([], recorded)).toBeUndefined();
 	});
 });
 

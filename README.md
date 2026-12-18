@@ -40,7 +40,7 @@ Your mod may be listed already. If it is not, two things get it in:
 1. Keep your loader's metadata where your build expects it: `src/main/resources/fabric.mod.json`, `quilt.mod.json`, or `META-INF/mods.toml` / `META-INF/neoforge.mods.toml`.
 2. Attach the built jar to each release. On GitHub, if you publish with `mc-publish`, that is its `github-token` input. On GitLab, a release link whose URL ends in the jar's file name.
 
-Discovery runs every night. To be listed now, [open a List a mod issue](https://github.com/fatlard1993/ender-index/issues/new?template=mod.yml).
+Discovery runs every night. To be listed now, [open a List a mod issue](https://github.com/fatlard1993/ender-index/issues/new?template=mod.yml). The same issue has a listed mod's new release read within minutes, rather than at the next hourly crawl.
 
 To leave, add the topic `ender-index-opt-out` to the repository. You need no account and no one's permission. The mod is dropped on the next crawl, usually within an hour or two.
 

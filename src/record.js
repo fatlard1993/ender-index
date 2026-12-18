@@ -57,6 +57,26 @@ export const watchedReleases = (releases, gameVersions = new Set()) => {
 	return candidates.filter(release => watched.has(release));
 };
 
+/**
+ * The tag of a release a host answered that the record has not caught up with: one it holds whose notes now opt it
+ * out, or the newest with a mod jar when the record lacks it or a jar uploaded to it. Undefined when there is nothing new
+ * to read.
+ */
+export const unreadRelease = (releases, record) => {
+	const recorded = new Map((record?.releases ?? []).map(release => [release.tag, release]));
+	const optedOut = releases.find(release => release.opted_out && recorded.has(release.tag_name));
+
+	if (optedOut) return optedOut.tag_name;
+
+	const [newest] = watchedReleases(releases);
+
+	if (!newest) return undefined;
+
+	const read = new Set(recorded.get(newest.tag_name)?.assets.map(asset => asset.id));
+
+	return modAssets(newest).every(asset => read.has(asset.id)) ? undefined : newest.tag_name;
+};
+
 /** When a record's newest release was published, in milliseconds; 0 for one with none. */
 export const newestPublished = record =>
 	Math.max(0, ...(record?.releases ?? []).map(release => Date.parse(release.published) || 0));

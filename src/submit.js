@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { SCANNER_VERSION } from 'ender-launcher/scannerVersion';
 import {
 	DATA,
+	HOSTS,
 	SUBMITTED_PACKS,
 	crawl,
 	packRecordPath,
@@ -11,11 +12,13 @@ import {
 	readLines,
 	readOptedOut,
 	readRenames,
+	recordPath,
 	renamedLine,
 	writeJson,
 	writeLists,
 } from './crawl';
 import { lineOf } from './modrinth';
+import { unreadRelease } from './record';
 import { OPT_OUT } from './optOut';
 import { readWithheld, withheldReason } from './withheld';
 import { crawlPack } from './packs';
@@ -149,9 +152,17 @@ const optIn = async line => {
 	await Bun.write(path, `${[...comments, ...[...repos, line].sort((a, b) => a.localeCompare(b))].join('\n')}\n`);
 };
 
+/** The newest release with a mod jar on a listed mod's host that its record has not read; one request to its host. */
+const unreadOnHost = async ({ host = 'github', repo }) =>
+	unreadRelease(await HOSTS[host].releases(repo), await readJson(recordPath({ host, name: repo })));
+
 /**
  * Crawl the mod an issue names and, when it has a release with a mod jar, list it, its line kept for every crawl
  * after. Answers what to tell the issue, and whether it is listed; `failed` when the crawl itself could not finish.
+ *
+ * A mod the index lists already is the fast track: it is crawled now rather than at the next hourly crawl, but only
+ * when its host has a release with a jar the record has not read, so asking again costs one request and no crawl.
+ * Anyone may ask: the issue names the repository and nothing else, and what is recorded is read from its host.
  */
 export const submitMod = async (
 	body,
@@ -161,6 +172,7 @@ export const submitMod = async (
 		keep = optIn,
 		optedOut = optingOut,
 		withheld = () => readWithheld(DATA),
+		unread = unreadOnHost,
 	} = {},
 ) => {
 	const answer = answerOf(body, 'Mod');
@@ -176,6 +188,16 @@ export const submitMod = async (
 	const withheldFor = withheldReason(await withheld(), renamedLine(await readRenames(), line));
 
 	if (withheldFor !== undefined) return { listed: false, say: `${line} is withheld from the index: ${withheldFor}` };
+
+	const before = await listed(line);
+	const fresh = before && (await unread(before));
+
+	if (before && !fresh) {
+		return {
+			listed: true,
+			say: `Nothing new to read: ${modUrl(before)} already has every jar on ${line}'s newest release. A newer one is read by the hourly crawl, or now by asking again once it is out.`,
+		};
+	}
 
 	if ((await crawlOne(line)) !== 0)
 		return { listed: false, failed: true, say: `${line} could not be crawled just now.` };
@@ -197,6 +219,13 @@ export const submitMod = async (
 	}
 
 	await keep(line);
+
+	if (before) {
+		return {
+			listed: true,
+			say: `Read ${fresh}: ${modUrl(entry)}\n\nIt is in the index now; a launcher's copy of the index catches up within minutes.`,
+		};
+	}
 
 	return {
 		listed: true,

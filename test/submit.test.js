@@ -97,7 +97,7 @@ describe('a submitted mod', () => {
 
 				return 0;
 			},
-			listed: async () => ({ host: 'github', repo: 'You/Mod' }),
+			listed: async () => (crawled.length > 0 ? { host: 'github', repo: 'You/Mod' } : undefined),
 			keep: async line => kept.push(line),
 		});
 
@@ -136,6 +136,58 @@ describe('a submitted mod', () => {
 		expect(result).toMatchObject({ listed: false });
 		expect(result.say).toStartWith('you/private opts out of the index with the `ender-index-opt-out` topic');
 		expect(kept).toEqual([]);
+	});
+});
+
+describe('a mod the index lists already', () => {
+	const form = answer => `### Mod\n\n${answer}\n`;
+	const entry = { host: 'github', repo: 'You/Mod' };
+
+	test('is crawled now when its host has a jar the index has not read, and says which release', async () => {
+		const crawled = [];
+		const result = await submitMod(form('you/mod'), {
+			crawlOne: async line => (crawled.push(line), 0),
+			listed: async () => entry,
+			keep: async () => {},
+			optedOut: async () => false,
+			withheld: async () => new Map(),
+			unread: async () => 'v1.1.19',
+		});
+
+		expect(crawled).toEqual(['you/mod']);
+		expect(result).toMatchObject({ listed: true });
+		expect(result.say).toStartWith('Read v1.1.19: https://fatlard1993.github.io/ender-index/mod/github/You/Mod');
+	});
+
+	test('is not crawled when the index has every jar on its newest release, and the issue is told so', async () => {
+		const crawled = [];
+		const asked = [];
+		const result = await submitMod(form('you/mod'), {
+			crawlOne: async line => (crawled.push(line), 0),
+			listed: async () => entry,
+			keep: async () => {},
+			optedOut: async () => false,
+			withheld: async () => new Map(),
+			unread: async listing => (asked.push(listing), undefined),
+		});
+
+		expect(crawled).toEqual([]);
+		expect(asked).toEqual([entry]);
+		expect(result).toMatchObject({ listed: true });
+		expect(result.say).toStartWith('Nothing new to read');
+	});
+
+	test('withheld is refused before its host is asked anything', async () => {
+		const asked = [];
+		const result = await submitMod(form('you/mod'), {
+			crawlOne: async () => 0,
+			listed: async () => entry,
+			withheld: async () => new Map([['you/mod', 'a takedown']]),
+			unread: async listing => (asked.push(listing), 'v2'),
+		});
+
+		expect(asked).toEqual([]);
+		expect(result).toMatchObject({ listed: false });
 	});
 });
 

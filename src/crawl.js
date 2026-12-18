@@ -158,7 +158,7 @@ export const crawlOrder = (found, fromModrinth, ageOf, demand = new Map(), chang
 	return [...wanted, ...updated, ...listed.filter(line => !first.has(line))];
 };
 
-const HOSTS = { github, codeberg, gitlab };
+export const HOSTS = { github, codeberg, gitlab };
 
 /** Where each host's records live. A dotted directory cannot collide with a GitHub owner, whose names have no dots. */
 const DIRECTORIES = { github: '', codeberg: 'codeberg.org', gitlab: 'gitlab.com' };
