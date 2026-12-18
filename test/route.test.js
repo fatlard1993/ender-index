@@ -243,6 +243,22 @@ describe('the pages GitHub Pages serves', () => {
 		expect(pages.get('404.html')).not.toContain('ld+json');
 	});
 
+	test("carry a mod's own words into its tags as written, dollar signs and all", () => {
+		const words = "Costs $` and $' and $& to run, $$ in all.";
+		const page = sitePages({
+			shell,
+			site: SITE,
+			mods: [{ repo: 'dollar/mod', host: 'github', description: words, latest: { mods: [{ name: "Pay $'" }] } }],
+			packs: [],
+		}).get('mod/github/dollar/mod.html');
+		const schema = JSON.parse(page.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
+
+		expect(page).toContain(`<meta property="og:description" content="${words.replace('&', '&amp;')}" />`);
+		expect(page).toContain(`<meta property="og:title" content="Pay $'" />`);
+		expect(schema).toMatchObject({ name: "Pay $'", description: words });
+		expect(page.match(/<\/head>/g)).toHaveLength(1);
+	});
+
 	test('name each page its own canonical address, the one the sitemap lists, and none for the page that stands in for the rest', () => {
 		expect(pages.get('mod/github/fatlard1993/armor-hud.html')).toContain(
 			`<link rel="canonical" href="${SITE}mod/github/fatlard1993/armor-hud" />`,

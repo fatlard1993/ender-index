@@ -116,7 +116,7 @@ export const pageFor = (
 	];
 
 	return shell
-		.replace(/<base href="[^"]*" \/>/, `<base href="${attribute(pathname)}" />`)
+		.replace(/<base href="[^"]*" \/>/, () => `<base href="${attribute(pathname)}" />`)
 		.replace(/<title>[^<]*<\/title>/, match => (title ? `<title>${attribute(pageTitle(title, kind))}</title>` : match))
 		.replace(/(<meta\s+name="description"\s+content=")[^"]*"/, (match, start) =>
 			description ? `${start}${attribute(description)}"` : match,
@@ -126,7 +126,8 @@ export const pageFor = (
 		)
 		.replace(
 			'</head>',
-			`${canonical ? `\t<link rel="canonical" href="${attribute(address)}" />\n` : ''}${listed ? '' : `\t${UNLISTED}\n`}${tags.map(([property, content]) => `\t<meta property="${property}" content="${attribute(content)}" />`).join('\n')}\n\t<meta name="twitter:card" content="summary" />\n${schema ? `\t${schemaScript(schema(address))}\n` : ''}${data ? `\t${pageDataScript(data)}\n` : ''}</head>`,
+			() =>
+				`${canonical ? `\t<link rel="canonical" href="${attribute(address)}" />\n` : ''}${listed ? '' : `\t${UNLISTED}\n`}${tags.map(([property, content]) => `\t<meta property="${property}" content="${attribute(content)}" />`).join('\n')}\n\t<meta name="twitter:card" content="summary" />\n${schema ? `\t${schemaScript(schema(address))}\n` : ''}${data ? `\t${pageDataScript(data)}\n` : ''}</head>`,
 		);
 };
 
