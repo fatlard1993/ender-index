@@ -23,6 +23,9 @@ const NOT_DOCS = new Set([
 
 const LICENSE = /^(licen[cs]e|unlicense|copying)([-._].*)?$/i;
 
+/** What is written for working on the code, by people or by their coding agents, rather than for the mod's players. */
+const FOR_DEVELOPERS = /^(development|developing|contributing|hacking|claude|agents|gemini)\.(md|markdown)$/i;
+
 const ROOT_README = /^readme\.(md|markdown)$/i;
 
 const DOC_FOLDERS = new Set(['docs', 'doc', 'documentation', 'wiki']);
@@ -52,7 +55,7 @@ export const docsOf = (paths, readme) =>
 
 			return !folders.some(folder => folder.startsWith('.') || NOT_DOCS.has(folder.toLowerCase()));
 		})
-		.filter(path => !LICENSE.test(nameOf(path)))
+		.filter(path => !LICENSE.test(nameOf(path)) && !FOR_DEVELOPERS.test(nameOf(path)))
 		.toSorted(
 			(a, b) =>
 				Number(isDocs(b)) - Number(isDocs(a)) || byName(directoryOf(a), directoryOf(b)) || byName(nameOf(a), nameOf(b)),

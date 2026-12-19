@@ -1525,7 +1525,7 @@ export const docsPanel = (entry, record, { counted, toReadme, signal }) => {
 							title: truncated ? 'No documents among the files listed' : 'No documents besides the readme',
 							message: truncated
 								? `None of the files ${host} listed is a markdown document besides the readme.`
-								: 'The repository has no markdown file besides its readme.',
+								: 'The repository has no document for its players besides its readme.',
 						}),
 					]
 				: docFolders(docs).map(

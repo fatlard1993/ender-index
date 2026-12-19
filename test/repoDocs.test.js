@@ -48,6 +48,26 @@ const paths = [
 ];
 
 describe("a repository's documents", () => {
+	test("leave out what is written for working on the code, not for the mod's players, wherever it is", () => {
+		expect(
+			docsOf(
+				[
+					'DEVELOPMENT.md',
+					'CONTRIBUTING.md',
+					'CLAUDE.md',
+					'AGENTS.md',
+					'GEMINI.md',
+					'HACKING.md',
+					'docs/Developing.md',
+					'common/CLAUDE.md',
+					'docs/usage.md',
+					'CHANGELOG.md',
+				],
+				'README.md',
+			),
+		).toEqual(['docs/usage.md', 'CHANGELOG.md']);
+	});
+
 	test('are its markdown besides the readme, with no licence, nothing hidden, built, vendored or generated, docs first', () => {
 		expect(docsOf(paths, 'README.md')).toEqual([
 			'docs/Commands.markdown',
@@ -55,7 +75,6 @@ describe("a repository's documents", () => {
 			'docs/usage.md',
 			'docs/config/server.md',
 			'CHANGELOG.md',
-			'CONTRIBUTING.md',
 			'api/notes.MD',
 			'common/README.md',
 		]);
@@ -71,7 +90,7 @@ describe("a repository's documents", () => {
 		expect(docFolders(docsOf(paths, 'README.md')).map(({ folder, paths: inIt }) => [folder, inIt.length])).toEqual([
 			['docs/', 3],
 			['docs/config/', 1],
-			['', 2],
+			['', 1],
 			['api/', 1],
 			['common/', 1],
 		]);
