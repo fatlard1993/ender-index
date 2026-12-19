@@ -38,7 +38,6 @@ let restore;
 let SearchPage;
 
 beforeAll(async () => {
-	(await import('../client/data')).forgetLoaded();
 	restore = browser({
 		responses: {
 			'/search.json': listing,
@@ -144,6 +143,7 @@ beforeAll(async () => {
 			'CaffeineMC/lithium/HEAD/README.md': '![shields](https://img.shields.io/x) A mod.\n\n![The farm](docs/farm.png)',
 		},
 	});
+	(await import('../client/data')).forgetLoaded();
 	({ default: SearchPage } = await import('../client/SearchPage'));
 });
 
