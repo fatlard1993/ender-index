@@ -3,12 +3,16 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, test } from 'bun:test';
 
-import { SPEC, allowed, handle } from '../scripts/local';
+import { KEYLESS, REFUSED } from 'ender-launcher/web';
 
-const request = (path, { method = 'GET', host = 'localhost:7460', origin } = {}) =>
+import { KEY, SPEC, handle, refusal } from '../scripts/local';
+
+const allowed = (request, port) => refusal(request, { port, key: KEY }) === undefined;
+
+const request = (path, { method = 'GET', host = 'localhost:7460', origin, key = KEY } = {}) =>
 	new Request(`http://${host}${path}`, {
 		method,
-		headers: { host, ...(origin ? { origin } : {}) },
+		headers: { host, ...(origin ? { origin } : {}), ...(key ? { 'x-ender-key': key } : {}) },
 		...(method === 'POST' ? { body: '{}' } : {}),
 	});
 
@@ -32,7 +36,7 @@ describe('the local server', () => {
 			handle(
 				new Request(`http://${init.host ?? 'localhost:7460'}/api/trust`, {
 					method: 'POST',
-					headers: { host: 'localhost:7460', 'content-type': 'application/json', ...init },
+					headers: { host: 'localhost:7460', 'content-type': 'application/json', 'x-ender-key': KEY, ...init },
 					body: JSON.stringify({ sha256: 'ab'.repeat(32) }),
 				}),
 			);
@@ -40,6 +44,26 @@ describe('the local server', () => {
 		expect((await trust({ origin: 'https://evil.example' })).status).toBe(403);
 		expect((await trust({ host: 'evil.example:7460', origin: 'http://evil.example:7460' })).status).toBe(403);
 		expect((await trust({})).status).toBe(403);
+	});
+
+	test("refuses a program on this machine that names this page's host and origin but has not got the key", async () => {
+		const forged = { method: 'POST', origin: 'http://localhost:7460' };
+
+		expect(refusal(request('/api/instances/a/add', { ...forged, key: '' }), { port: 7460, key: KEY })).toBe(KEYLESS);
+		expect(
+			refusal(request('/api/instances/a/add', { ...forged, key: 'ab'.repeat(32) }), { port: 7460, key: KEY }),
+		).toBe(KEYLESS);
+		expect(
+			refusal(request('/api/instances/a/add', { ...forged, key: '', host: 'evil.example:7460' }), {
+				port: 7460,
+				key: KEY,
+			}),
+		).toBe(REFUSED);
+
+		const answer = await handle(request('/api/instances', { key: '' }));
+
+		expect(answer.status).toBe(403);
+		expect((await answer.json()).error).toBe(KEYLESS);
 	});
 
 	test('refuses a name rebound to this address', () => {

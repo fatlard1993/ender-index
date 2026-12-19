@@ -13,6 +13,7 @@ import PacksPage from './PacksPage';
 import SearchPage from './SearchPage';
 import SettingsPage from './SettingsPage';
 import { PLAIN_PAGE } from './pageData';
+import { takeKey } from './local';
 import { ROUTES, addressOf, followLinks, hashRoute, navigate, routeOf } from './route';
 
 import '@vanilla-bean/components/app/reloadOnBuild';
@@ -28,6 +29,8 @@ class SiteRouter extends Router {
 		navigate(route);
 	}
 }
+
+takeKey();
 
 const shared = hashRoute(location.hash);
 

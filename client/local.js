@@ -4,6 +4,33 @@ import { collectionKey, starKey } from './search';
 
 const SELECTED_KEY = 'ender-index:instance';
 
+/** Where the page keeps the key ender web hands it, under this origin, which names ender web's port. */
+const KEY_STORE = 'ender-web:key';
+
+let key = readStorage(KEY_STORE) ?? undefined;
+
+/**
+ * Takes the key ender web makes each time it starts from the address it opened, #ender-key=..., and keeps it, so every
+ * call to ender web carries it: what holds no key is refused, which keeps out any program on this machine but this page.
+ * The address loses it, so a bookmark or a shared link never carries it.
+ */
+export const takeKey = ({
+	place = location,
+	keep = writeStorage,
+	replace = url => history.replaceState(history.state, '', url),
+} = {}) => {
+	const given = /^#ender-key=([0-9a-f]+)$/.exec(place.hash)?.[1];
+
+	if (!given) return;
+
+	key = given;
+	keep(KEY_STORE, given);
+	replace(`${place.pathname}${place.search}`);
+};
+
+/** The key the page holds, as each call to ender web sends it. */
+export const keyHeaders = () => (key ? { 'x-ender-key': key } : {});
+
 const FOLLOW_EVERY = 500;
 
 /** Where ender records a mod by its repository: the same host and name the index lists it under. */
@@ -96,7 +123,7 @@ export const heldBuilds = job => {
 const call = async (method, path, body) => {
 	const response = await fetch(`./api/${path}`, {
 		method,
-		headers: { 'content-type': 'application/json' },
+		headers: { 'content-type': 'application/json', ...keyHeaders() },
 		...(body === undefined ? {} : { body: JSON.stringify(body) }),
 	});
 	const result = await response.json().catch(() => ({}));
