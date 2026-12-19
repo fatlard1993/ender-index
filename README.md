@@ -21,7 +21,7 @@ The index asks authors for nothing. It reads each mod from its repository and it
 | Who to support | every contributor, with how each takes support | the links its author entered |
 | Leaving | a topic on the repository, no one to ask | deleting the project |
 
-**What it covers.** 34,460 mods at the last count. 20,027 are read from the jars on their releases. The other 14,433 have no built release and are listed by what their source says. Mods whose jars are only on Modrinth or CurseForge are found when their project links its source.
+**What it covers.** More than 30,000 mods, counted afresh at the top of the site's search page after every crawl. Most are read from the jars on their releases. The rest have no built release and are listed by what their source says. Mods whose jars are only on Modrinth or CurseForge are found when their project links its source.
 
 ## For players
 
