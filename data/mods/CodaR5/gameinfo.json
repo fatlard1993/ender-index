@@ -6,8 +6,71 @@
 	"archived": false,
 	"license": "LGPL-3.0",
 	"created": "2026-10-01T06:59:39Z",
-	"pushed": "2026-12-17T14:40:22Z",
+	"pushed": "2026-12-18T17:49:23Z",
+	"issues": {
+		"open": 0,
+		"pulls": 0
+	},
 	"releases": [
+		{
+			"tag": "v4.1.2",
+			"published": "2026-12-18T17:07:58Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 902129733,
+					"name": "GameInfo-Unofficial-Port-26.4.1-4.1.2.jar",
+					"url": "https://github.com/CodaR5/gameinfo/releases/download/v4.1.2/GameInfo-Unofficial-Port-26.4.1-4.1.2.jar",
+					"size": 187989,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "ed98448d9f2cfece9cecf5517aaee65bffcb056726bd3ead543572a020803ddf",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "gameinfo",
+							"version": "4.1.2",
+							"name": "GameInfo Unofficial Port",
+							"description": "GameInfo Unofficial Port For 26.4.1",
+							"minecraft": "<=27.1",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "<=27.1"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "72e5747461d294c88cfbdb8af16d5b710d03f2b081b5db3f8e451bff3277a525.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 43,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "**26.4 适配**\n- `hud\\BlockInfoHudRenderer.java`：原代码还在用 26.4 已删除的 `getDestroyStage()` 和反射字段 `currentBreakingProgress`，26.4 直接编译失败。已改为反射 `destroyProgress` + `gameMode.isDestroying()`，并加 null 保护。\n- 机器上其余代码走查：`GuiGraphicsExtractor`、`HudElement`、`KeyMapping`、`InputConstants`、payload 编解码、事件 API 在 26.4 均保留，没有别的失效调用。\n\n**删掉的死代码**\n- `hud\\DurabilityRecord.java`（无人引用）\n- `util\\RendererPreferenceWriter.java`（无人引用）\n- `renderer\\FurnaceDataCache.java`、`renderer\\FurnaceEventHandler.java`（废弃的第三层熔炉缓存，渲染实际走服务端包/方块实体/容器菜单）\n- `util\\GameInfoOptimizer.java`（合并进 `GameinfoClient.pruneCaches`）\n- `renderer\\` 空目录已删\n\n**重构 / 精简**\n- `HudOverlay`：去掉 static 可变字段 `client/textRenderer/config/color`、`toggleHudVisibility()`、`logger()`，改实例字段；去掉 `FurnaceDataCache` 分支。\n- `GameinfoClient`：静态实例全部改成 `onInitializeClient` 内局部变量；`modName` → `public static final String MOD_ID`；去 `logger()`。\n- `GameInfoConfigScreen`：去 debug 打印、匿名 `PonderKeySource` 改 lambda、单机种子框文案走 i18n（新增 `gameinfo.gui.label.seed_auto`）。\n- `EntityHealthHudRenderer`：硬编码中文 `\"血量: %s/%s\"` / `\"血量: NAN\"` 改 i18n（新增 `gameinfo.hud.entity.health`、`gameinfo.hud.entity.health_unknown`），修正全限定引用。\n- `GameInfoConfig`：Gson 实例和 `Type` 提为静态常量。\n- `gameinfolib`：删掉未用的 `PonderTopic` 多构造器与 `hint` 字段、`FloatingTextManager` 未用重载与 `size()`、`GuiHelper.createOptionButton/createValidatedNumberField`、`PonderHoldController.bindAll`、`ScrollPane.setStep` 和两参构造、`PropertiesFile` 未用构造/`file()`/`exists()`。\n- 清理 `SeedChatListener`、`SeedCommand`、`ChunkLoader` 的过期注释；`ModMenuIntegration` 简化。\n\n**行为上的小优化（非功能变化）**\n- `Gameinfo.java`：熔炉扫描从每 tick 改为每 10 tick（0.5 秒）一次，和史莱姆区块同步同频，避免每 tick 每玩家扫 1183 格方块。\n- `GameinfoClient.pruneCaches`：每 600 tick 清理距离玩家 32 格以外的熔炉缓存，史莱姆缓存超过 512 条时清空。\n- 伤害跳字、熔炉面板、实体血量等渲染逻辑保持原样。\n\n**语言文件**\n- `zh_cn.json` / `en_us.json` 同步新增上述 3 个键，删除已无引用的 `gameinfo.hud.furnace.title`、`gameinfo.weekday.*`、`key.gameinfo.toggle_hud`；JSON 已校验合法。"
+		},
 		{
 			"tag": "v4.1.1",
 			"published": "2026-12-18T08:43:46Z",
@@ -18,7 +81,7 @@
 					"name": "GameInfo-Unofficial-Port-26.4.1-4.1.1.jar",
 					"url": "https://github.com/CodaR5/gameinfo/releases/download/v4.1.1/GameInfo-Unofficial-Port-26.4.1-4.1.1.jar",
 					"size": 191230,
-					"downloads": 1,
+					"downloads": 2,
 					"inspection": 2,
 					"sha256": "9332e56f4a91db5d8c455debb9d454c65f2cf416ae82893d5074c6ffe064d492",
 					"mods": [
@@ -77,7 +140,7 @@
 					"name": "GameInfo-Unofficial-Port-26.4.1-rc-3-4.1.1-alpha.2.jar",
 					"url": "https://github.com/CodaR5/gameinfo/releases/download/v4.1.1-alpha.2/GameInfo-Unofficial-Port-26.4.1-rc-3-4.1.1-alpha.2.jar",
 					"size": 191247,
-					"downloads": 1,
+					"downloads": 2,
 					"inspection": 2,
 					"sha256": "7706de24657d1e8e8f5283e2bf85de3b638be432c45ed3e954c60242a48551aa",
 					"mods": [

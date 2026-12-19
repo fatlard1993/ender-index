@@ -6,7 +6,7 @@
 	"archived": false,
 	"license": "Apache-2.0",
 	"created": "2026-10-07T20:36:22Z",
-	"pushed": "2026-10-14T17:43:45Z",
+	"pushed": "2026-12-18T19:19:55Z",
 	"topics": [
 		"fabric",
 		"minecraft",
@@ -18,6 +18,81 @@
 	],
 	"releases": [
 		{
+			"tag": "v1.2.0",
+			"published": "2026-12-18T19:15:28Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 902621718,
+					"name": "eternal-potions-1.2.0.jar",
+					"url": "https://github.com/Osaidii/Eternal-Potions/releases/download/v1.2.0/eternal-potions-1.2.0.jar",
+					"size": 118964,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "74b59b58197935c34ac42e52bbc98a6a09f66d3c5aeb69b8dc6a6fbf7b635e65",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "eternal-potions",
+							"version": "1.2.0",
+							"name": "Eternal Potions",
+							"description": "Eternal potions with Kings and effects.",
+							"minecraft": "~26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"minecraft": "~26.3",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "fa5ed56b428dbf6ac73ca4f0430bb09512c3eaef5f95e84292e380e1568cecc4.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Eternal Shard",
+								"The Eternal Potion"
+							],
+							"effect": [
+								"Eternal Regeneration",
+								"Eternal Resistance",
+								"Eternal Speed",
+								"Eternal Strength"
+							]
+						},
+						"data": [
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 37,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"modrinth.com": [
+								"osaidii/eternalpotions/EternalPotions.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Eternal Potions — Changelog\n\n## Version 1.1.0 — Commands, Logging & Effect Fixes\n\n### Added\n\n- `/eternal log current [player]` — op-only. Shows the eternal effects a player currently has. Defaults to yourself.\n- `/eternal log activity [count|clear]` — op-only. Shows the last 20 entries of the activity log, or the last `<count>` entries (max 200). `/eternal log activity clear` wipes the log.\n- **Activity log** — records timestamped entries for every eternal effect granted, downgraded or removed, every king crowned or dethroned, and every death that took an eternal effect. Persists across restarts, capped at 200 entries.\n\n### Changed\n\n- King crown and king dethrone announcements now use the same `[Server]` prefix and pink chat colour as brew announcements.\n- Brew start and brew stop announcements now use the `[Server]` prefix and pink chat colour.\n- Throne-empty announcements now use the `[Server]` prefix and pink chat colour.\n- All-four-thrones announcements now use the `[Server]` prefix and pink chat colour.\n- Vanilla-effect-blocked messages now say `normal` instead of `vanilla`.\n- `/eternal item` now says `Eternal Potion` / `Eternal Potions` instead of `The Eternal Potion`.\n- `/eternal stand start` now spawns the stand at the exact coordinates given (was spawning one block above).\n- Activity log downgrade messages now read `downgraded from II to I` instead of `downgraded to 1`.\n\n### Fixed\n\n- **Eternal Regeneration now heals.** The effect was applying its heal logic but never registering the tick gate, so Minecraft never called it.\n- **Totem of Undying reliably preserves eternal effects.** The snapshot now filters by namespace and removes any hidden lower-amplifier instance before re-adding, so the effect survives cleanly at its correct level.\n- **Vanilla effects no longer stack on top of eternal effects.** A player with Eternal Speed who drinks a Potion of Swiftness now sees `You already have Eternal Speed — normal Speed has no effect` instead of having both effects apply. Covers potions, splash potions, lingering potions, golden apples, beacons, and `/effect give`.\n- Splash and lingering potions no longer bypass the vanilla effect block.\n- **Milk no longer removes eternal effects.** Effects are snapshotted before milk's cleanup and restored synchronously in the same tick. `/effect clear` still removes them by design.\n- **Vanilla Regeneration nerf no longer randomly heals or does nothing.** The nerf was mixing the entity tick count with the vanilla duration gate; now uses the effect's own duration.\n- `/eternal king crown` no longer double-broadcasts when the target is already King.\n- `/eternal king dethrone` now broadcasts a throne-empty announcement to all players.\n- `/eternal item` no longer shows raw translation keys.\n- `/eternal item potion` now correctly says `Eternal Potion` / `Eternal Potions`.\n- Message argument orders fixed in `/eternal effect give` (`already King`) and `/eternal effect take` (`downgraded`).\n- All-four-thrones announcement no longer re-fires after a server restart. State now persists via the data file.\n- Locator bar is no longer zeroed for all players on join (was a leftover from an old experiment).\n\n### Removed\n\n- Dead `pendingRespawns` field and its two helper methods from `EternalState`.\n- Dead `allThronesAnnounced` static field from `EternalPotions`.\n- Dead `WAYPOINT_TRANSMIT_RANGE` zeroing on player join.\n- Empty `EternalEffects.initialize()` method and its call from `onInitialize()`.\n\n### Compatibility\n\n- Built for Minecraft 26.3, Fabric Loader 0.19.5+, Fabric API 0.162.0+26.3, Java 25.\n- Requires Fabric API only."
+		},
+		{
 			"tag": "v1.1.0",
 			"published": "2026-10-14T17:43:45Z",
 			"prerelease": false,
@@ -27,7 +102,7 @@
 					"name": "eternal-potions-1.1.0.jar",
 					"url": "https://github.com/Osaidii/Eternal-Potions/releases/download/v1.1.0/eternal-potions-1.1.0.jar",
 					"size": 123010,
-					"downloads": 29,
+					"downloads": 32,
 					"inspection": 2,
 					"sha256": "d6762781ab7aa0ff07bdf212379d377775274c7552cdba841de0230efa55e3fb",
 					"mods": [
@@ -93,7 +168,7 @@
 					"name": "eternal-potions-1.0.0.jar",
 					"url": "https://github.com/Osaidii/Eternal-Potions/releases/download/v1.0.0/eternal-potions-1.0.0.jar",
 					"size": 118773,
-					"downloads": 1,
+					"downloads": 2,
 					"inspection": 2,
 					"sha256": "56524c291269d08a05521bc5f0f1cbe93f79e864a1f5d6a426da4f98848dcf3d",
 					"mods": [

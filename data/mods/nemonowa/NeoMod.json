@@ -12,13 +12,13 @@
 			"prerelease": false,
 			"assets": [
 				{
-					"id": 868788689,
+					"id": 893506658,
 					"name": "neomod.jar",
 					"url": "https://github.com/nemonowa/NeoMod/releases/download/v26.3/neomod.jar",
-					"size": 686732,
-					"downloads": 1,
+					"size": 689759,
+					"downloads": 4,
 					"inspection": 2,
-					"sha256": "e14ea88ec89de8a8c99f7c6699a66505c52652dde2ff5766b3dacb0433d9f6ca",
+					"sha256": "6482529ed7d79ddbe9e718653e986c3256b516cb0a6b599d99efef4ac914223d",
 					"mods": [
 						{
 							"loader": "fabric",
@@ -50,8 +50,8 @@
 						"shaders": false
 					},
 					"scan": {
-						"version": 3,
-						"classes": 338,
+						"version": 4,
+						"classes": 341,
 						"jars": [],
 						"capabilities": {
 							"network": {
@@ -60,7 +60,7 @@
 									"java/net/http/HttpClient.send in download",
 									"java/net/http/HttpClient.close in download"
 								],
-								"neo/music/MusicBridge.class": [
+								"neo/sound/MusicBridge.class": [
 									"java/net/ServerSocket.getLocalPort in pageUrl",
 									"java/net/ServerSocket.close in close, start",
 									"java/net/ServerSocket.<init> in start",
@@ -73,13 +73,27 @@
 									"java/net/Socket.getOutputStream in handle",
 									"java/net/Socket.getLocalPort in handle"
 								],
-								"neo/music/MusicTools.class": [
+								"neo/sound/MusicTools.class": [
 									"java/net/URL.openConnection in request"
+								]
+							},
+							"exec": {
+								"neo/sound/HiddenPlayer.class": [
+									"java/lang/ProcessBuilder.<init> in open",
+									"java/lang/ProcessBuilder.redirectOutput in open",
+									"java/lang/ProcessBuilder.redirectError in open",
+									"java/lang/ProcessBuilder.start in open"
 								]
 							}
 						},
 						"signals": {},
-						"secrets": {},
+						"secrets": {
+							"browser": {
+								"neo/sound/HiddenPlayer.class": [
+									"BraveSoftware/Brave-Browser/Application/brave.exe"
+								]
+							}
+						},
 						"hidden": [],
 						"hosts": {
 							"www.minecraft.net": [
@@ -92,26 +106,39 @@
 								"neo/menu/gui/SmallModManagerButtonWidget.class"
 							],
 							"127.0.0.1": [
-								"neo/music/MusicBridge.class"
+								"neo/sound/MusicBridge.class"
 							],
 							"www.youtube.com": [
-								"neo/music/MusicPage.class",
-								"neo/music/MusicTools$Track.class",
-								"neo/music/MusicTools.class"
+								"neo/sound/MusicPage.class",
+								"neo/sound/MusicTools$Track.class",
+								"neo/sound/MusicTools.class"
 							]
 						},
 						"unreadable": []
+					},
+					"unsourced": {
+						"count": 3,
+						"classes": [
+							"neo/sound/HiddenPlayer.class",
+							"neo/sound/MusicBridge.class",
+							"neo/sound/MusicTools.class"
+						]
 					},
 					"replaced": [
 						{
 							"id": 830315176,
 							"sha256": "895f35b9a3fb1bbf89529e8a77bd8a0c58723f3da244fea0f18a47eb56f862c3",
 							"until": "2026-12-12T05:33:27.096Z"
+						},
+						{
+							"id": 868788689,
+							"sha256": "e14ea88ec89de8a8c99f7c6699a66505c52652dde2ff5766b3dacb0433d9f6ca",
+							"until": "2026-12-19T06:51:17.796Z"
 						}
 					]
 				}
 			],
-			"notes": "Minecraft 26.3（Fabric）向け。導入：neomod.jar を .minecraft/mods/ に置く。Fabric API は不要。Forge でも Mod の一覧画面などの一部が使える。\n\n更新\n- コマンドヘルパー（クリエイティブインベントリの右側のタブから、アイテム・エンティティ・ブロック・テキストのコマンドとデータパックを作ってその場で試せる）\n- Blockbench の模型で、名前を付けた生き物の形と動きを替える（リソースパックの neo/entity に置く。ランダムエンティティ互換の設定と共通）\n- Blockbench の模型で光る絵を使えるように（絵の描き方の「発光」「加算」と、名前が「元の名前_e」の絵を光らせて重ねる）\n- カスタムアイテムテクスチャ互換（OptiFine の CIT と同じ書き方のリソースパックで、名前などに合わせてアイテムの見た目を差し替える）\n- 全体地図の広域スキャンのボタンを、使えない時も灰色で出し、使えない理由をカーソルを乗せた時に表示\n- 地図を、夜や洞窟でも暗くならずに見えるように\n- 全体地図を動かした時の負荷を減らし、マウスへの追従を滑らかに\n- 全体地図の Ctrl+クリックで、未探索の場所へもテレポートできるように\n- エンティティ移動の補間方式を、26.3（標準）と 26.2（従来）から選べるように（Mod の設定）\n- 全体地図を開いた直後に落ちることがある不具合を修正\n- 3D スキンレイヤーを切り替えた時、インベントリの頭アイテムの見た目がすぐ変わるように（今までは再起動まで前のまま）\n- ランダムエンティティ互換（OptiFine と同じ書き方のリソースパックで、名前を付けた mob などの見た目を差し替える）\n- 同梱パックと配布ワールドの仕組み\n- スポナーの検知距離の表示をキーで切り替え\n- ワールドマップの目印はマップを開いた時に見つけるように（動作を軽く）\n- 細かな不具合の修正"
+			"notes": "Minecraft 26.3（Fabric）向け。導入：neomod.jar を .minecraft/mods/ に置く。Fabric API は不要。Forge でも Mod の一覧画面などの一部が使える。\n\n更新\n- サウンドブラウザと音楽を 1 つの画面にまとめた（1 つの検索欄で、ゲームの音と YouTube の曲を探せる）\n- 曲が始まった時に、曲名をアクションバーに出すように（画面の隅には出さない）\n- 音楽が 40 秒ほどで止まる不具合を修正\n- 音楽を流している間は、マイクラの BGM を止めるように\n- 音楽を、ブラウザの窓を出さずにゲームの中で聞けるように（Edge・Chrome・Brave のどれかを使う。無い時は今までどおりブラウザで開く）\n- 右側のタブを、クリエイティブインベントリの左のタブと同じ見た目に\n- Mod の設定のアイコンを変更\n- コマンドヘルパーを見やすい暗い配色に\n- コマンドヘルパー（クリエイティブインベントリの右側のタブから、アイテム・エンティティ・ブロック・テキストのコマンドとデータパックを作ってその場で試せる）\n- Blockbench の模型で、名前を付けた生き物の形と動きを替える（リソースパックの neo/entity に置く。ランダムエンティティ互換の設定と共通）\n- Blockbench の模型で光る絵を使えるように（絵の描き方の「発光」「加算」と、名前が「元の名前_e」の絵を光らせて重ねる）\n- カスタムアイテムテクスチャ互換（OptiFine の CIT と同じ書き方のリソースパックで、名前などに合わせてアイテムの見た目を差し替える）\n- 全体地図の広域スキャンのボタンを、使えない時も灰色で出し、使えない理由をカーソルを乗せた時に表示\n- 地図を、夜や洞窟でも暗くならずに見えるように\n- 全体地図を動かした時の負荷を減らし、マウスへの追従を滑らかに\n- 全体地図の Ctrl+クリックで、未探索の場所へもテレポートできるように\n- エンティティ移動の補間方式を、26.3（標準）と 26.2（従来）から選べるように（Mod の設定）\n- 全体地図を開いた直後に落ちることがある不具合を修正\n- 3D スキンレイヤーを切り替えた時、インベントリの頭アイテムの見た目がすぐ変わるように（今までは再起動まで前のまま）\n- ランダムエンティティ互換（OptiFine と同じ書き方のリソースパックで、名前を付けた mob などの見た目を差し替える）\n- 同梱パックと配布ワールドの仕組み\n- スポナーの検知距離の表示をキーで切り替え\n- ワールドマップの目印はマップを開いた時に見つけるように（動作を軽く）\n- 細かな不具合の修正"
 		}
 	],
 	"readme": "README.md",

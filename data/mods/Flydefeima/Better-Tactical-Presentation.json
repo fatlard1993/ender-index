@@ -9,6 +9,64 @@
 	"pushed": "2026-11-29T07:25:03Z",
 	"releases": [
 		{
+			"tag": "v2.3.1",
+			"published": "2026-12-19T05:11:47Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 904513489,
+					"name": "BetterTacticalPresentation-2.3.1.jar",
+					"url": "https://github.com/Flydefeima/Better-Tactical-Presentation/releases/download/v2.3.1/BetterTacticalPresentation-2.3.1.jar",
+					"size": 260477,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "ac1a4bc3b5c8d8634ac8bfc7dd83ad1ac64bb9472ea3d9d0f7f804c3d3bf5e8f",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "btp",
+							"version": "2.3.1",
+							"name": "Better Tactical Presentation",
+							"description": "Adds a toggle key for the tilt gun mechanic in TACZ.",
+							"environment": "*",
+							"depends": [
+								"tacz",
+								"forge"
+							],
+							"dependsVersions": {
+								"tacz": "[1.2.0,1.3.0)",
+								"forge": "[47,)"
+							},
+							"suggests": [
+								"taczlabs",
+								"playeranimator",
+								"cloth_config"
+							]
+						}
+					],
+					"icon": "9ed4cc5d16afeafc8031735e44d800ffec084740ed01204cbd3eaf542f6ba1a6.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 58,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "[中文](#cn) | [English](#en)\n\n---\n\n<a id=\"cn\"></a>\n\n## 中文版本\n\n> 本次 Release 汇总 2.2.0–2.3.1，版本号按 **v2.3.1** 发布。\n\n### 功能：逐枪据枪记忆与禁用\n\n每把枪械通过短 UUID 记录据枪状态；切换不同枪械类型时保存旧枪状态并恢复新枪状态，避免不同枪械类型之间的状态相互影响。\n\n禁用键通过 `toggleGunTiltDisableKind` 配置作用范围，可选择按枪械类型或单独枪械生效。\n\n```java\nboolean kindMode = BTPConfig.toggleGunTiltDisableKind;\nboolean disabled = kindMode\n        ? GunTiltDisabledStorage.isKindDisabled(player.getUUID(), gunId)\n        : GunTiltDisabledStorage.isIdDisabled(player.getUUID(), gunShortId);\nNetworkHandler.CHANNEL.sendToServer(\n        new ServerboundGunTiltDisabledPacket(!disabled, gunShortId, gunId, kindMode));\n```\n\n---\n\n### 功能：管理员枪械管理指令\n\n需要 OP 2 级权限：\n\n| 指令 | 用途 |\n| --- | --- |\n| `/btp list` | 列出各玩家当前禁用的枪械类型与枪械 UUID |\n| `/btp uuid` | 输出当前手持枪械的 8 位十六进制短 UUID |\n| `/btp disable [targets] [gunIdOrShortId]` | 对当前手持枪械、指定玩家、枪械类型或短 UUID 禁用据枪 |\n| `/btp enable [targets] [gunIdOrShortId]` | 对上述目标恢复据枪 |\n| `/btp clear [targets\\|*]` | 清理指定玩家、选择器目标或全部玩家的禁用记录 |\n\n`disable` / `enable` 同时支持枪械类型 `ResourceLocation` 与 8 位十六进制短 UUID；`clear` 支持玩家选择器与 `*`。`/btp uuid` 使用 8 位十六进制短 ID，未分配时自动生成并写入枪械 NBT，兼容旧版 `BTP_StateUUID`。\n\n---\n\n### 功能：禁用据枪状态管理优化\n\n`DISABLED_IDS` 与 `DISABLED_KINDS` 双 Map；类型禁用优先于单枪；类型整体禁用时移除该类型下单枪记录，避免冗余数据。\n\n```java\npublic static boolean isDisabled(UUID playerId, String gunShortId, ResourceLocation gunId) {\n    if (gunId != null && isKindDisabled(playerId, gunId)) return true;\n    Map<String, ResourceLocation> map = DISABLED_IDS.get(playerId);\n    return map != null && map.containsKey(gunShortId);\n}\n\npublic static void disableKind(UUID playerId, ResourceLocation gunId) {\n    Map<String, ResourceLocation> ids = DISABLED_IDS.get(playerId);\n    if (ids != null) ids.entrySet().removeIf(e -> gunId.equals(e.getValue()));\n    DISABLED_KINDS.computeIfAbsent(playerId, k -> ConcurrentHashMap.newKeySet()).add(gunId);\n}\n```\n\n---\n\n### 功能：多人游戏禁用状态同步\n\n禁用状态通过快照包同步给追踪该玩家的客户端与玩家本人；服务端校验 `gunId` 是否存在于 TaCZ，拒绝无效数据。\n\n```java\nCHANNEL.send(PacketDistributor.TRACKING_ENTITY.with(() -> player), snapshot);\nCHANNEL.send(PacketDistributor.PLAYER.with(() -> player), snapshot);\n```\n\n---\n\n### 优化：第三人称动画系统\n\n**Animation Improvements**\n\n**开火动画与枪声同步**：改用 `GunFireEvent`，fire 结束前切回 loop。\n\n```java\n@SubscribeEvent\npublic static void onGunFire(GunFireEvent event) {\n    if (event.getLogicalSide().isServer() || !BTPMod.isPlayerAnimatorLoaded) return;\n    if (!(event.getShooter() instanceof LocalPlayer player)) return;\n    if (player != Minecraft.getInstance().player) return;\n    if (Minecraft.getInstance().options.getCameraType().isFirstPerson()) return;\n\n    IClientPlayerGunOperator operator = IClientPlayerGunOperator.fromLocalPlayer(player);\n    if (operator.isAim()) return;\n\n    if (!TiltController.isTilting() && !shouldPlayCrouchTilt(player)) return;\n    if (!BTPConfig.breakSprint && player.isSprinting()) return;\n    playFire(player);\n}\n```\n\n**据枪进入/退出统一 fade**：\n\n```java\nTiltAdjust.startFadeIn(BTPConfig.tiltTransitionTimeMs);\nlayer.replaceAnimationWithFade(\n        AbstractFadeModifier.standardFadeIn(fadeTicks(), Ease.INOUTSINE), loopPlayer);\nstate.markTilting();\n```\n\n**远程玩家动画按枪种缓存刷新**：\n\n```java\nboolean needReload = current == null\n        || current == IdentityAnimation.INSTANCE\n        || !current.isActive()\n        || want != have;\n```\n\n**手枪/步枪分支缓存**：\n\n```java\nif (currentItem != cachedStack) {\n    cachedStack = currentItem;\n    cachedIsRifle = !TiltAnimNames.isPistol(currentItem);\n}\n```\n\n**Compatibility**\n\n**第一人称保护**：`BTPAnimationLayer` 在第一人称直接返回 `value0`，避免干扰 vanilla 手臂。\n\n```java\nif (suppressTransforms.getAsBoolean()) return value0;\n```\n\n**不支持据枪的枪械不应用动画**：\n\n```java\nif (IGun.mainHandHoldGun(player)\n        && !TiltController.canTiltOnGun(player.getMainHandItem())) {\n    hardClear(layer);\n    return;\n}\n```\n\n**无 PlayerAnimator 专属动画的枪械**：使用 TaCZ 原版第三人称动画平滑过渡。\n\n---\n\n### 修复\n\n- 动画：修复了远程据枪动画被 TaCZ 原版覆盖、旁观抖动、起手/收手过慢、开火早于枪声、PlayerAnimator 平滑过渡丢失、第一人称干扰 vanilla 手臂。\n- 视觉：修复了关闭 `forceTiltOnAllGuns` 后不支持据枪的枪械仍出现准星变化和提示，及错误应用据枪动画。\n\n---\n\n<a id=\"en\"></a>\n\n## English Version\n\n\n..."
+		},
+		{
 			"tag": "v2.1.1",
 			"published": "2026-11-29T06:59:00Z",
 			"prerelease": false,

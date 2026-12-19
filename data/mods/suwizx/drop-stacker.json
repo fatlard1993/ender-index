@@ -9,6 +9,125 @@
 	"pushed": "2026-12-09T11:53:12Z",
 	"releases": [
 		{
+			"tag": "v1.6.0",
+			"published": "2026-12-19T08:08:40Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 905031543,
+					"name": "drop-stacker-1.6.0.jar",
+					"url": "https://github.com/suwizx/drop-stacker/releases/download/v1.6.0/drop-stacker-1.6.0.jar",
+					"size": 149106,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "9402eea98e5abe6d36ccb1f74dd2ee76c139602b565d3d34f19e93c5ed4ce6d8",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "drop-stacker",
+							"version": "1.6.0",
+							"name": "Drop Stacker",
+							"description": "Automatically merges dropped item entities on the ground into stacked entities, reducing item lag on servers and singleplayer worlds.",
+							"minecraft": "~26.4",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"fabric-language-kotlin"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4",
+								"java": ">=25",
+								"fabric-api": ">=0.169.2",
+								"fabric-language-kotlin": ">=1.14.4+kotlin.2.5.0"
+							},
+							"provides": []
+						}
+					],
+					"icon": "facd5d91bdb3ae440a38816a255360d4e1e6dd46b4abb7d20460d55cb2c9c79e.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 36,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 905031540,
+					"name": "drop-stacker-neoforge-1.6.0.jar",
+					"url": "https://github.com/suwizx/drop-stacker/releases/download/v1.6.0/drop-stacker-neoforge-1.6.0.jar",
+					"size": 1929370,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "a6cbf8a3085967a010bf5f8b7fd7e90d2d5f05e8f7b0f8afca5d24587b158455",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "drop_stacker",
+							"version": "1.6.0",
+							"name": "Drop Stacker",
+							"description": "Automatically merges dropped item entities on the ground into stacked entities, reducing item lag on servers and singleplayer worlds.",
+							"minecraft": "[26.4,26.5)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[26.4.0.0-beta,26.5)",
+								"minecraft": "[26.4,26.5)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 1069,
+						"jars": [
+							"META-INF/jarjar/kotlin-stdlib-2.5.0.jar"
+						],
+						"capabilities": {
+							"network": {
+								"META-INF/jarjar/kotlin-stdlib-2.5.0.jar!kotlin/io/TextStreamsKt.class": [
+									"java/net/URL.openStream in readBytes"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"youtrack.jetbrains.com": [
+								"META-INF/jarjar/kotlin-stdlib-2.5.0.jar!kotlin/jvm/internal/PropertyReference.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Feature and bug-fix release for Minecraft 26.4 on both Fabric and NeoForge. Drop Stacker remains server-side only: install it on the server, and players need nothing.\n\n## Changed\n\n- **Newest-item merge positioning:** When items merge (on spawn, during periodic scans, or through `tryToMerge`), the surviving pile moves to the position, velocity, and ground state of the newest item that actually participated in the merge (lowest `age`, highest entity `id` on a tie, or the fresh drop on merge-on-spawn). The existing or largest entity still survives to avoid entity churn and preserve Ledger drop logging.\n- **`despawnTicks` and NeoForge `lifespan`:** `despawnTicks` now controls actual item despawn timing on both loaders (clamped to `1..32766` ticks so saved 16-bit `Age` never wraps into infinite lifetime). On NeoForge, leaving `despawnTicks` at the vanilla `6000` default lets labels and merge checks follow each item's custom `lifespan` automatically.\n\n## Fixed\n\n- **Mob pickup safety and in-place sync:** Wrapped all vanilla mob `pickUpItem` implementations plus `Mob.aiStep` with `withVanillaSizedPile`, and intercepted `Entity.remove(RemovalReason.DISCARDED)` in `EntityMixin`. Fixed zombies holding over 99 items in `MAINHAND` (failing chunk save), foxes deleting remaining berries when a split drop merged back into the discarded pile, and villagers, allays, and sulfur cubes leaving stale ground counts and labels on partial pickups. Also fixed overflow restoration copying an empty stack after a mob shrank the shown stack to zero.\n- **Post-portal merging:** Items arriving via `ItemEntity.teleport` now merge immediately on arrival instead of waiting for a periodic scan.\n- **Label visibility and disable guards:** Disabling the mod with `/dropstacker toggle` stops labelling new items and clears Drop Stacker's own labels when existing piles update, without touching foreign custom names. With `labelThroughWalls` off, foreign-named items are no longer hidden behind walls, and the client-side discrete flag is cleared on broadcast updates when a label disappears or `labelThroughWalls` is turned back on.\n- **Re-entrancy and thread safety:** Made `StackEngine`'s scan scratch list re-entrancy-safe, kept active merge receivers out of nested merges, replaced mutable `ItemRules` fields with an immutable volatile FastUtil snapshot, and narrowed NeoForge's tag reload listener to `TagsUpdatedEvent.ServerDataLoad`.\n\n## Also\n\n- Pre-compiled `StackLabel` format templates into token arrays, switched periodic scan backoff to exact `nextScanTick` deadlines, and made `DropStackerConfig.save()` create missing parent directories and replace the file atomically.\n- Removed the empty Fabric `client` and `fabric-datagen` boilerplate and dead `refmap` entry, pinned Loom to `1.19.7`, added explicit NeoForge dependency bounds and metadata in `neoforge.mods.toml`, and synced `fabric.mod.json` and `neoforge.mods.toml` versions from `gradle.properties`.\n- Test suite expanded to 45 Fabric gametests and 49 NeoForge gametests, all running with `./gradlew build`.\n\n## Upgrading\n\n- Fabric: replace the jar with `drop-stacker-1.6.0.jar`. No config changes are needed.\n- NeoForge: replace the jar with `drop-stacker-neoforge-1.6.0.jar`. It bundles the Kotlin standard library and needs no Kotlin mod. Note that NeoForge 26.4 itself is still in beta (`26.4.0.x-beta`).\n\n## Requirements\n\n- Fabric: Minecraft 26.4, Fabric Loader 0.20.1+, Fabric API 0.169.2+, Fabric Language Kotlin 1.14.4+kotlin.2.5.0+, and Java 25.\n- NeoForge: Minecraft 26.4, NeoForge 26.4.0.0-beta+ (below 26.5), and Java 25.\n\nFull changelog: https://github.com/suwizx/drop-stacker/compare/v1.5.0...v1.6.0"
+		},
+		{
 			"tag": "v1.5.0",
 			"published": "2026-12-09T11:53:38Z",
 			"prerelease": false,
