@@ -38,6 +38,7 @@ let restore;
 let SearchPage;
 
 beforeAll(async () => {
+	(await import('../client/data')).forgetLoaded();
 	restore = browser({
 		responses: {
 			'/search.json': listing,

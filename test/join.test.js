@@ -66,7 +66,10 @@ beforeAll(() => {
 	});
 });
 
-afterAll(() => restore());
+afterAll(async () => {
+	restore();
+	(await import('../client/data')).forgetLoaded();
+});
 
 describe('the pack an invite names', () => {
 	test("is read from the address's pack, as ender reads a gist or a GitHub repository", async () => {

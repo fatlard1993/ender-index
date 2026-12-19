@@ -174,3 +174,9 @@ export const loadInterest = () => {
 
 	return interestRead;
 };
+
+/** Forgets every file this module has read, so the next ask reads it again: a test's page is served only its own. */
+export const forgetLoaded = () => {
+	listing = versions = themes = packs = modrinthIds = explanations = shots = undefined;
+	crashesRead = suggestionsRead = interestRead = undefined;
+};
