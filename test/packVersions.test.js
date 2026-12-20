@@ -6,7 +6,23 @@ let restore;
 let versions;
 
 beforeAll(async () => {
-	restore = browser();
+	restore = browser({
+		responses: {
+			'/api/instances/family/revisions': {
+				held: null,
+				revisions: [
+					{
+						revision: 'bbbbbbb',
+						at: '2026-12-08T12:00:00Z',
+						minecraft: '26.4',
+						mods: 3,
+						changes: { added: ['gh:a/new'], dropped: [], changed: [] },
+					},
+					{ revision: 'aaaaaaa', at: '2026-12-01T12:00:00Z', minecraft: '26.4', mods: 2 },
+				],
+			},
+		},
+	});
 	versions = await import('../client/packVersions');
 });
 
@@ -42,5 +58,21 @@ describe("an instance's pack versions", () => {
 		expect(versions.olderThan('26.10', '26.4')).toBe(false);
 		expect(versions.olderThan('26.4', '26.4')).toBe(false);
 		expect(versions.olderThan('1.21.11', '26.1')).toBe(true);
+	});
+
+	test('say under each what it changed from the one before, as ender revision says it', async () => {
+		const { toggle, panel } = versions.packVersions(
+			{ name: 'family', minecraft: '26.4', pack: { source: 'gist:abc' } },
+			() => {},
+		);
+
+		document.body.append(toggle.elem, panel.elem);
+		toggle.elem.click();
+
+		for (let tried = 0; tried < 50 && !panel.elem.textContent.includes('adds'); ++tried)
+			await new Promise(resolve => setTimeout(resolve, 20));
+
+		expect(panel.elem.textContent).toContain('adds gh:a/new');
+		expect(panel.elem.textContent.match(/adds|drops|the same mods/g)).toHaveLength(1);
 	});
 });

@@ -1,4 +1,5 @@
 import { Button, Dialog, EmptyState, theme } from '@vanilla-bean/components';
+import { changesLine } from 'ender-launcher/packChanges';
 
 import { local } from './local';
 import { Chip, Meta, Row, Stack, date } from './ui';
@@ -70,7 +71,13 @@ export const packVersions = (instance, runJob) => {
 						new Row({
 							style: { alignItems: 'center' },
 							append: [
-								new Meta({ textContent: versionFacts(found) }),
+								new Stack({
+									style: { gap: '0' },
+									append: [
+										new Meta({ textContent: versionFacts(found) }),
+										...(found.changes ? [new Meta({ textContent: changesLine(found.changes) })] : []),
+									],
+								}),
 								...(found.revision === newest ? [new Chip({ textContent: 'newest' })] : []),
 								...(found.revision === playing ? [new Chip({ textContent: held ? 'held' : 'playing' })] : []),
 								...(found.revision === playing || found.unreadable
