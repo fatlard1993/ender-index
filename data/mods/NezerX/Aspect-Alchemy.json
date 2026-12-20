@@ -9,6 +9,734 @@
 	"pushed": "2026-12-16T12:36:53Z",
 	"releases": [
 		{
+			"tag": "v2.2.0-1.21.1",
+			"published": "2026-12-19T23:09:28Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 908106031,
+					"name": "aspectalchemy-fabric-2.2.0.jar",
+					"url": "https://github.com/NezerX/Aspect-Alchemy/releases/download/v2.2.0-1.21.1/aspectalchemy-fabric-2.2.0.jar",
+					"size": 312758,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "61b9ebc40d25730372cc7afa70ca9d0bd329b3521e5a335877a7da54c6de9f26",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aspectalchemy",
+							"version": "2.2.0",
+							"name": "Aspect Alchemy",
+							"description": "Brew unique potions by combining alchemical aspects of Minecraft items!",
+							"minecraft": "~1.21.1",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"architectury",
+								"fabric-api",
+								"patchouli"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.2",
+								"minecraft": "~1.21.1",
+								"java": ">=21",
+								"architectury": ">=13.0.8"
+							},
+							"provides": [],
+							"suggests": [
+								"jade"
+							]
+						}
+					],
+					"icon": "f853ced241f64d80a8ec7578c1fb8860fd930c039e14401066d168396b668007.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Water Cauldron"
+							],
+							"item": [
+								"Alchemists Guide",
+								"Large glass bottle",
+								"Large potion",
+								"Medium glass bottle",
+								"Medium potion",
+								"Small glass bottle",
+								"Small potion"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 80,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 908105991,
+					"name": "aspectalchemy-neoforge-2.2.0.jar",
+					"url": "https://github.com/NezerX/Aspect-Alchemy/releases/download/v2.2.0-1.21.1/aspectalchemy-neoforge-2.2.0.jar",
+					"size": 322398,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "8d5e459e9182f155e2078f086899f7e6b88ab89211bada26be824925334d4b2f",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "aspectalchemy",
+							"version": "2.2.0",
+							"name": "Aspect Alchemy",
+							"description": "Brew unique potions by combining alchemical aspects of Minecraft items!",
+							"minecraft": "[1.21.1,1.21.2)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"architectury"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1,)",
+								"minecraft": "[1.21.1,1.21.2)",
+								"architectury": "[13.0.8,)"
+							}
+						}
+					],
+					"icon": "f853ced241f64d80a8ec7578c1fb8860fd930c039e14401066d168396b668007.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Water Cauldron"
+							],
+							"item": [
+								"Alchemists Guide",
+								"Large glass bottle",
+								"Large potion",
+								"Medium glass bottle",
+								"Medium potion",
+								"Small glass bottle",
+								"Small potion"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 83,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\n## Aspect Alchemy 2.2.0 (Minecraft 1.21.1)\n\n### Added\n- **Brewing Stand Potion Neutralizer**: Dedicated the vanilla Brewing Stand (fueled by Blaze Powder) exclusively to effect neutralization with a minimalist custom GUI (`neutralizer_stand.png`), suppressing vanilla bubbles and vertical arrows while adding a horizontal right-to-left progress bar.\n- **2× Neutralization Speed**: Neutralization completes in `200` ticks (10 seconds per cycle) while keeping smooth progress bar scaling.\n- **Level-by-Level Neutralization & Unstable Reactions**: Added symmetric opposing effect pairs (7 standard pairs plus soft pairs `wither ↔ regeneration` and `poison ↔ regeneration`). Over-strong neutralizers or unmatched impurity effects generate instability, triggering up to 3 random ±1 shifts on remaining effects with smoke, witch particles, and deeper audio cues.\n- **Exact 1-Sip Drain**: Multi-use potion neutralizers in the right slot lose exactly 1 sip per cycle and remain reusable until depleted (`0` sips), returning their empty flask afterward. Recipient potions preserve `sips_left` and clear cleanly when no effects remain.\n- **Smooth Cauldron Color Transitions**: Water color now smoothly interpolates from the previous/biome color to the target brew color as `heatTicks` progresses, synced to clients during boiling.\n- **Piston State Preservation**: Moving water cauldrons with pistons preserves and relocates their saved brew/dye state without premature removal packets or ticking `Blocks.MOVING_PISTON`.\n- **Milk Bucket Return**: Adding a milk bucket to a cauldron now returns an empty bucket on both right-click (respecting creative mode) and thrown item consumption.\n- **Full-Cauldron & Animal Armor Infusion**: Armor infusion now requires a full cauldron (`LEVEL == 3`), consumes all 3 levels, and supports leather horse armor, wolf armor, and `#aspectalchemy:infusible_animal_armor` items on mobs wearing body armor.\n- **Discovery Polish**: Added top-down fallback aspect discovery (`unlockNextUnknownFromTop`), advancement-style aspect discovery toasts, and unseen `!` badges in the Patchouli catalog.\n- **Localization & Guidebook**: Added `neutralization.json` across all 5 locales (`en_us`, `ru_ru`, `de_de`, `es_es`, `pt_br`) plus translations for the neutralizer screen, discovery toast, and full-cauldron armor infusion hint.\n\n### Changed\n- Renamed `block.aspectalchemy.aspect_empty_cauldron` and `block.aspectalchemy.aspect_cauldron` to **Water Cauldron** (and localized equivalents) across all 5 locales.\n- Removed legacy cauldron-based neutralization in favor of the dedicated Brewing Stand workflow."
+		},
+		{
+			"tag": "v2.2.0-26.4",
+			"published": "2026-12-19T22:37:02Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 907998512,
+					"name": "aspectalchemy-fabric-2.2.0.jar",
+					"url": "https://github.com/NezerX/Aspect-Alchemy/releases/download/v2.2.0-26.4/aspectalchemy-fabric-2.2.0.jar",
+					"size": 323862,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "5641a0699b185e19a63da544678a3441271741e72fa15fe80e0b9bdaa14bc061",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aspectalchemy",
+							"version": "2.2.0",
+							"name": "Aspect Alchemy",
+							"description": "Brew unique potions by combining alchemical aspects of Minecraft items!",
+							"minecraft": ">=26.3 <26.5",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"architectury",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": ">=26.3 <26.5",
+								"java": ">=25",
+								"architectury": ">=23.2.3"
+							},
+							"provides": [],
+							"suggests": [
+								"patchouli",
+								"jade"
+							]
+						}
+					],
+					"icon": "f853ced241f64d80a8ec7578c1fb8860fd930c039e14401066d168396b668007.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Water Cauldron"
+							],
+							"item": [
+								"Alchemists Guide",
+								"Large glass bottle",
+								"Large potion",
+								"Medium glass bottle",
+								"Medium potion",
+								"Small glass bottle",
+								"Small potion"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 84,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 907998479,
+					"name": "aspectalchemy-neoforge-2.2.0.jar",
+					"url": "https://github.com/NezerX/Aspect-Alchemy/releases/download/v2.2.0-26.4/aspectalchemy-neoforge-2.2.0.jar",
+					"size": 334184,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "03b3fdf9565c15d839ed3608dfaba659860f13e3822866385fe5967e509a7e4e",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "aspectalchemy",
+							"version": "2.2.0",
+							"name": "Aspect Alchemy",
+							"description": "Brew unique potions by combining alchemical aspects of Minecraft items!",
+							"minecraft": "[26.3,26.5)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"architectury"
+							],
+							"dependsVersions": {
+								"neoforge": "[26.4,)",
+								"minecraft": "[26.3,26.5)",
+								"architectury": "[23.2.3,)"
+							},
+							"suggests": [
+								"patchouli",
+								"jade"
+							]
+						}
+					],
+					"icon": "f853ced241f64d80a8ec7578c1fb8860fd930c039e14401066d168396b668007.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Water Cauldron"
+							],
+							"item": [
+								"Alchemists Guide",
+								"Large glass bottle",
+								"Large potion",
+								"Medium glass bottle",
+								"Medium potion",
+								"Small glass bottle",
+								"Small potion"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 89,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\n## 2.2.0 (Minecraft 26.4)\n\n### Added\n- **Brewing Stand Potion Neutralizer**: Dedicated the vanilla Brewing Stand (fueled by Blaze Powder) exclusively to effect neutralization with a minimalist custom GUI (`neutralizer_stand.png`), suppressing vanilla bubbles and vertical arrows while adding a horizontal right-to-left progress bar.\n- **2× Neutralization Speed**: Neutralization completes in `200` ticks (10 seconds per cycle) while keeping smooth progress bar scaling.\n- **Level-by-Level Neutralization & Unstable Reactions**: Added symmetric opposing effect pairs (7 standard pairs plus soft pairs `wither ↔ regeneration` and `poison ↔ regeneration`). Over-strong neutralizers or unmatched impurity effects generate instability, triggering up to 3 random ±1 shifts on remaining effects with smoke, witch particles, and deeper audio cues.\n- **Exact 1-Sip Drain**: Multi-use potion neutralizers in the right slot lose exactly 1 sip per cycle and remain reusable until depleted (`0` sips), returning their empty flask afterward. Recipient potions preserve `sips_left` and clear cleanly when no effects remain.\n- **Smooth Cauldron Color Transitions**: Water color now smoothly interpolates from the previous/biome color to the target brew color as `heatTicks` progresses, synced to clients during boiling.\n- **Piston State Preservation**: Moving water cauldrons with pistons preserves and relocates their saved brew/dye state without premature removal packets or ticking `Blocks.MOVING_PISTON`.\n- **Milk Bucket Return**: Adding a milk bucket to a cauldron now returns an empty bucket on both right-click (respecting creative mode) and thrown item consumption.\n- **Full-Cauldron & Animal Armor Infusion**: Armor infusion now requires a full cauldron (`LEVEL == 3`), consumes all 3 levels, and supports leather horse armor, wolf armor, and `#aspectalchemy:infusible_animal_armor` items on mobs wearing body armor.\n- **Discovery Polish**: Added top-down fallback aspect discovery (`unlockNextUnknownFromTop`), advancement-style aspect discovery toasts, and unseen `!` badges in the Patchouli catalog.\n- **Localization & Guidebook**: Added `neutralization.json` across all 5 locales (`en_us`, `ru_ru`, `de_de`, `es_es`, `pt_br`) plus translations for the neutralizer screen, discovery toast, and full-cauldron armor infusion hint.\n\n### Changed\n- Renamed `block.aspectalchemy.aspect_empty_cauldron` and `block.aspectalchemy.aspect_cauldron` to **Water Cauldron** (and localized equivalents) across all 5 locales.\n- Removed legacy cauldron-based neutralization in favor of the dedicated Brewing Stand workflow."
+		},
+		{
+			"tag": "v2.1.1-1.21.1",
+			"published": "2026-12-19T16:47:31Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 906810717,
+					"name": "aspectalchemy-fabric-1.21.1_2.1.1.jar",
+					"url": "https://github.com/NezerX/Aspect-Alchemy/releases/download/v2.1.1-1.21.1/aspectalchemy-fabric-1.21.1_2.1.1.jar",
+					"size": 268976,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "d723713fd0b52ef24bed1d4b412c37b85e044477629e8feebf166637100381c9",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aspectalchemy",
+							"version": "2.1.1",
+							"name": "Aspect Alchemy",
+							"description": "Brew unique potions by combining alchemical aspects of Minecraft items!",
+							"minecraft": "~1.21.1",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"architectury",
+								"fabric-api",
+								"patchouli"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.2",
+								"minecraft": "~1.21.1",
+								"java": ">=21",
+								"architectury": ">=13.0.8"
+							},
+							"provides": [],
+							"suggests": [
+								"jade"
+							]
+						}
+					],
+					"icon": "f853ced241f64d80a8ec7578c1fb8860fd930c039e14401066d168396b668007.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Aspect Cauldron"
+							],
+							"item": [
+								"Alchemists Guide",
+								"Large glass bottle",
+								"Large potion",
+								"Medium glass bottle",
+								"Medium potion",
+								"Small glass bottle",
+								"Small potion"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 70,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 906810556,
+					"name": "aspectalchemy-neoforge-1.21.1_2.1.1.jar",
+					"url": "https://github.com/NezerX/Aspect-Alchemy/releases/download/v2.1.1-1.21.1/aspectalchemy-neoforge-1.21.1_2.1.1.jar",
+					"size": 277776,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "9ccdac07ed64f0df7db8e6fa1d422a2f5c5b2ef1ccb3081ff5538a54541fbf98",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "aspectalchemy",
+							"version": "2.1.1",
+							"name": "Aspect Alchemy",
+							"description": "Brew unique potions by combining alchemical aspects of Minecraft items!",
+							"minecraft": "[1.21.1,1.21.2)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"architectury"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1,)",
+								"minecraft": "[1.21.1,1.21.2)",
+								"architectury": "[13.0.8,)"
+							}
+						}
+					],
+					"icon": "f853ced241f64d80a8ec7578c1fb8860fd930c039e14401066d168396b668007.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Aspect Cauldron"
+							],
+							"item": [
+								"Alchemists Guide",
+								"Large glass bottle",
+								"Large potion",
+								"Medium glass bottle",
+								"Medium potion",
+								"Small glass bottle",
+								"Small potion"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 73,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "*Added Create Compatibility\n*Added Amendments and Supplementaries Compatibility\n*Bugfixes and Minor Improvements"
+		},
+		{
+			"tag": "v2.1.1-26.4",
+			"published": "2026-12-19T16:42:34Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 906794266,
+					"name": "aspectalchemy-fabric-26.4_2.1.1.jar",
+					"url": "https://github.com/NezerX/Aspect-Alchemy/releases/download/v2.1.1-26.4/aspectalchemy-fabric-26.4_2.1.1.jar",
+					"size": 285394,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "0e12d4d5c309e5d89c5a4dd86155f9052d513c86082832a642ad79dfc147ab37",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aspectalchemy",
+							"version": "2.1.1",
+							"name": "Aspect Alchemy",
+							"description": "Brew unique potions by combining alchemical aspects of Minecraft items!",
+							"minecraft": ">=26.3 <26.5",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"architectury",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": ">=26.3 <26.5",
+								"java": ">=25",
+								"architectury": ">=23.2.3"
+							},
+							"provides": [],
+							"suggests": [
+								"patchouli",
+								"jade"
+							]
+						}
+					],
+					"icon": "f853ced241f64d80a8ec7578c1fb8860fd930c039e14401066d168396b668007.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Aspect Cauldron"
+							],
+							"item": [
+								"Alchemists Guide",
+								"Large glass bottle",
+								"Large potion",
+								"Medium glass bottle",
+								"Medium potion",
+								"Small glass bottle",
+								"Small potion"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 74,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 906794379,
+					"name": "aspectalchemy-neoforge-26.4_2.1.1.jar",
+					"url": "https://github.com/NezerX/Aspect-Alchemy/releases/download/v2.1.1-26.4/aspectalchemy-neoforge-26.4_2.1.1.jar",
+					"size": 295718,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "89b6a4fa1021c78d77222a4cb520355c621125b8c3da1a9b2d1fd94697dd3396",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "aspectalchemy",
+							"version": "2.1.1",
+							"name": "Aspect Alchemy",
+							"description": "Brew unique potions by combining alchemical aspects of Minecraft items!",
+							"minecraft": "[26.3,26.5)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"architectury"
+							],
+							"dependsVersions": {
+								"neoforge": "[26.4,)",
+								"minecraft": "[26.3,26.5)",
+								"architectury": "[23.2.3,)"
+							},
+							"suggests": [
+								"patchouli",
+								"jade"
+							]
+						}
+					],
+					"icon": "f853ced241f64d80a8ec7578c1fb8860fd930c039e14401066d168396b668007.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Aspect Cauldron"
+							],
+							"item": [
+								"Alchemists Guide",
+								"Large glass bottle",
+								"Large potion",
+								"Medium glass bottle",
+								"Medium potion",
+								"Small glass bottle",
+								"Small potion"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 79,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "*Added Create Compatibility\n*Added Supplementaries and Amendments Compatibility\n*Bugfixes and minor improvements"
+		},
+		{
+			"tag": "v2.1.1-1.20.1",
+			"published": "2026-12-19T16:40:59Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 906779836,
+					"name": "aspectalchemy-fabric-1.20.1_2.1.1.jar",
+					"url": "https://github.com/NezerX/Aspect-Alchemy/releases/download/v2.1.1-1.20.1/aspectalchemy-fabric-1.20.1_2.1.1.jar",
+					"size": 270479,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "5baa0ccdbd578a214f75322fad5b9be9cdb6b5b98536ca708cca76375d87f7af",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "aspectalchemy",
+							"version": "2.1.1",
+							"name": "Aspect Alchemy",
+							"description": "Brew unique potions by combining alchemical aspects of Minecraft items!",
+							"minecraft": "~1.20.1",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"architectury",
+								"fabric-api",
+								"patchouli"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.11",
+								"minecraft": "~1.20.1",
+								"java": ">=17",
+								"architectury": ">=9.2.14"
+							},
+							"provides": [],
+							"suggests": [
+								"jade"
+							]
+						}
+					],
+					"icon": "f853ced241f64d80a8ec7578c1fb8860fd930c039e14401066d168396b668007.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Aspect Cauldron"
+							],
+							"item": [
+								"Alchemists Guide",
+								"Large glass bottle",
+								"Large potion",
+								"Medium glass bottle",
+								"Medium potion",
+								"Small glass bottle",
+								"Small potion"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 68,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 906779595,
+					"name": "aspectalchemy-forge-1.20.1_2.1.1.jar",
+					"url": "https://github.com/NezerX/Aspect-Alchemy/releases/download/v2.1.1-1.20.1/aspectalchemy-forge-1.20.1_2.1.1.jar",
+					"size": 277162,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "6a19e36a839df21506ee66db0b1109f8b77ee20e44760290b7f5017386f63954",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "aspectalchemy",
+							"version": "2.1.1",
+							"name": "Aspect Alchemy",
+							"description": "Brew unique potions by combining alchemical aspects of Minecraft items!",
+							"minecraft": "[1.20.1,1.20.2)",
+							"environment": "*",
+							"depends": [
+								"forge",
+								"minecraft",
+								"architectury"
+							],
+							"dependsVersions": {
+								"forge": "[47,)",
+								"minecraft": "[1.20.1,1.20.2)",
+								"architectury": "[9.2.14,)"
+							}
+						}
+					],
+					"icon": "f853ced241f64d80a8ec7578c1fb8860fd930c039e14401066d168396b668007.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"block": [
+								"Aspect Cauldron"
+							],
+							"item": [
+								"Alchemists Guide",
+								"Large glass bottle",
+								"Large potion",
+								"Medium glass bottle",
+								"Medium potion",
+								"Small glass bottle",
+								"Small potion"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 70,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "*Added Create compatibility\n*Added Amendments and Supplementaries compatibility\n*Bug fixes and improvements"
+		},
+		{
 			"tag": "v2.0.0",
 			"published": "2026-05-04T21:49:07Z",
 			"prerelease": false,
@@ -52,7 +780,7 @@
 						"unreadable": []
 					},
 					"icon": "f853ced241f64d80a8ec7578c1fb8860fd930c039e14401066d168396b668007.png",
-					"downloads": 4,
+					"downloads": 5,
 					"funding": [],
 					"content": {
 						"names": {
@@ -106,7 +834,7 @@
 						"hosts": {},
 						"unreadable": []
 					},
-					"downloads": 3,
+					"downloads": 4,
 					"funding": [],
 					"content": {
 						"names": {
@@ -171,7 +899,7 @@
 						"hosts": {},
 						"unreadable": []
 					},
-					"downloads": 1
+					"downloads": 2
 				}
 			],
 			"notes": "**v1.1.1**\n **New Content**\n    Added several new brewing ingredients to expand experimental paths and discovery chains.\n\n **Core Systems**\n    Aspect Power System Rework: Removed the legacy workaround of duplicating an effect in the ingredient list to simulate a stronger brew. Introduced a dedicated Aspect Power system, allowing clean scaling, clearer progression, and more predictable brewing outcomes.\n\n**Quality of Life**\n    Potion & Arrow Naming Hierarchy: Implemented a strict naming priority system for all brewed potions and tipped arrows.\n        Names are now assigned based on the effect with the highest Power Level.\n        Tie-Breaker Logic: When multiple effects share the same highest level, the name defaults to the effect with higher Priority Weight (e.g., Wither or Instant Health will take precedence over Night Vision or Glowing).\n\n **Balance & Tweaks**\n    Performed a general balance pass across multiple ingredient mappings for smoother discovery and fairer gameplay.\n    Healing Brew Adjustment: Reduced the duration of Weakness and Slowness when they appear as secondary/side effects alongside Regeneration or Instant Health potions. Healing brews are now more reliable in combat while preserving strategic risk."
@@ -308,12 +1036,12 @@
 	"funding": [],
 	"pictures": [],
 	"contributors": {
-		"commits": 49,
+		"commits": 68,
 		"more": 0,
 		"people": [
 			{
 				"login": "NezerX",
-				"commits": 49,
+				"commits": 68,
 				"funding": []
 			}
 		]

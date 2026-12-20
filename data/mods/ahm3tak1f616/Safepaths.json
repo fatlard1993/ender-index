@@ -7,11 +7,119 @@
 	"license": "GPL-3.0",
 	"created": "2026-07-06T22:22:03Z",
 	"pushed": "2026-12-18T20:48:16Z",
-	"issues": {
-		"open": 0,
-		"pulls": 0
-	},
 	"releases": [
+		{
+			"tag": "v3.0.0",
+			"published": "2026-12-20T00:14:11Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 908321872,
+					"name": "safepaths-3.0.0-1.20.1-forge.jar",
+					"url": "https://github.com/ahm3tak1f616/Safepaths/releases/download/v3.0.0/safepaths-3.0.0-1.20.1-forge.jar",
+					"size": 265684,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "85df57994b4ae397759efc07cd707330f2816444b70e9d38bc6f3ac6158d9a33",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "safepaths",
+							"version": "3.0.0",
+							"name": "Safepaths",
+							"description": "Let journeys shape the world: footsteps form paths, roads speed up travel, and unused trails return to nature. Customize your paths and pace, with optional MineColonies support for citizen-made paths that respect colony permissions.",
+							"minecraft": "[1.20.1]",
+							"environment": "*",
+							"depends": [
+								"forge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"forge": "[47.3.0,)",
+								"minecraft": "[1.20.1]"
+							},
+							"suggests": [
+								"minecolonies",
+								"trmt"
+							]
+						}
+					],
+					"icon": "a9183ae01c656d420da94978824dfb99f55944a19329ef528403ab78a76efae3.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [
+							"structure"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 46,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 908321877,
+					"name": "safepaths-3.0.0-1.21.1-neoforge.jar",
+					"url": "https://github.com/ahm3tak1f616/Safepaths/releases/download/v3.0.0/safepaths-3.0.0-1.21.1-neoforge.jar",
+					"size": 262680,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "f5d47308a918fb50e409a190f2c4df1a1991418074c20557d2b7174b47e8bc06",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "safepaths",
+							"version": "3.0.0",
+							"name": "Safepaths",
+							"description": "Let journeys shape the world: footsteps form paths, roads speed up travel, and unused trails return to nature. Customize your paths and pace, with optional MineColonies support for citizen-made paths that respect colony permissions.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.235,)",
+								"minecraft": "[1.21.1]"
+							},
+							"suggests": [
+								"minecolonies",
+								"trmt"
+							]
+						}
+					],
+					"icon": "a9183ae01c656d420da94978824dfb99f55944a19329ef528403ab78a76efae3.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [
+							"structure"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 45,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### Added\n\n- Optional compatibility with **The Roads More Travelled (TRMT)** (`trmt` 0.6+) on both Forge 1.20.1 and NeoForge 1.21.1, with a safe runtime API probe so older/incompatible TRMT builds do not crash.\n- Unified road speed handling when TRMT is installed: TRMT's 3-tier graduated speed bonuses on wide eroded paths are preserved and extended to non-player living entities (mobs, villagers, and MineColonies citizens), while Safepaths road bonuses, `#safepaths:no_speed_boost`, `enableSpeedBoost`, and water/lava/elytra/flight/spectator/passenger/fall safety checks apply across both mods without stacking modifiers.\n- Combined 3×3×3 mixed-road width detection so adjacent Safepaths roads (`dirt_path`, `gravel`, `#safepaths:is_path`, positive-speed custom roads) count toward TRMT's width gate while keeping TRMT tier depth tied to eroded blocks and leaving isolated 1-wide trails unboosted.\n- Optional `#minecolonies:pathblocks` tag adding `#safepaths:is_path`, `trmt:eroded_dirt`, and `trmt:eroded_coarse_dirt` so MineColonies citizens prefer established paths.\n- Non-player `#safepaths:path_creators` erosion bridge in TRMT mode: adult citizens/path creators (outside `#safepaths:path_blocked`) erode and refresh TRMT paths using TRMT's single-block mob rules while respecting MineColonies permissions, `#safepaths:cannot_become_path`, `trmt:lightness`, and avoiding double counting with TRMT's `erosionMobWhitelist` or leashed mobs.\n- TRMT-aware Config GUI banners and tooltips, greyed-out Creation and Decay controls while TRMT is active, default-reset preservation for disabled Creation/Decay values, dimmed unused source sides in the conversions list, and TRMT status/speed output in `/safepaths inspect`, with translations in all nine supported languages.\n- Runtime GameTest suite covering TRMT compatibility (`-PwithTrmt`).\n\n### Changed\n\n- When TRMT is loaded, Safepaths disables its own footstep counting, block conversion, and decay maintenance so TRMT manages all terrain erosion and recovery, while clearing stale records from an existing `safepaths_memory.dat` on break/place/explosion/piston without creating new files.\n\n### Upgrade notes\n\nExisting configuration files and saved path records remain compatible with no new TOML keys. Installing **TRMT 0.6+** automatically enables TRMT compatibility mode; if you later remove TRMT from an existing world, run `/trmt convert-to-vanilla confirm` first so eroded blocks do not turn into air. Back up your world before updating."
+		},
 		{
 			"tag": "v2.5.2",
 			"published": "2026-12-18T20:35:45Z",

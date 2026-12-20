@@ -1,0 +1,244 @@
+{
+	"repo": "hhuzi/psyche-mod",
+	"host": "github",
+	"description": "Minecraft 1.20.1 精神健康模组：15 种疾病、药物、幻觉、PTSD。GPL-3.0",
+	"stars": 0,
+	"archived": false,
+	"license": "GPL-3.0",
+	"created": "2026-12-19T23:59:19Z",
+	"pushed": "2026-12-20T01:13:43Z",
+	"issues": {
+		"open": 0,
+		"pulls": 0
+	},
+	"releases": [
+		{
+			"tag": "v0.8.8",
+			"published": "2026-12-20T01:13:43Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 908476769,
+					"name": "psyche-0.8.8.jar",
+					"url": "https://github.com/hhuzi/psyche-mod/releases/download/v0.8.8/psyche-0.8.8.jar",
+					"size": 225678,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "7ee6ce8320ec5c10115a6720885cc98f0d533464ebae195f05cb1e5896f41209",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "psyche",
+							"version": "0.8.8",
+							"name": "Psyche 心境",
+							"description": "精神健康值与情绪系统，以及可扩展的心理疾病 / 精神疾病框架（非器质性 / 器质性两大类）。默认只模拟玩家，村民与宠物可选。",
+							"minecraft": "~1.20.1",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "~1.20.1",
+								"java": ">=17"
+							},
+							"provides": []
+						}
+					],
+					"icon": "77715268879ed8cf87782f848e86fd2eb9b87ca2dbe5bae888189dc4c30c0258.webp",
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Anticonvulsant",
+								"Antidepressant",
+								"Antipsychotic",
+								"Mind Phone",
+								"Mood Stabilizer",
+								"Sedative",
+								"Sleeping Pill"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 72,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "**存档安全加固，没有功能改动。**\n\n这一版做的是一次针对性排查：把所有会顺着服务端 tick 线程往上冒异常、最终把整局游戏打死的路径都兜住了。\n\n- 玩家侧的幻觉解算、药效结算、被动恢复、状态同步：整块加了 try/catch，出错只记日志\n- 受伤事件、死亡事件、使用物品事件：三个回调全部包了保护\n- 疾病与药物数据包解析失败：单个文件报错跳过，不影响其它文件与存档加载\n\n**同时验证了存档往返**：起服务端 → 给村民上两种病 → save-all → 正常关服 → 重启读档。重启后疾病、心境、情绪数值全部还在，两轮日志零异常。\n\n存档读写本身是防御式的：所有字段缺了都有默认值，疾病 id 解析失败会直接丢弃该条目，阶段索引越界会被夹到合法范围。**没有找到会写坏存档的代码路径。**"
+		},
+		{
+			"tag": "v0.8.7",
+			"published": "2026-12-20T00:25:35Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 908332809,
+					"name": "psyche-0.8.7.jar",
+					"url": "https://github.com/hhuzi/psyche-mod/releases/download/v0.8.7/psyche-0.8.7.jar",
+					"size": 225132,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "62f264b346cf62cfcf45682526d03ac0545cc574eb3dc2ae9f1c90a55a1d2478",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "psyche",
+							"version": "0.8.7",
+							"name": "Psyche 心境",
+							"description": "精神健康值与情绪系统，以及可扩展的心理疾病 / 精神疾病框架（非器质性 / 器质性两大类）。默认只模拟玩家，村民与宠物可选。",
+							"minecraft": "~1.20.1",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "~1.20.1",
+								"java": ">=17"
+							},
+							"provides": []
+						}
+					],
+					"icon": "77715268879ed8cf87782f848e86fd2eb9b87ca2dbe5bae888189dc4c30c0258.webp",
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Anticonvulsant",
+								"Antidepressant",
+								"Antipsychotic",
+								"Mind Phone",
+								"Mood Stabilizer",
+								"Sedative",
+								"Sleeping Pill"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 72,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "**默认不再模拟动物与怪物。**\n\n野外生物一次群刷几百只，每秒逐个推进情绪和疾病状态，TPS 掉得比想象中快。从这一版起：\n\n- 默认**只模拟玩家**\n- 村民（含流浪商人）与**已驯服的宠物**可选打开：\u0007ffectVillagers / \u0007ffectTamedPets，默认开\n- 想让所有生物都参与，把 \u0007ffectAllLivingEntities 打开（默认关）\n- 数据包里的 \u0007pplicability 依然有效，但只对\"会参与模拟的生物\"起作用\n\n性能上，iterateEntities 那一层还在遍历所有实体，但跳过了会创建状态、会 tick 疾病的那部分——真正的开销在这。"
+		},
+		{
+			"tag": "v0.8.6",
+			"published": "2026-12-20T00:05:29Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 908271014,
+					"name": "psyche-0.8.6.jar",
+					"url": "https://github.com/hhuzi/psyche-mod/releases/download/v0.8.6/psyche-0.8.6.jar",
+					"size": 224385,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "085991f5b60e78dbacd0b2351c0daf2e10ebc8ee2bb07407ab89dd31c0176161",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "psyche",
+							"version": "0.8.6",
+							"name": "Psyche 心境",
+							"description": "为所有生物增加精神健康值与情绪系统，以及可扩展的心理疾病 / 精神疾病框架（非器质性 / 器质性两大类）。",
+							"minecraft": "~1.20.1",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.0",
+								"minecraft": "~1.20.1",
+								"java": ">=17"
+							},
+							"provides": []
+						}
+					],
+					"icon": "77715268879ed8cf87782f848e86fd2eb9b87ca2dbe5bae888189dc4c30c0258.webp",
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Anticonvulsant",
+								"Antidepressant",
+								"Antipsychotic",
+								"Mind Phone",
+								"Mood Stabilizer",
+								"Sedative",
+								"Sleeping Pill"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 71,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "首个公开版本。\n\n**内容**\n- 15 种疾病（心理 6 / 器质性 9），数据包定义，可被第三方扩充\n- 6 种药物，一天长效药效；短时间连服会叠剂量、副作用概率升到 6~15 倍并中毒\n- 心境低于 30 出现幻觉：听得见的怪物声、抽气式变暗、心跳暗角、站着看你的人形虚影\n- 创伤源记忆与 PTSD 应激\n- 原版 1.7 后处理滤镜按心境三档重新挂载\n- 心境面板（J）：精神健康、六维情绪、已确诊疾病、正在服用的药\n\n**安装**：Fabric Loader 0.16+ / Fabric API 0.92+ / Java 17，jar 丢进 mods。\n\n**许可证**：GPL-3.0"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [
+		"art/items/anticonvulsant.png",
+		"art/items/antidepressant.png",
+		"art/items/antipsychotic.png",
+		"art/items/hypnotic.png",
+		"art/items/mood_stabilizer.png",
+		"art/items/phone.png",
+		"art/items/sedative.png"
+	],
+	"contributors": {
+		"commits": 10,
+		"more": 0,
+		"people": [
+			{
+				"login": "hhuzi",
+				"commits": 10,
+				"name": "华子",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}
