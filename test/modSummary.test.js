@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
-import { safetySection } from '../client/modSummary';
+import { safetySection, versionsSection } from '../client/modSummary';
+import { modSchema } from '../scripts/buildSite';
 
 describe("a mod's answer to whether it is safe", () => {
 	const alarmed = {
@@ -29,5 +30,28 @@ describe("a mod's answer to whether it is safe", () => {
 		expect(said).toContain('<h2>Is Client safe?</h2>');
 		expect(said).toContain('<li>It starts other programs:');
 		expect(said).toContain('<li>It talks to the internet:');
+	});
+});
+
+describe("a mod's versions for each loader", () => {
+	const sodium = {
+		repo: 'CaffeineMC/sodium',
+		host: 'github',
+		targets: [
+			{ loader: 'fabric', minecraft: '1.21.x' },
+			{ loader: 'fabric', minecraft: '1.20.1' },
+			{ loader: 'fabric' },
+		],
+	};
+
+	test('names the versions its jars name, without any version beside them, as though it covered every one', () => {
+		expect(versionsSection(sodium, 'Sodium')).toContain('<li>Sodium for Fabric: Minecraft 1.21.x, 1.20.1</li>');
+		expect(modSchema(sodium)('https://x.example/').keywords).toBe('Fabric, 1.21.x, 1.20.1');
+	});
+
+	test('says any version for a loader whose jars name none', () => {
+		expect(versionsSection({ ...sodium, targets: [{ loader: 'quilt' }] }, 'Sodium')).toContain(
+			'<li>Sodium for Quilt: Minecraft any version</li>',
+		);
 	});
 });

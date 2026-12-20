@@ -92,6 +92,16 @@ export const safetySection = (entry, name, { alarmsShown = false } = {}) => {
 	].join('');
 };
 
+/**
+ * The game versions a loader's jars name, newest first, each once. A jar naming no version is said as any version
+ * only where no jar for that loader names one, since beside named versions it reads as covering every one.
+ */
+const loaderRanges = ranges => {
+	const named = [...new Set(ranges)].filter(range => RELEASE.test(range));
+
+	return named.length > 0 ? named.toSorted((a, b) => byRelease(startOf(b), startOf(a))) : [...new Set(ranges)];
+};
+
 /** Each loader it runs on, with the game versions its jars name for it, newest first, a line a search for both finds. */
 export const versionsSection = (entry, name) => {
 	const targets = entry.targets ?? [];
@@ -100,7 +110,7 @@ export const versionsSection = (entry, name) => {
 			.filter(target => (LOADERS[target.loader] ?? target.loader) === loader)
 			.flatMap(target => rangeLabel(target.minecraft).split(', '));
 
-		return `<li>${text(`${name} for ${loader}: Minecraft ${[...new Set(ranges)].toSorted((a, b) => byRelease(startOf(b), startOf(a))).join(', ')}`)}</li>`;
+		return `<li>${text(`${name} for ${loader}: Minecraft ${loaderRanges(ranges).join(', ')}`)}</li>`;
 	});
 
 	return lines.length === 0

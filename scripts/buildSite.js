@@ -156,7 +156,7 @@ const known = value => (value ? value : undefined);
 /** A mod as schema.org's SoftwareApplication: a game's add-on, with what it runs on and where its source is. */
 export const modSchema = entry => address => {
 	const targets = entry.targets ?? [];
-	const versions = [...new Set(targets.map(target => target.minecraft))];
+	const versions = [...new Set(targets.map(target => target.minecraft).filter(Boolean))];
 	const loaders = [...new Set(targets.map(target => LOADERS[target.loader] ?? target.loader))];
 
 	return {
