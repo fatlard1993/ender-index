@@ -11,11 +11,14 @@ export const intoOf = choice => {
 	return {};
 };
 
+/** A server by its name and address, as the game names every server "Minecraft Server" until the player renames it. */
+const serverLabel = ({ name, address }) => (name && name !== address ? `${name} (${address})` : address);
+
 /** The places an instance launches into, as a Select offers them, the first what it opens unless told. */
 export const intoOptions = ({ worlds = [], servers = [], joins = null }) => [
-	{ label: joins ? `joins ${joins}, as it is set to` : 'opens at the title screen', value: '' },
-	...worlds.map(world => ({ label: `opens ${world.name}`, value: `${WORLD}${world.folder}` })),
-	...servers.map(server => ({ label: `joins ${server.name || server.address}`, value: `${SERVER}${server.address}` })),
+	{ label: joins ? `joins the server ${joins}, as it is set to` : 'opens at the title screen', value: '' },
+	...worlds.map(world => ({ label: `opens the world ${world.name}`, value: `${WORLD}${world.folder}` })),
+	...servers.map(server => ({ label: `joins the server ${serverLabel(server)}`, value: `${SERVER}${server.address}` })),
 ];
 
 /**

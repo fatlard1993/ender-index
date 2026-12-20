@@ -29,15 +29,15 @@ const optionsOf = select => [...select.elem.querySelectorAll('option')].map(opti
 const valueOf = select => select.elem.querySelector('select')?.value ?? select.elem.value;
 
 describe('where a launch goes', () => {
-	test('offers the title screen, each world in the order ender lists them, then each server, a nameless one by its address', () => {
+	test('offers the title screen, each world in the order ender lists them, then each server by its name and address, a nameless one by its address alone', () => {
 		const [choice] = into.launchInto(family, { into: '' });
 
 		expect(optionsOf(choice)).toEqual([
 			['', 'opens at the title screen'],
-			['world:New World (1)', 'opens Skyblock'],
-			['world:New World', 'opens Our Farm'],
-			['server:play.family.example:25570', 'joins Family'],
-			['server:bare.example', 'joins bare.example'],
+			['world:New World (1)', 'opens the world Skyblock'],
+			['world:New World', 'opens the world Our Farm'],
+			['server:play.family.example:25570', 'joins the server Family (play.family.example:25570)'],
+			['server:bare.example', 'joins the server bare.example'],
 		]);
 	});
 
@@ -61,7 +61,7 @@ describe('where a launch goes', () => {
 	test('says the server an instance is set to join is what it does unless told, and offers nothing with nowhere else to go', () => {
 		const [choice] = into.launchInto({ ...family, joins: 'play.family.example' }, { into: '' });
 
-		expect(optionsOf(choice)[0]).toEqual(['', 'joins play.family.example, as it is set to']);
+		expect(optionsOf(choice)[0]).toEqual(['', 'joins the server play.family.example, as it is set to']);
 		expect(into.launchInto({ name: 'fresh', worlds: [], servers: [], joins: null }, { into: '' })).toEqual([]);
 		expect(into.launchInto({ name: 'old ender' }, { into: '' })).toEqual([]);
 	});
