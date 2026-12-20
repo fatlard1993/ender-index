@@ -56,6 +56,8 @@ const state = {
 	playersError: undefined,
 	upgrade: undefined,
 	ender: undefined,
+	config: undefined,
+	configError: undefined,
 };
 
 const notify = () => {
@@ -332,6 +334,27 @@ const loadPlayers = () =>
 		})
 		.finally(notify));
 
+let configAsked;
+
+/** ender's own settings, as ender config --json says them; null from an ender too old to say, which answers 404. */
+const loadConfig = () =>
+	(configAsked ??= call('GET', 'config')
+		.then(config => {
+			state.config = config;
+		})
+		.catch(error => {
+			if (error.status === 404) state.config = null;
+			else state.configError = error.message;
+		})
+		.finally(notify));
+
+/** Each change answers with the settings ender holds afterwards, which the page then shows. */
+const changeConfig = async (key, value) => {
+	state.config = await call('PUT', 'config', { key, value });
+	state.configError = undefined;
+	notify();
+};
+
 /** Each change answers with the accounts ender holds afterwards, which the page then shows. */
 const changePlayers = async (method, path, body) => {
 	state.players = await call(method, path, body);
@@ -544,6 +567,28 @@ export const local = {
 	removePlayer: name => changePlayers('DELETE', playerPath(name)),
 	/** Microsoft's device code sign in, as a job whose lines carry the code to type. */
 	signIn: () => start('POST', 'sign-in'),
+	/** ender's own settings, a key as only whether it is set; undefined until it has said, null when it is too old to. */
+	get config() {
+		return state.config;
+	},
+	get configError() {
+		return state.configError;
+	},
+	loadConfig,
+	refreshConfig: () => {
+		configAsked = undefined;
+		state.configError = undefined;
+
+		return loadConfig();
+	},
+	/** Changes one of ender's settings; null leaves it to the default. */
+	changeConfig,
+	/** What ender set holds for one instance, unset as null. */
+	instanceSettings: name => call('GET', `${named(name)}/settings`),
+	/** Changes one of an instance's settings, null leaving it to ender's; answers the settings it then holds. */
+	changeInstanceSetting: (name, key, value) => call('PUT', `${named(name)}/settings`, { key, value }),
+	/** Moves an instance and its mods to another game version, as a job. */
+	moveMinecraft: (name, version) => start('PUT', `${named(name)}/settings`, { key: 'minecraft', value: version }),
 	get upgrade() {
 		return state.upgrade;
 	},

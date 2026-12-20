@@ -34,6 +34,7 @@ import { madeBy, showsMakers } from './madeBy';
 import { suggestingPanel } from './suggesting';
 import { offersSuggesting } from './suggestOffer';
 import { keepsVersions, packVersions } from './packVersions';
+import { instanceSettings } from './instanceSettings';
 import { intoOf, launchInto } from './launchInto';
 import { playerChoice } from './playersPanel';
 import { LOADERS } from './search';
@@ -503,6 +504,7 @@ const instanceCard = (instance, signal) => {
 	};
 	const client = instance.type === 'client';
 	const versions = keepsVersions(instance) ? packVersions(instance, (...args) => runJob(...args)) : undefined;
+	const settings = instanceSettings(instance, (...args) => runJob(...args));
 	const modsToggle = new Button({
 		icon: 'chevron-down',
 		variant: 'flat',
@@ -582,6 +584,7 @@ const instanceCard = (instance, signal) => {
 						}),
 						modsToggle,
 						...(versions ? [versions.toggle] : []),
+						settings.toggle,
 						outputToggle,
 						action({
 							icon: 'share',
@@ -615,6 +618,7 @@ const instanceCard = (instance, signal) => {
 				bar,
 				output,
 				...(versions ? [versions.panel] : []),
+				settings.panel,
 				...(showsMakers(instance) ? [madeBy(instance)] : []),
 				...(offersSuggesting(instance) ? [suggestingPanel(instance)] : []),
 				mods,
