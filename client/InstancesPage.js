@@ -92,6 +92,9 @@ export const jobProgress = (lines = []) => {
 /** Whether a job is a launch whose game did not close on its own, which ender crash has something to say about. */
 export const crashedLaunch = job => job?.state === 'failed' && jobProgress(job.lines ?? []).playing;
 
+/** What a finished job came to, in ender's own words: the last line it marked ok, such as "3 mods updated". */
+export const verdictOf = (lines = []) => lines.findLast(line => line.startsWith('ok '))?.slice(3);
+
 export const jobLine = job => {
 	if (job === undefined) return '';
 
@@ -103,7 +106,7 @@ export const jobLine = job => {
 		return `${job.title}: ${step}${counted ? `, ${counted.label} ${counted.done} of ${counted.total}` : ''}`;
 	if (job.state === 'running') return `${job.title}: ${lastSaid(job.lines) || 'starting'}`;
 	if (job.state === 'done' && playing) return lastSaid(job.lines) || `${job.title}: done`;
-	if (job.state === 'done') return `${job.title}: done`;
+	if (job.state === 'done') return `${job.title}: ${verdictOf(job.lines) ?? 'done'}`;
 
 	const said = lastSaid(job.lines);
 
@@ -119,16 +122,20 @@ const outputView = () =>
 
 const progressView = () => new Component({ tag: 'progress', style: { display: 'none', width: '100%' } });
 
-/** A bar for the count a running job last printed, hidden when it has none. */
+/**
+ * A bar while a job works and no game is open: filled to the count it last printed, and moving without one while it
+ * waits on something it cannot count, such as asking each mod's source for a newer build.
+ */
 const showProgress = (view, job) => {
-	const counted = job?.state === 'running' ? jobProgress(job.lines).counted : undefined;
+	const { playing, counted } = jobProgress(job?.lines ?? []);
+	const working = job?.state === 'running' && !playing;
 
-	view.elem.style.display = counted ? '' : 'none';
+	view.elem.style.display = working ? '' : 'none';
 
 	if (counted) {
 		view.elem.max = counted.total;
 		view.elem.value = counted.done;
-	}
+	} else view.elem.removeAttribute('value');
 };
 
 const showOutput = (view, job, open) => {
@@ -417,7 +424,7 @@ const instanceCard = (instance, signal) => {
 			showJob();
 			await local.finished(job, { reloading: !quietWhenDone });
 
-			if (!quietWhenDone) told('success', done ?? `${job.title}: done`, { anchor: card });
+			if (!quietWhenDone) told('success', done ?? jobLine(job), { anchor: card });
 		} catch (error) {
 			told(error.trusted ? 'info' : 'danger', `${instance.name}: ${error.message}`, {
 				anchor: card,

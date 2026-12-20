@@ -72,14 +72,22 @@ describe('making a pack', () => {
 });
 
 describe('what the instances page says of a job', () => {
-	test('is what it is doing while it runs, without the marks ender puts on its lines', () => {
+	test('is what it is doing while it runs, and what it came to once done, without the marks ender puts on its lines', () => {
 		expect(
 			instances.jobLine({ title: 'Importing gist:abc', state: 'running', lines: [':: Reading the pack', ''] }),
 		).toBe('Importing gist:abc: Reading the pack');
 		expect(instances.jobLine({ title: 'Updating family', state: 'running', lines: [] })).toBe(
 			'Updating family: starting',
 		);
-		expect(instances.jobLine({ title: 'Updating family', state: 'done', code: 0, lines: ['ok 3 mods'] })).toBe(
+		expect(
+			instances.jobLine({
+				title: 'Updating family',
+				state: 'done',
+				code: 0,
+				lines: [':: Updating family', 'ok Added sodium', '  sodium 0.6.0 -> 0.6.1', 'ok 1 mod updated'],
+			}),
+		).toBe('Updating family: 1 mod updated');
+		expect(instances.jobLine({ title: 'Updating family', state: 'done', code: 0, lines: [':: Updating family'] })).toBe(
 			'Updating family: done',
 		);
 		expect(instances.jobLine(undefined)).toBe('');
