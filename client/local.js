@@ -413,18 +413,42 @@ export const servedBy = async (
 	throw new Error(`ender did not come back within ${seconds} seconds; open Ender again`);
 };
 
+/** Where the page keeps, across its reload, which ender an upgrade it started brought up. */
+export const UPGRADED_KEY = 'ender-upgraded-to';
+
 /**
  * Upgrades ender as a job, then asks it to restart as the new binary and reloads the page once that answers, so the
- * page and every job after are the new ender's.
+ * page and every job after are the new ender's. `onStage` hears each step: `{ job }` as the download goes, then
+ * `{ restarting: true }`, then `{ waiting: true }` until the new ender answers.
  */
-const upgradeEnder = async () => {
+const upgradeEnder = async (onStage = () => {}) => {
 	const before = state.upgrade?.current;
 	const job = await start('POST', 'upgrade');
+	const following = new AbortController();
 
-	await finished(job, { reloading: false });
+	listen(jobListeners, () => onStage({ job }), following.signal);
+	onStage({ job });
+
+	try {
+		await finished(job, { reloading: false });
+	} finally {
+		following.abort();
+	}
+
+	onStage({ restarting: true });
 	await call('POST', 'restart');
-	await servedBy(before);
+	onStage({ waiting: true });
+	writeStorage(UPGRADED_KEY, await servedBy(before));
 	window.location.reload();
+};
+
+/** The version an upgrade the page started brought up, once, when the page is now served by it. */
+export const upgradedTo = current => {
+	const to = readStorage(UPGRADED_KEY);
+
+	writeStorage(UPGRADED_KEY, undefined);
+
+	return to && to === current ? to : undefined;
 };
 
 /** Restarts ender web as what its checkout now holds, and reloads the page once the restarted one answers. */

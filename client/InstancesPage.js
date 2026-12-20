@@ -36,6 +36,7 @@ import { asksNow } from './suggestOffer';
 import { keepsVersions, packVersions } from './packVersions';
 import { instanceSettings } from './instanceSettings';
 import { intoOf, launchInto } from './launchInto';
+import { jobProgress } from './jobProgress';
 import { playerChoice } from './playersPanel';
 import { LOADERS } from './search';
 import { Alarm, Chip, Command, LAUNCHER, Meta, Row, Stack, Title, Warning, avatar, siteBar, siteFooter } from './ui';
@@ -62,32 +63,6 @@ const untilSaid = Base => styled(Base, () => '&:empty { display: none; }');
 const Said = untilSaid(Meta);
 
 const Offer = untilSaid(Stack);
-
-const STEP = /^:: (.+)$/;
-
-const COUNTED = /^\s+(\S.*?)\s+(\d+)\/(\d+)\s*$/;
-
-/**
- * Where a job is, from ender's lines: its latest step, the count it has printed since (a download's files), and
- * whether that step started the game, after which the lines are the game's own log.
- */
-export const jobProgress = (lines = []) => {
-	const at = lines.findLastIndex(line => STEP.test(line));
-	const step = at === -1 ? undefined : lines[at].match(STEP)[1];
-	const counted = lines
-		.slice(at + 1)
-		.map(line => line.match(COUNTED))
-		.findLast(Boolean);
-
-	return {
-		step,
-		playing: step?.startsWith('Launching ') ?? false,
-		counted:
-			counted && !step?.startsWith('Launching ')
-				? { label: counted[1], done: Number(counted[2]), total: Number(counted[3]) }
-				: undefined,
-	};
-};
 
 /** Whether a job is a launch whose game did not close on its own, which ender crash has something to say about. */
 export const crashedLaunch = job => job?.state === 'failed' && jobProgress(job.lines ?? []).playing;

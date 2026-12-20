@@ -1,28 +1,57 @@
-import { Button, Card, Link, Notify, SectionLabel, theme } from '@vanilla-bean/components';
+import { Button, Card, Component, Link, Notify, SectionLabel, theme } from '@vanilla-bean/components';
 
+import { jobProgress } from './jobProgress';
 import { isNewer, local, updateReady } from './local';
 import { Command, Meta, Row, Stack } from './ui';
 
+/** What the panel says of an upgrade it started, at each stage local.upgradeEnder names, and the count to fill its bar. */
+export const upgradeStage = (latest, { job, restarting, waiting }) => {
+	if (restarting) return { text: `Downloaded; restarting as ender ${latest}` };
+	if (waiting) return { text: `Waiting for ender ${latest} to answer; the page reloads when it does` };
+
+	const { step, counted } = jobProgress(job?.lines ?? []);
+
+	if (!step) return { text: `Asking GitHub for ender ${latest}` };
+
+	return {
+		text: counted ? `${step}: ${counted.done} of ${counted.total} ${counted.label}` : step,
+		counted,
+	};
+};
+
 const updateButton = upgrade => {
 	const status = new Meta();
+	const bar = new Component({ tag: 'progress', style: { display: 'none', width: '100%' } });
+	const show = stage => {
+		const { text, counted } = upgradeStage(upgrade.latest, stage);
+
+		status.elem.textContent = text;
+		bar.elem.style.display = '';
+
+		if (counted) {
+			bar.elem.max = counted.total;
+			bar.elem.value = counted.done;
+		} else bar.elem.removeAttribute('value');
+	};
 	const button = new Button({
 		icon: 'download',
 		textContent: `Update to ${upgrade.latest}`,
 		onPointerPress: async () => {
 			button.options.disabled = true;
-			status.elem.textContent = `Downloading ender ${upgrade.latest}; the page reloads once it is running`;
+			show({});
 
 			try {
-				await local.upgradeEnder();
+				await local.upgradeEnder(show);
 			} catch (error) {
 				new Notify({ intent: 'danger', content: `ender was not updated: ${error.message}` });
 				status.elem.textContent = '';
+				bar.elem.style.display = 'none';
 				button.options.disabled = false;
 			}
 		},
 	});
 
-	return [button, status];
+	return [button, status, bar];
 };
 
 const howTo = {

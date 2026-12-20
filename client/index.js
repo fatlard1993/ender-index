@@ -1,4 +1,4 @@
-import { Page, Router, View } from '@vanilla-bean/components';
+import { Notify, Page, Router, View } from '@vanilla-bean/components';
 
 import AuthorsPage from './AuthorsPage';
 import FindingsPage from './FindingsPage';
@@ -13,7 +13,7 @@ import PacksPage from './PacksPage';
 import SearchPage from './SearchPage';
 import SettingsPage from './SettingsPage';
 import { PLAIN_PAGE } from './pageData';
-import { takeKey } from './local';
+import { local, takeKey, upgradedTo } from './local';
 import { ROUTES, addressOf, followLinks, hashRoute, navigate, routeOf } from './route';
 
 import '@vanilla-bean/components/app/reloadOnBuild';
@@ -31,6 +31,12 @@ class SiteRouter extends Router {
 }
 
 takeKey();
+
+local.ready().then(served => {
+	const upgraded = served && upgradedTo(local.ender?.version);
+
+	if (upgraded) new Notify({ intent: 'success', content: `ender is now ${upgraded}` });
+});
 
 const shared = hashRoute(location.hash);
 

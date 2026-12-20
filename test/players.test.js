@@ -244,6 +244,30 @@ describe('bringing ender up to date', () => {
 		}
 	});
 
+	test('says where an update it started is: the download as it counts, the restart, and the wait for the new ender', () => {
+		const stage = state => enderPanel.upgradeStage('0.2.1', state);
+		const job = lines => ({ job: { state: 'running', lines } });
+
+		expect(stage({})).toEqual({ text: 'Asking GitHub for ender 0.2.1' });
+		expect(stage(job([':: Downloading ender 0.2.1']))).toEqual({ text: 'Downloading ender 0.2.1', counted: undefined });
+		expect(stage(job([':: Downloading ender 0.2.1', '   megabytes 12/98']))).toEqual({
+			text: 'Downloading ender 0.2.1: 12 of 98 megabytes',
+			counted: { label: 'megabytes', done: 12, total: 98 },
+		});
+		expect(stage({ restarting: true }).text).toBe('Downloaded; restarting as ender 0.2.1');
+		expect(stage({ waiting: true }).text).toBe('Waiting for ender 0.2.1 to answer; the page reloads when it does');
+	});
+
+	test('says once, after the reload, which ender an update brought up, and nothing when another serves the page', () => {
+		localStorage.setItem(local.UPGRADED_KEY, JSON.stringify('0.2.1'));
+		expect(local.upgradedTo('0.2.1')).toBe('0.2.1');
+		expect(local.upgradedTo('0.2.1')).toBeUndefined();
+
+		localStorage.setItem(local.UPGRADED_KEY, JSON.stringify('0.2.1'));
+		expect(local.upgradedTo('0.2.0')).toBeUndefined();
+		expect(localStorage.getItem(local.UPGRADED_KEY)).toBeNull();
+	});
+
 	test('waits for the restarted ender to answer as another version before the page reloads', async () => {
 		const answers = [undefined, { version: '0.2.0' }, { version: '0.2.1' }];
 

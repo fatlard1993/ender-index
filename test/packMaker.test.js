@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 
+import { jobProgress } from '../client/jobProgress';
 import { browser } from './dom';
 
 let restore;
@@ -100,7 +101,7 @@ describe('what the instances page says of a job', () => {
 			lines: [':: Installing Minecraft 26.3 with fabric 0.20.1', '   assets     64/5147', '   assets     126/5147'],
 		};
 
-		expect(instances.jobProgress(installing.lines).counted).toEqual({ label: 'assets', done: 126, total: 5147 });
+		expect(jobProgress(installing.lines).counted).toEqual({ label: 'assets', done: 126, total: 5147 });
 		expect(instances.jobLine(installing)).toBe(
 			'Launching survival: Installing Minecraft 26.3 with fabric 0.20.1, assets 126 of 5147',
 		);
@@ -114,7 +115,7 @@ describe('what the instances page says of a job', () => {
 			],
 		};
 
-		expect(instances.jobProgress(playing.lines)).toEqual({
+		expect(jobProgress(playing.lines)).toEqual({
 			step: 'Launching survival as Chase (offline)',
 			playing: true,
 			counted: undefined,
