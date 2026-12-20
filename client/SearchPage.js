@@ -20,6 +20,7 @@ import { ownerName } from 'ender-launcher/support';
 
 import { collection } from './collection';
 import { collectButton, installControls, instancePicker } from './controls';
+import { NarrowOnly, instancePanel } from './instancePanel';
 import { loadListing, loadModrinthIds, loadThemes, loadVersions } from './data';
 import { weave } from './elsewhere';
 import * as curseforge from './curseforgeSearch';
@@ -100,6 +101,25 @@ const MoreFilters = styled.Component(
 				display: none;
 			}
 		}
+	`,
+);
+
+/** The search and, on a screen wide enough, the instance panel beside it, each scrolling on its own. */
+const Beside = styled.Component(
+	() => `
+		display: flex;
+		flex: 1;
+		min-height: 0;
+	`,
+);
+
+/** What holds the search beside the panel, so the search's centered column is measured against its own width. */
+const SearchSide = styled.Component(
+	() => `
+		display: flex;
+		flex-direction: column;
+		flex: 1;
+		min-width: 0;
 	`,
 );
 
@@ -850,7 +870,7 @@ export default class SearchPage extends View {
 					append: [search, minecraft, loader, foldButton],
 				}),
 				moreFilters,
-				localBar,
+				new NarrowOnly({ append: localBar }),
 				status,
 				new Stack({ style: { marginTop: space.md }, append: [results, more] }),
 				siteFooter(),
@@ -866,7 +886,10 @@ export default class SearchPage extends View {
 		nearTheEnd.observe(more.elem);
 		this.signal.addEventListener('abort', () => nearTheEnd.disconnect());
 
-		this.content([siteBar('mods'), scrolling]);
+		this.content([
+			siteBar('mods'),
+			new Beside({ append: [new SearchSide({ append: scrolling }), instancePanel(this.signal)] }),
+		]);
 
 		search.elem.focus();
 

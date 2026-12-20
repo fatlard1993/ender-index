@@ -545,6 +545,10 @@ export const local = {
 		notify();
 		await refresh();
 	},
+	/** The keys of what the chosen instance has installed, as ender last said: a new set each time it says. */
+	get installed() {
+		return state.installed;
+	},
 	isInstalled: entry => state.installed.has(collectionKey(entry)),
 	isBusy: entry => state.busy.has(collectionKey(entry)),
 	/** build allows ender to build what has no jar from its source. */
