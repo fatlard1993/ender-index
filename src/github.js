@@ -466,13 +466,11 @@ export const searchRepositories = (query, page = 1) =>
 	request(`/search/repositories?${new URLSearchParams({ q: query, per_page: '100', page: String(page) })}`);
 
 /**
- * A gist, with each of its files' contents: a file over a megabyte comes truncated, with a raw_url to the whole of it.
- * It is asked for with no token: GitHub refuses an App's installation token the gists API, and an answer without one
+ * GitHub's gists API, asked with no token: GitHub refuses an App's installation token it, and an answer without one
  * counts against an allowance apart from the crawl's, so it is kept out of what the crawl has spent. That allowance is
  * the runner's address's, shared with whoever else it serves, so a 403 is read as it running out, whatever it says.
  */
-export const gist = async id => {
-	const path = `/gists/${id}`;
+const askGists = async path => {
 	const response = await fetchSteady(`${API}${path}`, { headers: { accept: 'application/vnd.github+json' } });
 
 	if (response.status === 403 || response.status === 429) {
@@ -491,6 +489,27 @@ export const gist = async id => {
 		throw Object.assign(new Error(`GitHub ${response.status} for ${path}`), { status: response.status });
 
 	return response.json();
+};
+
+/** A gist, with each of its files' contents: a file over a megabyte comes truncated, with a raw_url to the whole of it. */
+export const gist = id => askGists(`/gists/${id}`);
+
+/** The most pages of a user's gists asked for, a hundred each: an owner of more has their oldest left to an issue. */
+const GIST_PAGES = 3;
+
+/** A user's public gists, each with its files' names but not their contents. */
+export const gistsOf = async login => {
+	const gists = [];
+
+	for (let page = 1; page <= GIST_PAGES; ++page) {
+		const answer = await askGists(`/users/${encodeURIComponent(login)}/gists?per_page=100&page=${page}`);
+
+		gists.push(...answer);
+
+		if (answer.length < 100) break;
+	}
+
+	return gists;
 };
 
 /** Every file path in a repository at its default branch, in one request. */

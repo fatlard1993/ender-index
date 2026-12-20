@@ -14,10 +14,17 @@ import {
 import * as codeberg from './codeberg';
 import { RateLimited } from './fetch';
 import { DONATIONS, donationsByMod, modKey } from './funding';
-import { graphql, searchCode, searchRepositories } from './github';
+import { gistsOf, graphql, searchCode, searchRepositories } from './github';
 import * as gitlab from './gitlab';
 import { MODRINTH_VERSIONS, modrinthSources, renamedSources } from './modrinth';
-import { MODRINTH_PACKS, MODRINTH_PACK_DOWNLOADS, PACK_TOPICS, modrinthPackLines, releasedByPacks } from './packs';
+import {
+	MODRINTH_PACKS,
+	MODRINTH_PACK_DOWNLOADS,
+	PACK_TOPICS,
+	holdsEnderPack,
+	modrinthPackLines,
+	releasedByPacks,
+} from './packs';
 
 /** Where each loader keeps its metadata in a source tree. Finding one is how a repository says it is a mod. */
 export const MANIFESTS = [
@@ -279,6 +286,37 @@ const findPacks = async deadline => {
 	return found;
 };
 
+/** Who publishes the ender packs the index lists, in a gist or a repository: those likeliest to publish another. */
+export const enderOwners = packs => [
+	...new Set(packs.filter(pack => Object.hasOwn(pack.formats ?? {}, 'ender')).map(pack => pack.repo.split('/')[0])),
+];
+
+/**
+ * Each gist these owners keep an ender pack in, as its packs.txt line. GitHub offers no search across gists, so a gist
+ * pack is found by who owns it, and someone's first is listed by an issue. An owner GitHub no longer has is passed over.
+ */
+export const findGists = async (owners, { list = gistsOf, log = console.log } = {}) => {
+	const found = [];
+
+	try {
+		for (const owner of owners) {
+			const gists = await list(owner).catch(error => {
+				if (error.status === 404) return [];
+
+				throw error;
+			});
+
+			found.push(...gists.filter(holdsEnderPack).map(gist => `gist:${gist.id.toLowerCase()}`));
+		}
+	} catch (error) {
+		if (!(error instanceof RateLimited)) throw error;
+
+		log(`Stopped listing gists at the rate limit; ${error.message}. Keeping the ${found.length} found.`);
+	}
+
+	return found;
+};
+
 export const startingSlices = () => ({
 	next: 0,
 	slices: MANIFESTS.flatMap(manifest => START_SIZES.map(([from, to]) => ({ manifest, from, to }))),
@@ -405,7 +443,8 @@ export const discover = async () => {
 	const slicesPath = join(DATA, SLICES);
 	const started = Date.now();
 	const existing = await readRepos();
-	const released = releasedByPacks(await readPacks());
+	const packRecords = await readPacks();
+	const released = releasedByPacks(packRecords);
 	const keepFound = async found => {
 		const merged = sorted([...existing, ...found, ...released]);
 
@@ -454,7 +493,17 @@ export const discover = async () => {
 	await Bun.write(join(DATA, NAMED_PACKS_STATE), `${JSON.stringify(named.state, null, '\t')}\n`);
 	console.log(`${named.found.length} repositories that call themselves a modpack keep a CurseForge pack at their root`);
 
-	const packs = sorted([...known, ...(await findPacks(started + DISCOVERY_MINUTES * 60_000)), ...named.found]);
+	const owners = enderOwners(packRecords);
+	const gists = await findGists(owners);
+
+	console.log(`${gists.length} gists keep an ender pack, among those of the ${owners.length} who publish one listed`);
+
+	const packs = sorted([
+		...known,
+		...(await findPacks(started + DISCOVERY_MINUTES * 60_000)),
+		...named.found,
+		...gists,
+	]);
 
 	await writeList('packs.txt', packs, '# Pack repositories found on their hosts');
 	console.log(`${packs.length} pack repositories found on their hosts`);

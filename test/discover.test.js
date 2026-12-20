@@ -5,6 +5,8 @@ import {
 	RESULT_CAP,
 	NAMED_PACKS,
 	PACK_FILES,
+	enderOwners,
+	findGists,
 	namedSweep,
 	packSlices,
 	packsFrom,
@@ -357,5 +359,56 @@ describe('repositories that call themselves a modpack', () => {
 		};
 
 		await expect(withCurseForgeFiles(['o/a', 'o/b'], { ask })).rejects.toBeInstanceOf(RateLimited);
+	});
+});
+
+describe('gists kept by those who publish an ender pack', () => {
+	const pack = { files: { 'ender.pack.json': {} } };
+	const notes = { files: { 'notes.md': {} } };
+
+	test('asks only those who publish an ender pack listed, in a gist or a repository, each once', () => {
+		const packs = [
+			{ repo: 'p/abc', host: 'gist', formats: { ender: {} } },
+			{ repo: 'p/def', host: 'gist', formats: { ender: {} } },
+			{ repo: 'q/pack', host: 'github', formats: { ender: {}, packwiz: {} } },
+			{ repo: 'r/pack', host: 'github', formats: { packwiz: {} } },
+		];
+
+		expect(enderOwners(packs)).toEqual(['p', 'q']);
+	});
+
+	test('lists each gist holding an ender pack, passes over an owner GitHub no longer has, and keeps what it found at the rate limit', async () => {
+		const asked = [];
+		const said = [];
+		const gists = {
+			p: [
+				{ id: 'ABC', ...pack },
+				{ id: 'def', ...notes },
+			],
+			q: [{ id: '123', ...pack }],
+			s: [{ id: '456', ...pack }],
+		};
+		const list = async owner => {
+			asked.push(owner);
+
+			if (owner === 'gone') throw Object.assign(new Error('GitHub 404'), { status: 404 });
+			if (owner === 'r') throw new RateLimited("GitHub's gists answered 403", Date.now() + 60_000);
+
+			return gists[owner];
+		};
+
+		const found = await findGists(['p', 'gone', 'q', 'r', 's'], { list, log: line => said.push(line) });
+
+		expect(found).toEqual(['gist:abc', 'gist:123']);
+		expect(asked).toEqual(['p', 'gone', 'q', 'r']);
+		expect(said[0]).toStartWith('Stopped listing gists at the rate limit');
+	});
+
+	test('lets any other failure stop discovery', async () => {
+		const list = async () => {
+			throw Object.assign(new Error('GitHub 500'), { status: 500 });
+		};
+
+		await expect(findGists(['p'], { list, log: () => {} })).rejects.toThrow('GitHub 500');
 	});
 });

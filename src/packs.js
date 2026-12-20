@@ -601,6 +601,9 @@ export const GIST_LINE = /^gist:([\da-f]+)$/i;
 /** How ender export --gist describes the gist it publishes, before the pack's name. */
 const ENDER_DESCRIPTION = /^ender pack: /;
 
+/** Whether a gist keeps an ender pack, from its files' names alone, as a list of a user's gists gives them. */
+export const holdsEnderPack = gist => Object.hasOwn(gist.files ?? {}, ENDER_PACK);
+
 /**
  * A gist's ender pack as the index keeps it, or undefined when the gist holds none. A gist has no star count GitHub
  * will tell, so it has none here.
