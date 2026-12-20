@@ -21,12 +21,13 @@ import { local } from './local';
 import { Prose, renderReadme } from './ModPage';
 import { BRAND } from './brands';
 import { installRow, packCard, packChips, packFace, packWarnings, sourceNote } from './packs';
-import { FILTERS, filtersFor, listed, packRows, rowName } from './packMods';
+import { FILTERS, comparePacks, filtersFor, listed, packRows, rowName } from './packMods';
 import { readMoreOf } from './instanceMods';
 import {
 	aboutOf,
 	collectionKey,
 	kindOf,
+	packPath,
 	pictureUrl,
 	similarPacks,
 	readmeSources,
@@ -347,6 +348,149 @@ export const modsPanel = (pack, byKey) => {
 	});
 };
 
+/** A pack's game version and loader, as Compare says them. */
+const gameOf = pack =>
+	[pack.minecraft && `Minecraft ${pack.minecraft}`, LOADERS[pack.loader] ?? pack.loader].filter(Boolean).join(', ');
+
+/** Two packs set side by side: the game each plays, what each installs that the other does not, and what both do. */
+export const comparison = (pack, other, byKey, published = new Map()) => {
+	const { onlyHere, onlyThere, both, sameGame } = comparePacks(pack, other, byKey);
+	const tiles = rows =>
+		new Tiles({
+			append: rows.map(row =>
+				entryCard(row.mod, {
+					indexed: row.indexed,
+					project: row.mod.modrinth ? published.get(row.mod.modrinth) : undefined,
+				}),
+			),
+		});
+	const listing = (rows, label) =>
+		rows.length === 0 ? [] : [new SectionLabel({ textContent: `${label} (${count(rows.length)})` }), tiles(rows)];
+	const shared = new Stack();
+	const showShared = new Button({
+		variant: 'flat',
+		textContent: 'Show them',
+		onPointerPress: () => {
+			shared.content(tiles(both));
+			showShared.elem.remove();
+		},
+	});
+
+	return [
+		new Row({
+			style: { alignItems: 'baseline' },
+			append: [
+				new Title({ tag: 'h2', textContent: `Beside ${other.name}`, style: { margin: 0 } }),
+				new Link({ href: packPath(other), textContent: 'Its page' }),
+			],
+		}),
+		new Meta({
+			tag: 'p',
+			textContent: sameGame
+				? `Both play on ${gameOf(pack)}. A pack names no version of its mods here, so a mod both have may differ in its build.`
+				: `${pack.name} plays on ${gameOf(pack)}, ${other.name} on ${gameOf(other)}, so a mod both have is a different build in each.`,
+		}),
+		...listing(onlyHere, `Only in ${pack.name}`),
+		...listing(onlyThere, `Only in ${other.name}`),
+		...(both.length > 0
+			? [
+					new Row({ append: [new SectionLabel({ textContent: `In both (${count(both.length)})` }), showShared] }),
+					shared,
+				]
+			: [new Meta({ tag: 'p', textContent: 'They have nothing in common.' })]),
+	];
+};
+
+/**
+ * This pack beside another the index lists, chosen by its name or from the packs alike. Answers the panel, and how to
+ * compare it with a pack from the listing.
+ */
+const comparePanel = (pack, byKey) => {
+	const picker = new Input({
+		type: 'search',
+		placeholder: 'Find a pack',
+		attributes: { 'aria-label': 'Find a pack to compare it with' },
+		style: { maxWidth: '320px' },
+	});
+	const choices = new Row();
+	const shown = new Stack({
+		append: new Meta({ tag: 'p', textContent: 'Choose a pack to see what each has that the other does not.' }),
+	});
+	let packs = [];
+	// The comparison asked for last, so one still loading never draws over a pack chosen after it
+	let latest;
+	const compareWith = async listed => {
+		const asked = Symbol(listed.repo);
+
+		latest = asked;
+		shown.content(new EmptyState({ loading: true, title: `Loading ${listed.name}` }));
+
+		try {
+			const other = await loadPackPage(listed.host ?? 'github', listed.repo);
+
+			if (asked !== latest) return;
+			if (!other) {
+				shown.content(
+					new EmptyState({ icon: 'magnifying-glass', title: `${listed.repo} is not a pack the index lists` }),
+				);
+
+				return;
+			}
+
+			shown.content(comparison(pack, other, byKey));
+			// Drawn again once Modrinth names and pictures what the index has not got, as the Mods tab is
+			const named = modrinthNamed([pack, other].flatMap(each => [...each.mods, ...(each.extras ?? [])]));
+			const published = await modrinthProjects(named).catch(() => new Map());
+
+			if (published.size > 0 && asked === latest) shown.content(comparison(pack, other, byKey, published));
+		} catch (error) {
+			if (asked !== latest) return;
+
+			shown.content(
+				new EmptyState({
+					icon: 'triangle-exclamation',
+					title: `${listed.name} did not load`,
+					message: error.message,
+					action: { textContent: 'Try again', onPointerPress: () => compareWith(listed) },
+				}),
+			);
+		}
+	};
+	const offer = () => {
+		const words = String(picker.options.value).toLowerCase().split(/\s+/).filter(Boolean);
+		const found =
+			words.length === 0
+				? []
+				: packs
+						.filter(other => other.repo !== pack.repo || other.host !== pack.host)
+						.filter(other => words.every(word => `${other.name} ${other.repo}`.toLowerCase().includes(word)))
+						.slice(0, 8);
+
+		choices.content(
+			found.map(
+				other =>
+					new Button({
+						variant: 'flat',
+						textContent: other.name,
+						title: other.repo,
+						onPointerPress: () => compareWith(other),
+					}),
+			),
+		);
+	};
+
+	picker.elem.addEventListener('input', offer);
+
+	return {
+		panel: new Stack({ style: { gap: theme.space.sm }, append: [picker, choices, shown] }),
+		compareWith,
+		offerFrom: listed => {
+			packs = listed;
+			offer();
+		},
+	};
+};
+
 const importButton = pack =>
 	forLocal(
 		new Button({
@@ -416,15 +560,18 @@ export default class PackPage extends View {
 		const readme = new Stack({ append: new EmptyState({ loading: true, title: 'Fetching the readme' }) });
 		const similar = new Stack();
 		const hasReadme = pack.host === 'github';
+		const compare = comparePanel(pack, byKey);
 		const panels = {
 			mods: modsPanel(pack, byKey),
 			...(hasReadme ? { readme } : {}),
 			similar,
+			compare: compare.panel,
 		};
 		const tabsFor = (alike = []) => [
 			{ id: 'mods', label: 'Mods', count: pack.count },
 			...(hasReadme ? [{ id: 'readme', label: 'Readme' }] : []),
 			...(alike.length > 0 ? [{ id: 'similar', label: 'Similar packs', count: alike.length }] : []),
+			{ id: 'compare', label: 'Compare' },
 		];
 		const tabs = new Tabs({
 			tabs: tabsFor(),
@@ -501,11 +648,31 @@ export default class PackPage extends View {
 						({ other, shared }) =>
 							new Stack({
 								style: { gap: theme.space.xs },
-								append: [new Meta({ textContent: `shares ${count(shared)} mods` }), packCard(other)],
+								append: [
+									new Row({
+										style: { alignItems: 'center' },
+										append: [
+											new Meta({ textContent: `shares ${count(shared)} mods` }),
+											new Button({
+												variant: 'flat',
+												textContent: 'Compare',
+												title: `What each of ${pack.name} and ${other.name} has that the other does not`,
+												onPointerPress: () => {
+													compare.compareWith(other);
+													tabs.options.selected = 'compare';
+												},
+											}),
+										],
+									}),
+									packCard(other),
+								],
 							}),
 					),
 				]);
 				tabs.options.tabs = tabsFor(alike);
+				compare.offerFrom(packs);
+				// The pack most alike is the likeliest one to set beside it
+				if (alike.length > 0) compare.compareWith(alike[0].other);
 			})
 			.catch(() => {});
 

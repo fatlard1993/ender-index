@@ -95,3 +95,33 @@ export const listed = (rows, filterId, words, nameOf, textOf) => {
 		.filter(row => lists(filter, row) && lower.every(word => textOf(row).toLowerCase().includes(word)))
 		.toSorted((a, b) => nameOf(a).localeCompare(nameOf(b), undefined, { sensitivity: 'base' }));
 };
+
+/**
+ * What a pack's mod is known by when two packs are set side by side: the index's key where the index has it, else the
+ * Modrinth or CurseForge project its jar comes from, else its name, as two packs may spell one link differently.
+ */
+export const sameAs = mod =>
+	mod.key ??
+	(mod.modrinth && `modrinth:${mod.modrinth}`) ??
+	(mod.curseforge && `curseforge:${mod.curseforge}`) ??
+	`${mod.kind ?? 'mods'}:${mod.name.toLowerCase()}`;
+
+/**
+ * Two packs side by side: what each installs that the other does not and what both do, each a row as packRows makes
+ * it, A to Z, and whether they play on one game version and loader. A pack page says no mod's version, so two packs
+ * naming one mod are not told apart by which build of it they take.
+ */
+export const comparePacks = (pack, other, byKey = new Map()) => {
+	const byName = (a, b) => rowName(a).localeCompare(rowName(b), undefined, { sensitivity: 'base' });
+	const here = packRows(pack, byKey).toSorted(byName);
+	const there = packRows(other, byKey).toSorted(byName);
+	const hereKeys = new Set(here.map(row => sameAs(row.mod)));
+	const thereKeys = new Set(there.map(row => sameAs(row.mod)));
+
+	return {
+		onlyHere: here.filter(row => !thereKeys.has(sameAs(row.mod))),
+		onlyThere: there.filter(row => !hereKeys.has(sameAs(row.mod))),
+		both: here.filter(row => thereKeys.has(sameAs(row.mod))),
+		sameGame: pack.minecraft === other.minecraft && pack.loader === other.loader,
+	};
+};
