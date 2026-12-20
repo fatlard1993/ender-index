@@ -4,7 +4,7 @@ import {
 	SITEMAP_MOST,
 	modDescription,
 	plainModPage,
-	saysTooLittle,
+	searchedFor,
 	sitePages,
 	sitemaps,
 	versionSpan,
@@ -66,6 +66,7 @@ describe('the pages GitHub Pages serves', () => {
 	const mod = {
 		repo: 'fatlard1993/armor-hud',
 		host: 'github',
+		stars: 3,
 		description: 'Your armor beside the hotbar, "shaking" when hit & more.',
 		icon: 'abc.png',
 		latest: { mods: [{ name: 'Armor HUD' }] },
@@ -352,7 +353,7 @@ describe('the pages GitHub Pages serves', () => {
 	});
 });
 
-describe('a page that says too little to be listed', () => {
+describe('a page no search would ask for, left unlisted', () => {
 	const shell = '<title>ender index</title>\n<base href="/" />\n</head>\n<body></body>';
 	const bare = {
 		repo: 'someone/bare',
@@ -360,15 +361,22 @@ describe('a page that says too little to be listed', () => {
 		fromSource: true,
 		targets: [{ loader: 'fabric', minecraft: '1.21.1' }],
 	};
+	const jar = { repo: 'someone/jar', host: 'github', latest: { mods: [{ name: 'Jar' }], capabilities: [] } };
 	const listed = [
 		bare,
 		{ ...bare, repo: 'someone/described', description: 'Boats that float.' },
+		jar,
+		{ ...jar, repo: 'someone/fetched', downloads: 99 },
+		{ ...jar, repo: 'someone/tutorial', stars: 40, latest: { mods: [{ name: 'Tutorial Mod' }], capabilities: [] } },
+		{ ...jar, repo: 'someone/unfilled', stars: 3, latest: { mods: [{ name: '${name}' }], capabilities: [] } },
+		{ ...bare, repo: 'someone/starred', stars: 1 },
+		{ ...bare, repo: 'someone/declaring', suggests: ['github:someone/starred'], breaks: ['github:someone/packed'] },
+		{ ...jar, repo: 'someone/downloaded', downloads: 100 },
 		{ ...bare, repo: 'someone/packed', packs: 2 },
 		{ ...bare, repo: 'someone/needed' },
 		{ ...bare, repo: 'someone/needing', needs: ['github:someone/needed'] },
 		{ ...bare, repo: 'someone/crashing' },
 		{ ...bare, repo: 'someone/played' },
-		{ repo: 'someone/jar', host: 'github', latest: { mods: [{ name: 'Jar' }], capabilities: [] } },
 		{ repo: 'old/gone', host: 'github', archived: true },
 	];
 	const crashes = {
@@ -376,35 +384,45 @@ describe('a page that says too little to be listed', () => {
 		pairs: {},
 		tracking: { 'github:someone/crashing': { url: 'https://github.com/x/y/issues/1' } },
 	};
-	const suggestions = { shown: [{ mods: ['github:someone/played', 'github:someone/jar'], players: 3, hours: 9 }] };
+	const suggestions = { shown: [{ mods: ['github:someone/played', 'github:someone/starred'], players: 3, hours: 9 }] };
 	const pages = sitePages({ shell, site: SITE, mods: listed, packs: [], crashes, suggestions });
 	const NOINDEX = '<meta name="robots" content="noindex, follow" />';
 	const inSitemap = repo => pages.get('sitemap.xml').includes(`<loc>${SITE}mod/github/${repo}</loc>`);
 	const printed = repo => `mod/github/${repo}` in JSON.parse(pages.get('indexnow.json'));
 
-	test('is a mod with only its source, no words about it, and nothing else the index knows of it', () => {
-		expect(saysTooLittle(bare, pageDataOf(bare, listed).relations)).toBe(true);
+	test('is a mod no one has starred, downloaded, packed, depended on or reported, whatever it says of itself', () => {
+		expect(searchedFor(bare, pageDataOf(bare, listed).relations)).toBe(false);
 		expect(
-			saysTooLittle({ ...bare, summary: { text: 'Boats', from: 'readme' } }, pageDataOf(bare, listed).relations),
+			searchedFor({ ...bare, summary: { text: 'Boats', from: 'readme' } }, pageDataOf(bare, listed).relations),
 		).toBe(false);
-		expect(saysTooLittle({ ...bare, usedBy: 1 }, pageDataOf(bare, listed).relations)).toBe(false);
+		expect(searchedFor({ ...bare, usedBy: 1 }, pageDataOf(bare, listed).relations)).toBe(true);
 	});
 
 	test('asks a search engine not to list it, and to follow its links, and is in no sitemap nor told to IndexNow', () => {
-		expect(pages.get('mod/github/someone/bare.html')).toContain(NOINDEX);
-		expect(inSitemap('someone/bare')).toBe(false);
-		expect(printed('someone/bare')).toBe(false);
-		expect(pages.get('mod/github/someone/bare.html')).toContain('<main id="plain-page"><h1>');
+		for (const repo of [
+			'someone/bare',
+			'someone/described',
+			'someone/jar',
+			'someone/fetched',
+			'someone/tutorial',
+			'someone/unfilled',
+			'someone/declaring',
+		]) {
+			expect(pages.get(`mod/github/${repo}.html`)).toContain(NOINDEX);
+			expect(inSitemap(repo)).toBe(false);
+			expect(printed(repo)).toBe(false);
+		}
+		expect(pages.get('mod/github/someone/described.html')).toContain('<main id="plain-page"><h1>');
 	});
 
-	test('is listed again once a rebuild finds words about it, a pack or a mod using it, or what players report of it', () => {
+	test('is listed again once a rebuild finds a star, enough downloads, a pack or a mod using it, or what players report', () => {
 		for (const repo of [
-			'someone/described',
+			'someone/starred',
+			'someone/downloaded',
 			'someone/packed',
 			'someone/needed',
 			'someone/crashing',
 			'someone/played',
-			'someone/jar',
 		]) {
 			expect(pages.get(`mod/github/${repo}.html`)).not.toContain('name="robots"');
 			expect(inSitemap(repo)).toBe(true);

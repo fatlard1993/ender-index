@@ -17,7 +17,7 @@ const shell =
 
 const build = mods => sitePages({ shell, site: SITE, mods, packs: [] });
 
-const mod = (repo, description) => ({ repo, host: 'github', description, latest: { mods: [{ name: repo }] } });
+const mod = (repo, description) => ({ repo, host: 'github', stars: 1, description, latest: { mods: [{ name: repo }] } });
 
 describe('IndexNow', () => {
 	test('a key IndexNow takes, served under the site, so it vouches for the pages there', () => {

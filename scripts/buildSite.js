@@ -495,20 +495,31 @@ export const plainModPage = (entry, listing, relations, { crashed, together = []
 };
 
 /**
- * Whether a mod's page says too little for a search engine to list it: only its source, no jar its author published,
- * so nothing scanned; no words about it, its repository's or the crawl's; and nothing the index knows of it from
- * elsewhere, as a pack installing it, a mod needing it, a mod declaring it works with it or not, or what ender players
- * report of it. `relations` is as its page's data has them; `crashed` and `together` are what players report, as the
- * build reads them. A rebuild that finds any of these lists it again.
+ * The least a mod has to have drawn for its page to be worth a search engine listing: a star, or as many downloads of
+ * its releases. A page for a mod no one has starred, downloaded, packed, depended on or reported lowers how a search
+ * engine rates every page of the site, and few searches would find it.
  */
-export const saysTooLittle = (entry, relations, { crashed, together = [] } = {}) =>
-	Boolean(entry.fromSource) &&
-	!aboutOf(entry) &&
-	!(entry.packs > 0) &&
-	!(entry.usedBy > 0) &&
-	['needed', 'works', 'clashes'].every(relation => !(relations[relation]?.count > 0)) &&
-	!crashed &&
-	together.length === 0;
+export const SOUGHT = { stars: 1, downloads: 100 };
+
+/** The names a mod keeps from the template or the tutorial it was started from, which a search for it never asks. */
+const TEMPLATE_NAME = /^(?:(?:tutorial|example|template|test|first|my|mc course)\s?mod|addon template|\$\{\w*\})$/i;
+
+/**
+ * Whether a mod's page is worth a search engine listing: not named as its template left it, and sought by someone, as
+ * stars, downloads, a pack installing it, a mod needing it, or what ender players report of it. What it says of
+ * itself does not count: its words, its scan, or the mods it declares it works with or not, with no one using it,
+ * make a page no search finds. `relations` is as its page's data has them; `crashed` and `together` are what players report,
+ * as the build reads them. A rebuild that finds any of these lists it again.
+ */
+export const searchedFor = (entry, relations, { crashed, together = [] } = {}) =>
+	!TEMPLATE_NAME.test(titleOf(entry)) &&
+	((entry.stars ?? 0) >= SOUGHT.stars ||
+		(entry.downloads ?? 0) >= SOUGHT.downloads ||
+		entry.packs > 0 ||
+		entry.usedBy > 0 ||
+		relations.needed?.count > 0 ||
+		Boolean(crashed) ||
+		together.length > 0);
 
 /** Where a route's page is in the build: a path with no extension is served from its .html file. */
 const fileOf = route => `${route.replace(/^\//, '')}.html`;
@@ -612,7 +623,7 @@ export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions 
 				body: data && plainModPage(entry, listing, data.relations, known),
 				schema: data && modSchema(entry),
 			},
-			{ searched: Boolean(data) && !saysTooLittle(entry, data.relations, known) },
+			{ searched: Boolean(data) && searchedFor(entry, data.relations, known) },
 		);
 	}
 
