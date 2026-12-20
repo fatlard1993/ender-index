@@ -1,6 +1,6 @@
 import { fit, ownerOf } from 'ender-launcher/rank';
 
-import { collectionKey } from './search';
+import { collectionKey, titleOf } from './search';
 
 const byStars = (a, b) => (b.stars ?? 0) - (a.stars ?? 0);
 
@@ -40,6 +40,7 @@ const indexOf = listing => {
 		order: new Map(listing.map((entry, at) => [entry, at])),
 		byKey: new Map(listing.map(other => [collectionKey(other), other])),
 		byOwner: Map.groupBy(listing, other => ownerOf(other)),
+		byName: Map.groupBy(listing, other => titleOf(other).toLowerCase()),
 		needing: reverse('needs'),
 		naming: { suggests: reverse('suggests'), breaks: reverse('breaks'), conflicts: reverse('conflicts') },
 		// How rare each trait is across a listing: one few mods share says more when two do
@@ -56,6 +57,27 @@ const inOrder = (index, entries) => entries.toSorted((a, b) => index.order.get(a
 /** The rest of the mods its owner has in the index, the most starred first. */
 export const sameAuthor = (entry, listing) =>
 	(indexOf(listing).byOwner.get(ownerOf(entry)) ?? []).filter(other => other !== entry).toSorted(byStars);
+
+/**
+ * The mod in the index that a search for its name finds first, where it is not that mod itself: another of the same
+ * name with more stars, or as many and listed earlier. A port or a copy keeps a mod's name, so this is how one is told
+ * from the mod it copied.
+ */
+export const namesakeOf = (entry, listing) => {
+	const index = indexOf(listing);
+	const first = (index.byName.get(titleOf(entry).toLowerCase()) ?? []).toSorted(
+		(a, b) => byStars(a, b) || index.order.get(a) - index.order.get(b),
+	)[0];
+
+	return first && first !== entry ? first : undefined;
+};
+
+/** The mod it is a copy of, where the index has it with more stars: the one it was forked from, or its namesake. */
+export const originalOf = (entry, listing) => {
+	const forked = entry.forkOf && indexOf(listing).byKey.get(`${entry.host ?? 'github'}:${entry.forkOf.repo}`);
+
+	return forked && (forked.stars ?? 0) > (entry.stars ?? 0) ? forked : namesakeOf(entry, listing);
+};
 
 /** What the crawl resolved its mods to need, in the order it named them. */
 export const needsOf = (entry, listing) => {

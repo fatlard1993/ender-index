@@ -10,7 +10,7 @@ import { HOME_TITLE, JOIN_TITLE, MOD_KIND, modNaming, packNaming, pageTitle, sca
 import { ROUTES } from '../client/route';
 import { PLAIN_PAGE, RELATIONS, TILES, authorFiles, pageDataOf, pageDataScript } from '../client/pageData';
 import { packRows, rowName } from '../client/packMods';
-import { sameAuthor } from '../client/related';
+import { originalOf, sameAuthor } from '../client/related';
 import { playersCount, reportedCrashes } from '../client/crashesReported';
 import { runWith } from '../client/runWith';
 import {
@@ -501,6 +501,12 @@ export const plainModPage = (entry, listing, relations, { crashed, together = []
  */
 export const SOUGHT = { stars: 1, downloads: 100 };
 
+/**
+ * How many stars a copy of a mod the index has, a fork or a mod with its name, needs to be listed beside it, unless a
+ * pack installs it or a mod needs it: a following of its own, as a port to another loader has.
+ */
+export const OWN_FOLLOWING = 10;
+
 /** The names a mod keeps from the template or the tutorial it was started from, which a search for it never asks. */
 const TEMPLATE_NAME = /^(?:(?:tutorial|example|template|test|first|my|mc course)\s?mod|addon template|\$\{\w*\})$/i;
 
@@ -508,11 +514,13 @@ const TEMPLATE_NAME = /^(?:(?:tutorial|example|template|test|first|my|mc course)
  * Whether a mod's page is worth a search engine listing: not named as its template left it, and sought by someone, as
  * stars, downloads, a pack installing it, a mod needing it, or what ender players report of it. What it says of
  * itself does not count: its words, its scan, or the mods it declares it works with or not, with no one using it,
- * make a page no search finds. `relations` is as its page's data has them; `crashed` and `together` are what players report,
+ * make a page no search finds. A copy of a mod the index has with more stars, `original`, is listed only with a
+ * following of its own. `relations` is as its page's data has them; `crashed` and `together` are what players report,
  * as the build reads them. A rebuild that finds any of these lists it again.
  */
-export const searchedFor = (entry, relations, { crashed, together = [] } = {}) =>
+export const searchedFor = (entry, relations, { crashed, together = [], original } = {}) =>
 	!TEMPLATE_NAME.test(titleOf(entry)) &&
+	(!original || (entry.stars ?? 0) >= OWN_FOLLOWING || entry.packs > 0 || entry.usedBy > 0) &&
 	((entry.stars ?? 0) >= SOUGHT.stars ||
 		(entry.downloads ?? 0) >= SOUGHT.downloads ||
 		entry.packs > 0 ||
@@ -616,14 +624,17 @@ export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions 
 		add(
 			{
 				route: modPath(entry),
-				...(data ? modNaming(entry) : { title: titleOf(entry), kind: MOD_KIND }),
+				...(data ? modNaming(entry, data) : { title: titleOf(entry), kind: MOD_KIND }),
 				description: data && scanned(entry) ? modDescription(entry, listing, known) : plainDescription(entry),
 				image: pictureUrl(entry, 256),
 				data,
 				body: data && plainModPage(entry, listing, data.relations, known),
 				schema: data && modSchema(entry),
 			},
-			{ searched: Boolean(data) && searchedFor(entry, data.relations, known) },
+			{
+				searched:
+					Boolean(data) && searchedFor(entry, data.relations, { ...known, original: originalOf(entry, listing) }),
+			},
 		);
 	}
 

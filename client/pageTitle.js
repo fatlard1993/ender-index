@@ -34,10 +34,9 @@ export const newestVersion = targets =>
  * A scanned mod's title, asking what its page answers as a search asks it, whether it is safe, then what it runs on,
  * in the longest form a search result shows whole; undefined for a mod with no scan, which keeps its own name.
  */
-export const modHeadline = entry => {
+export const modHeadline = (entry, name = titleOf(entry)) => {
 	if (!scanned(entry)) return undefined;
 
-	const name = titleOf(entry);
 	const loaders = listed(loaderNames(entry.targets ?? []));
 	const newest = newestVersion(entry.targets ?? []);
 	const runsOn = loaders && newest;
@@ -67,11 +66,16 @@ export const packTitle = pack => {
 	);
 };
 
-/** A mod page's title and kind, as pageTitle takes them: its headline alone, else its name as a Minecraft mod. */
-export const modNaming = entry => {
-	const headline = modHeadline(entry);
+/** A mod's name as its page's title calls it: with its owner where a mod with more stars has its name. */
+export const pageName = (entry, { namesake = false } = {}) =>
+	namesake ? `${titleOf(entry)} by ${entry.repo.split('/')[0]}` : titleOf(entry);
 
-	return headline ? { title: headline } : { title: titleOf(entry), kind: MOD_KIND };
+/** A mod page's title and kind, as pageTitle takes them: its headline alone, else its name as a Minecraft mod. */
+export const modNaming = (entry, naming) => {
+	const name = pageName(entry, naming);
+	const headline = modHeadline(entry, name);
+
+	return headline ? { title: headline } : { title: name, kind: MOD_KIND };
 };
 
 /** A pack page's title and kind, as pageTitle takes them: the list of its mods alone, else its name as a modpack. */

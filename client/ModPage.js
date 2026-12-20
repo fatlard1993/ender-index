@@ -73,6 +73,7 @@ import {
 	downloadVersions,
 	downloadsOf,
 	matchingDownloads,
+	namesakeOf,
 	relationsOf,
 	sameAuthor,
 } from './related';
@@ -1831,7 +1832,9 @@ export default class ModPage extends View {
 		const shares = entry.shares ?? sharing(entry, listing ?? []);
 		const author = authorOf(entry, listing ?? []);
 
-		document.title = pageTitle(modNaming(entry).title, modNaming(entry).kind);
+		const naming = modNaming(entry, { namesake: data ? data.namesake : namesakeOf(entry, listing) !== undefined });
+
+		document.title = pageTitle(naming.title, naming.kind);
 		this.bar.trail({ label: title });
 		collection.subscribe(redrawControls, signal);
 		local.subscribe(redrawControls, signal);

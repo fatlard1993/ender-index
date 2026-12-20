@@ -371,7 +371,7 @@ describe('a page no search would ask for, left unlisted', () => {
 		{ ...jar, repo: 'someone/unfilled', stars: 3, latest: { mods: [{ name: '${name}' }], capabilities: [] } },
 		{ ...bare, repo: 'someone/starred', stars: 1 },
 		{ ...bare, repo: 'someone/declaring', suggests: ['github:someone/starred'], breaks: ['github:someone/packed'] },
-		{ ...jar, repo: 'someone/downloaded', downloads: 100 },
+		{ ...jar, repo: 'someone/downloaded', downloads: 100, latest: { mods: [{ name: 'Fetched' }], capabilities: [] } },
 		{ ...bare, repo: 'someone/packed', packs: 2 },
 		{ ...bare, repo: 'someone/needed' },
 		{ ...bare, repo: 'someone/needing', needs: ['github:someone/needed'] },
@@ -428,6 +428,43 @@ describe('a page no search would ask for, left unlisted', () => {
 			expect(inSitemap(repo)).toBe(true);
 			expect(printed(repo)).toBe(true);
 		}
+	});
+
+	describe('a copy of a mod the index has with more stars', () => {
+		const made = (repo, name, extra) => ({
+			repo,
+			host: 'github',
+			targets: [{ loader: 'fabric', minecraft: '1.21.1' }],
+			latest: { mods: [{ name }], capabilities: [] },
+			...extra,
+		});
+		const copies = [
+			made('first/voxy', 'Voxy', { stars: 1400 }),
+			made('porter/voxy-neoforge', 'Voxy', { stars: 255 }),
+			made('copier/voxy', 'voxy', { stars: 3 }),
+			made('packed/voxy', 'Voxy', { stars: 2, packs: 1 }),
+			made('forker/renamed', 'Renamed', { stars: 4, forkOf: { repo: 'first/voxy' } }),
+		];
+		const built = sitePages({ shell, site: SITE, mods: copies, packs: [] });
+		const titled = repo => built.get(`mod/github/${repo}.html`).match(/<title>([^<]*)<\/title>/)[1];
+		const listedHere = repo => !built.get(`mod/github/${repo}.html`).includes(NOINDEX);
+
+		test('is titled with its owner, and the mod a search for the name finds first by the name alone', () => {
+			expect(titled('first/voxy')).toBe('Is Voxy safe? Jar scan, Fabric, up to Minecraft 1.21.1 - ender index');
+			expect(titled('porter/voxy-neoforge')).toBe(
+				'Is Voxy by porter safe? Jar scan, Fabric up to 1.21.1 - ender index',
+			);
+			expect(titled('copier/voxy')).toBe('Is voxy by copier safe? Jar scan, Fabric up to 1.21.1 - ender index');
+			expect(titled('forker/renamed')).toBe('Is Renamed safe? Jar scan, Fabric, up to Minecraft 1.21.1 - ender index');
+		});
+
+		test('is listed only with a following of its own: ten stars, a pack installing it or a mod needing it', () => {
+			expect(listedHere('first/voxy')).toBe(true);
+			expect(listedHere('porter/voxy-neoforge')).toBe(true);
+			expect(listedHere('packed/voxy')).toBe(true);
+			expect(listedHere('copier/voxy')).toBe(false);
+			expect(listedHere('forker/renamed')).toBe(false);
+		});
 	});
 
 	test('is also each page the sitemap leaves out: a mod no longer listed, and what only ender web fills', () => {
