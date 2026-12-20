@@ -10,7 +10,8 @@ import {
 	versionSpan,
 } from '../scripts/buildSite';
 import { pageDataOf } from '../client/pageData';
-import { modHeadline, newestVersion, packTitle } from '../client/pageTitle';
+import { newestVersion } from '../client/modSummary';
+import { modHeadline, packTitle } from '../client/pageTitle';
 import { ROUTES, addressOf, followsHere, hashRoute, hrefOf, routeOf, routeTo } from '../client/route';
 
 const SITE = 'https://fatlard1993.github.io/ender-index/';

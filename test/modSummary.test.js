@@ -1,6 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { safetySection, versionsSection } from '../client/modSummary';
+import { modHeadline } from '../client/pageTitle';
 import { modSchema } from '../scripts/buildSite';
 
 describe("a mod's answer to whether it is safe", () => {
@@ -53,5 +54,35 @@ describe("a mod's versions for each loader", () => {
 		expect(versionsSection({ ...sodium, targets: [{ loader: 'quilt' }] }, 'Sodium')).toContain(
 			'<li>Sodium for Quilt: Minecraft any version</li>',
 		);
+	});
+});
+
+describe('a mod its author publishes newer builds of on Modrinth', () => {
+	const sodium = {
+		repo: 'CaffeineMC/sodium',
+		host: 'github',
+		targets: [{ loader: 'fabric', minecraft: '1.21.x' }],
+		latest: { mods: [{ name: 'Sodium' }], capabilities: [] },
+	};
+	const newer = { ...sodium, modrinth: { slug: 'sodium', minecraft: '1.21.11', loaders: ['fabric', 'neoforge'] } };
+
+	test('says what Modrinth has it for, as builds the index has not read, with a link to its page there', () => {
+		expect(versionsSection(newer, 'Sodium')).toContain('<p>What its releases on GitHub name.</p>');
+		expect(versionsSection(newer, 'Sodium')).toContain(
+			'<p>On Modrinth, its author publishes it for Minecraft 1.21.11 on Fabric and NeoForge: builds the index has not read or scanned. <a href="https://modrinth.com/mod/sodium">Its Modrinth page</a></p>',
+		);
+	});
+
+	test('leaves the newest version its jars name out of its title, where it would read as out of date', () => {
+		expect(modHeadline(sodium)).toBe('Is Sodium safe? Jar scan, Fabric, up to Minecraft 1.21');
+		expect(modHeadline(newer)).toBe('Is Sodium safe? Jar scan, Fabric versions');
+	});
+
+	test('says nothing of Modrinth where it has nothing newer than the jars here', () => {
+		const same = { ...sodium, modrinth: { slug: 'sodium', minecraft: '1.21', loaders: ['fabric'] } };
+
+		expect(versionsSection(same, 'Sodium')).not.toContain('Modrinth page');
+		expect(versionsSection(same, 'Sodium')).toContain('A build its author publishes only elsewhere, as on Modrinth');
+		expect(modHeadline(same)).toBe('Is Sodium safe? Jar scan, Fabric, up to Minecraft 1.21');
 	});
 });

@@ -26,6 +26,28 @@ export const byRelease = (a, b) => {
 /** Where a range of game versions starts, for ordering ranges; a range naming no version starts nowhere. */
 export const startOf = range => range.match(RELEASE)?.[0] ?? '0';
 
+/**
+ * The newest game version a mod's jars name, where the newest of their ranges starts, as its versions list orders them:
+ * a range's upper bound, as 26.4 in `[26.3, 26.4)`, may be one no jar runs on. Undefined where they name none.
+ */
+export const newestVersion = targets =>
+	targets
+		.flatMap(target => rangeLabel(target.minecraft).split(', '))
+		.filter(range => RELEASE.test(range))
+		.map(startOf)
+		.toSorted((a, b) => byRelease(b, a))[0];
+
+/**
+ * Where its author publishes it on Modrinth for a newer game version than any jar the index read names: the newest
+ * there, and its loaders; undefined where Modrinth names none newer.
+ */
+export const publishedNewer = entry => {
+	const elsewhere = entry.modrinth?.minecraft;
+	const newest = newestVersion(entry.targets ?? []);
+
+	return elsewhere && (!newest || byRelease(elsewhere, newest) > 0) ? entry.modrinth : undefined;
+};
+
 const HOST_NAMES = { github: 'GitHub', codeberg: 'Codeberg', gitlab: 'GitLab' };
 
 /** The host whose releases the index read a mod's game versions from, which may not be all its author publishes. */
@@ -102,6 +124,17 @@ const loaderRanges = ranges => {
 	return named.length > 0 ? named.toSorted((a, b) => byRelease(startOf(b), startOf(a))) : [...new Set(ranges)];
 };
 
+/** Where its author publishes newer builds on Modrinth than its jars here: what for, and that the index read none of them. */
+const publishedElsewhere = entry => {
+	const newer = publishedNewer(entry);
+
+	if (!newer) return '';
+
+	const loaders = listed(newer.loaders.map(loader => LOADERS[loader] ?? loader));
+
+	return `<p>${text(`On Modrinth, its author publishes it for Minecraft ${newer.minecraft}${loaders ? ` on ${loaders}` : ''}: builds the index has not read or scanned.`)} <a href="${attribute(`https://modrinth.com/mod/${encodeURIComponent(newer.slug)}`)}">Its Modrinth page</a></p>`;
+};
+
 /** Each loader it runs on, with the game versions its jars name for it, newest first, a line a search for both finds. */
 export const versionsSection = (entry, name) => {
 	const targets = entry.targets ?? [];
@@ -119,7 +152,8 @@ export const versionsSection = (entry, name) => {
 				`<h2>${text(`${name} versions and loaders`)}</h2>`,
 				entry.fromSource
 					? '<p>As its source declares them: its author has published no jar.</p>'
-					: `<p>${text(`What its releases on ${hostName(entry)} name. A build its author publishes only elsewhere, as on Modrinth, is not counted here.`)}</p>`,
+					: `<p>${text(`What its releases on ${hostName(entry)} name.${publishedNewer(entry) ? '' : ' A build its author publishes only elsewhere, as on Modrinth, is not counted here.'}`)}</p>`,
 				`<ul>${lines.join('')}</ul>`,
+				publishedElsewhere(entry),
 			].join('');
 };
