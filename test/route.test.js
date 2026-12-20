@@ -336,8 +336,35 @@ describe('the pages GitHub Pages serves', () => {
 		expect(listed.filter(url => /instances|mine|gone|404/.test(url))).toEqual([]);
 	});
 
+	test('date each mod and pack in the sitemap by its latest release, or its last push without one, and no place', () => {
+		const made = (repo, extra) => ({
+			repo,
+			host: 'github',
+			stars: 5,
+			latest: { mods: [{ name: repo }], published: '2026-11-02T10:00:00Z', capabilities: [] },
+			pushed: '2026-12-01T08:00:00Z',
+			...extra,
+		});
+		const sitemap = sitePages({
+			shell,
+			site: SITE,
+			mods: [
+				made('a/released'),
+				made('a/source', { fromSource: true, latest: { mods: [{ name: 'Source' }] } }),
+				made('a/undated', { latest: { mods: [{ name: 'Undated' }], capabilities: [] }, pushed: 'not a date' }),
+			],
+			packs: [{ host: 'github', repo: 'me/family', name: 'Family', pushed: '2026-10-05T00:00:00Z' }],
+		}).get('sitemap.xml');
+
+		expect(sitemap).toContain(`<loc>${SITE}mod/github/a/released</loc><lastmod>2026-11-02</lastmod>`);
+		expect(sitemap).toContain(`<loc>${SITE}mod/github/a/source</loc><lastmod>2026-12-01</lastmod>`);
+		expect(sitemap).toContain(`<loc>${SITE}mod/github/a/undated</loc></url>`);
+		expect(sitemap).toContain(`<loc>${SITE}pack/github/me/family</loc><lastmod>2026-10-05</lastmod>`);
+		expect(sitemap).toContain(`<loc>${SITE}packs</loc></url>`);
+	});
+
 	test('split a sitemap past the most one may hold into sitemaps a sitemap.xml names', () => {
-		const addresses = Array.from({ length: SITEMAP_MOST + 1 }, (_, at) => `${SITE}mod/github/a/${at}`);
+		const addresses = Array.from({ length: SITEMAP_MOST + 1 }, (_, at) => ({ url: `${SITE}mod/github/a/${at}` }));
 		const files = sitemaps(SITE, addresses);
 
 		expect([...files.keys()]).toEqual(['sitemap.xml', 'sitemap-1.xml', 'sitemap-2.xml']);

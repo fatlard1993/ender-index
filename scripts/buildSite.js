@@ -545,7 +545,7 @@ export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions 
 	const pages = new Map([['404.html', pageFor(shell, site, { route: ROUTES.mods, canonical: false })]]);
 	// What the pages list, as they list it: an archived mod's page says it is not in the index, and carries nothing
 	const listing = mods.filter(entry => !entry.archived);
-	const found = [site];
+	const found = [{ url: site }];
 	const prints = {};
 	const print = (route, { title, kind, description, image, body, schema }) => {
 		const path = route.replace(/^\//, '');
@@ -559,7 +559,7 @@ export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions 
 
 		pages.set(fileOf(route), pageFor(shell, site, { ...page, route, listed: searched }));
 		if (searched) {
-			found.push(new URL(route.replace(/^\//, ''), site).href);
+			found.push({ url: new URL(route.replace(/^\//, ''), site).href, lastmod: page.lastmod });
 			print(route, page);
 		}
 	};
@@ -624,6 +624,7 @@ export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions 
 		add(
 			{
 				route: modPath(entry),
+				lastmod: entry.fromSource ? entry.pushed : (entry.latest?.published ?? entry.pushed),
 				...(data ? modNaming(entry, data) : { title: titleOf(entry), kind: MOD_KIND }),
 				description: data && scanned(entry) ? modDescription(entry, listing, known) : plainDescription(entry),
 				image: pictureUrl(entry, 256),
@@ -641,6 +642,7 @@ export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions 
 	for (const pack of paged)
 		add({
 			route: packRoute(pack),
+			lastmod: pack.pushed,
 			...packNaming(pack),
 			description: packDescription(pack),
 			image: pictureUrl(pack, 256),
@@ -698,13 +700,20 @@ export const SITEMAP_MOST = 50_000;
 const XML = '<?xml version="1.0" encoding="UTF-8"?>\n';
 const SITEMAP_SCHEMA = 'http://www.sitemaps.org/schemas/sitemap/0.9';
 
+/** A date as a sitemap's lastmod gives it, the day alone; undefined for none, or one that is no date. */
+export const dayOf = time =>
+	time && !Number.isNaN(Date.parse(time)) ? new Date(time).toISOString().slice(0, 10) : undefined;
+
 /**
  * sitemap.xml, naming every page a search engine should list, so one that runs no script finds pages that only the
- * site's search links to. Past SITEMAP_MOST, sitemap.xml names sitemap-1.xml and on, each holding as many.
+ * site's search links to, each `{ url, lastmod }` with the day it last changed where that is known, for a search
+ * engine to read again what changed first. Past SITEMAP_MOST, sitemap.xml names sitemap-1.xml and on, each holding as
+ * many.
  */
 export const sitemaps = (site, addresses) => {
-	const urlset = part =>
-		`${XML}<urlset xmlns="${SITEMAP_SCHEMA}">\n${part.map(url => `\t<url><loc>${attribute(url)}</loc></url>`).join('\n')}\n</urlset>\n`;
+	const entry = ({ url, lastmod }) =>
+		`\t<url><loc>${attribute(url)}</loc>${dayOf(lastmod) ? `<lastmod>${dayOf(lastmod)}</lastmod>` : ''}</url>`;
+	const urlset = part => `${XML}<urlset xmlns="${SITEMAP_SCHEMA}">\n${part.map(entry).join('\n')}\n</urlset>\n`;
 
 	if (addresses.length <= SITEMAP_MOST) return new Map([['sitemap.xml', urlset(addresses)]]);
 
