@@ -13,10 +13,10 @@ import {
 } from './crawl';
 import * as codeberg from './codeberg';
 import { RateLimited } from './fetch';
-import { DONATIONS, donationsByMod } from './funding';
+import { DONATIONS, donationsByMod, modKey } from './funding';
 import { graphql, searchCode, searchRepositories } from './github';
 import * as gitlab from './gitlab';
-import { modrinthSources, renamedSources } from './modrinth';
+import { MODRINTH_VERSIONS, modrinthSources, renamedSources } from './modrinth';
 import { MODRINTH_PACKS, MODRINTH_PACK_DOWNLOADS, PACK_TOPICS, modrinthPackLines, releasedByPacks } from './packs';
 
 /** Where each loader keeps its metadata in a source tree. Finding one is how a repository says it is a mod. */
@@ -490,6 +490,10 @@ export const modrinthStep = async () => {
 		await Bun.write(join(DATA, 'sources.json'), asJson(mods.sources));
 		await Bun.write(join(DATA, 'modrinth-ids.json'), asJson(mods.ids));
 		await Bun.write(join(DATA, DONATIONS), asJson(donationsByMod(mods.donations)));
+		await Bun.write(
+			join(DATA, MODRINTH_VERSIONS),
+			asJson(new Map([...mods.published].map(([line, release]) => [modKey(line), release]))),
+		);
 		await writeList(
 			'modrinth-repos.txt',
 			sorted([...mods.sources.values()].filter(line => !own.has(repositoryKey(line)))),

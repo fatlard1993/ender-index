@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { currentLines, renamedLine } from '../src/crawl';
-import { donationsOf, lineOf, renamedSources } from '../src/modrinth';
+import { donationsOf, lineOf, publishedFor, renamedSources } from '../src/modrinth';
 
 describe("a Modrinth project's source link", () => {
 	test('names the repository it is in, on each host the index crawls', () => {
@@ -82,5 +82,29 @@ describe('a renamed repository', () => {
 		expect(found.sources.get('forge-config-api-port')).toBe('Fuzss/forge-config-api-port');
 		expect(found.ids.get('ohNO6lps')).toBe('Fuzss/forge-config-api-port');
 		expect([...found.donations.keys()]).toEqual(['Fuzss/forge-config-api-port']);
+	});
+
+	test('says what a source is published for on Modrinth: the newest release, not a snapshot, and every loader of its projects', () => {
+		expect(
+			publishedFor([
+				{ slug: 'sodium', game_versions: ['1.21.9', '1.21.11', '25w45a', '1.21.10-rc1'], loaders: ['fabric', 'quilt'] },
+				{ slug: 'sodium-neo', game_versions: ['1.21.1'], loaders: ['neoforge', 'datapack'] },
+			]),
+		).toEqual({ slug: 'sodium', minecraft: '1.21.11', loaders: ['fabric', 'neoforge', 'quilt'] });
+		expect(publishedFor([{ slug: 'x', game_versions: ['25w45a'], loaders: ['fabric'] }])).toBeUndefined();
+	});
+
+	test('carries what a source is published for to its new name', () => {
+		const found = renamedSources(
+			{
+				sources: new Map(),
+				ids: new Map(),
+				donations: new Map(),
+				published: new Map([['a/old', { slug: 'x', minecraft: '1.21.1', loaders: [] }]]),
+			},
+			line => (line === 'a/old' ? 'a/new' : line),
+		);
+
+		expect([...found.published.keys()]).toEqual(['a/new']);
 	});
 });

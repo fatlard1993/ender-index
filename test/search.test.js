@@ -31,6 +31,19 @@ describe('the search file', () => {
 		expect(entry.replaced).toBe(false);
 	});
 
+	test('carries what Modrinth says it is published for, by its repository in any case, and nothing where it says nothing', () => {
+		const [published, unpublished] = buildSearch(
+			[record('a/Mod', [{ tag: '1.0', assets: [asset()] }]), record('b/other', [{ tag: '1.0', assets: [asset()] }])],
+			undefined,
+			{},
+			{},
+			{ 'github:a/mod': { slug: 'mod', minecraft: '1.21.11', loaders: ['fabric'] } },
+		);
+
+		expect(published.modrinth).toEqual({ slug: 'mod', minecraft: '1.21.11', loaders: ['fabric'] });
+		expect('modrinth' in unpublished).toBe(false);
+	});
+
 	test('lists what the newest release warns of, whose secrets it names, and what it found that the one before did not', () => {
 		const entries = buildSearch([
 			record('a/quiet', [{ tag: '1.0', prerelease: false, assets: [asset()] }]),

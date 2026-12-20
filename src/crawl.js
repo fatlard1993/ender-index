@@ -1250,6 +1250,7 @@ export const writeLists = async () => {
 		themes,
 		await readJson(join(DATA, 'sources.json'), {}),
 		await readJson(join(DATA, DONATIONS), {}),
+		await readJson(join(DATA, modrinthApi.MODRINTH_VERSIONS), {}),
 	);
 	const packFileList = await packFiles();
 	const { records: packs } = await dropWithheld(

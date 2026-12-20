@@ -109,7 +109,7 @@ const platformOf = ({ name, url }) => {
 /** Where discovery keeps the donation links of Modrinth projects, by the mod each links as its source. */
 export const DONATIONS = 'modrinth-funding.json';
 
-const modKey = line => (line.includes(':') ? line : `github:${line}`).toLowerCase();
+export const modKey = line => (line.includes(':') ? line : `github:${line}`).toLowerCase();
 
 /** Donation links by repos.txt line, keyed as the index names a mod, `host:owner/repo`, in any case. */
 export const donationsByMod = byLine => new Map([...byLine].map(([line, links]) => [modKey(line), links]));

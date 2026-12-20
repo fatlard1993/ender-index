@@ -127,12 +127,50 @@ export const donationsOf = projects => {
 };
 
 /** Modrinth's lines as their hosts now name them, by the renames the crawl found. */
-export const renamedSources = ({ sources, ids, donations, ...rest }, renamed) => ({
+export const renamedSources = ({ sources, ids, donations, published = new Map(), ...rest }, renamed) => ({
 	...rest,
 	sources: new Map([...sources].map(([slug, line]) => [slug, renamed(line)])),
 	ids: new Map([...ids].map(([id, line]) => [id, renamed(line)])),
 	donations: new Map([...donations].map(([line, links]) => [renamed(line), links])),
+	published: new Map([...published].map(([line, release]) => [renamed(line), release])),
 });
+
+/** Where discovery keeps what Modrinth says each mod is published for, by the mod its project links as its source. */
+export const MODRINTH_VERSIONS = 'modrinth-versions.json';
+
+const LOADERS = new Set(['fabric', 'quilt', 'forge', 'neoforge']);
+
+const RELEASE = /^\d+(?:\.\d+)+$/;
+
+const newerRelease = (a, b) => {
+	const [left, right] = [a, b].map(version => version.split('.').map(Number));
+
+	for (let at = 0; at < Math.max(left.length, right.length); ++at)
+		if ((left[at] ?? 0) !== (right[at] ?? 0)) return (left[at] ?? 0) - (right[at] ?? 0);
+
+	return 0;
+};
+
+/**
+ * What a project is published for on Modrinth: its slug, the newest game release it names, snapshots aside, and the
+ * loaders the index knows; projects linking one source are one, newest and every loader of them. Undefined for none.
+ */
+export const publishedFor = projects => {
+	const minecraft = projects
+		.flatMap(project => project.game_versions ?? [])
+		.filter(version => RELEASE.test(version))
+		.toSorted((a, b) => newerRelease(b, a))[0];
+
+	if (!minecraft) return undefined;
+
+	return {
+		slug: projects[0].slug,
+		minecraft,
+		loaders: [
+			...new Set(projects.flatMap(project => project.loaders ?? []).filter(loader => LOADERS.has(loader))),
+		].sort(),
+	};
+};
 
 /**
  * Every Modrinth project of a type whose source is on a host the index crawls, by its slug and by its id, each to the
@@ -144,6 +182,7 @@ export const modrinthSources = async ({ type = 'mod', pause = PAUSE, pages = Inf
 	const sources = new Map();
 	const ids = new Map();
 	const projects = [];
+	const linking = new Map();
 	const facets = encodeURIComponent(JSON.stringify([[`project_type:${type}`]]));
 
 	for (let page = 0, total = Infinity; page * PAGE < total && page < pages; ++page) {
@@ -174,6 +213,7 @@ export const modrinthSources = async ({ type = 'mod', pause = PAUSE, pages = Inf
 			if (line) {
 				sources.set(project.slug, line);
 				ids.set(project.id, line);
+				linking.set(line, [...(linking.get(line) ?? []), project]);
 			}
 
 			projects.push({
@@ -193,6 +233,9 @@ export const modrinthSources = async ({ type = 'mod', pause = PAUSE, pages = Inf
 		sources,
 		ids,
 		donations: donationsOf(projects),
+		published: new Map(
+			[...linking].map(([line, linked]) => [line, publishedFor(linked)]).filter(([, release]) => release !== undefined),
+		),
 		listed: projects.map(({ line, slug, downloads, author }) => ({ line, slug, downloads, author })),
 	};
 };

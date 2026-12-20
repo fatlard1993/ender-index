@@ -1,7 +1,7 @@
 import { satisfies } from 'ender-launcher/range';
 import { authorOf, providerOf, requiredIds, sharing } from 'ender-launcher/rank';
 
-import { donationsOf } from './funding';
+import { donationsOf, modKey } from './funding';
 import { informative, shorten } from './summary';
 import { coalesce, tagsOf } from './tags';
 
@@ -325,10 +325,18 @@ const originalOf = (fork, byRepo, donations) => {
 	return { repo: fork.forkOf.repo, ...(original ? { listed: true } : {}), ...(funding.length > 0 ? { funding } : {}) };
 };
 
-export const buildSearch = (records, themes = themesOf(records), sources = {}, donations = {}) => {
+/** What Modrinth says a mod is published for, by its host and repository, as discovery keeps it; undefined for none. */
+const publishedOn = (published, { host, repo }) => published[modKey(`${host}:${repo}`)];
+
+export const buildSearch = (records, themes = themesOf(records), sources = {}, donations = {}, published = {}) => {
 	const listed = records.filter(record => record.gone === undefined);
 	const entries = listed
-		.map(record => summarize(record, donationsOf(donations, record)))
+		.map(record => {
+			const entry = summarize(record, donationsOf(donations, record));
+			const modrinth = publishedOn(published, record);
+
+			return modrinth ? { ...entry, modrinth } : entry;
+		})
 		.filter(entry => entry.latest !== undefined)
 		.sort((a, b) => a.repo.localeCompare(b.repo));
 

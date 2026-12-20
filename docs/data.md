@@ -45,7 +45,7 @@ data/mods/codeberg.org/...      the same for Codeberg
 data/mods/gitlab.com/...        and for GitLab
 data/releases/...               each record's releases alone, beside it: what a launcher picks a jar by, a third of its size
 data/icons/<sha256>.<ext>       mods' icons, named by the hash of the image as kept
-data/search.json                one summary per repository, for listing without fetching every record; `packs` is how many listed packs install it
+data/search.json                one summary per repository, for listing without fetching every record; `packs` is how many listed packs install it; `modrinth` is what its Modrinth project is published for, builds the index has not read
 data/providers.json             each mod id's claimants, as placing a dependency weighs them, a fifth of search.json's size
 data/changes.json               records whose releases changed in the last week, and when, so a launcher asks only for those
 data/releases-seen.txt          what the lists last saw of each record's releases, to tell a change from a rewrite
@@ -53,6 +53,7 @@ data/tags.json                  the themes search offers, each with the tags fol
 data/sources.json               each Modrinth mod's source repository, by its slug, to point a mod not indexed at its source
 data/source-checks.json         when each such repository's source was last checked, and whether it builds
 data/modrinth-funding.json      donation links from Modrinth, by repository
+data/modrinth-versions.json     what each repository's Modrinth project is published for there, by repository: its slug, newest game release and loaders
 data/modrinth-ids.json          Modrinth project ids, each to the repository its source links
 data/modrinth-no-jars.json      repositories known from Modrinth with no jar in their newest releases, each by the day looked at
 data/discovery-slices.json      where the nightly code search stopped, and the bands it searches in
