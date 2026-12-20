@@ -32,7 +32,7 @@ import { packOrMods, readPasted } from './pasted';
 import { crashPanel } from './crashed';
 import { madeBy, showsMakers } from './madeBy';
 import { suggestingPanel } from './suggesting';
-import { offersSuggesting } from './suggestOffer';
+import { asksNow } from './suggestOffer';
 import { keepsVersions, packVersions } from './packVersions';
 import { instanceSettings } from './instanceSettings';
 import { intoOf, launchInto } from './launchInto';
@@ -620,7 +620,7 @@ const instanceCard = (instance, signal) => {
 				...(versions ? [versions.panel] : []),
 				settings.panel,
 				...(showsMakers(instance) ? [madeBy(instance)] : []),
-				...(offersSuggesting(instance) ? [suggestingPanel(instance)] : []),
+				...(asksNow(instance) ? [suggestingPanel(instance)] : []),
 				mods,
 			],
 		}),

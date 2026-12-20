@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'bun:test';
 
-import { asksNow, enough, offered, offersSuggesting, shownFirst } from '../client/suggestOffer';
+import { asksNow, enough, offered, shownFirst } from '../client/suggestOffer';
 
 describe("an instance card's offer to suggest its mods", () => {
 	test('lists the mods ender suggest offers at any hour, only two or more', () => {
@@ -11,13 +11,11 @@ describe("an instance card's offer to suggest its mods", () => {
 		expect(offered(undefined)).toEqual([]);
 	});
 
-	test('opens on the ask at 50 and 100 hours, and is a press away on any other client', () => {
+	test('is on a client card only at the ask, from 50 and 100 hours until the next mark', () => {
 		const at = hours => ({ type: 'client', playedMs: hours * 3_600_000 });
 
 		expect([5, 10, 50, 99, 100, 250].map(hours => asksNow(at(hours)))).toEqual([false, false, true, true, true, false]);
 		expect(asksNow({ type: 'server', playedMs: 50 * 3_600_000 })).toBe(false);
-		expect(offersSuggesting(at(0))).toBe(true);
-		expect(offersSuggesting({ type: 'server' })).toBe(false);
 	});
 
 	test('shows the first few of a long list, the rest a press away', () => {
