@@ -34,6 +34,7 @@ import { madeBy, showsMakers } from './madeBy';
 import { suggestingPanel } from './suggesting';
 import { offersSuggesting } from './suggestOffer';
 import { keepsVersions, packVersions } from './packVersions';
+import { intoOf, launchInto } from './launchInto';
 import { playerChoice } from './playersPanel';
 import { LOADERS } from './search';
 import { Alarm, Chip, Command, LAUNCHER, Meta, Row, Stack, Title, Warning, avatar, siteBar, siteFooter } from './ui';
@@ -139,7 +140,7 @@ const showOutput = (view, job, open) => {
 const opened = new Map();
 
 const openedFor = name => {
-	if (!opened.has(name)) opened.set(name, { mods: false, output: false, updateFirst: true });
+	if (!opened.has(name)) opened.set(name, { mods: false, output: false, updateFirst: true, into: '' });
 
 	return opened.get(name);
 };
@@ -312,7 +313,15 @@ export const updateWaitingOffer = (job, runJob) => [
 						variant: 'flat',
 						textContent: 'Update and play',
 						onPointerPress: () =>
-							runJob(() => local.launch(job.instance, { update: true, reviewed: true }), { quietWhenDone: true }),
+							runJob(
+								() =>
+									local.launch(job.instance, {
+										update: true,
+										reviewed: true,
+										into: intoOf(openedFor(job.instance).into),
+									}),
+								{ quietWhenDone: true },
+							),
 					}),
 				],
 			}),
@@ -550,10 +559,11 @@ const instanceCard = (instance, signal) => {
 										icon: 'play',
 										textContent: 'Launch',
 										onPointerPress: () =>
-											runJob(() => local.launch(instance.name, { update: open.updateFirst }), {
+											runJob(() => local.launch(instance.name, { update: open.updateFirst, into: intoOf(open.into) }), {
 												quietWhenDone: true,
 											}),
 									}),
+									...launchInto(instance, open),
 									checkbox('Update before launching', open.updateFirst, ({ target: { checked } }) => {
 										open.updateFirst = checked;
 									}),

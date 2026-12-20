@@ -443,8 +443,9 @@ export const local = {
 	/** Make an instance of a pack the page made, whole, under this name; answers the job that imports it. */
 	importMadePack: (pack, name) => start('POST', 'import', { pack, name }),
 	update: name => start('POST', `${named(name)}/update`),
-	launch: (name, { update = false, reviewed = false } = {}) =>
-		start('POST', `${named(name)}/launch`, { update, reviewed }),
+	/** `into` is where the game goes once it is up, a `world` by its folder or a `server` by its address, or neither. */
+	launch: (name, { update = false, reviewed = false, into = {} } = {}) =>
+		start('POST', `${named(name)}/launch`, { update, reviewed, ...into }),
 	remove: name => start('DELETE', named(name)),
 	dropFrom: (name, specs) => start('POST', `${named(name)}/drop`, { specs }),
 	/** Turn an optional entry a pack offers on or off, by the key ender lists it under; answers the job that syncs it. */
