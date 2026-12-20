@@ -443,7 +443,7 @@ describe("a mod's page", () => {
 
 		await settle(() => document.title !== '');
 		expect(titleIn('mod/github/CaffeineMC/lithium.html')).toBe(
-			'Lithium: what its code can reach, versions, and who made it - ender index',
+			'Is Lithium safe? Jar scan, Fabric, up to Minecraft 26.3 - ender index',
 		);
 		expect(document.title).toBe(titleIn('mod/github/CaffeineMC/lithium.html'));
 		page.destroy();

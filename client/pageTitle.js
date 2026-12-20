@@ -1,4 +1,5 @@
-import { titleOf } from './search';
+import { RELEASE, byRelease, listed, loaderNames, startOf } from './modSummary';
+import { rangeLabel, titleOf } from './search';
 
 /** What a page is called where a browser's tab and a search result show it: its name, its kind, then the site. */
 export const pageTitle = (...parts) => [...parts.filter(Boolean), 'ender index'].join(' - ');
@@ -19,18 +20,38 @@ export const TITLE_SHOWN = 60;
 export const scanned = entry => !entry.fromSource && Array.isArray(entry.latest?.capabilities);
 
 /**
- * A scanned mod's title, naming what its page answers that a mod's other pages elsewhere do not, in the longest form a
- * search result shows whole; undefined for a mod with no scan, or a name too long for any, which keep their own name.
+ * The newest game version a mod's jars name, where the newest of their ranges starts, as its versions list orders them:
+ * a range's upper bound, as 26.4 in `[26.3, 26.4)`, may be one no jar runs on. Undefined where they name none.
+ */
+export const newestVersion = targets =>
+	targets
+		.flatMap(target => rangeLabel(target.minecraft).split(', '))
+		.filter(range => RELEASE.test(range))
+		.map(startOf)
+		.toSorted((a, b) => byRelease(b, a))[0];
+
+/**
+ * A scanned mod's title, asking what its page answers as a search asks it, whether it is safe, then what it runs on,
+ * in the longest form a search result shows whole; undefined for a mod with no scan, which keeps its own name.
  */
 export const modHeadline = entry => {
 	if (!scanned(entry)) return undefined;
 
 	const name = titleOf(entry);
+	const loaders = listed(loaderNames(entry.targets ?? []));
+	const newest = newestVersion(entry.targets ?? []);
+	const runsOn = loaders && newest;
 
 	return [
-		`${name}: what its code can reach, versions, and who made it`,
-		`${name}: what its code can reach, and versions`,
-		`${name}: what its code can reach`,
+		...(runsOn
+			? [
+					`Is ${name} safe? Jar scan, ${loaders}, up to Minecraft ${newest}`,
+					`Is ${name} safe? Jar scan, ${loaders} up to ${newest}`,
+				]
+			: []),
+		...(loaders ? [`Is ${name} safe? Jar scan and versions`] : []),
+		`Is ${name} safe? Jar scan`,
+		`Is ${name} safe?`,
 	].find(form => form.length <= TITLE_SHOWN);
 };
 

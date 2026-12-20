@@ -10,7 +10,7 @@ import {
 	versionSpan,
 } from '../scripts/buildSite';
 import { pageDataOf } from '../client/pageData';
-import { packTitle } from '../client/pageTitle';
+import { modHeadline, newestVersion, packTitle } from '../client/pageTitle';
 import { ROUTES, addressOf, followsHere, hashRoute, hrefOf, routeOf, routeTo } from '../client/route';
 
 const SITE = 'https://fatlard1993.github.io/ender-index/';
@@ -520,20 +520,39 @@ describe("a scanned mod's page", () => {
 	const plain = file => pages.get(file).match(/<main id="plain-page">(.*)<\/main>/s)[1];
 	const headings = file => [...plain(file).matchAll(/<h2>([^<]*)<\/h2>/g)].map(([, heading]) => heading);
 
-	test('is titled for what it answers, shorter for a longer name, and by name alone past what a result shows', () => {
+	test('is titled with the question it answers and what it runs on, shorter for a longer name, by name past what fits', () => {
 		expect(titleOf('mod/github/CaffeineMC/lithium.html')).toBe(
-			'Lithium: what its code can reach, versions, and who made it - ender index',
+			'Is Lithium safe? Jar scan, Fabric and NeoForge up to 26.3 - ender index',
 		);
-		expect(titleOf('mod/github/someone/20.html')).toBe(
-			'Twenty Characters Ok: what its code can reach, and versions - ender index',
-		);
+		expect(titleOf('mod/github/someone/20.html')).toBe('Is Twenty Characters Ok safe? Jar scan - ender index');
 		expect(titleOf('mod/github/someone/34.html')).toBe(
-			'Thirty Five Characters In A Name!!: what its code can reach - ender index',
+			'Is Thirty Five Characters In A Name!! safe? Jar scan - ender index',
 		);
 		expect(titleOf('mod/github/someone/51.html')).toBe(
-			'A Name So Long That Nothing But The Name Fits In It - Minecraft mod - ender index',
+			'Is A Name So Long That Nothing But The Name Fits In It safe? - ender index',
 		);
 		expect(titleOf('mod/github/someone/source.html')).toBe('Source - Minecraft mod - ender index');
+	});
+
+	test('says it has versions to show only where its jars name a loader', () => {
+		const jar = { repo: 'a/b', latest: { mods: [{ name: 'Twenty Characters Ok' }], capabilities: [] } };
+
+		expect(modHeadline({ ...jar, targets: [{ loader: 'fabric' }] })).toBe(
+			'Is Twenty Characters Ok safe? Jar scan and versions',
+		);
+		expect(modHeadline({ ...jar, targets: [] })).toBe('Is Twenty Characters Ok safe? Jar scan');
+		expect(
+			modHeadline({
+				...jar,
+				latest: { mods: [{ name: 'A Name So Long That Not Even The Question Fits Around It' }], capabilities: [] },
+			}),
+		).toBeUndefined();
+	});
+
+	test('names the newest game version its jars run on, not the bound a range stops short of', () => {
+		expect(newestVersion([{ minecraft: '[26.3, 26.4)' }, { minecraft: '1.21.1' }, {}])).toBe('26.3');
+		expect(newestVersion([{ minecraft: '1.21.x' }, { minecraft: '>=1.20 <1.21' }])).toBe('1.21');
+		expect(newestVersion([{ loader: 'fabric' }])).toBeUndefined();
 	});
 
 	test('is described by what its jar reaches, what it runs on, what players report and run it with, then its own words', () => {
