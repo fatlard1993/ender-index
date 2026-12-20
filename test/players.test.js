@@ -972,6 +972,50 @@ describe('what an instance installs, on its card', () => {
 		expect([...holder.querySelectorAll('a')].map(link => link.textContent)).toContain('Its repository on GitHub');
 		expect(instanceList({ mods: [], installed: [] }, [], {})).toEqual([]);
 	});
+
+	test("shows how it differs from its pack: what was dropped to add back, a pin beside the pack's version to follow again, and jars ender did not put there", async () => {
+		const { instanceList } = await import('../client/InstancesPage');
+		const added = [];
+		const holder = document.createElement('div');
+		const details = {
+			mods: [
+				{ source: 'modrinth', id: 'sodium', version: '0.6.0' },
+				{ source: 'modrinth', id: 'carried' },
+				{ source: 'github', id: 'me/extra' },
+			],
+			installed: [],
+			pack: { source: 'gist:abc', mods: ['modrinth:sodium', 'modrinth:lithium'] },
+			differs: {
+				dropped: ['modrinth:lithium'],
+				pinned: [{ key: 'modrinth:sodium', version: '0.6.0', pack: '0.7.0' }],
+				added: ['github:me/extra'],
+				loose: ['mine.jar'],
+				displaced: ['copy.jar'],
+			},
+		};
+
+		for (const part of instanceList(details, [], { onAdd: spec => added.push(spec), onDrop: () => {} }))
+			holder.append(part.elem);
+
+		const text = holder.textContent;
+
+		expect(text).toContain('From its pack (2)');
+		expect(text).toContain('Added to it (1)');
+		expect(text).toContain('pinned at 0.6.0, the pack has 0.7.0');
+		expect(text).toContain('Dropped from its pack (1)');
+		expect(text).toContain('lithium');
+		expect(text).toContain('Jars ender did not put there (1)');
+		expect(text).toContain('mine.jarin mods/, put there by hand');
+		expect(text).toContain('1 jar sits in mods-displaced/');
+		expect(text).not.toContain('copy.jar');
+
+		const button = label => [...holder.querySelectorAll('button')].find(found => found.textContent === label);
+
+		button('Add back').click();
+		button('Follow the pack').click();
+
+		expect(added).toEqual(['mr:lithium', 'mr:sodium']);
+	});
 });
 
 describe("a pack the index's pack maker made", () => {

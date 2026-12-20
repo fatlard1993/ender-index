@@ -495,6 +495,8 @@ export const local = {
 		start('POST', `${named(name)}/launch`, { update, reviewed, ...into }),
 	remove: name => start('DELETE', named(name)),
 	dropFrom: (name, specs) => start('POST', `${named(name)}/drop`, { specs }),
+	/** Add mods to an instance by spec; one its pack names, with no version, follows the pack's again. */
+	addTo: (name, specs) => start('POST', `${named(name)}/add`, { specs }),
 	/** Turn an optional entry a pack offers on or off, by the key ender lists it under; answers the job that syncs it. */
 	setOptional: (name, key, on) => start('POST', `${named(name)}/optional`, { key, on }),
 	/** The versions of the gist pack an instance follows, newest first, and the one it holds, if it holds one. */

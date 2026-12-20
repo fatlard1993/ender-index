@@ -60,12 +60,22 @@ export const GROUPS = [
 	{ id: 'pack', label: 'From its pack' },
 	{ id: 'own', label: 'Added to it' },
 	{
+		id: 'dropped',
+		label: 'Dropped from its pack',
+		note: 'Each stays out through every update until it is added back.',
+	},
+	{
 		id: 'optional',
 		label: 'Optional, offered by its pack',
 		note: 'Each is left out until turned on, and installed at the next sync once it is.',
 	},
 	{ id: 'assets', label: 'Resource and shader packs' },
 	{ id: 'dependency', label: 'Brought in for what the others need' },
+	{
+		id: 'loose',
+		label: 'Jars ender did not put there',
+		note: 'ender leaves a jar put in mods/ by hand where it is, unless it is another copy of a mod ender installs.',
+	},
 ];
 
 /** What ender named a jar it installed, less the version it puts after the name, which the facts line says. */
@@ -75,11 +85,14 @@ const nameOf = lock => {
 	return name && lock.version && name.endsWith(` ${lock.version}`) ? name.slice(0, -lock.version.length - 1) : name;
 };
 
-const groupOf = (entry, fromPack) => {
+const groupOf = (entry, isOwn) => {
 	if (entry.optional) return 'optional';
 
-	return fromPack.has(keyOf(entry)) ? 'pack' : 'own';
+	return isOwn(keyOf(entry)) ? 'own' : 'pack';
 };
+
+/** A key as ender lists it, `source:id`, as the entry it names. */
+const entryOf = key => ({ source: key.slice(0, key.indexOf(':')), id: key.slice(key.indexOf(':') + 1) });
 
 /**
  * Everything an instance installs, as its page lists it: what each is and what it is about, out of the index's listing
@@ -93,6 +106,11 @@ export const instanceItems = (details, listing = [], published = new Map()) => {
 	const installed = new Map((details.installed ?? []).map(found => [found.key, found]));
 	const chosen = new Set(details.chosen ?? []);
 	const fromPack = new Set(details.pack?.mods ?? []);
+	// How the instance differs from its pack, as ender says it; an ender from before it said so is read from the pack's list
+	const { differs } = details;
+	const added = new Set(differs?.added ?? []);
+	const isOwn = differs ? key => added.has(key) : key => !fromPack.has(key);
+	const pins = new Map((differs?.pinned ?? []).map(pin => [pin.key, pin]));
 	const item = (entry, group, kind = 'mod', folder = 'mods') => {
 		const key = keyOf(entry);
 		const indexed = INDEXED.has(entry.source) ? byKey.get(key) : undefined;
@@ -112,9 +130,18 @@ export const instanceItems = (details, listing = [], published = new Map()) => {
 			readMore: readMoreOf(entry, indexed, folder),
 			...(NAMEABLE.has(entry.source) ? { spec: specFor(entry.source, entry.id) } : {}),
 			...(entry.optional ? { optional: { on: chosen.has(key) } } : {}),
+			...(pins.get(key)?.pack ? { packVersion: pins.get(key).pack } : {}),
 		};
 	};
-	const mods = (details.mods ?? []).map(entry => item(entry, groupOf(entry, fromPack)));
+	const mods = (details.mods ?? []).map(entry => item(entry, groupOf(entry, isOwn)));
+	const dropped = (differs?.dropped ?? []).map(key => ({ ...item(entryOf(key), 'dropped'), version: undefined }));
+	const loose = (differs?.loose ?? []).map(file => ({
+		key: `jar:${file}`,
+		group: 'loose',
+		kind: 'jar',
+		title: file,
+		facts: 'in mods/, put there by hand',
+	}));
 	const assets = [
 		['resourcepacks', 'resource pack'],
 		['shaderpacks', 'shader pack'],
@@ -126,7 +153,7 @@ export const instanceItems = (details, listing = [], published = new Map()) => {
 		.filter(found => !declared.has(found.key) && found.requested !== true)
 		.map(found => item({ source: found.source, id: found.id }, 'dependency'));
 
-	return [...mods, ...assets, ...brought];
+	return [...mods, ...dropped, ...assets, ...brought, ...loose];
 };
 
 /** The Modrinth projects an instance names, by the id or slug each is named by, to ask Modrinth about. */

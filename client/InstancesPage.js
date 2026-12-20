@@ -130,17 +130,23 @@ const openedFor = name => {
 
 /** What an item's facts line says: what kind it is, the version installed or pinned, and where it comes from. */
 const factsOf = item =>
+	item.facts ??
 	[
 		item.kind === 'mod' ? undefined : item.kind,
-		item.version && (item.pinned ? `pinned at ${item.version}` : item.version),
-		!item.version && (item.optional && !item.optional.on ? 'left out' : 'not installed yet'),
+		item.version &&
+			(item.pinned
+				? `pinned at ${item.version}${item.packVersion ? `, the pack has ${item.packVersion}` : ''}`
+				: item.version),
+		item.group === 'dropped'
+			? 'left out of its pack'
+			: !item.version && (item.optional && !item.optional.on ? 'left out' : 'not installed yet'),
 		`from ${item.source}`,
 	]
 		.filter(Boolean)
 		.join(' · ');
 
 /** Beside an item: an optional one's state and the switch for it, and a way to remove one this instance declares. */
-const itemControls = (item, { onDrop, onToggle }) => {
+const itemControls = (item, { onAdd, onDrop, onToggle }) => {
 	if (item.optional) {
 		const { on } = item.optional;
 
@@ -155,10 +161,30 @@ const itemControls = (item, { onDrop, onToggle }) => {
 		];
 	}
 
-	if (item.group === 'dependency' || item.group === 'assets') return [];
+	if (item.group === 'dependency' || item.group === 'assets' || item.group === 'loose') return [];
 	if (!item.spec) return [new Meta({ textContent: 'built or kept on this machine' })];
+	if (item.group === 'dropped') {
+		return [
+			new Button({
+				variant: 'flat',
+				textContent: 'Add back',
+				title: `Install ${item.spec} as its pack has it, at the next sync`,
+				onPointerPress: () => onAdd(item.spec),
+			}),
+		];
+	}
 
 	return [
+		...(item.packVersion
+			? [
+					new Button({
+						variant: 'flat',
+						textContent: 'Follow the pack',
+						title: `Take ${item.packVersion}, the version its pack names, and follow the pack's from here on`,
+						onPointerPress: () => onAdd(item.spec),
+					}),
+				]
+			: []),
 		new Button({
 			icon: 'xmark',
 			variant: 'flat',
@@ -218,7 +244,8 @@ const itemCard = (item, handlers) => {
 export const instanceList = (details, listing, handlers, published) => {
 	const items = instanceItems(details, listing, published);
 
-	return GROUPS.flatMap(group => {
+	const displaced = details.differs?.displaced.length ?? 0;
+	const listed = GROUPS.flatMap(group => {
 		const found = items.filter(item => item.group === group.id);
 
 		if (found.length === 0) return [];
@@ -231,6 +258,16 @@ export const instanceList = (details, listing, handlers, published) => {
 			...found.map(item => itemCard(item, handlers)),
 		];
 	});
+
+	// A jar moved aside is no part of what is played, so it is counted, not listed
+	return displaced > 0
+		? [
+				...listed,
+				new Meta({
+					textContent: `${displaced === 1 ? '1 jar sits' : `${displaced} jars sit`} in mods-displaced/, copies of mods its pack installs, which the game does not load.`,
+				}),
+			]
+		: listed;
 };
 
 /**
@@ -418,6 +455,8 @@ const instanceCard = (instance, signal) => {
 						done: `${on ? 'Turned on' : 'Turned off'} ${key}`,
 					}).then(showMods),
 				onDrop: spec => runJob(() => local.dropFrom(instance.name, [spec]), { done: `Removed ${spec}` }).then(showMods),
+				onAdd: spec =>
+					runJob(() => local.addTo(instance.name, [spec]), { done: `${spec} follows its pack` }).then(showMods),
 			};
 			// Drawn at once from what ender says, then again as the listing names and describes what the index has and
 			// Modrinth what it publishes
