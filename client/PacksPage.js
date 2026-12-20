@@ -13,11 +13,14 @@ import {
 	writePackQuery,
 } from './search';
 import { Meta, Row, Stack, count, siteBar, siteFooter } from './ui';
+import { PACKS_TITLE, pageTitle } from './pageTitle';
 
 const PAGE_SIZE = 25;
 
 export default class PacksPage extends View {
 	build() {
+		document.title = pageTitle(PACKS_TITLE);
+
 		const state = readPackQuery(location.search);
 		const results = new Stack({ append: new EmptyState({ loading: true, title: 'Loading the packs' }) });
 		const status = new Meta();

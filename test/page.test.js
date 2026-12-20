@@ -526,6 +526,35 @@ describe("a mod's page", () => {
 	});
 });
 
+test("titles each of the site's places as the build titles it, so a search engine running its script keeps the title", async () => {
+	const { sitePages } = await import('../scripts/buildSite');
+	const built = sitePages({
+		shell: '<title>ender index</title>\n</head>\n<body></body>',
+		site: 'https://x.example/ender-index/',
+		mods: listing,
+		packs: [],
+	});
+	const titleIn = file => built.get(file).match(/<title>([^<]*)<\/title>/)[1];
+
+	for (const [file, place] of [
+		['packs.html', 'PacksPage'],
+		['get.html', 'GetPage'],
+		['authors.html', 'AuthorsPage'],
+		['findings.html', 'FindingsPage'],
+	]) {
+		const { default: Page } = await import(`../client/${place}`);
+
+		document.body.innerHTML = '';
+		document.title = '';
+
+		const page = new Page({ appendTo: document.body });
+
+		await settle(() => document.title !== '');
+		expect(document.title).toBe(titleIn(file));
+		page.destroy();
+	}
+});
+
 describe("a mod's Docs tab", () => {
 	const TREE = 'https://api.github.com/repos/CaffeineMC/lithium/git/trees/HEAD?recursive=1';
 	const RAW = 'https://raw.githubusercontent.com/CaffeineMC/lithium/HEAD/';

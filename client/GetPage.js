@@ -2,7 +2,7 @@ import { Content, Link, SectionLabel, View, theme } from '@vanilla-bean/componen
 
 import { ABOUT_ENDER, BREW, DOWNLOADS, THE_ICON, THE_SCRIPT, installFor, systemOf } from './getEnder';
 import { Command, Meta, Row, Stack, siteBar, siteFooter } from './ui';
-import { pageTitle } from './pageTitle';
+import { GET_TITLE, pageTitle } from './pageTitle';
 
 export const commandRow = command => new Row({ append: new Command({ code: command, copyButton: true }) });
 
@@ -29,7 +29,7 @@ export default class GetPage extends View {
 		const otherInstall = installFor(mine === 'windows' ? 'linux' : 'windows');
 		const otherDownloads = Object.keys(DOWNLOADS).filter(system => system !== mine);
 
-		document.title = pageTitle('Get ender');
+		document.title = pageTitle(GET_TITLE);
 
 		this.content([
 			siteBar(undefined, { label: 'Get ender' }),

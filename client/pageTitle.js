@@ -6,6 +6,15 @@ export const pageTitle = (...parts) => [...parts.filter(Boolean), 'ender index']
 
 export const HOME_TITLE = 'Search Minecraft mods and modpacks';
 
+/** The site's places by the title their tabs and their built pages both take. */
+export const PACKS_TITLE = 'Minecraft modpacks';
+
+export const GET_TITLE = 'Get ender';
+
+export const AUTHORS_TITLE = 'For mod authors';
+
+export const FINDINGS_TITLE = 'What findings mean';
+
 /** An invite's title, the same for every pack, since the build cannot know which pack a link will name. */
 export const JOIN_TITLE = 'An invite to play a Minecraft modpack';
 

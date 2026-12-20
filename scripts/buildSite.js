@@ -6,7 +6,19 @@ import { LIBRARY_STYLESHEETS, buildClient } from '@vanilla-bean/components/app';
 import { ABOUT_ENDER, ABOUT_INVITE, BREW, DOWNLOADS, INSTALLS, THE_ICON, THE_SCRIPT } from '../client/getEnder';
 import { findingsMarkup, guideMarkup } from '../client/guide';
 import { BADGE_FILE, badgeSvg } from '../client/badge';
-import { HOME_TITLE, JOIN_TITLE, MOD_KIND, modNaming, packNaming, pageTitle, scanned } from '../client/pageTitle';
+import {
+	AUTHORS_TITLE,
+	FINDINGS_TITLE,
+	GET_TITLE,
+	HOME_TITLE,
+	JOIN_TITLE,
+	MOD_KIND,
+	PACKS_TITLE,
+	modNaming,
+	packNaming,
+	pageTitle,
+	scanned,
+} from '../client/pageTitle';
 import { ROUTES } from '../client/route';
 import { PLAIN_PAGE, RELATIONS, TILES, authorFiles, pageDataOf, pageDataScript } from '../client/pageData';
 import { packRows, rowName } from '../client/packMods';
@@ -581,20 +593,20 @@ export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions 
 	for (const [route, title, description, body] of [
 		[
 			ROUTES.packs,
-			'Packs',
+			PACKS_TITLE,
 			'Minecraft modpacks found where they are kept, each with every mod it installs and where each comes from.',
 			plainPacksPage(paged),
 		],
-		[ROUTES.get, 'Get ender', ABOUT_ENDER, plainGetPage()],
+		[ROUTES.get, GET_TITLE, ABOUT_ENDER, plainGetPage()],
 		[
 			ROUTES.authors,
-			'For authors',
+			AUTHORS_TITLE,
 			'How a Minecraft mod gets into ender index, what its page shows, and how its author changes what the index says, from nothing more than the repository.',
 			guideMarkup(),
 		],
 		[
 			ROUTES.findings,
-			'What findings mean',
+			FINDINGS_TITLE,
 			"What each finding on a Minecraft mod's jar means: what its code can reach beyond the game, how common that is, and when to look closer.",
 			findingsMarkup(),
 		],
