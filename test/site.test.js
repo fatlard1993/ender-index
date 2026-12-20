@@ -218,6 +218,36 @@ describe('the search page', () => {
 		expect(titleOf(entry({ latest: { mods: [] } }))).toBe('CaffeineMC/lithium');
 	});
 
+	test('a repository whose jars hold several mods is called by one name, not every one of them', () => {
+		const holding = (repo, ...names) => ({ repo, latest: { mods: names.map(name => ({ name })) } });
+
+		expect(titleOf(holding('mekanism/Mekanism', 'Mekanism', 'Mekanism: Generators', 'Mekanism: Tools'))).toBe(
+			'Mekanism',
+		);
+		expect(titleOf(holding('TechReborn/TechReborn', 'Reborn Core', 'Tech Reborn'))).toBe('Tech Reborn');
+		expect(
+			titleOf(
+				holding(
+					'a/Carpet-TCTC-Addition',
+					'Carpet TCTC Addition for 1.14.4',
+					'Carpet TCTC Addition for 1.20.4',
+					'Carpet TCTC Addition',
+				),
+			),
+		).toBe('Carpet TCTC Addition');
+		expect(titleOf(holding('Virtuoel/Pehkui', 'Pehkui (NeoForge Version)', 'Pehkui'))).toBe('Pehkui');
+		expect(titleOf(holding('a/CullLeaves', 'cullleaves', 'Cull Leaves', 'Cull Leaves (Quilt)'))).toBe('Cull Leaves');
+		expect(
+			titleOf(holding('MrTJP/ProjectRed', 'ProjectRed Core', 'ProjectRed Expansion', 'ProjectRed Fabrication')),
+		).toBe('ProjectRed');
+		expect(titleOf(holding('a/emf-compat', 'EMF Compat: Create', 'EMF Compat: Quark', "Touch'n Motion"))).toBe(
+			'EMF Compat',
+		);
+		expect(titleOf(holding('a/MagicLib', 'MagicLib Core API', '${mod_name}', 'MagicLib Better Dev'))).toBe('MagicLib');
+		expect(titleOf(holding('a/MC-MMD-rust', 'MMD Skin', '3D Skin Layers'))).toBe('MMD Skin');
+		expect(titleOf(holding('a/only-placeholders', '${mod_name}'))).toBe('a/only-placeholders');
+	});
+
 	test('the stylesheets the page links come with the fonts they name, since Pages serves only files', async () => {
 		const out = await mkdtemp(join(tmpdir(), 'ender-site-'));
 

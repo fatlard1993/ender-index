@@ -299,8 +299,71 @@ export const aboutOf = entry => {
 
 export { supportOf };
 
+/** A name as written for one game version or loader, as `X for 1.20.1` or `X (NeoForge Version)`, without that. */
+const withoutVersion = name =>
+	name
+		.replace(/\s+for\s+(?:minecraft\s+)?\d+(?:\.\d+)+\S*$/i, '')
+		.replace(/\s*\((?:[^()]*\b(?:version|fabric|forge|neoforge|quilt)\b[^()]*|\d+(?:\.\d+)+)\)$/i, '')
+		.trim();
+
+/** A name as compared with another: its letters and digits alone, any case. */
+const plain = name => name.toLowerCase().replace(/[^a-z\d]/g, '');
+
+/** The words every name starts with, without what they leave hanging, as `EMF Compat` of `EMF Compat: Core` and the rest. */
+const sharedStart = names => {
+	const [first, ...rest] = names.map(name => name.split(/\s+/));
+	let words = first.length;
+
+	for (const other of rest)
+		words = Math.min(
+			words,
+			first.findIndex((word, at) => word !== other[at]) === -1
+				? words
+				: first.findIndex((word, at) => word !== other[at]),
+		);
+
+	return first
+		.slice(0, words)
+		.join(' ')
+		.replace(/[\s:,(-]+$/, '');
+};
+
+/**
+ * What to call a mod whose jars hold several: the one its repository is named for, else the words all of them start
+ * with, else the first. Before choosing, a name its template left unfilled is dropped, one written for a game version
+ * or loader is read without it, and spellings differing only in spaces or case are one, written as the one with
+ * capitals: `Carpet TCTC Addition` of one for each game version.
+ */
+export const mainName = (names, repo = '') => {
+	const kept = new Map();
+
+	for (const name of names.filter(name => name && !/\$\{/.test(name)).map(withoutVersion)) {
+		const known = kept.get(plain(name));
+
+		if (!known || (known === known.toLowerCase() && name !== name.toLowerCase())) kept.set(plain(name), name);
+	}
+
+	const choices = [...kept.values()];
+
+	if (choices.length <= 1) return choices[0];
+
+	const repoName = plain(repo.split('/').at(-1));
+	const named = choices.find(name => plain(name) === repoName);
+
+	if (named) return named;
+
+	const near = choices.filter(name => plain(name).startsWith(repoName) || repoName.startsWith(plain(name)));
+	const shared = sharedStart(near.length > 1 ? near : choices);
+
+	return shared.length >= 4 ? shared : (near[0] ?? choices[0]);
+};
+
+/** A mod's name: what its jars call it, one name where they hold several mods; its repository where they name none. */
 export const titleOf = entry =>
-	[...new Set((entry.latest?.mods ?? []).map(mod => mod.name ?? mod.id))].join(', ') || entry.repo;
+	mainName(
+		(entry.latest?.mods ?? []).map(mod => mod.name ?? mod.id),
+		entry.repo,
+	) ?? entry.repo;
 
 export const loadersOf = entry =>
 	[...new Set((entry.latest?.mods ?? []).map(mod => mod.loader))].map(loader => LOADERS[loader] ?? loader);

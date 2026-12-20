@@ -520,7 +520,14 @@ export const SOUGHT = { stars: 1, downloads: 100 };
 export const OWN_FOLLOWING = 10;
 
 /** The names a mod keeps from the template or the tutorial it was started from, which a search for it never asks. */
-const TEMPLATE_NAME = /^(?:(?:tutorial|example|template|test|first|my|mc course)\s?mod|addon template|\$\{\w*\})$/i;
+const TEMPLATE_NAME = /^(?:(?:tutorial|example|template|test|first|my|mc course)\s?mod|addon template)$/i;
+
+/** Whether a mod is named as its template left it: a template's name, or only placeholders its build never filled. */
+const templateNamed = entry => {
+	const names = (entry.latest?.mods ?? []).map(mod => mod.name ?? mod.id).filter(Boolean);
+
+	return TEMPLATE_NAME.test(titleOf(entry)) || (names.length > 0 && names.every(name => name.includes('${')));
+};
 
 /**
  * Whether a mod's page is worth a search engine listing: not named as its template left it, and sought by someone, as
@@ -531,7 +538,7 @@ const TEMPLATE_NAME = /^(?:(?:tutorial|example|template|test|first|my|mc course)
  * as the build reads them. A rebuild that finds any of these lists it again.
  */
 export const searchedFor = (entry, relations, { crashed, together = [], original } = {}) =>
-	!TEMPLATE_NAME.test(titleOf(entry)) &&
+	!templateNamed(entry) &&
 	(!original || (entry.stars ?? 0) >= OWN_FOLLOWING || entry.packs > 0 || entry.usedBy > 0) &&
 	((entry.stars ?? 0) >= SOUGHT.stars ||
 		(entry.downloads ?? 0) >= SOUGHT.downloads ||
