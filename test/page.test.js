@@ -459,6 +459,32 @@ describe("a mod's page", () => {
 		pack.destroy();
 	});
 
+	test("answers above its tabs what the build's plain HTML answers, so a search engine running its script still reads it", async () => {
+		const { sitePages } = await import('../scripts/buildSite');
+		const built = sitePages({
+			shell: '<title>ender index</title>\n</head>\n<body></body>',
+			site: 'https://x.example/ender-index/',
+			mods: listing,
+			packs: [],
+		});
+		const asked = ['Is Lithium safe?', 'Lithium versions and loaders'];
+		const { default: ModPage } = await import('../client/ModPage');
+
+		for (const heading of asked)
+			expect(built.get('mod/github/CaffeineMC/lithium.html')).toContain(`<h2>${heading}</h2>`);
+
+		document.body.innerHTML = '';
+
+		const page = new ModPage({ appendTo: document.body, host: 'github', owner: 'CaffeineMC', name: 'lithium' });
+		const headings = () => [...document.querySelectorAll('h2')].map(heading => heading.textContent);
+
+		await settle(() => headings().includes(asked[0]));
+
+		expect(headings()).toEqual(expect.arrayContaining(asked));
+		expect(document.body.textContent).toContain('Lithium for Fabric: Minecraft');
+		page.destroy();
+	});
+
 	test('offers Open in ender beside its install command, an ender:// link, with Get ender for a visitor without it', async () => {
 		document.body.innerHTML = '';
 

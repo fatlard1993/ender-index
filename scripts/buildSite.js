@@ -20,15 +20,25 @@ import {
 	byLevel,
 	collectionKey,
 	findingLabel,
-	guideOf,
 	modPath,
 	packRoute,
 	pictureUrl,
 	rangeLabel,
-	secretsSentence,
 	titleOf,
 } from '../client/search';
 import { hrefOf } from '../client/route';
+import { attribute, text } from '../client/markup';
+import {
+	NOTHING_FOUND,
+	RELEASE,
+	byRelease,
+	hostName,
+	listed,
+	loaderNames,
+	safetySection,
+	startOf,
+	versionsSection,
+} from '../client/modSummary';
 import { INDEXNOW_KEY, KEY_FILE, MANIFEST_FILE, fingerprint } from './indexNow';
 
 const OUT = join(import.meta.dir, '..', 'client', 'build');
@@ -67,9 +77,6 @@ export const copyLibraryFiles = async (out = OUT) => {
 		await Bun.write(join(out, file), Bun.file(join(library, relative('@vanilla-bean/components', file))));
 	}
 };
-
-const attribute = text =>
-	String(text).replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
 
 /** The most of a description a chat's preview shows. */
 const DESCRIBED = 300;
@@ -131,8 +138,6 @@ export const pageFor = (
 		);
 };
 
-const text = value => String(value).replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
-
 /** What a page is, as schema.org says it, for a search engine or a model to read without reading the page. */
 const schemaScript = value =>
 	`<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', ...value }).replaceAll('<', '\\u003c')}</script>`;
@@ -142,11 +147,6 @@ export const ABOUT_INDEX =
 	'A search for Minecraft mods and modpacks. Each mod is found where its source code lives on GitHub, Codeberg or GitLab, and its jars are read for their game versions, loaders, sides and dependencies and scanned for what their code can reach, shown as findings, not verdicts.';
 
 const HOSTS = { github: 'github.com', codeberg: 'codeberg.org', gitlab: 'gitlab.com' };
-
-const HOST_NAMES = { github: 'GitHub', codeberg: 'Codeberg', gitlab: 'GitLab' };
-
-/** The host whose releases the index read a mod's game versions from, which may not be all its author publishes. */
-const hostName = ({ host = 'github' }) => HOST_NAMES[host] ?? host;
 
 /** Where a repository is on its host, or undefined for a pack kept elsewhere, as on Modrinth or in a gist. */
 const sourceOf = ({ host = 'github', repo }) => (HOSTS[host] ? `https://${HOSTS[host]}/${repo}` : undefined);
@@ -362,23 +362,6 @@ export const plainPackPage = (pack, byKey) => {
 	].join('');
 };
 
-/** Words joined as a sentence lists them: `a`, `a and b`, `a, b and c`. */
-const listed = words => (words.length <= 1 ? words.join('') : `${words.slice(0, -1).join(', ')} and ${words.at(-1)}`);
-
-const RELEASE = /\d+(?:\.\d+)+/;
-
-const byRelease = (a, b) => {
-	const [left, right] = [a, b].map(version => version.split('.').map(Number));
-
-	for (let at = 0; at < Math.max(left.length, right.length); ++at)
-		if ((left[at] ?? 0) !== (right[at] ?? 0)) return (left[at] ?? 0) - (right[at] ?? 0);
-
-	return 0;
-};
-
-/** Where a range of game versions starts, for ordering ranges; a range naming no version starts nowhere. */
-const startOf = range => range.match(RELEASE)?.[0] ?? '0';
-
 /** The game versions a description names before counting the rest. */
 const VERSIONS_NAMED = 3;
 
@@ -400,26 +383,11 @@ export const versionSpan = targets => {
 		: `Minecraft ${listed(ranges)}`;
 };
 
-const loaderNames = targets => [
-	...new Set(
-		targets
-			.map(target => target.loader)
-			.filter(Boolean)
-			.map(loader => LOADERS[loader] ?? loader),
-	),
-];
-
 /** What the latest jars' scan found, by the names the listing gives them: whose secrets first, then the most serious. */
 const foundIn = latest => [
 	...(latest.secrets ?? []).map(store => `secrets:${store}`),
 	...byLevel([...(latest.capabilities ?? []), ...(latest.warnings ?? [])]),
 ];
-
-const NOTHING_FOUND =
-	'A scan of its latest jar found none of what the index looks for, as talking to the internet or starting other programs.';
-
-const NOT_A_VERDICT =
-	'A finding is not a verdict: an update checker reaches the network, and the index approves and rejects nothing.';
 
 /** What a scan of its latest jars found, as one sentence of findings, never a verdict. */
 const findingsSentence = latest => {
@@ -474,46 +442,9 @@ export const modDescription = (entry, listing, { crashed, together = [] } = {}) 
 	return aboutOf(entry) && room >= ENOUGH_WORDS ? `${facts} ${brief(aboutOf(entry).text, room)}` : brief(facts);
 };
 
-const findingsLink = `<a href="${attribute(hrefOf(ROUTES.findings))}">What findings mean</a>`;
-
 /** A mod's description where it has no scan to tell of: its own words, or who made it. */
 const plainDescription = entry =>
 	aboutOf(entry) ? brief(aboutOf(entry).text) : `${titleOf(entry)}, a Minecraft mod by ${entry.repo.split('/')[0]}.`;
-
-/** Is it safe: what its latest jar's scan found, each finding with what it usually means, said as findings. */
-const safetySection = (entry, name) => {
-	const { latest } = entry;
-	const reached = byLevel([...(latest.capabilities ?? []), ...(latest.warnings ?? [])]);
-	const nothing = reached.length === 0 && (latest.secrets ?? []).length === 0;
-
-	return [
-		`<h2>${text(`Is ${name} safe?`)}</h2>`,
-		...((latest.knownBad ?? []).length > 0
-			? [
-					`<p>${text(`Its latest jar is on the index's known-bad list: ${latest.knownBad.join(', ')}. ender will not install it.`)}</p>`,
-				]
-			: []),
-		nothing
-			? `<p>${text(`${NOTHING_FOUND} A finding is not a verdict, and neither is finding none: the index approves and rejects nothing.`)} ${findingsLink}</p>`
-			: `<p>${text(`What a scan of its latest jar finds its code can reach. ${NOT_A_VERDICT}`)} ${findingsLink}</p>`,
-		...((latest.secrets ?? []).length > 0 ? [`<p>${text(secretsSentence(latest.secrets))}</p>`] : []),
-		...(reached.length > 0
-			? [
-					`<ul>${reached
-						.map(finding => {
-							const { label, meaning } = guideOf(finding);
-
-							return `<li>${text(`It ${label}${meaning ? `: ${meaning}` : ''}.`)}</li>`;
-						})
-						.join('')}</ul>`,
-				]
-			: []),
-		...((latest.gained ?? []).length > 0
-			? [`<p>${text(`New in its latest release: ${listed(latest.gained.map(findingLabel))}.`)}</p>`]
-			: []),
-		...(entry.replaced ? ['<p>A jar in one of its releases was changed after publishing.</p>'] : []),
-	].join('');
-};
 
 const crashSection = (crashed, name, listing) =>
 	[
@@ -523,29 +454,6 @@ const crashSection = (crashed, name, listing) =>
 		),
 		"<p>Players' reports from ender crash --share, not what the mod declares.</p>",
 	].join('');
-
-/** Each loader it runs on, with the game versions its jars name for it, newest first, a line a search for both finds. */
-const versionsSection = (entry, name) => {
-	const targets = entry.targets ?? [];
-	const lines = loaderNames(targets).map(loader => {
-		const ranges = targets
-			.filter(target => (LOADERS[target.loader] ?? target.loader) === loader)
-			.flatMap(target => rangeLabel(target.minecraft).split(', '));
-		const newestFirst = [...new Set(ranges)].toSorted((a, b) => byRelease(startOf(b), startOf(a)));
-
-		return `<li>${text(`${name} for ${loader}: Minecraft ${newestFirst.join(', ')}`)}</li>`;
-	});
-
-	return lines.length === 0
-		? ''
-		: [
-				`<h2>${text(`${name} versions and loaders`)}</h2>`,
-				entry.fromSource
-					? '<p>As its source declares them: its author has published no jar.</p>'
-					: `<p>${text(`What its releases on ${hostName(entry)} name. A build its author publishes only elsewhere, as on Modrinth, is not counted here.`)}</p>`,
-				`<ul>${lines.join('')}</ul>`,
-			].join('');
-};
 
 const togetherSection = (together, name) =>
 	[

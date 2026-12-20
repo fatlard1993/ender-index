@@ -112,7 +112,8 @@ import {
 } from './ui';
 import { hrefOf } from './route';
 import { BADGE_FILE, BADGE_TEXT, badgeMarkdown } from './badge';
-import { modNaming, pageTitle } from './pageTitle';
+import { modNaming, pageTitle, scanned } from './pageTitle';
+import { safetySection, versionsSection } from './modSummary';
 import { docFolders, docLinks, listDocs, listedDocs, listingWait } from './repoDocs';
 
 /** A readme as its host would show it, kept to this column: wide images and tables scale or scroll, never the page. */
@@ -172,6 +173,25 @@ export const Prose = styled.Component(
 		}
 	`,
 );
+
+/**
+ * What the page answers before its tabs, as the build's plain HTML says it: whether it is safe, without what the
+ * alarms above say already, and its versions for each loader. A search engine reads the page as its script draws it.
+ */
+const summaryOf = (entry, name) => {
+	const markup = [
+		scanned(entry) ? safetySection(entry, name, { alarmsShown: true }) : '',
+		versionsSection(entry, name),
+	].join('');
+
+	if (markup === '') return [];
+
+	const prose = new Prose();
+
+	prose.elem.innerHTML = markup;
+
+	return [prose];
+};
 
 const HEADING_PREFIX = 'readme-';
 
@@ -1999,6 +2019,7 @@ export default class ModPage extends View {
 						}),
 					]),
 			...(entry.forkOf?.funding ? originalSupport(entry) : []),
+			...summaryOf(entry, title),
 			tabs,
 			...Object.values(panels),
 			badgeOffer(entry),
