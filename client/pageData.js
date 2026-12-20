@@ -1,6 +1,6 @@
 import { ownerOf } from 'ender-launcher/rank';
 
-import { namesakeOf, relationsOf, sameAuthor } from './related';
+import { nameClashOf, relationsOf, sameAuthor } from './related';
 
 /** The most mods a group of tiles shows, the most starred; its heading counts them all. */
 export const TILES = 6;
@@ -48,8 +48,8 @@ export const tileOf = entry => ({
 
 /**
  * What a mod's page shows that the listing would otherwise be fetched for: the mod's own entry, each of its relations
- * as the tiles shown and how many there are, how many other mods its owner has, and whether a mod with more stars has
- * its name. Some kilobytes, where the listing
+ * as the tiles shown and how many there are, how many other mods its owner has, and how its title tells it from a mod
+ * with more stars that has its name. Some kilobytes, where the listing
  * is megabytes.
  */
 export const pageDataOf = (entry, listing) => ({
@@ -61,7 +61,7 @@ export const pageDataOf = (entry, listing) => ({
 		]),
 	),
 	author: { count: sameAuthor(entry, listing).length },
-	namesake: namesakeOf(entry, listing) !== undefined,
+	namesake: nameClashOf(entry, listing),
 });
 
 /** Where an owner's mods are, as tiles, beside the pages: authors/<host>/<owner>.json; undefined for a name unsafe there. */

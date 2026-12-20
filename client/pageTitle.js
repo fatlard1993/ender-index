@@ -75,9 +75,15 @@ export const packTitle = pack => {
 	);
 };
 
-/** A mod's name as its page's title calls it: with its owner where a mod with more stars has its name. */
-export const pageName = (entry, { namesake = false } = {}) =>
-	namesake ? `${titleOf(entry)} by ${entry.repo.split('/')[0]}` : titleOf(entry);
+/**
+ * A mod's name as its page's title calls it: with its owner where a mod with more stars has its name, or with its
+ * repository where its owner has two of that name.
+ */
+export const pageName = (entry, { namesake = false } = {}) => {
+	if (namesake === 'repository') return `${titleOf(entry)} (${entry.repo})`;
+
+	return namesake ? `${titleOf(entry)} by ${entry.repo.split('/')[0]}` : titleOf(entry);
+};
 
 /** A mod page's title and kind, as pageTitle takes them: its headline alone, else its name as a Minecraft mod. */
 export const modNaming = (entry, naming) => {

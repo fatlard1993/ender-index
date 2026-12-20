@@ -468,6 +468,7 @@ describe('a page no search would ask for, left unlisted', () => {
 		const copies = [
 			made('first/voxy', 'Voxy', { stars: 1400 }),
 			made('porter/voxy-neoforge', 'Voxy', { stars: 255 }),
+			made('porter/voxy-forge', 'Voxy', { stars: 12 }),
 			made('copier/voxy', 'voxy', { stars: 3 }),
 			made('packed/voxy', 'Voxy', { stars: 2, packs: 1 }),
 			made('forker/renamed', 'Renamed', { stars: 4, forkOf: { repo: 'first/voxy' } }),
@@ -476,11 +477,12 @@ describe('a page no search would ask for, left unlisted', () => {
 		const titled = repo => built.get(`mod/github/${repo}.html`).match(/<title>([^<]*)<\/title>/)[1];
 		const listedHere = repo => !built.get(`mod/github/${repo}.html`).includes(NOINDEX);
 
-		test('is titled with its owner, and the mod a search for the name finds first by the name alone', () => {
+		test('is titled with its owner, or its repository where its owner has two, and the first a search finds by the name alone', () => {
 			expect(titled('first/voxy')).toBe('Is Voxy safe? Jar scan, Fabric, up to Minecraft 1.21.1 - ender index');
 			expect(titled('porter/voxy-neoforge')).toBe(
-				'Is Voxy by porter safe? Jar scan, Fabric up to 1.21.1 - ender index',
+				'Is Voxy (porter/voxy-neoforge) safe? Jar scan and versions - ender index',
 			);
+			expect(titled('porter/voxy-forge')).toBe('Is Voxy (porter/voxy-forge) safe? Jar scan and versions - ender index');
 			expect(titled('copier/voxy')).toBe('Is voxy by copier safe? Jar scan, Fabric up to 1.21.1 - ender index');
 			expect(titled('forker/renamed')).toBe('Is Renamed safe? Jar scan, Fabric, up to Minecraft 1.21.1 - ender index');
 		});

@@ -72,6 +72,21 @@ export const namesakeOf = (entry, listing) => {
 	return first && first !== entry ? first : undefined;
 };
 
+/**
+ * How its page's title tells it from the mod a search for its name finds first: by its owner, or by its repository
+ * where its owner has another mod of that name too; false where it is that mod.
+ */
+export const nameClashOf = (entry, listing) => {
+	if (namesakeOf(entry, listing) === undefined) return false;
+
+	const index = indexOf(listing);
+	const twin = (index.byName.get(titleOf(entry).toLowerCase()) ?? []).some(
+		other => other !== entry && ownerOf(other) === ownerOf(entry),
+	);
+
+	return twin ? 'repository' : 'owner';
+};
+
 /** The mod it is a copy of, where the index has it with more stars: the one it was forked from, or its namesake. */
 export const originalOf = (entry, listing) => {
 	const forked = entry.forkOf && indexOf(listing).byKey.get(`${entry.host ?? 'github'}:${entry.forkOf.repo}`);
