@@ -6,7 +6,7 @@
 	"archived": false,
 	"license": "CC0-1.0",
 	"created": "2026-07-17T03:36:54Z",
-	"pushed": "2026-12-16T04:35:10Z",
+	"pushed": "2026-12-20T15:29:57Z",
 	"topics": [
 		"minecraft",
 		"skyblock",
@@ -14,6 +14,204 @@
 		"utility"
 	],
 	"releases": [
+		{
+			"tag": "v1.13.1",
+			"published": "2026-12-21T08:01:35Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 914700935,
+					"name": "hex-1.13.1.jar",
+					"url": "https://github.com/Trilleo/Hex/releases/download/v1.13.1/hex-1.13.1.jar",
+					"size": 2206381,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "3f503ab66614e06ad37e88dcd805ff8bf938762336e741c0c1e3376113059f0b",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "hex",
+							"version": "1.13.1",
+							"name": "Hex",
+							"description": "A Hypixel Skyblock utility mod",
+							"minecraft": "~26.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"fabric-language-kotlin"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.2",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "6689c5795db8ff972dc33db91819e588927c68e14f0b16ea6e922a1cc5c341fe.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 847,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"net/trilleo/privacy/HexNet$Client.class": [
+									"java/net/http/HttpClient.send in send"
+								],
+								"net/trilleo/privacy/HexNet.class": [
+									"java/net/http/HttpClient.newBuilder in client"
+								],
+								"net/trilleo/sync/TrilleoApi.class": [
+									"java/net/http/HttpClient"
+								],
+								"net/trilleo/update/UpdateHttp.class": [
+									"java/net/http/HttpClient"
+								]
+							},
+							"exec": {
+								"net/trilleo/update/UpdateStaging.class": [
+									"java/lang/ProcessBuilder.<init> in spawnWindows, spawnUnix",
+									"java/lang/ProcessBuilder.start in spawnWindows, spawnUnix"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"textures.minecraft.net": [
+								"net/trilleo/itemcustom/ItemCustomizer.class"
+							],
+							"api.trilleo.net": [
+								"net/trilleo/sync/SyncConfig.class",
+								"net/trilleo/sync/SyncSettings.class",
+								"net/trilleo/sync/TrilleoApi.class"
+							],
+							"github.com": [
+								"net/trilleo/sync/TrilleoApi.class",
+								"net/trilleo/update/UpdateChecker.class",
+								"net/trilleo/update/UpdateDownloader.class",
+								"net/trilleo/update/UpdateFeature.class",
+								"net/trilleo/update/UpdateHttp.class"
+							],
+							"api.github.com": [
+								"net/trilleo/update/UpdateChecker.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### New Features\n\n#### Scatha Tunnels\n\n+ Added **Scatha tunnels**: in the Crystal Hollows, Hex finds fresh Hard Stone for your next scatha tunnel, with no\n  Topaz or Ruby in the way, so a gemstone never stalls the run.\n    + The suggestion is outlined through the rock, with a beam and a label over where it starts. Step into it and Hex\n      starts looking for the one after; finish it and chat tells you where the next one is.\n    + Suggestions are fresh 1×2 tunnels that never cross another tunnel or open onto lava, reached through the tunnels\n      and caves already there, or by a short turn to the side to dig back alongside the last one.\n    + **Mark gemstones ahead** marks any gemstone in line with where you face, so you can turn before you hit one.\n    + Choose the direction (along X by default), length, how many gemstones are allowed, how slow a gemstone is for\n      you and the highest Y. **Skip** — the unbound **Skip Suggested Scatha Tunnel** key or `/hexa scatha skip` —\n      moves on to another.\n    + Off by default; turn it on from the **Scatha Tunnels** tab of `/hexa config`. Everything is drawn through walls,\n      so read the warning in the docs before using it on Hypixel.\n\n#### World Cache\n\n+ Added the **World cache**, which remembers the blocks Hex has seen after they leave your render distance, and saves\n  a lobby so it is still known if you come back to the same server. A lobby that turns out to be a different one is\n  noticed and forgotten.\n    + Settings, including how long saved lobbies are kept and a button to clear everything, are on the **World Cache**\n      tab of `/hexa config`; `/hexa cache` shows what is recorded.\n\n### Technical Details\n\n#### World Cache\n\n+ Added `net.trilleo.worldcache`, a general engine for remembering the world: a feature registers a `CacheLayer`\n  (heights, a block → class function, whether to persist) and reads a thread-safe `CacheView`. Records are one byte a\n  block in 16³ sections, uniform sections folded to one byte, and are saved gzipped per layer and server id under\n  `config/hex/world-cache/`. `LobbyCheck` compares fresh reads against saved ones to catch a reused server id.\n+ `SkyblockLocation.server` now holds the server id from `/locraw`, with an epoch so a reader can tell a fresh answer\n  from the last server's.\n+ `ClientLevelMixin` also feeds block changes to the world cache.\n\n#### Scatha Tunnels\n\n+ The tunnel search (`TunnelSearch`) is pure Kotlin over a `BlockGrid` and unit tested; it runs on a worker thread\n  against the live cache."
+		},
+		{
+			"tag": "v1.13.0",
+			"published": "2026-12-20T15:31:56Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 911291900,
+					"name": "hex-1.13.0.jar",
+					"url": "https://github.com/Trilleo/Hex/releases/download/v1.13.0/hex-1.13.0.jar",
+					"size": 2096383,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "7a737a1ad3331fa7c72e85716d0a81907d1cd039e57cf5ca7146b6f42c038f31",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "hex",
+							"version": "1.13.0",
+							"name": "Hex",
+							"description": "A Hypixel Skyblock utility mod",
+							"minecraft": "~26.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"fabric-language-kotlin"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.2",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "6689c5795db8ff972dc33db91819e588927c68e14f0b16ea6e922a1cc5c341fe.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 808,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"net/trilleo/privacy/HexNet$Client.class": [
+									"java/net/http/HttpClient.send in send"
+								],
+								"net/trilleo/privacy/HexNet.class": [
+									"java/net/http/HttpClient.newBuilder in client"
+								],
+								"net/trilleo/sync/TrilleoApi.class": [
+									"java/net/http/HttpClient"
+								],
+								"net/trilleo/update/UpdateHttp.class": [
+									"java/net/http/HttpClient"
+								]
+							},
+							"exec": {
+								"net/trilleo/update/UpdateStaging.class": [
+									"java/lang/ProcessBuilder.<init> in spawnWindows, spawnUnix",
+									"java/lang/ProcessBuilder.start in spawnWindows, spawnUnix"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"textures.minecraft.net": [
+								"net/trilleo/itemcustom/ItemCustomizer.class"
+							],
+							"api.trilleo.net": [
+								"net/trilleo/sync/SyncConfig.class",
+								"net/trilleo/sync/SyncSettings.class",
+								"net/trilleo/sync/TrilleoApi.class"
+							],
+							"github.com": [
+								"net/trilleo/sync/TrilleoApi.class",
+								"net/trilleo/update/UpdateChecker.class",
+								"net/trilleo/update/UpdateDownloader.class",
+								"net/trilleo/update/UpdateFeature.class",
+								"net/trilleo/update/UpdateHttp.class"
+							],
+							"api.github.com": [
+								"net/trilleo/update/UpdateChecker.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### New Features\n\n#### Block Protection\n\n+ Added **Block protection**: choose block types you never want to break by accident, and Hex refuses to start\n  breaking them — whether you click one or your crosshair slides onto one while you hold attack.\n    + Rules work like block highlight's: pick blocks with the block picker, press **Add this** for the block you are\n      looking at, or start from the **Crop stems**, **Farmland** and **Storage** presets. Each rule can be limited to\n      one island.\n    + **Only while holding** limits a rule to chosen items, by Skyblock ID or Minecraft ID — **Add held item** fills it\n      in from your hand.\n    + **Lock-on mining**: while you hold attack, only blocks of the kind you started on can break. Mithril's blocks,\n      a gemstone's glass and pane, and an ore and its deepslate form each count as one kind.\n    + Open it from the **Block Protection** tab of `/hexa config`, `/hexa protect`, or the unbound **Open Block\n      Protection** and **Protect Block You Look At** keys.\n\n#### Command Rings\n\n+ Added **Command rings**: hold a key and a ring of commands appears around your crosshair. Move the mouse towards a\n  slice and let go to run it; let go in the middle to cancel. The camera stays still and you keep walking while it is\n  open.\n    + Make as many rings as you like, each on its own key, with up to 12 slices. **Add warps ring** gives you a\n      ready-made ring of Skyblock warps to start from.\n    + A slice runs commands and chat lines with delays, or opens another ring in place like a folder.\n    + Slices can show an item icon and their own colour, and can be limited to chosen islands.\n    + Tap the key quickly to repeat the last slice you chose on that ring.\n    + Hover and run sounds, size and colours are on the **Command Rings** tab of `/hexa config`. Open the rings with\n      `/hexa ring`.\n\n#### Privacy Mode\n\n+ Added **Privacy mode**: one switch on the new **Privacy** tab of `/hexa config` that cuts Hex off from every external\n  service. While it is on, Hex makes no update checks or downloads and does no trilleo.net sync — nothing leaves your\n  computer.\n    + Commands that would need the internet, such as `/hexa update` and `/hexa sync now`, say that privacy mode stopped\n      them.\n    + The setting belongs to your installation, so switching or pasting a config profile never turns it off.\n\n### Improvements\n\n#### Keybind Shortcuts\n\n+ The action editor is now translated.\n\n#### trilleo.net Sync\n\n+ Syphoning shards now updates your attribute levels on trilleo.net: Hex reads the level from Hypixel's syphon\n  message in chat, so you no longer need to open `/attributemenu` to sync your progress.\n    + Turn it off with **Read syphon messages** on the **trilleo.net Sync** tab.\n    + When Hypixel cuts a long syphon message short (*and 7 more...*), Hex offers a clickable `/attributemenu` to pick\n      up the rest.\n+ Opening the Hunting Box now also syncs the attribute level of every shard in it, read from each shard's tooltip.\n+ Syphoning the last of a shard while looking at only part of the Hunting Box now sets its count to 0 on the site,\n  instead of leaving the old count there.\n+ Syphoning in the Hunting Box now sends one sync when you close it, rather than one a minute while it is open.\n\n### Fixes\n\n#### Freecam\n\n+ Fixed the screen going blank (sky only, no input, not even Esc) for up to half a minute after warping with the\n  freecam on. The freecam now snaps back to your body whenever you warp, switch servers or respawn.\n\n### Technical Details\n\n#### Privacy Mode\n\n+ `HexNet` is now the only way the mod reaches the network: the updater and the trilleo.net API get their clients from\n  `HexNet.client { … }`, whose `send` throws `PrivacyModeException` without connecting while privacy mode is on.\n+ `NetworkGateTest` scans `src/main` and fails the build on any `HttpClient`, `URLConnection`, socket or HTTP library\n  use outside `HexNet`, so a future feature cannot bypass privacy mode.\n\n\n..."
+		},
 		{
 			"tag": "v1.12.4",
 			"published": "2026-12-16T04:37:04Z",
@@ -24,7 +222,7 @@
 					"name": "hex-1.12.4.jar",
 					"url": "https://github.com/Trilleo/Hex/releases/download/v1.12.4/hex-1.12.4.jar",
 					"size": 1915365,
-					"downloads": 2,
+					"downloads": 3,
 					"inspection": 2,
 					"sha256": "f87b70a3bef34426bf2d9c8538632b77a98ac4ac387796c4ec955037386ee077",
 					"mods": [

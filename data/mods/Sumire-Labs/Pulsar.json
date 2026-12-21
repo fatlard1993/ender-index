@@ -1,13 +1,62 @@
 {
 	"repo": "Sumire-Labs/Pulsar",
 	"host": "github",
-	"description": "A new Starlight-based RGB/SCALAR lighting engine for Cleanroom.",
+	"description": "Shining a new era of light on 1.12.2.",
 	"stars": 18,
 	"archived": false,
 	"license": "NOASSERTION",
 	"created": "2026-04-09T16:26:29Z",
-	"pushed": "2026-12-19T04:37:09Z",
+	"pushed": "2026-12-20T15:25:48Z",
 	"releases": [
+		{
+			"tag": "0.8.0-beta",
+			"published": "2026-12-20T15:33:48Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 911298940,
+					"name": "pulsar-0.8.0-beta.jar",
+					"url": "https://github.com/Sumire-Labs/Pulsar/releases/download/0.8.0-beta/pulsar-0.8.0-beta.jar",
+					"size": 903947,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "7f0c896bbe992a0c04b4d40647242ed1b0e27252cc9eb5fd369b0a97469d7b8d",
+					"mods": [],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 4,
+						"classes": 434,
+						"jars": [],
+						"capabilities": {
+							"unsafe": {
+								"com/sumirelabs/pulsar/jvmdg/xyz/wagyourtail/jvmdg/util/Utils.class": [
+									"sun/misc/Unsafe.staticFieldOffset in getImplLookupWithUnsafe",
+									"sun/misc/Unsafe.getObject in getImplLookupWithUnsafe"
+								],
+								"com/sumirelabs/pulsar/util/ByteArrays$UnsafeWords.class": [
+									"sun/misc/Unsafe.getLong in getLongLE, mismatch, isAllZero",
+									"sun/misc/Unsafe.putLong in putLongLE",
+									"sun/misc/Unsafe.arrayIndexScale in <clinit>",
+									"sun/misc/Unsafe.arrayBaseOffset in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### Added\n\n- Dynamic light for more entities: held items, item frames, projectiles, XP orbs, burning mobs and more.\n- Dynamic light for beacon beams and item-display pedestals (`blockEntityLightSources`).\n- `entityLightLevels` / `blockEntityLightLevels`: set or disable any entity's light, optionally tinted.\n- `DynamicLightSources` API for other mods.\n- Lighting and Dynamic Lights pages in Celeritas' video settings.\n- CeleritasDynamicLights-style presets for Quality Mode and TNT/creeper light (OFF/SIMPLE/FANCY).\n- RGB colors on servers without Pulsar, computed by the client.\n\n### Changed\n\n- Runs on Forge 1.12.2 (Java 8) as well as Cleanroom, from one jar; requires MixinBooter.\n- Dynamic lights are on by default and no longer experimental.\n- Dynamic light defaults match CeleritasDynamicLights at its highest quality.\n- The local player's own dynamic light is computed on the client and follows without delay.\n- Much faster terrain meshing with many dynamic lights (about 100 to 290 FPS with 240 lights).\n- Moving dynamic lights keep up when many lights are loaded.\n- About 45% less lighting worker time while generating chunks.\n- The server always uses the shared lighting pool; `experimentalServerLightThreads=0` now means two.\n- RGB: world generation skips relighting blocks whose color did not change (about a third less work).\n- RGB: several lighting worker speedups for block changes and new chunks.\n- World light queries no longer allocate objects.\n- Appearance fixes for JSON Paintings, Fancier Block Particles and Celeritas can no longer block startup.\n- Load test: ticks are timed from their start, and a new `dynamic` scenario has moving light sources.\n\n### Removed\n\n- `dedicatedServerBatchBudgetMs`.\n- `tntFlashIntervalTicks` and `creeperFlashIntervalTicks`, replaced by the TNT and creeper light presets.\n- The undocumented `-Dpulsar.rgb.packed=false` switch.\n\n### Fixed\n\n- Breaking a block while carrying a light no longer leaves the spot black for a moment.\n- RGB: a broken block's spot and particles no longer stay black until the server's light arrives.\n- A player without a network connection logging out no longer crashes a dedicated server.\n- Another mod loading a block entity or entity no longer crashes the dynamic light tick.\n- Light no longer leaks into solid blocks when a section gains a new kind of block.\n- RGB: a block placed under open sky no longer keeps full skylight in and below it.\n- RGB: colored light no longer washes out to white under the night sky.\n- Position-dependent colored lights (e.g. ProjectRed lamps) light up a tick sooner, without a white flash.\n- RGB: tile entities in mixed colored light blend smoothly instead of taking one color per block.\n- RGB: sky light updates no longer reach into chunks that other lighting workers own."
+		},
 		{
 			"tag": "0.7.7-beta",
 			"published": "2026-12-08T03:10:43Z",
@@ -46,7 +95,7 @@
 					"name": "pulsar-0.7.7-beta.jar",
 					"url": "https://github.com/Sumire-Labs/Pulsar/releases/download/0.7.7-beta/pulsar-0.7.7-beta.jar",
 					"size": 783206,
-					"downloads": 10,
+					"downloads": 12,
 					"inspection": 2,
 					"sha256": "33e0bd865511ee4971190990117fd3d3461e57993e21b56c75731de60723469b",
 					"mods": [],
@@ -999,12 +1048,12 @@
 		"docs/benchmarks/2026-10-12-pulsar-0.5.0/sky-latency.png"
 	],
 	"contributors": {
-		"commits": 384,
+		"commits": 421,
 		"more": 0,
 		"people": [
 			{
 				"login": "pepelys",
-				"commits": 382,
+				"commits": 419,
 				"funding": []
 			},
 			{
