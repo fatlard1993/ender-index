@@ -463,8 +463,8 @@ export default class SearchPage extends View {
 		});
 
 		const cardOf = found => {
-			if (found.entry.modrinth) return modrinthCard(found.entry.modrinth);
-			if (found.entry.curseforge) return curseforge.curseforgeCard(found.entry.curseforge);
+			if (found.entry.modrinthHit) return modrinthCard(found.entry.modrinthHit);
+			if (found.entry.curseforgeProject) return curseforge.curseforgeCard(found.entry.curseforgeProject);
 
 			return resultCard(found, versions, state, entries, open, pickTheme);
 		};
@@ -508,8 +508,8 @@ export default class SearchPage extends View {
 
 			const bestOrder = state.query.trim() ? 'best match first' : 'most relied on first';
 			const order = state.sort === 'best' ? bestOrder : SORTS[state.sort].toLowerCase();
-			const fromModrinth = ranked.filter(found => found.entry.modrinth).length;
-			const fromCurseforge = ranked.filter(found => found.entry.curseforge).length;
+			const fromModrinth = ranked.filter(found => found.entry.modrinthHit).length;
+			const fromCurseforge = ranked.filter(found => found.entry.curseforgeProject).length;
 			const fromElsewhere = [
 				...(fromModrinth > 0 ? [`${count(fromModrinth)} from Modrinth`] : []),
 				...(fromCurseforge > 0 ? [`${count(fromCurseforge)} from CurseForge`] : []),

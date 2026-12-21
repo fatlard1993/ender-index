@@ -71,7 +71,7 @@ export const asEntry = (hit, { loader } = {}) => ({
 	description: hit.description,
 	latest: { mods: [{ id: hit.slug, name: hit.title }] },
 	targets: [{ loader }],
-	modrinth: hit,
+	modrinthHit: hit,
 });
 
 /** A hit as the card for a mod found elsewhere shows it. */

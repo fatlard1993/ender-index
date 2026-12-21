@@ -106,7 +106,7 @@ export const asEntry = (project, { loader } = {}) => ({
 	description: project.summary,
 	latest: { mods: [{ id: slugIn(project), name: project.title }] },
 	targets: [{ loader }],
-	curseforge: project,
+	curseforgeProject: project,
 });
 
 const byVersion = (a, b) => {
