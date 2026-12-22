@@ -15,6 +15,119 @@
 	],
 	"releases": [
 		{
+			"tag": "v0.4.4",
+			"published": "2026-12-22T13:52:06Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 921894253,
+					"name": "io-craft-0.4.4.jar",
+					"url": "https://github.com/Mine-IO-Craft/IO-Craft-Mod/releases/download/v0.4.4/io-craft-0.4.4.jar",
+					"size": 5776991,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "30c2b6658b91c2164eabd48551043b9f173d89708d72e578ae7c9c925bed0902",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "mcbledevice",
+							"version": "0.2.4",
+							"name": "IO-Craft",
+							"description": "Minecraft 数据桥接模组：通过 BLE / 串口 / TCP 将玩家数据发送给硬件设备。",
+							"minecraft": "~1.21.1",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"cloth-config"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~1.21.1",
+								"java": ">=21",
+								"cloth-config": ">=15.0.140"
+							},
+							"provides": [
+								"com_fazecast_jserialcomm",
+								"org_simpleble_simplejavable"
+							],
+							"bundled": {
+								"com_fazecast_jserialcomm": "2.10.4",
+								"org_simpleble_simplejavable": "1.1.0"
+							}
+						}
+					],
+					"icon": "6a3aaf05498a21b2e0338e2a0bfc12784aaeb2734a80069fd23908b600752c2b.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"ESP32-S3",
+								"mcSender"
+							],
+							"block": [
+								"MC Sender"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 88,
+						"jars": [
+							"META-INF/jars/jSerialComm-2.10.4.jar",
+							"META-INF/jars/simplejavable-1.1.0.jar"
+						],
+						"capabilities": {
+							"exec": {
+								"META-INF/jars/jSerialComm-2.10.4.jar!com/fazecast/jSerialComm/SerialPort.class": [
+									"java/lang/Runtime.exec in openPort"
+								]
+							},
+							"native": {
+								"META-INF/jars/jSerialComm-2.10.4.jar!com/fazecast/jSerialComm/SerialPort.class": [
+									"java/lang/System.load in loadNativeLibrary",
+									"java/lang/System.loadLibrary in <clinit>"
+								],
+								"META-INF/jars/simplejavable-1.1.0.jar!org/simplejavable/NativeLibraryLoader.class": [
+									"java/lang/System.load in loadLibrary"
+								]
+							},
+							"network": {
+								"com/ble/mcbledevice/tools/NetworkHandler.class": [
+									"java/net/Socket.isConnected in isConnected, ensureConnected",
+									"java/net/Socket.isClosed in isConnected, ensureConnected",
+									"java/net/DatagramSocket.<init> in doDiscover",
+									"java/net/DatagramSocket.setBroadcast in doDiscover",
+									"java/net/DatagramSocket.close in doDiscover",
+									"java/net/DatagramSocket.setSoTimeout in doDiscover",
+									"java/net/DatagramSocket.receive in doDiscover",
+									"java/net/DatagramSocket.send in sendDiscoveryBroadcasts",
+									"java/net/Socket.<init> in doConnect, ensureConnected",
+									"java/net/Socket.connect in doConnect, ensureConnected",
+									"java/net/Socket.setSoTimeout in doConnect, ensureConnected",
+									"java/net/Socket.close in ensureConnected, closeSocket, writeFrames, lambda$sendData$3",
+									"java/net/Socket.getOutputStream in writeFrames, lambda$sendData$3"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# IO-Craft Mod v0.4.4｜优化高频数据同步与蓝牙通信\n\n本次更新重点改善了高频发送时硬件显示滞后、调慢发送周期后仍持续收到旧数据的问题。现在生命值、饥饿值和坐标等数据会在同一轮采样中打包，通信繁忙时优先发送最新状态。\n\n## 数据同步\n\n- BLE、串口和 TCP 分别管理待发送数据。每条通道只保留一份最新的待发状态，避免旧数据持续积压。\n- 同一周期的多个数据帧合并发送。单人开启全部八项数据时共 64 字节，蓝牙单次写入容量足够时只需写入一次。\n- 发送间隔最低可设为 100 ms。修改间隔或切换世界时重新计时并清除待发旧数据，游戏卡顿后跳过错过的周期。\n- 在客户端采集当前玩家的状态，支持单人游戏和远程联机。速度改为根据实际水平移动计算，单位为方块/秒。\n\n## 蓝牙与连接\n\n- 玩家和世界数据使用 `FFF0` 服务，硬件控制使用 `FFE0` 服务。两类数据分别接收回执，硬件控制指令按顺序发送。\n- 修复蓝牙 UUID 匹配错误导致设备已连接却提示「FFF1 不可写」的问题。\n- 修复退出存档后再次进入游戏时通信线程池已关闭的问题。\n\n## 安装\n\n适用于 Minecraft 1.21.1 Fabric。安装 Fabric API 和 Cloth Config 后，将 `io-craft-0.4.4.jar` 放入 `mods` 文件夹。进入游戏后按 `P` 打开设置页。建议搭配 IO-Craft 固件 v0.2.3，蓝牙硬件控制需要设备提供 `FFE0` 服务。"
+		},
+		{
 			"tag": "v0.3.0",
 			"published": "2026-11-04T06:41:38Z",
 			"prerelease": false,
