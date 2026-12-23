@@ -116,16 +116,8 @@ import { docNaming, modNaming, pageTitle, scanned } from './pageTitle';
 import { safetySection, versionsSection } from './modSummary';
 import { docAt, docRoute } from './repoDocs';
 
-/**
- * What the page answers before its tabs, as the build's plain HTML says it: whether it is safe, without what the
- * alarms above say already, and its versions for each loader. A search engine reads the page as its script draws it.
- */
-const summaryOf = (entry, name) => {
-	const markup = [
-		scanned(entry) ? safetySection(entry, name, { alarmsShown: true }) : '',
-		versionsSection(entry, name),
-	].join('');
-
+/** A section the build writes in its plain HTML too, drawn as it stands there: a search engine reads both. */
+const written = markup => {
 	if (markup === '') return [];
 
 	const prose = new Prose();
@@ -134,6 +126,76 @@ const summaryOf = (entry, name) => {
 
 	return [prose];
 };
+
+/**
+ * A mod's first screen. Wide, its picture and its readme fill the left, with what a visitor came to do or ask beside
+ * them; narrow, one column, where getting it and whether it is safe come before a readme of any length.
+ */
+const Front = styled.Component(
+	({ space }) => `
+		display: flex;
+		flex-direction: column;
+		gap: ${space.lg};
+		padding-top: ${space.md};
+
+		& > .main, & > .aside {
+			display: contents;
+		}
+
+		& .picture { order: 1; }
+		& .get { order: 2; }
+		& .safety { order: 3; }
+		& .readme { order: 4; }
+		& .more { order: 5; }
+
+		& .picture:empty, & .safety:empty {
+			display: none;
+		}
+
+		& .readme, & .get, & .safety, & .more {
+			min-width: 0;
+		}
+
+		& h2:first-child, & .readme > div > :first-child {
+			margin-top: 0;
+		}
+
+		& .aside h2 {
+			font-size: 1.1em;
+		}
+
+		@media (min-width: 900px) {
+			display: grid;
+			grid-template-columns: minmax(0, 1fr) 320px;
+			gap: ${space.xl};
+			align-items: start;
+
+			& > .main, & > .aside {
+				display: flex;
+				flex-direction: column;
+				gap: ${space.lg};
+				min-width: 0;
+			}
+
+			/* With little to read, what the page has to say beside it stands under it, across the page */
+			&.brief {
+				grid-template-columns: minmax(0, 1fr);
+				gap: ${space.lg};
+			}
+
+			&.brief > .aside {
+				display: grid;
+				grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+				gap: ${space.lg} ${space.xl};
+				align-items: start;
+			}
+
+			&.brief .safety:not(:empty) ~ .more {
+				grid-column: 1 / -1;
+			}
+		}
+	`,
+);
 
 /** An author's explanation of a finding, set apart from it and said to be theirs: the index has not checked it. */
 const AuthorsWord = styled.Component(
@@ -589,6 +651,131 @@ const Pictures = styled.Component(
 
 const PICTURES_SHOWN = 40;
 
+/** How many of a mod's pictures are tried before its page goes without a large one. */
+const LEADS_TRIED = 4;
+
+/** The tallest shape a large picture is given, as its width over its height. */
+const SQUAREST = 1.6;
+
+/** How long a picture's host is given to begin sending it, in milliseconds. */
+const PICTURE_GIVEN = 6000;
+
+/** Whether a picture is worth the top of a page: neither an icon nor a row of badges, and enough of it to stand large. */
+export const leads = ({ naturalWidth: width, naturalHeight: height }) =>
+	width >= 400 && height >= 150 && width / height <= 8 && !(width <= 512 && width / height < 1.2);
+
+/**
+ * The large picture at the top of a mod's page: the first of `urls` worth it, opening large among all of them. Its
+ * room is kept while it loads, so the readme under it does not jump, and given up when none is worth it.
+ * @param {string} title - The mod's name
+ * @param {string[]} urls - Its pictures, its readme's first
+ * @param {Function} chosen - Hears the address of the one shown, or nothing once none is left to show
+ * @returns {Component[]} The picture, or nothing where there is none to try
+ */
+const leadPicture = (title, urls, chosen) => {
+	if (urls.length === 0) {
+		chosen();
+
+		return [];
+	}
+
+	const image = new Component({
+		tag: 'img',
+		attributes: { alt: `A picture of ${title}`, referrerpolicy: 'no-referrer' },
+		style: { width: '100%', height: '100%', objectFit: 'contain', display: 'block' },
+	});
+	const link = new Link({
+		target: '_blank',
+		attributes: { rel: 'noopener noreferrer' },
+		tooltip: false,
+		style: {
+			display: 'block',
+			aspectRatio: '16 / 9',
+			borderRadius: theme.radius.md,
+			overflow: 'hidden',
+			background: theme.colors.overlay,
+		},
+		append: image,
+	});
+	const waiting = urls.slice(0, LEADS_TRIED);
+	let given;
+	const next = () => {
+		clearTimeout(given);
+
+		const url = waiting.shift();
+
+		if (url === undefined) {
+			link.elem.remove();
+
+			return chosen();
+		}
+
+		// A host that has sent nothing of a picture by then is not going to; one that is only slow has sent its size
+		given = setTimeout(() => image.elem.naturalWidth === 0 && next(), PICTURE_GIVEN);
+
+		link.elem.href = url;
+		image.elem.src = url;
+	};
+
+	image.elem.addEventListener('error', next);
+	image.elem.addEventListener('load', () => {
+		clearTimeout(given);
+		if (!leads(image.elem)) return next();
+
+		const shape = image.elem.naturalWidth / image.elem.naturalHeight;
+
+		// No taller than leaves the readme's first words on a wide screen: one near that shape is cut to it, one far
+		// from it stands whole within it, and either opens whole
+		link.elem.style.aspectRatio = String(Math.max(shape, SQUAREST));
+		image.elem.style.objectFit = shape >= 1.2 ? 'cover' : 'contain';
+		chosen(link.elem.href);
+	});
+	link.onPointerPress(event => {
+		if (!plainClick(event)) return;
+
+		event.preventDefault();
+		lightbox(
+			title,
+			urls.map(url => ({ url })),
+			Math.max(urls.map(url => new URL(url, document.baseURI).href).indexOf(link.elem.href), 0),
+		);
+	});
+	next();
+
+	return [link];
+};
+
+/** How far into a readme a picture still opens it, in characters: past it, the words around it speak of it. */
+const OPENING = 600;
+
+/** A readme shorter than this, in characters, and with no picture, leaves its side of a wide page all but empty. */
+const LITTLE = 400;
+
+/** A mod's pictures that may lead its page: none its readme makes a link elsewhere, as an advert or a sponsor's is. */
+export const mayLead = (urls, prose) => {
+	const adverts = new Set(
+		[...prose.querySelectorAll('a[href] img')]
+			.filter(image => image.closest('a').href !== image.src)
+			.map(image => image.src),
+	);
+
+	return urls.filter(url => !adverts.has(url));
+};
+
+/** Take the picture now at the top of the page out of the readme it opens, where it stands in a block of its own. */
+export const liftPicture = (prose, url) => {
+	const image = [...prose.querySelectorAll('img')].find(found => found.src === url);
+	const block = image?.closest('p, div, center, figure');
+
+	if (!block || block === prose || block.textContent.trim() !== '' || block.querySelectorAll('img').length > 1) return;
+
+	const before = document.createRange();
+
+	before.setStart(prose, 0);
+	before.setEndBefore(block);
+	if (before.toString().trim().length <= OPENING) block.remove();
+};
+
 /**
  * Every picture of the mod its readme shows and its repository keeps, each opening large in a dialog that steps
  * through those still showing; one that does not load is let go.
@@ -728,8 +915,20 @@ const playerShotsOf = (entry, title, { shared, byKey, loading, problem }, retry)
 	];
 };
 
+/** The game version and loader chosen to filter by, in words; empty when neither is. */
 const fitsLabel = ({ minecraft, loader }) =>
-	[minecraft && `Minecraft ${minecraft}`, loader && LOADERS[loader]].filter(Boolean).join(' with ') || 'any version';
+	[minecraft && `Minecraft ${minecraft}`, loader && LOADERS[loader]].filter(Boolean).join(' with ');
+
+/** What a jar says it runs on: its loaders, and its game versions where it names a few. */
+export const runsOn = asset => {
+	const mods = asset.mods ?? [];
+	const loaders = [...new Set(mods.map(mod => LOADERS[mod.loader] ?? mod.loader).filter(Boolean))];
+	const versions = [...new Set(mods.map(mod => mod.minecraft).filter(range => range && range !== '*'))].map(rangeLabel);
+
+	return [versions.length > 0 && versions.length <= 3 && `Minecraft ${versions.join(', ')}`, loaders.join(', ')]
+		.filter(Boolean)
+		.join(' on ');
+};
 
 /**
  * A jar's findings in a line a player can read at a glance: grouped by how much each should make them look, most
@@ -994,12 +1193,18 @@ const downloadsPanel = (entry, record) => {
 	const downloads = downloadsOf(record);
 	const sources = readmeSources(entry, record.readme);
 	const choice = { ...readQuery(location.search), text: '' };
-	const best = new Row();
+	const best = new Stack({ style: { gap: theme.space.xs } });
 	const shown = new Meta();
 	const list = new Stack();
 	const unread = unreadJars(record);
 	let explained = {};
 	const gained = gainedByRelease(record);
+
+	const noJar = chosen => {
+		if (downloads.length === 0) return 'It has no jar to download yet.';
+
+		return chosen ? `No jar here is for ${chosen}.` : 'None of its jars can be downloaded any more.';
+	};
 
 	const draw = () => {
 		const found = bestDownload(downloads, choice);
@@ -1010,18 +1215,31 @@ const downloadsPanel = (entry, record) => {
 			'',
 			`${location.pathname}${writeQuery({ ...readQuery(location.search), minecraft: choice.minecraft, loader: choice.loader })}${location.hash}`,
 		);
+		const chosen = fitsLabel(choice);
+
 		best.content(
 			found
 				? [
 						new Link({
-							variant: 'raised',
+							variant: 'button',
+							icon: 'download',
 							href: found.asset.url,
-							textContent: `Download ${found.asset.name}`,
-							tooltip: `The newest jar for ${fitsLabel(choice)}`,
+							textContent: 'Download the jar',
+							tooltip: chosen ? `The newest jar for ${chosen}` : 'The newest jar',
+							style: { alignSelf: 'flex-start' },
 						}),
-						new Meta({ textContent: `${found.release.tag} · ${date(found.release.published)} · ${fitsLabel(choice)}` }),
+						new Meta({
+							style: { overflowWrap: 'anywhere' },
+							textContent: [found.asset.name, date(found.release.published), runsOn(found.asset)]
+								.filter(Boolean)
+								.join(' · '),
+						}),
 					]
-				: [new Meta({ textContent: `No jar here is for ${fitsLabel(choice)}` })],
+				: [
+						new Meta({
+							textContent: noJar(chosen),
+						}),
+					],
 		);
 		shown.content(`${count(matching.length)} of ${count(downloads.length)} jars`);
 		list.content(
@@ -1030,7 +1248,7 @@ const downloadsPanel = (entry, record) => {
 				: new EmptyState({
 						icon: 'magnifying-glass',
 						title: 'No jar matches',
-						message: `None of its jars is for ${fitsLabel(choice)}${choice.text ? ` and names "${choice.text}"` : ''}`,
+						message: `None of its jars ${[chosen && `is for ${chosen}`, choice.text && `names "${choice.text}"`].filter(Boolean).join(' and ')}`,
 					}),
 		);
 	};
@@ -1279,7 +1497,7 @@ export default class ModPage extends View {
 
 		this.bar = siteBar('mods', { label: repo });
 		this.column = new Content({
-			column: 900,
+			column: 1180,
 			style: { paddingBlock: theme.space.md },
 			append: [body, siteFooter()],
 		});
@@ -1341,7 +1559,10 @@ export default class ModPage extends View {
 		const { signal } = this;
 		const title = titleOf(entry);
 		const command = installCommand(entry);
-		const readme = new Stack({ append: new EmptyState({ loading: true, title: 'Fetching the readme' }) });
+		const readme = new Stack({
+			addClass: 'readme',
+			append: new EmptyState({ loading: true, title: 'Fetching the readme' }),
+		});
 		const gallery = new Stack();
 		const players = new Stack();
 		const controlsFor = () => [collectButton(entry), ...starButton(entry), ...installControls(entry)];
@@ -1402,8 +1623,21 @@ export default class ModPage extends View {
 			markdown: readmeText.then(found => found?.markdown).catch(() => undefined),
 			signal,
 		});
+		const picture = new Stack({ addClass: 'picture' });
+		const get = new Stack({ addClass: 'get' });
+		const safety = new Stack({
+			addClass: 'safety',
+			append: scanned(entry) ? written(safetySection(entry, title, { alarmsShown: true })) : [],
+		});
+		const more = new Stack({ addClass: 'more', append: written(versionsSection(entry, title)) });
+		const front = new Front({
+			append: [
+				new Component({ addClass: 'main', append: [picture, readme] }),
+				new Component({ addClass: 'aside', append: [get, safety, more] }),
+			],
+		});
 		const panels = {
-			readme,
+			readme: front,
 			docs: docs.panel,
 			gallery,
 			players,
@@ -1423,13 +1657,13 @@ export default class ModPage extends View {
 			packs: new Stack(),
 			contributors: new Stack({ append: contributing.elements }),
 			author: new Stack({
-				append: [new Link({ href: authorPath(entry), textContent: `Every mod of ${owner}'s, in the search` })],
+				append: [new Link({ href: authorPath(entry), textContent: `Search all of ${owner}'s mods` })],
 			}),
 		};
 		const funded = (record.contributors?.people ?? []).filter(takesSupport);
 		const contributorCount = (record.contributors?.people.length ?? 0) + (record.contributors?.more ?? 0);
 		const tabsFor = ({ shared, pictures: shots, packs = [], docs: documents }) => [
-			{ id: 'readme', label: 'Readme' },
+			{ id: 'readme', label: 'Overview' },
 			...(record.docs?.length === 0 && !this.doc ? [] : [{ id: 'docs', label: 'Docs', count: documents }]),
 			...(shots.length > 0 ? [{ id: 'gallery', label: 'Gallery', count: shots.length }] : []),
 			{ id: 'players', label: 'Player shots', count: shared.length },
@@ -1444,13 +1678,22 @@ export default class ModPage extends View {
 			panels,
 			selected: 'readme',
 			onChange: ({ value }) => choose(value),
-			style: { marginTop: theme.space.lg, overflowY: 'hidden' },
+			style: { marginTop: theme.space.md, overflowY: 'hidden' },
 		});
-		// What stands above the tabs is about the mod, and gives way to its documents while one is read
-		const overview = new Stack();
+		// What introduces the mod gives way to a line naming it while one of its documents is read
+		const introduction = new Row({
+			style: { flexWrap: 'nowrap', alignItems: 'flex-start', gap: theme.space.lg },
+		});
+		const nameLine = new Row({
+			style: { display: 'none' },
+			append: [
+				avatar(pictureUrl(entry, 192), 32),
+				new Link({ href: hrefOf(modPath(entry)), textContent: title, tooltip: false, style: { fontWeight: '600' } }),
+			],
+		});
 		const showDocs = open => {
-			overview.elem.style.display = open ? 'none' : '';
-			this.column.options.column = open ? 1180 : 900;
+			introduction.elem.style.display = open ? 'none' : '';
+			nameLine.elem.style.display = open ? '' : 'none';
 		};
 		const choose = value => {
 			showDocs(value === 'docs');
@@ -1493,7 +1736,7 @@ export default class ModPage extends View {
 				if (!signal.aborted && found.length > 0)
 					panels.author.content([
 						tiles(found, found.length),
-						new Link({ href: authorPath(entry), textContent: `Every mod of ${owner}'s, in the search` }),
+						new Link({ href: authorPath(entry), textContent: `Search all of ${owner}'s mods` }),
 					]);
 			})
 			.catch(() => {});
@@ -1562,7 +1805,7 @@ export default class ModPage extends View {
 			if (served) local.loadStars();
 		});
 
-		overview.content([
+		get.content([
 			new Row({
 				append: [new Command({ code: command, copyButton: true }), controls, ...openInEnderButtons('mod', entry)],
 			}),
@@ -1576,14 +1819,15 @@ export default class ModPage extends View {
 				}),
 			),
 			downloads.best,
+		]);
+		more.append([
 			new Row({
-				style: { marginTop: theme.space.md },
 				append: [
 					stat(count(record.stars ?? 0), 'stars'),
 					...(record.issues ? [stat(count(record.issues.open), 'open issues')] : []),
 					...(entry.downloads === undefined ? [] : [stat(count(entry.downloads), 'downloads')]),
 					...(entry.usedBy ? [stat(count(entry.usedBy), 'used by')] : []),
-					stat(date(entry.latest?.published), 'latest release'),
+					...(entry.fromSource ? [] : [stat(date(entry.latest?.published), 'latest release')]),
 					stat(date(record.created), 'created'),
 					stat(date(record.pushed), 'last pushed'),
 				],
@@ -1650,51 +1894,55 @@ export default class ModPage extends View {
 						}),
 					]),
 			...(entry.forkOf?.funding ? originalSupport(entry) : []),
-			...summaryOf(entry, title),
 		]);
-		this.body.content([
-			new Row({
-				style: { flexWrap: 'nowrap', alignItems: 'flex-start', gap: theme.space.lg },
+		introduction.content([
+			avatar(pictureUrl(entry, 192), 96),
+			new Stack({
+				style: { flex: '1', minWidth: '0', overflowWrap: 'anywhere', gap: theme.space.sm },
 				append: [
-					avatar(pictureUrl(entry, 192), 96),
-					new Stack({
-						style: { flex: '1', minWidth: '0', overflowWrap: 'anywhere', gap: theme.space.sm },
+					new Component({
+						textContent: title,
+						style: { fontSize: theme.fontSize.xl, fontWeight: '600', lineHeight: '1.2' },
+					}),
+					new Row({
 						append: [
-							new Row({
-								append: [
-									new Link({
-										href: repositoryUrl(entry),
-										target: '_blank',
-										textContent: `${entry.repo} on ${HOSTS[entry.host ?? 'github'] ?? 'GitHub'}`,
-									}),
-									new Link({
-										href: authorPath(entry),
-										textContent: `Every mod of ${owner}'s`,
-										tooltip: `Search the index for ${owner}'s mods alone`,
-									}),
-									...(entry.forkOf ? [forkedFrom(entry)] : []),
-									...(record.license ? [new Meta({ textContent: record.license })] : []),
-									...(author ? [new Meta({ textContent: `by the author of ${author}` })] : []),
-								],
+							new Link({
+								href: repositoryUrl(entry),
+								target: '_blank',
+								textContent: `${entry.repo} on ${HOSTS[entry.host ?? 'github'] ?? 'GitHub'}`,
 							}),
-							...about(aboutOf(entry)),
-							new Row({
-								append: [
-									...loadersOf(entry).map(loader => new Chip({ textContent: loader })),
-									...(entry.tags ?? []).map(
-										tag =>
-											new Link({
-												href: tagPath(tag),
-												tooltip: `Every mod the index gave the theme ${tag}`,
-												append: new Chip({ textContent: tag }),
-											}),
-									),
-								],
+							new Link({
+								href: authorPath(entry),
+								textContent: `More mods by ${owner}`,
+								tooltip: `Search the index for ${owner}'s mods alone`,
 							}),
+							...(entry.forkOf ? [forkedFrom(entry)] : []),
+							...(record.license && record.license !== 'NOASSERTION'
+								? [new Meta({ textContent: record.license })]
+								: []),
+							...(author ? [new Meta({ textContent: `by the author of ${author}` })] : []),
+						],
+					}),
+					...about(aboutOf(entry)),
+					new Row({
+						append: [
+							...loadersOf(entry).map(loader => new Chip({ textContent: loader })),
+							...(entry.tags ?? []).map(
+								tag =>
+									new Link({
+										href: tagPath(tag),
+										tooltip: `Every mod the index gave the theme ${tag}`,
+										append: new Chip({ textContent: tag }),
+									}),
+							),
 						],
 					}),
 				],
 			}),
+		]);
+		this.body.content([
+			introduction,
+			nameLine,
 			...(entry.latest?.knownBad?.length > 0
 				? [
 						new Alarm({
@@ -1744,7 +1992,6 @@ export default class ModPage extends View {
 						}),
 					]
 				: []),
-			overview,
 			tabs,
 			...Object.values(panels),
 			badgeOffer(entry),
@@ -1756,25 +2003,35 @@ export default class ModPage extends View {
 					if (signal.aborted) return;
 
 					if (found === undefined) {
+						picture.content(leadPicture(title, pictures, url => front.elem.classList.toggle('brief', !url)));
 						readme.content(
-							new EmptyState({
-								icon: 'file-lines',
-								title: 'No readme',
-								message:
+							new Meta({
+								tag: 'p',
+								textContent:
 									record.readme === null
-										? 'The repository has no readme.'
-										: 'No readme was found at the root of the repository.',
+										? 'Its repository has no readme.'
+										: 'No readme was found at the root of its repository.',
 							}),
 						);
 
 						return;
 					}
 
-					showGallery({
-						pictures: [...new Set([...screenshotsOf(found.markdown, found.sources.raw, PICTURES_SHOWN), ...pictures])],
-					});
-
+					const every = [
+						...new Set([...screenshotsOf(found.markdown, found.sources.raw, PICTURES_SHOWN), ...pictures]),
+					];
 					const prose = new Prose();
+
+					showGallery({ pictures: every });
+					picture.content(
+						leadPicture(title, mayLead(every, prose.elem), url => {
+							if (url) liftPicture(prose.elem, url);
+							front.elem.classList.toggle(
+								'brief',
+								!url && prose.elem.textContent.trim().length < LITTLE && !prose.elem.querySelector('img'),
+							);
+						}),
+					);
 
 					prose.elem.innerHTML = renderReadme(found.markdown, found.sources, window, readmeNames(entry));
 					lead(prose, modPath(entry));

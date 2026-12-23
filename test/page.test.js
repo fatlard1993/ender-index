@@ -459,7 +459,7 @@ describe("a mod's page", () => {
 		pack.destroy();
 	});
 
-	test("answers above its tabs what the build's plain HTML answers, so a search engine running its script still reads it", async () => {
+	test("answers on its first screen what the build's plain HTML answers, so a search engine running its script still reads it", async () => {
 		const { sitePages } = await import('../scripts/buildSite');
 		const built = sitePages({
 			shell: '<title>ender index</title>\n</head>\n<body></body>',
@@ -587,6 +587,10 @@ describe("a mod's Docs tab", () => {
 	const docsPanel = () => document.getElementById(docsTab().getAttribute('aria-controls'));
 	const contents = () => [...docsPanel().querySelectorAll('nav a')].map(link => link.textContent);
 	const article = () => docsPanel().querySelector('article')?.textContent ?? '';
+	const shown = words =>
+		[...document.querySelectorAll('p, a')].some(
+			found => found.textContent === words && !found.closest('[style*="display: none"]'),
+		);
 	const linkTo = words => [...docsPanel().querySelectorAll('a')].find(link => link.textContent === words);
 	const open = async (address = '/ender-index/mod/github/CaffeineMC/lithium') => {
 		const { default: ModPage } = await import('../client/ModPage');
@@ -645,6 +649,9 @@ describe("a mod's Docs tab", () => {
 
 			expect(location.pathname).toBe('/ender-index/mod/github/CaffeineMC/lithium/docs/faq');
 			expect(document.title).toBe('FAQ - Lithium docs - ender index');
+			// One line names the mod while a document is read, in place of all that introduces it
+			expect(shown('Performance')).toBe(false);
+			expect(shown('Lithium')).toBe(true);
 			expect(docsTab().textContent).toBe('Docs3');
 			expect(contents()).toEqual(['FAQ', 'Setup', 'Changelog']);
 
@@ -874,7 +881,9 @@ test("closes a page with the index's license and whose work it shows", async () 
 	const footer = siteFooter();
 
 	expect(footer.elem.textContent).toContain("The index's code and records are under the MIT license");
-	expect(footer.elem.textContent).toContain("A mod's name, description, icon, readme and documents belong to its author");
+	expect(footer.elem.textContent).toContain(
+		"A mod's name, description, icon, readme and documents belong to its author",
+	);
 	expect(footer.elem.querySelector('a[href$="/blob/main/LICENSE"]')?.textContent).toBe('MIT license');
 });
 
