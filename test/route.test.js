@@ -12,7 +12,7 @@ import {
 import { pageDataOf } from '../client/pageData';
 import { newestVersion } from '../client/modSummary';
 import { modHeadline, packTitle } from '../client/pageTitle';
-import { ROUTES, addressOf, followsHere, hashRoute, hrefOf, routeOf, routeTo } from '../client/route';
+import { ROUTES, addressOf, followsHere, hashRoute, hrefOf, routeOf, routeTo, underMod } from '../client/route';
 
 const SITE = 'https://fatlard1993.github.io/ender-index/';
 
@@ -21,8 +21,20 @@ describe("the site's pages", () => {
 		expect(routeOf({ pathname: '/ender-index/mod/github/a/b' }, '/ender-index/')).toBe('/mod/github/a/b');
 		expect(routeOf({ pathname: '/ender-index/' }, '/ender-index/')).toBe('/');
 		expect(routeOf({ pathname: '/packs' }, '/')).toBe('/packs');
+		expect(routeOf({ pathname: '/ender-index/index.html' }, '/ender-index/')).toBe('/');
+		expect(routeOf({ pathname: '/ender-index/mod/github/a/b/docs/index' }, '/ender-index/')).toBe(
+			'/mod/github/a/b/docs/index',
+		);
 		expect(addressOf('/mod/github/a/b', '?mc=26.3', '/ender-index/')).toBe('/ender-index/mod/github/a/b?mc=26.3');
 		expect(new URL(hrefOf('/packs'), `https://x.example${'/ender-index/'}`).pathname).toBe('/ender-index/packs');
+	});
+
+	test("tell a mod's document from the mod, however deep it is", () => {
+		expect(underMod('/mod/github/a/b')).toEqual({ mod: '/mod/github/a/b' });
+		expect(underMod('/mod/github/a/b/')).toEqual({ mod: '/mod/github/a/b' });
+		expect(underMod('/mod/github/a/b/docs/c%20d/e')).toEqual({ mod: '/mod/github/a/b', doc: 'docs/c%20d/e' });
+		expect(underMod('/pack/github/a/b')).toBeUndefined();
+		expect(underMod('/')).toBeUndefined();
 	});
 
 	test('take an address shared before they were paths to the page it named', () => {

@@ -1,6 +1,6 @@
 import { HOSTS } from 'ender-launcher/rank';
 
-import { readmeSources } from './search';
+import { modPath, readmeLink, readmeSources } from './search';
 
 const MARKDOWN = /\.(md|markdown)$/i;
 
@@ -36,12 +36,14 @@ const nameOf = path => path.slice(path.lastIndexOf('/') + 1);
 
 const isDocs = path => DOC_FOLDERS.has(path.split('/')[0].toLowerCase()) && path.includes('/');
 
+const INDEX_NAME = /^(readme|index)\.(md|markdown)$/i;
+
 const byName = (a, b) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' });
 
 /**
  * The markdown documents of a repository's file paths worth reading beside its readme: not the readme the page shows,
  * nothing under a hidden folder such as .github, nor in tooling, build output, vendored or generated folders, and no
- * license. A docs folder comes first, then the rest, folder by folder from the root.
+ * license. A docs folder comes first, then the rest, folder by folder from the root, a folder's own page before its others.
  * @param {string[]} paths - Every file's path in the repository
  * @param {string|null} [readme] - The readme's path the crawl found; none known means the usual one at the root
  * @returns {string[]} The documents' paths, in the order to list them
@@ -58,7 +60,10 @@ export const docsOf = (paths, readme) =>
 		.filter(path => !LICENSE.test(nameOf(path)) && !FOR_DEVELOPERS.test(nameOf(path)))
 		.toSorted(
 			(a, b) =>
-				Number(isDocs(b)) - Number(isDocs(a)) || byName(directoryOf(a), directoryOf(b)) || byName(nameOf(a), nameOf(b)),
+				Number(isDocs(b)) - Number(isDocs(a)) ||
+				byName(directoryOf(a), directoryOf(b)) ||
+				Number(INDEX_NAME.test(nameOf(b))) - Number(INDEX_NAME.test(nameOf(a))) ||
+				byName(nameOf(a), nameOf(b)),
 		);
 
 /** The documents grouped by folder, in their order: `[{ folder, paths }]`, the root's folder being ''. */
@@ -236,3 +241,210 @@ const SLOW_HOSTS = new Set(['codeberg']);
 /** What the Docs tab says while a host lists the repository's files. */
 export const listingWait = host =>
 	`Listing the repository's documents on ${hostName({ host })}${SLOW_HOSTS.has(host) ? ', which can take half a minute, and longer than it allows for a large repository' : ''}`;
+
+/** A heading's anchor as GitHub writes it, in any script, so a link to one works on both. */
+export const anchorOf = text =>
+	text
+		.toLowerCase()
+		.trim()
+		.replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, '')
+		.replace(/\s/g, '-');
+
+const PLAIN_EXTENSION = /\.md$/;
+
+/**
+ * Where a document has its own page: its path under its mod's, without the .md. Any other spelling of the extension
+ * stays, so a document's path is read back from its address with no listing of the repository to look it up in.
+ */
+export const docRoute = (entry, path) =>
+	`${modPath(entry)}/${path.replace(PLAIN_EXTENSION, '').split('/').map(encodeURIComponent).join('/')}`;
+
+/**
+ * The document an address names under its mod's, or undefined for one that is no file's path: a part of it that climbs
+ * out of the repository would show another's words as this mod's.
+ */
+export const docAt = address => {
+	const parts = address.split('/').map(part => {
+		try {
+			return decodeURIComponent(part);
+		} catch {
+			return '';
+		}
+	});
+
+	if (parts.some(part => part === '' || part === '.' || part === '..' || /[/\\]/.test(part))) return undefined;
+
+	const path = parts.join('/');
+
+	return MARKDOWN.test(path) ? path : `${path}.md`;
+};
+
+/**
+ * A file's name as words: working-at-sea.md is Working at sea, docs/config/README.md, its folder's own page, Config,
+ * and the docs folder's own, Overview.
+ */
+export const wordsOf = path => {
+	const stem = nameOf(path).replace(MARKDOWN, '');
+	const folder = nameOf(directoryOf(path).slice(0, -1));
+
+	if (INDEX_NAME.test(nameOf(path)) && DOC_FOLDERS.has(folder.toLowerCase())) return 'Overview';
+
+	const name = INDEX_NAME.test(nameOf(path)) && folder ? folder : stem;
+	const words = name.replaceAll(/[-_\s]+/g, ' ').trim();
+	// Shouted, as CHANGELOG is, a name is said as a word; an acronym of a few letters is left as one
+	const said = /^[A-Z\s]{5,}$/.test(words) ? words.toLowerCase() : words;
+
+	return said === '' ? path : `${said[0].toUpperCase()}${said.slice(1)}`;
+};
+
+const LINK =
+	/\[((?:[^[\]]|\[[^\]]*\])*)\]\(\s*<?([^)\s>]+)|<a\b[^>]*?\bhref\s*=\s*["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi;
+
+const LISTED = /^\s*(?:[-*+]|\d+[.)]|\|)\s*/;
+
+/** A link's words when they name what it leads to: not a picture, a path, or a word that only points. */
+const nameFrom = words => {
+	const plain = words
+		.replaceAll(/!\[[^\]]*\](\([^)]*\))?|<[^>]*>/g, '')
+		.replaceAll(/[`*_]+/g, '')
+		.trim();
+
+	return plain === '' ||
+		plain.length > 60 ||
+		/\.(md|markdown)$|\//i.test(plain) ||
+		/^(here|this|link|see|more|read more|docs?|documentation|details)$/i.test(plain)
+		? undefined
+		: plain;
+};
+
+/** The documents these lines link to, in their order, each once, with what the link calls it. */
+const linkedIn = (lines, leadsTo) => {
+	const found = new Map();
+
+	for (const [, words, href, htmlHref, htmlWords] of lines.join('\n').matchAll(LINK)) {
+		const path = leadsTo(href ?? htmlHref);
+
+		if (path && !found.get(path)) found.set(path, nameFrom(words ?? htmlWords));
+	}
+
+	return found;
+};
+
+/** A readme's lists and tables, each the lines of one, blank lines inside it and what wraps under an item included. */
+const listsIn = lines => {
+	const lists = [];
+	let list;
+
+	for (const line of lines) {
+		if (LISTED.test(line)) {
+			if (!list) lists.push((list = []));
+			list.push(line);
+		} else if (/^\S/.test(line)) list = undefined;
+		else list?.push(line);
+	}
+
+	return lists;
+};
+
+/**
+ * The documents a readme names, in its order, each with what the readme calls it: first those of the list naming the
+ * most of them, which is its table of contents whatever heading it is under, then those it only mentions.
+ */
+export const namedByReadme = (markdown, leadsTo) => {
+	const lines = markdown.replaceAll(/^(```|~~~)[\s\S]*?^\1/gm, '').split('\n');
+	const contents = listsIn(lines)
+		.map(list => linkedIn(list, leadsTo))
+		.reduce((most, found) => (found.size > most.size ? found : most), new Map());
+	const mentioned = linkedIn(lines, leadsTo);
+
+	if (contents.size < 2) return mentioned;
+
+	return new Map([
+		...[...contents].map(([path, name]) => [path, name ?? mentioned.get(path)]),
+		...[...mentioned].filter(([path]) => !contents.has(path)),
+	]);
+};
+
+/**
+ * A mod's documents as its page lists them: those its readme names in the readme's order, then the rest as docsOf
+ * orders them. Each is called by its own first heading, unless that is the mod's name or another document's too, and
+ * failing that by what the readme calls it, then by its file's name in words.
+ * @param {object} entry - The mod
+ * @param {Array<{path: string, title: (string|undefined)}>} docs - Its documents, with the first heading of those the crawl read
+ * @param {object} options - What else is known of them
+ * @param {string} [options.markdown] - The readme's text
+ * @param {string|null} [options.readme] - The readme's path
+ * @param {Map<string, string>} [options.headings] - The first heading of each read since, for one nothing else names
+ * @param {string[]} [options.names] - What the mod is called
+ * @returns {Array<{path: string, title: string, named: boolean}>} The documents in their order
+ */
+export const docContents = (entry, docs, { markdown = '', readme, headings = new Map(), names = [] } = {}) => {
+	const { page } = readmeSources(entry, readme);
+	const paths = docs.map(({ path }) => path);
+	const leadsTo = docLinks(entry, paths, null);
+	const named = namedByReadme(markdown, href => {
+		const url = readmeLink(href, page);
+		const linked = linkedRepository(url);
+
+		return leadsTo(url) ?? (linked?.repo === entry.repo ? paths.find(path => path === linked.path) : undefined);
+	});
+	const same = title => title.toLowerCase().trim();
+	const own = new Set(names.map(same));
+	const uses = Map.groupBy(
+		docs.filter(({ title }) => title),
+		({ title }) => same(title),
+	);
+	const usable = title => title && !own.has(same(title)) && uses.get(same(title)).length === 1;
+	const at = path => [...named.keys()].indexOf(path);
+
+	return docs
+		.map(({ path, title }) => ({
+			path,
+			title: usable(title) ? title : (named.get(path) ?? headings.get(path) ?? wordsOf(path)),
+			named: named.has(path),
+		}))
+		.toSorted((a, b) => Number(b.named) - Number(a.named) || (a.named ? at(a.path) - at(b.path) : 0));
+};
+
+/** Refs that name a repository as it is now, as its page here shows it; any other pins a file as it was. */
+const NOW = '(?:HEAD|main|master)';
+
+/** How an address on each host names a repository, and a file of it as it is now. */
+const LINKED_REPOSITORIES = [
+	['github', 'github.com', new RegExp(`^/([^/]+/[^/]+?)(?:\\.git)?(?:/(?:blob|tree)/${NOW}(?:/(.*))?)?/?$`)],
+	['codeberg', 'codeberg.org', new RegExp(`^/([^/]+/[^/]+?)(?:\\.git)?(?:/src/branch/${NOW}(?:/(.*))?)?/?$`)],
+	[
+		'gitlab',
+		'gitlab.com',
+		new RegExp(`^/([^/]+(?:/[^/]+)*?/[^/]+?)(?:\\.git)?(?:/-/(?:blob|tree)/${NOW}(?:/(.*))?)?/?$`),
+	],
+];
+
+/**
+ * The repository a link leads to, on any host the index reads, and the document of it when it names one; undefined
+ * for anywhere a mod's page here does not stand in for: its releases, its issues, a file of its code.
+ */
+export const linkedRepository = href => {
+	if (!URL.canParse(href)) return undefined;
+
+	const { protocol, hostname, pathname, hash, search } = new URL(href);
+
+	if (!/^https?:$/.test(protocol) || search) return undefined;
+
+	for (const [host, name, pattern] of LINKED_REPOSITORIES) {
+		if (hostname.replace(/^www\./, '') !== name) continue;
+
+		const [, repo, file] = pathname.match(pattern) ?? [];
+
+		if (!repo || repo.includes('/-')) return undefined;
+		if (!file) return { host, repo, hash };
+
+		const path = MARKDOWN.test(file) ? docAt(file) : undefined;
+
+		if (path === undefined) return undefined;
+
+		return ROOT_README.test(path) ? { host, repo, hash } : { host, repo, path, hash };
+	}
+
+	return undefined;
+};

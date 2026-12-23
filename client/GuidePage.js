@@ -1,6 +1,6 @@
 import { Content, View, theme } from '@vanilla-bean/components';
 
-import { Prose } from './ModPage';
+import { Prose } from './readmeProse';
 import { siteBar, siteFooter } from './ui';
 import { pageTitle } from './pageTitle';
 

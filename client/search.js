@@ -531,17 +531,20 @@ export const pictureUrl = (entry, size = 96, base = INDEX) =>
 
 const README_NAMES = ['README.md', 'readme.md', 'Readme.md', 'README.MD', 'README'];
 
+/** A file's path as an address holds it; a link's own path is one already. */
+const inAddress = path => path.split('/').map(encodeURIComponent).join('/');
+
 /** How each host's readme and the files beside it are reached from a page on another origin. */
 const README_HOSTS = {
 	github: repo => ({
-		fetch: path => `https://raw.githubusercontent.com/${repo}/HEAD/${path}`,
+		fetch: path => `https://raw.githubusercontent.com/${repo}/HEAD/${inAddress(path)}`,
 		raw: path => `https://raw.githubusercontent.com/${repo}/HEAD/${path}`,
 		page: path => `https://github.com/${repo}/blob/HEAD/${path}`,
 	}),
 	codeberg: repo => {
 		const raw = path => `https://codeberg.org/api/v1/repos/${repo}/raw/${path}`;
 
-		return { fetch: raw, raw, page: raw };
+		return { fetch: path => raw(inAddress(path)), raw, page: raw };
 	},
 	gitlab: repo => ({
 		fetch: path =>
@@ -574,21 +577,20 @@ export const readmeSources = (entry, readme) => {
 };
 
 /**
- * A readme's own link, made absolute. A relative one is from the repository's root, which is where the readme is, and
- * so is one starting with a slash; an image GitHub shows from a blob page is fetched from raw instead.
+ * A readme's own link, made absolute: a relative one is from the readme's own folder, and one starting with a slash
+ * from the repository's root.
  */
-export const readmeUrl = (href, resolve) => {
-	if (!href || href.startsWith('#')) return href;
+export const readmeLink = (href, resolve) =>
+	!href || href.startsWith('#') || /^[a-z][a-z\d+.-]*:/i.test(href) || href.startsWith('//')
+		? href
+		: resolve(href.replace(/^\.?\/+/, ''), { root: href.startsWith('/') });
 
-	if (/^[a-z][a-z\d+.-]*:/i.test(href) || href.startsWith('//')) {
-		return href.replace(
-			/^https:\/\/github\.com\/([^/]+\/[^/]+)\/(?:blob|raw)\//,
-			'https://raw.githubusercontent.com/$1/',
-		);
-	}
-
-	return resolve(href.replace(/^\.?\/+/, ''), { root: href.startsWith('/') });
-};
+/** An image a readme shows, made absolute as its links are; one GitHub shows from a blob page is fetched from raw instead. */
+export const readmeUrl = (src, resolve) =>
+	readmeLink(src, resolve)?.replace(
+		/^https:\/\/github\.com\/([^/]+\/[^/]+)\/(?:blob|raw)\//,
+		'https://raw.githubusercontent.com/$1/',
+	);
 
 /** Images a readme shows that are not a picture of the mod: badges, buttons asking for support, chat invites. */
 const NOT_A_SCREENSHOT =

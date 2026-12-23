@@ -8,7 +8,7 @@ export const basePath = (base = document.baseURI) => new URL(base).pathname;
 /** The page a location names, as the router's routes spell it, a leading slash and no base. */
 export const routeOf = ({ pathname }, base = basePath()) =>
 	`/${(pathname.startsWith(base) ? pathname.slice(base.length) : pathname.replace(/^\/+/, '')).replace(/\.html$/, '')}`.replace(
-		/\/index$/,
+		/^\/index$/,
 		'/',
 	);
 
@@ -19,9 +19,9 @@ export const addressOf = (route, search = location.search, base = basePath()) =>
 /** The route a link of the old kind names, #/mod/..., which an address shared before pages were paths still holds. */
 export const hashRoute = hash => (hash.startsWith('#/') ? hash.slice(1).replace(/\?.*$/, '') : undefined);
 
-/** Show a route, as a new step back can return from. */
-export const navigate = route => {
-	history.pushState(null, '', addressOf(route));
+/** Show a route, or a place on it, as a new step back can return from, or in place of the step it is asked from. */
+export const navigate = (route, { hash = '', replace = false } = {}) => {
+	history[replace ? 'replaceState' : 'pushState'](null, '', `${addressOf(route)}${hash}`);
 	dispatchEvent(new PopStateEvent('popstate'));
 };
 
@@ -51,7 +51,10 @@ export const followLinks = () =>
 		if (!anchor || !followsHere(event, anchor)) return;
 
 		event.preventDefault();
-		navigate(routeOf(new URL(anchor.href)));
+
+		const url = new URL(anchor.href);
+
+		navigate(routeOf(url), { hash: url.hash });
 	});
 
 /** Every page of the site by name: the router, the bar's places and every link to a page build from these. */
@@ -76,3 +79,12 @@ export const routeTo = (name, params = {}) => ROUTES[name].replaceAll(/:(\w+)/g,
 
 /** A link to a route, relative to the base, so it reaches the same page on GitHub Pages and from ender web. */
 export const hrefOf = route => `.${route}`;
+
+const MOD_ROUTE = /^(\/mod\/[^/]+\/[^/]+\/[^/]+)(?:\/(.*))?$/;
+
+/** A route under a mod's own: the mod's, and what follows it, which names one of its documents; undefined elsewhere. */
+export const underMod = route => {
+	const [, mod, rest] = route.match(MOD_ROUTE) ?? [];
+
+	return mod && { mod, ...(rest ? { doc: rest } : {}) };
+};

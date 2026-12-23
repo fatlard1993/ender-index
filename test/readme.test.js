@@ -8,7 +8,7 @@ let renderReadme;
 
 beforeAll(async () => {
 	restore = browser();
-	({ renderReadme } = await import('../client/ModPage'));
+	({ renderReadme } = await import('../client/readmeProse'));
 });
 
 afterAll(() => restore());
@@ -33,7 +33,7 @@ test('a readme carries no form to post to ender web, which trusts this page', ()
 });
 
 test("a readme leaves out what its mod's page already says: a top heading naming the mod, and the badge linking to the page", async () => {
-	const { readmeNames } = await import('../client/ModPage');
+	const { readmeNames } = await import('../client/readmeProse');
 	const names = readmeNames({ repo: 'fatlard1993/amethyst-door', latest: { mods: [{ name: 'Amethyst Door' }] } });
 	const badge =
 		'<a href="https://fatlard1993.github.io/ender-index/mod/github/fatlard1993/amethyst-door"><img src="https://fatlard1993.github.io/ender-index/badge.svg" alt="Get it on ender index"></a>';
@@ -58,4 +58,30 @@ test("a readme leaves out what its mod's page already says: a top heading naming
 		}
 
 	expect(renderReadme('# Amethyst Door\n\nText.', sources, parser)).toContain('<h1');
+});
+
+test("a readme's headings are at the addresses its host gives them, in any script, repeats numbered, its own ids kept apart", async () => {
+	const { headingAt } = await import('../client/readmeProse');
+	const html = renderReadme(
+		'## Keys & mouse\n\n## 使い方\n\n## Use\n\n## Use\n\n<h2 id="plain-page">Mine</h2>\n\n[to](#使い方) [again](#use-1)',
+		sources,
+		parser,
+	);
+	const page = new JSDOM(html).window.document;
+
+	globalThis.CSS ??= { escape: text => text };
+	expect([...page.querySelectorAll('h2')].map(heading => heading.id)).toEqual([
+		'readme-keys--mouse',
+		'readme-使い方',
+		'readme-use',
+		'readme-use-1',
+		'readme-plain-page',
+	]);
+	expect(headingAt(page, '#keys--mouse').textContent).toBe('Keys & mouse');
+	expect(headingAt(page, `#${encodeURIComponent('使い方')}`).textContent).toBe('使い方');
+	expect(headingAt(page, '')).toBeUndefined();
+	expect([...page.querySelectorAll('a')].map(link => decodeURIComponent(link.getAttribute('href')))).toEqual([
+		'#readme-使い方',
+		'#readme-use-1',
+	]);
 });

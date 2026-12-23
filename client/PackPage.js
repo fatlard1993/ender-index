@@ -18,7 +18,7 @@ import { HOSTS } from 'ender-launcher/rank';
 import { loadListing, loadPackPage, loadPacks } from './data';
 import { modrinthProjects } from './modrinthProjects';
 import { local } from './local';
-import { Prose, renderReadme } from './ModPage';
+import { Prose, renderReadme } from './readmeProse';
 import { BRAND } from './brands';
 import { installRow, packCard, packChips, packFace, packWarnings, sourceNote } from './packs';
 import { FILTERS, comparePacks, filtersFor, listed, packRows, rowName } from './packMods';

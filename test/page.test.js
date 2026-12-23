@@ -1,4 +1,4 @@
-import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
+import { afterAll, beforeAll, describe, expect, mock, test } from 'bun:test';
 
 import { browser } from './dom';
 
@@ -556,6 +556,16 @@ test("titles each of the site's places as the build titles it, so a search engin
 });
 
 describe("a mod's Docs tab", () => {
+	// happy-dom's parser drops a document's first heading and its links' addresses under DOMPurify, where a browser's
+	// and jsdom's keep them
+	beforeAll(async () => {
+		const { default: purify } = await import('dompurify');
+		const { JSDOM } = await import('jsdom');
+		const { window: parser } = new JSDOM('');
+
+		mock.module('dompurify', () => ({ default: root => purify(root === globalThis.window ? parser : root) }));
+	});
+
 	const TREE = 'https://api.github.com/repos/CaffeineMC/lithium/git/trees/HEAD?recursive=1';
 	const RAW = 'https://raw.githubusercontent.com/CaffeineMC/lithium/HEAD/';
 	const serving = answers => {
@@ -572,37 +582,57 @@ describe("a mod's Docs tab", () => {
 
 		return { asked, restore: () => (globalThis.fetch = real) };
 	};
+	const RECORD = '/mods/CaffeineMC/lithium.json';
 	const docsTab = () => document.querySelector('[data-tab="docs"]');
 	const docsPanel = () => document.getElementById(docsTab().getAttribute('aria-controls'));
-	const open = async () => {
+	const contents = () => [...docsPanel().querySelectorAll('nav a')].map(link => link.textContent);
+	const article = () => docsPanel().querySelector('article')?.textContent ?? '';
+	const linkTo = words => [...docsPanel().querySelectorAll('a')].find(link => link.textContent === words);
+	const open = async (address = '/ender-index/mod/github/CaffeineMC/lithium') => {
 		const { default: ModPage } = await import('../client/ModPage');
+		const { default: SiteRouter } = await import('../client/SiteRouter');
+		const { ROUTES } = await import('../client/route');
 
+		document.head.innerHTML = '<base href="/ender-index/">';
 		document.body.innerHTML = '';
 		sessionStorage.clear();
+		history.replaceState(null, '', address);
 
-		const page = new ModPage({ appendTo: document.body, host: 'github', owner: 'CaffeineMC', name: 'lithium' });
+		const router = new SiteRouter({
+			appendTo: document.body,
+			mode: 'history',
+			routeLinks: false,
+			views: { [ROUTES.mod]: ModPage },
+		});
 
 		await settle(() => docsTab() && document.body.textContent.includes('A mod.'));
 
-		return page;
-	};
+		return {
+			follow: words =>
+				import('../client/route').then(({ navigate, routeOf }) => {
+					const url = new URL(linkTo(words).getAttribute('href'), document.baseURI);
 
-	test('lists the documents only once it is opened, with how many, shows one, and lists them again without asking', async () => {
-		const network = serving({
-			[TREE]: () =>
-				Response.json({
-					truncated: false,
-					tree: [
-						'README.md',
-						'LICENSE.md',
-						'.github/FUNDING.md',
-						'docs/guide/setup.md',
-						'docs/faq.md',
-						'CHANGELOG.md',
-					].map(path => ({ path, type: 'blob' })),
+					navigate(routeOf(url), { hash: url.hash });
 				}),
-			[`${RAW}docs/guide/setup.md`]: () => new Response('# Setup\n\nPress the button.'),
-		});
+			destroy: () => {
+				router.destroy();
+				document.head.innerHTML = '';
+			},
+		};
+	};
+	const files = {
+		[`${RAW}docs/guide/setup.md`]: () =>
+			new Response(
+				'# Setting up\n\nPress the [button](../faq.md#why).\n\n## First\n\n## Then\n\n[Backpacks](https://github.com/A/backpacks/blob/main/docs/use.md#how) [None](https://github.com/x/unlisted)',
+			),
+		[`${RAW}docs/faq.md`]: () => new Response('# FAQ\n\nWhy not.'),
+	};
+	const tree = (...paths) => Response.json({ truncated: false, tree: paths.map(path => ({ path, type: 'blob' })) });
+	const listedByHost = () =>
+		tree('README.md', 'LICENSE.md', '.github/FUNDING.md', 'docs/guide/setup.md', 'docs/faq.md', 'CHANGELOG.md');
+
+	test('lists the documents only once it is opened, with how many, and opens the first at an address of its own', async () => {
+		const network = serving({ [TREE]: listedByHost, ...files });
 
 		try {
 			const page = await open();
@@ -611,25 +641,25 @@ describe("a mod's Docs tab", () => {
 			expect(docsTab().textContent).toBe('Docs');
 
 			docsTab().click();
-			await settle(() => docsPanel().textContent.includes('setup.md'));
+			await settle(() => article().includes('Why not.'));
 
-			expect(network.asked.filter(address => address === TREE)).toHaveLength(1);
+			expect(location.pathname).toBe('/ender-index/mod/github/CaffeineMC/lithium/docs/faq');
+			expect(document.title).toBe('FAQ - Lithium docs - ender index');
 			expect(docsTab().textContent).toBe('Docs3');
-			expect([...docsPanel().querySelectorAll('a')].map(link => link.textContent)).toEqual([
-				'faq.md',
-				'setup.md',
-				'CHANGELOG.md',
-			]);
+			expect(contents()).toEqual(['FAQ', 'Setup', 'Changelog']);
 
-			[...docsPanel().querySelectorAll('a')].find(link => link.textContent === 'setup.md').click();
-			await settle(() => docsPanel().textContent.includes('Setup'));
+			await page.follow('Setup');
+			await settle(() => article().includes('Press the button'));
 
-			expect(docsPanel().querySelector('a[href$="/blob/HEAD/docs/guide/setup.md"]')?.textContent).toBe(
-				'docs/guide/setup.md on GitHub',
-			);
-			docsPanel().querySelector('button').click();
-			expect(docsPanel().textContent).toContain('CHANGELOG.md');
+			expect(location.pathname).toBe('/ender-index/mod/github/CaffeineMC/lithium/docs/guide/setup');
+			expect(contents()).toEqual(['FAQ', 'Setting up', 'First', 'Then', 'Changelog']);
+			expect(docsPanel().querySelector('nav [aria-current]').textContent).toBe('Setting up');
+			expect(linkTo('docs/guide/setup.md on GitHub').getAttribute('href')).toEndWith('/blob/HEAD/docs/guide/setup.md');
 			expect(network.asked.filter(address => address === TREE)).toHaveLength(1);
+
+			document.querySelector('[data-tab="readme"]').click();
+			expect(location.pathname).toBe('/ender-index/mod/github/CaffeineMC/lithium');
+			expect(document.title).toStartWith('Is Lithium safe?');
 
 			page.destroy();
 		} finally {
@@ -637,7 +667,65 @@ describe("a mod's Docs tab", () => {
 		}
 	});
 
-	test('says when GitHub cut its listing short or would not give it, with the repository to read them in', async () => {
+	test("shows a document at the address it was sent by, whatever the listing says, and leads its links to the index's pages", async () => {
+		const network = serving({ [TREE]: () => new Response('', { status: 403 }), ...files });
+
+		try {
+			const page = await open('/ender-index/mod/github/CaffeineMC/lithium/docs/guide/setup');
+
+			await settle(() => article().includes('Press the button') && linkTo('Backpacks').target === '');
+
+			expect(docsTab().getAttribute('aria-selected')).toBe('true');
+			expect(linkTo('button').getAttribute('href')).toBe('./mod/github/CaffeineMC/lithium/docs/faq#why');
+			expect(linkTo('Backpacks').getAttribute('href')).toBe('./mod/github/a/backpacks/docs/use#how');
+			expect(linkTo('None').getAttribute('href')).toBe('https://github.com/x/unlisted');
+			expect(linkTo('None').target).toBe('_blank');
+
+			page.destroy();
+		} finally {
+			network.restore();
+		}
+	});
+
+	test('takes the documents the crawl kept over asking their host, and has no tab for a mod with none', async () => {
+		let docs = [
+			{ path: 'docs/guide/setup.md', title: 'Setting up' },
+			{ path: 'docs/faq.md', title: 'Questions' },
+		];
+		const record = {
+			repo: 'CaffeineMC/lithium',
+			readme: 'README.md',
+			releases: [],
+		};
+		const real = await import('../client/search');
+		const network = serving({
+			[`${real.INDEX}${RECORD}`]: () => Response.json({ ...record, docs }),
+			[TREE]: listedByHost,
+			...files,
+		});
+
+		try {
+			let page = await open();
+
+			expect(docsTab().textContent).toBe('Docs2');
+			docsTab().click();
+			await settle(() => article() !== '');
+			expect(contents()).toEqual(['Setting up', 'First', 'Then', 'Questions']);
+			page.destroy();
+
+			docs = [];
+			document.body.innerHTML = '';
+			page = open();
+			await settle(() => document.body.textContent.includes('A mod.'));
+			expect(docsTab()).toBeNull();
+			(await page).destroy();
+			expect(network.asked).not.toContain(TREE);
+		} finally {
+			network.restore();
+		}
+	});
+
+	test('says when GitHub cut its listing short or would not give it, or has no such file, with the repository to read them in', async () => {
 		let answer = () => Response.json({ truncated: true, tree: [{ path: 'docs/usage.md', type: 'blob' }] });
 		const network = serving({ [TREE]: () => answer() });
 
@@ -645,14 +733,14 @@ describe("a mod's Docs tab", () => {
 			let page = await open();
 
 			docsTab().click();
-			await settle(() => docsPanel().textContent.includes('usage.md'));
+			await settle(() => docsPanel().textContent.includes('did not load'));
 
+			expect(contents()[0]).toBe('Usage');
+			expect(docsPanel().textContent).toContain('GitHub did not give the file at docs/usage.md.');
 			expect(docsPanel().textContent).toContain(
 				'The repository has more files than GitHub lists in one answer, so documents past them are missing here.',
 			);
-			expect(docsPanel().querySelector('a[href="https://github.com/CaffeineMC/lithium"]')?.textContent).toBe(
-				'CaffeineMC/lithium on GitHub',
-			);
+			expect(linkTo('CaffeineMC/lithium on GitHub').getAttribute('href')).toBe('https://github.com/CaffeineMC/lithium');
 			page.destroy();
 
 			answer = () => new Response('', { status: 403 });
@@ -663,7 +751,7 @@ describe("a mod's Docs tab", () => {
 			expect(docsPanel().textContent).toContain('GitHub asks to wait before listing the documents');
 			expect(docsPanel().textContent).toContain('60 times an hour');
 			expect(docsPanel().textContent).not.toContain('No documents');
-			expect(docsPanel().querySelector('a[href="https://github.com/CaffeineMC/lithium"]')).not.toBeNull();
+			expect(linkTo('CaffeineMC/lithium on GitHub')).toBeDefined();
 			page.destroy();
 		} finally {
 			network.restore();

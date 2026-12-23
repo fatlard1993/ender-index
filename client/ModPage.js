@@ -14,8 +14,6 @@ import {
 	styled,
 	theme,
 } from '@vanilla-bean/components';
-import DOMPurify from 'dompurify';
-import { marked } from 'marked';
 import { HOSTS, authorOf, ownerOf, sharing } from 'ender-launcher/rank';
 import { SCANNER_VERSION } from 'ender-launcher/scannerVersion';
 import { ownerName } from 'ender-launcher/support';
@@ -46,7 +44,6 @@ import {
 	rangeLabel,
 	readmeSources,
 	screenshotsOf,
-	slug,
 	tagPath,
 	supportOf,
 	fileSize,
@@ -55,7 +52,6 @@ import {
 	modPath,
 	pictureUrl,
 	readQuery,
-	readmeUrl,
 	recordUrl,
 	releaseUrl,
 	repositoryUrl,
@@ -111,69 +107,14 @@ import {
 	ScrollTabs,
 	supportButton,
 } from './ui';
-import { hrefOf } from './route';
+import { hrefOf, navigate } from './route';
 import { BADGE_FILE, BADGE_TEXT, badgeMarkdown } from './badge';
-import { modNaming, pageTitle, scanned } from './pageTitle';
+import { docsPanel } from './docsPanel';
+import { leadLinksHere } from './indexLinks';
+import { Prose, headingAt, readmeNames, renderReadme } from './readmeProse';
+import { docNaming, modNaming, pageTitle, scanned } from './pageTitle';
 import { safetySection, versionsSection } from './modSummary';
-import { docFolders, docLinks, listDocs, listedDocs, listingWait } from './repoDocs';
-
-/** A readme as its host would show it, kept to this column: wide images and tables scale or scroll, never the page. */
-export const Prose = styled.Component(
-	({ colors, radius, space }) => `
-		line-height: 1.55;
-		overflow-wrap: anywhere;
-
-		& img, & video {
-			max-width: 100%;
-			height: auto;
-		}
-
-		& h1, & h2, & h3 {
-			border-bottom: 1px solid ${colors.border};
-			padding-bottom: ${space.xs};
-		}
-
-		& pre {
-			background: ${colors.overlay};
-			border-radius: ${radius.sm};
-			padding: ${space.md};
-			overflow-x: auto;
-		}
-
-		& code {
-			background: ${colors.overlay};
-			border-radius: ${radius.sm};
-			padding: 0 ${space.xs};
-		}
-
-		& pre code {
-			padding: 0;
-			background: none;
-		}
-
-		& table {
-			display: block;
-			overflow-x: auto;
-			border-collapse: collapse;
-		}
-
-		& th, & td {
-			border: 1px solid ${colors.border};
-			padding: ${space.xs} ${space.sm};
-		}
-
-		& blockquote {
-			margin: 0;
-			padding-left: ${space.md};
-			border-left: 3px solid ${colors.border};
-			color: ${colors.muted};
-		}
-
-		& a {
-			color: ${colors.accent};
-		}
-	`,
-);
+import { docAt, docRoute } from './repoDocs';
 
 /**
  * What the page answers before its tabs, as the build's plain HTML says it: whether it is safe, without what the
@@ -192,90 +133,6 @@ const summaryOf = (entry, name) => {
 	prose.elem.innerHTML = markup;
 
 	return [prose];
-};
-
-const HEADING_PREFIX = 'readme-';
-
-/** A form in a readme would post from this page's origin, which under ender web is the origin its api trusts. */
-const FORM_TAGS = ['form', 'input', 'button', 'select', 'textarea', 'option'];
-
-const plainName = text => text.toLowerCase().replace(/[^a-z0-9]/g, '');
-
-/** The names a readme's title would give a mod: its title, its repository's name, and each of its jars' mods. */
-export const readmeNames = entry => [
-	titleOf(entry),
-	entry.repo.split('/').at(-1),
-	...(entry.latest?.mods ?? []).map(mod => mod.name).filter(Boolean),
-];
-
-/**
- * A readme as its page shows it, without what the page says already: a top heading naming the mod, and the badge
- * linking to the page itself, which an author's readme carries for its readers elsewhere.
- */
-const withoutOwnParts = (html, names, root) => {
-	const own = new Set(names.map(plainName));
-	const template = root.document.createElement('template');
-
-	template.innerHTML = html;
-	for (const heading of template.content.querySelectorAll('h1'))
-		if (own.has(plainName(heading.textContent))) heading.remove();
-	for (const badge of template.content.querySelectorAll(`img[src$="/ender-index/${BADGE_FILE}"]`)) {
-		const link = badge.closest('a') ?? badge;
-		const holder = link.parentElement;
-
-		link.remove();
-		if (holder?.tagName === 'P' && holder.textContent.trim() === '' && !holder.querySelector('img')) holder.remove();
-	}
-
-	return template.innerHTML;
-};
-
-/**
- * A readme as safe markup: it is anyone's HTML, so it is sanitized before it is shown, links leave in a new tab, and
- * every relative image and link is pointed back at its repository. What the page says already, its title and the
- * badge linking to it, is left out.
- * @param {string} markdown - The readme
- * @param {object} sources - Where its relative images (`raw`) and links (`page`) point
- * @param {Window} [root] - The window whose HTML parser sanitizes it: the page's own, unless a test gives another
- * @param {string[]} [names] - The mod's own names, so a top heading naming it is left to the page's title
- * @returns {string} The safe markup
- */
-export const renderReadme = (markdown, sources, root = window, names = []) => {
-	const renderer = new marked.Renderer();
-
-	renderer.heading = function ({ tokens, depth }) {
-		const text = this.parser.parseInline(tokens);
-
-		return `<h${depth} id="${HEADING_PREFIX}${slug(text.replace(/<[^>]+>/g, ''))}">${text}</h${depth}>`;
-	};
-
-	const purify = DOMPurify(root);
-
-	purify.addHook('afterSanitizeAttributes', node => {
-		if (node.hasAttribute('src')) node.setAttribute('src', readmeUrl(node.getAttribute('src'), sources.raw));
-
-		if (node.tagName === 'IMG') node.setAttribute('loading', 'lazy');
-
-		if (node.tagName === 'A' && node.hasAttribute('href')) {
-			const href = node.getAttribute('href');
-
-			if (href.startsWith('#')) node.setAttribute('href', `#${HEADING_PREFIX}${href.slice(1)}`);
-			else {
-				node.setAttribute('href', readmeUrl(href, sources.page));
-				node.setAttribute('target', '_blank');
-				node.setAttribute('rel', 'noopener noreferrer');
-			}
-		}
-	});
-
-	return withoutOwnParts(
-		purify.sanitize(marked.parse(markdown, { renderer, gfm: true }), {
-			ADD_ATTR: ['target'],
-			FORBID_TAGS: FORM_TAGS,
-		}),
-		names,
-		root,
-	);
 };
 
 /** An author's explanation of a finding, set apart from it and said to be theirs: the index has not checked it. */
@@ -1412,211 +1269,8 @@ const contributorsPanel = (entry, { commits, more, people }, modsOf) => {
 	};
 };
 
-/** A readme's or document's own links to its headings scroll to them in place, as on its host. */
-const followHeadings = (prose, signal) =>
-	prose.elem.addEventListener(
-		'click',
-		event => {
-			const anchor = event.target.closest(`a[href^="#${HEADING_PREFIX}"]`);
-
-			if (!anchor) return;
-
-			event.preventDefault();
-			prose.elem
-				.querySelector(`[id="${CSS.escape(anchor.getAttribute('href').slice(1))}"]`)
-				?.scrollIntoView({ behavior: 'smooth' });
-		},
-		{ signal },
-	);
-
-/**
- * The repository's markdown documents besides its readme, listed from its host only once the tab opens, and each
- * shown here as the readme is, sanitized the same way, its images and links from its own folder. A link from one to
- * another opens it here; a listing the host cut short or would not give says so, with the repository to read them in.
- * @param {object} entry - The mod
- * @param {object} record - Its record, for the readme's path
- * @param {object} options - What the panel tells the page
- * @param {Function} options.counted - Hears how many documents there are once known
- * @param {Function} options.toReadme - Shows the readme, for a document's link to it
- * @param {AbortSignal} options.signal - The page's
- * @returns {{panel: Stack, open: Function, count: (number|undefined)}} The panel, what lists its documents the first
- *   time it opens, and how many there are when this session listed them already
- */
-export const docsPanel = (entry, record, { counted, toReadme, signal }) => {
-	const panel = new Stack();
-	const host = HOSTS[entry.host ?? 'github'] ?? 'GitHub';
-	const top = readmeSources(entry, null);
-	const pageOf = path => top.page(path, { root: true });
-	const inRepository = () =>
-		new Meta({
-			tag: 'p',
-			append: [
-				'Every document is in the repository: ',
-				new Link({ href: repositoryUrl(entry), target: '_blank', textContent: `${entry.repo} on ${host}` }),
-			],
-		});
-	let listed;
-	let opened = false;
-
-	const open = (path, { scroll = false } = {}) => {
-		const leadsTo = docLinks(entry, listed.docs, record.readme);
-		const back = new Button({
-			variant: 'flat',
-			icon: 'arrow-left',
-			textContent: 'All documents',
-			onPointerPress: list,
-		});
-
-		if (scroll) panel.elem.scrollIntoView?.({ block: 'start', behavior: 'smooth' });
-
-		panel.content([back, new EmptyState({ loading: true, title: `Fetching ${path}` })]);
-		fetchReadme(entry, path, signal)
-			.then(found => {
-				if (signal.aborted) return;
-
-				if (found === undefined) {
-					panel.content([
-						back,
-						new EmptyState({
-							icon: 'file-lines',
-							title: `${path} did not load`,
-							message: `${host} did not give the file at ${path}.`,
-							action: { textContent: 'Try again', onPointerPress: () => open(path) },
-						}),
-						inRepository(),
-					]);
-
-					return;
-				}
-
-				const prose = new Prose();
-
-				prose.elem.innerHTML = renderReadme(found.markdown, found.sources, window);
-				followHeadings(prose, signal);
-				prose.elem.addEventListener(
-					'click',
-					event => {
-						const anchor = event.target.closest('a[href]');
-						const target = anchor && leadsTo(anchor.href);
-
-						if (!target || !plainClick(event)) return;
-
-						event.preventDefault();
-						if (target === 'readme') toReadme();
-						else open(target, { scroll: true });
-					},
-					{ signal },
-				);
-				panel.content([
-					new Row({
-						append: [back, new Link({ href: pageOf(path), target: '_blank', textContent: `${path} on ${host}` })],
-					}),
-					prose,
-				]);
-			})
-			.catch(error => {
-				if (error.name === 'AbortError') return;
-
-				panel.content([
-					back,
-					new EmptyState({
-						icon: 'triangle-exclamation',
-						title: `${path} did not load`,
-						message: error.message,
-						action: { textContent: 'Try again', onPointerPress: () => open(path) },
-					}),
-				]);
-			});
-	};
-
-	const list = () => {
-		const { docs, truncated } = listed;
-
-		panel.content([
-			...(truncated
-				? [
-						new Warning({
-							tag: 'p',
-							textContent: `The repository has more files than ${host} lists in one answer, so documents past them are missing here.`,
-						}),
-					]
-				: []),
-			...(docs.length === 0
-				? [
-						new EmptyState({
-							icon: 'file-lines',
-							title: truncated ? 'No documents among the files listed' : 'No documents besides the readme',
-							message: truncated
-								? `None of the files ${host} listed is a markdown document besides the readme.`
-								: 'The repository has no document for its players besides its readme.',
-						}),
-					]
-				: docFolders(docs).map(
-						({ folder, paths }) =>
-							new Stack({
-								append: [
-									new SectionLabel({ textContent: folder || 'At the top of the repository' }),
-									...paths.map(path => {
-										const link = new Link({
-											href: pageOf(path),
-											textContent: folder ? path.slice(folder.length) : path,
-										});
-
-										link.onPointerPress(event => {
-											if (!plainClick(event)) return;
-
-											event.preventDefault();
-											open(path);
-										});
-
-										return link;
-									}),
-								],
-							}),
-					)),
-			...(truncated || docs.length === 0 ? [inRepository()] : []),
-		]);
-	};
-
-	const load = () => {
-		panel.content(new EmptyState({ loading: true, title: listingWait(entry.host ?? 'github') }));
-		listDocs(entry, record.readme, signal)
-			.then(found => {
-				if (signal.aborted) return;
-
-				listed = found;
-				counted(found.docs.length);
-				list();
-			})
-			.catch(error => {
-				if (error.name === 'AbortError') return;
-
-				panel.content([
-					new EmptyState({
-						icon: 'triangle-exclamation',
-						title: error.limited ? `${host} asks to wait before listing the documents` : 'The documents did not list',
-						message: error.message,
-						action: { textContent: 'Try again', onPointerPress: load },
-					}),
-					inRepository(),
-				]);
-			});
-	};
-
-	return {
-		panel,
-		count: listedDocs(entry, record.readme)?.docs.length,
-		open: () => {
-			if (opened) return;
-
-			opened = true;
-			load();
-		},
-	};
-};
-
 export default class ModPage extends View {
-	static schema = { host: {}, owner: {}, name: {} };
+	static schema = { host: {}, owner: {}, name: {}, doc: {} };
 
 	build() {
 		const repo = `${this.options.owner}/${this.options.name}`;
@@ -1624,10 +1278,12 @@ export default class ModPage extends View {
 		const body = new Stack({ append: new EmptyState({ loading: true, title: `Loading ${repo}` }) });
 
 		this.bar = siteBar('mods', { label: repo });
-		this.content([
-			this.bar,
-			new Content({ column: 900, style: { paddingBlock: theme.space.md }, append: [body, siteFooter()] }),
-		]);
+		this.column = new Content({
+			column: 900,
+			style: { paddingBlock: theme.space.md },
+			append: [body, siteFooter()],
+		});
+		this.content([this.bar, this.column]);
 
 		const { signal } = this;
 		const mod = { host, repo };
@@ -1711,12 +1367,39 @@ export default class ModPage extends View {
 		const contributing = record.contributors
 			? contributorsPanel(entry, record.contributors, modsOf)
 			: { elements: [], onlySupported: () => {} };
+		const readmeText = fetchReadme(entry, record.readme, signal);
+		const lead = (prose, route) =>
+			leadLinksHere(prose.elem, {
+				entry,
+				readme: record.readme,
+				route,
+				modsOf: listing
+					? async key => listing.filter(other => ownerOf(other) === key)
+					: key => (key === ownerOf(entry) ? others : authorTiles(key)),
+			});
+		const naming = modNaming(entry, { namesake: data ? data.namesake : nameClashOf(entry, listing) });
+		const beginDocs = async () => {
+			const path = await docs.first();
+
+			// Its address takes the place of the mod's own only when the tab was not left meanwhile
+			if (path && !signal.aborted && tabs.options.selected === 'docs' && !this.doc) navigate(docRoute(entry, path));
+		};
 		const docs = docsPanel(entry, record, {
+			begin: beginDocs,
 			counted: found => {
 				Object.assign(shown, { docs: found });
 				tabs.options.tabs = tabsFor(shown);
 			},
-			toReadme: () => (tabs.options.selected = 'readme'),
+			titled: found => {
+				if (!this.doc) return;
+
+				const { title: named, kind } = docNaming(entry, found);
+
+				document.title = pageTitle(named, kind);
+				this.bar.trail({ label: title, href: hrefOf(modPath(entry)) }, { label: found });
+			},
+			lead,
+			markdown: readmeText.then(found => found?.markdown).catch(() => undefined),
 			signal,
 		});
 		const panels = {
@@ -1747,7 +1430,7 @@ export default class ModPage extends View {
 		const contributorCount = (record.contributors?.people.length ?? 0) + (record.contributors?.more ?? 0);
 		const tabsFor = ({ shared, pictures: shots, packs = [], docs: documents }) => [
 			{ id: 'readme', label: 'Readme' },
-			{ id: 'docs', label: 'Docs', count: documents },
+			...(record.docs?.length === 0 && !this.doc ? [] : [{ id: 'docs', label: 'Docs', count: documents }]),
 			...(shots.length > 0 ? [{ id: 'gallery', label: 'Gallery', count: shots.length }] : []),
 			{ id: 'players', label: 'Player shots', count: shared.length },
 			{ id: 'downloads', label: 'Downloads', count: downloads.count },
@@ -1760,9 +1443,47 @@ export default class ModPage extends View {
 			tabs: tabsFor({ shared: [], pictures, docs: docs.count }),
 			panels,
 			selected: 'readme',
-			onChange: ({ value }) => value === 'docs' && docs.open(),
+			onChange: ({ value }) => choose(value),
 			style: { marginTop: theme.space.lg, overflowY: 'hidden' },
 		});
+		// What stands above the tabs is about the mod, and gives way to its documents while one is read
+		const overview = new Stack();
+		const showDocs = open => {
+			overview.elem.style.display = open ? 'none' : '';
+			this.column.options.column = open ? 1180 : 900;
+		};
+		const choose = value => {
+			showDocs(value === 'docs');
+			if (value === 'docs') beginDocs();
+			// Leaving the documents leaves their addresses, for the mod's own
+			else if (this.doc) navigate(modPath(entry));
+		};
+
+		/** Show what an address under the mod's own names: one of its documents, or the mod, at a heading of either. */
+		this.follow = ({ doc, hash = '' }) => {
+			const path = doc && docAt(doc);
+
+			if (path && path === this.doc) return docs.scrollTo(hash);
+
+			this.doc = path;
+			if (path) {
+				tabs.options.tabs = tabsFor(shown);
+				tabs.options.selected = 'docs';
+				showDocs(true);
+				this.column.elem.scrollTop = 0;
+
+				return docs.open(path, hash);
+			}
+
+			document.title = pageTitle(naming.title, naming.kind);
+			this.bar.trail({ label: title });
+			if (tabs.options.selected === 'docs') {
+				tabs.options.selected = 'readme';
+				showDocs(false);
+			}
+
+			return headingAt(readme.elem, hash)?.scrollIntoView();
+		};
 		together.found.then(count => {
 			runWithCount = count;
 			if (count > 0 && related.count === 0 && !signal.aborted) tabs.options.tabs = tabsFor(shown);
@@ -1832,8 +1553,6 @@ export default class ModPage extends View {
 		const shares = entry.shares ?? sharing(entry, listing ?? []);
 		const author = authorOf(entry, listing ?? []);
 
-		const naming = modNaming(entry, { namesake: data ? data.namesake : nameClashOf(entry, listing) });
-
 		document.title = pageTitle(naming.title, naming.kind);
 		this.bar.trail({ label: title });
 		collection.subscribe(redrawControls, signal);
@@ -1843,6 +1562,96 @@ export default class ModPage extends View {
 			if (served) local.loadStars();
 		});
 
+		overview.content([
+			new Row({
+				append: [new Command({ code: command, copyButton: true }), controls, ...openInEnderButtons('mod', entry)],
+			}),
+			forStrangers(
+				new Meta({
+					tag: 'p',
+					append: [
+						`The command installs it with ender, the launcher this index is made for, with what it needs.${openInEnderNote('Install')} `,
+						new Link({ href: LAUNCHER, textContent: 'Get ender' }),
+					],
+				}),
+			),
+			downloads.best,
+			new Row({
+				style: { marginTop: theme.space.md },
+				append: [
+					stat(count(record.stars ?? 0), 'stars'),
+					...(record.issues ? [stat(count(record.issues.open), 'open issues')] : []),
+					...(entry.downloads === undefined ? [] : [stat(count(entry.downloads), 'downloads')]),
+					...(entry.usedBy ? [stat(count(entry.usedBy), 'used by')] : []),
+					stat(date(entry.latest?.published), 'latest release'),
+					stat(date(record.created), 'created'),
+					stat(date(record.pushed), 'last pushed'),
+				],
+			}),
+			...(trackerLine(record.issues, record.host)
+				? [
+						new Meta({
+							tag: 'p',
+							append: [
+								`Of its open issues, its author's tracker has ${trackerLine(record.issues, record.host)}. `,
+								...(issuesUrl(record)
+									? [new Link({ href: issuesUrl(record), target: '_blank', textContent: 'Its issues' })]
+									: []),
+							],
+						}),
+					]
+				: []),
+			...(supportOf(entry).length > 0
+				? [
+						new SectionLabel({ level: 2, textContent: 'Support the author' }),
+						new Row({
+							append: supportOf(entry).map(supportButton),
+						}),
+						new Meta({
+							tag: 'p',
+							textContent:
+								"From the author's FUNDING.yml, here or in their other repositories, its readme's links to their own pages, the links their mod gives in Mod Menu, and Modrinth.",
+						}),
+					]
+				: [
+						new Meta({
+							tag: 'p',
+							style: { marginTop: theme.space.xl },
+							append: [
+								'The index knows no way to support its author. ',
+								...(funded.length > 0
+									? [
+											`${count(funded.length)} of its contributors ${funded.length === 1 ? 'takes' : 'take'} support: `,
+											new Link({
+												href: `${repositoryUrl(entry)}/graphs/contributors`,
+												textContent: funded.length === 1 ? 'see who' : 'see who they are',
+												onPointerPress: event => {
+													event.preventDefault();
+													tabs.options.selected = 'contributors';
+													contributing.onlySupported();
+													tabs.elem.scrollIntoView({ behavior: 'smooth' });
+												},
+											}),
+											'. ',
+										]
+									: []),
+								new Link({ href: authorsPath('funding'), textContent: 'Is it yours? Here is how to add one.' }),
+							],
+						}),
+						new Row({
+							append: [
+								askControl(entry, 'fund', {
+									variant: 'raised',
+									textContent: 'I would pay its author',
+									tooltip:
+										'Counted once per player on GitHub, and shown here; when enough players have asked, the index reaches out to its author.',
+								}),
+							],
+						}),
+					]),
+			...(entry.forkOf?.funding ? originalSupport(entry) : []),
+			...summaryOf(entry, title),
+		]);
 		this.body.content([
 			new Row({
 				style: { flexWrap: 'nowrap', alignItems: 'flex-start', gap: theme.space.lg },
@@ -1935,101 +1744,14 @@ export default class ModPage extends View {
 						}),
 					]
 				: []),
-			new Row({
-				append: [new Command({ code: command, copyButton: true }), controls, ...openInEnderButtons('mod', entry)],
-			}),
-			forStrangers(
-				new Meta({
-					tag: 'p',
-					append: [
-						`The command installs it with ender, the launcher this index is made for, with what it needs.${openInEnderNote('Install')} `,
-						new Link({ href: LAUNCHER, textContent: 'Get ender' }),
-					],
-				}),
-			),
-			downloads.best,
-			new Row({
-				style: { marginTop: theme.space.md },
-				append: [
-					stat(count(record.stars ?? 0), 'stars'),
-					...(record.issues ? [stat(count(record.issues.open), 'open issues')] : []),
-					...(entry.downloads === undefined ? [] : [stat(count(entry.downloads), 'downloads')]),
-					...(entry.usedBy ? [stat(count(entry.usedBy), 'used by')] : []),
-					stat(date(entry.latest?.published), 'latest release'),
-					stat(date(record.created), 'created'),
-					stat(date(record.pushed), 'last pushed'),
-				],
-			}),
-			...(trackerLine(record.issues, record.host)
-				? [
-						new Meta({
-							tag: 'p',
-							append: [
-								`Of its open issues, its author's tracker has ${trackerLine(record.issues, record.host)}. `,
-								...(issuesUrl(record)
-									? [new Link({ href: issuesUrl(record), target: '_blank', textContent: 'Its issues' })]
-									: []),
-							],
-						}),
-					]
-				: []),
-			...(supportOf(entry).length > 0
-				? [
-						new SectionLabel({ level: 2, textContent: 'Support the author' }),
-						new Row({
-							append: supportOf(entry).map(supportButton),
-						}),
-						new Meta({
-							tag: 'p',
-							textContent:
-								"From the author's FUNDING.yml, here or in their other repositories, its readme's links to their own pages, the links their mod gives in Mod Menu, and Modrinth.",
-						}),
-					]
-				: [
-						new Meta({
-							tag: 'p',
-							style: { marginTop: theme.space.xl },
-							append: [
-								'The index knows no way to support its author. ',
-								...(funded.length > 0
-									? [
-											`${count(funded.length)} of its contributors ${funded.length === 1 ? 'takes' : 'take'} support: `,
-											new Link({
-												href: `${repositoryUrl(entry)}/graphs/contributors`,
-												textContent: funded.length === 1 ? 'see who' : 'see who they are',
-												onPointerPress: event => {
-													event.preventDefault();
-													tabs.options.selected = 'contributors';
-													contributing.onlySupported();
-													tabs.elem.scrollIntoView({ behavior: 'smooth' });
-												},
-											}),
-											'. ',
-										]
-									: []),
-								new Link({ href: authorsPath('funding'), textContent: 'Is it yours? Here is how to add one.' }),
-							],
-						}),
-						new Row({
-							append: [
-								askControl(entry, 'fund', {
-									variant: 'raised',
-									textContent: 'I would pay its author',
-									tooltip:
-										'Counted once per player on GitHub, and shown here; when enough players have asked, the index reaches out to its author.',
-								}),
-							],
-						}),
-					]),
-			...(entry.forkOf?.funding ? originalSupport(entry) : []),
-			...summaryOf(entry, title),
+			overview,
 			tabs,
 			...Object.values(panels),
 			badgeOffer(entry),
 		]);
 
-		const loadReadme = () =>
-			fetchReadme(entry, record.readme, signal)
+		const loadReadme = asked =>
+			asked
 				.then(found => {
 					if (signal.aborted) return;
 
@@ -2055,8 +1777,9 @@ export default class ModPage extends View {
 					const prose = new Prose();
 
 					prose.elem.innerHTML = renderReadme(found.markdown, found.sources, window, readmeNames(entry));
-					followHeadings(prose, signal);
+					lead(prose, modPath(entry));
 					readme.content(prose);
+					if (!this.doc) headingAt(prose.elem, location.hash)?.scrollIntoView();
 				})
 				.catch(error => {
 					if (error.name === 'AbortError') return;
@@ -2070,13 +1793,14 @@ export default class ModPage extends View {
 								textContent: 'Try again',
 								onPointerPress: () => {
 									readme.content(new EmptyState({ loading: true, title: 'Fetching the readme' }));
-									loadReadme();
+									loadReadme(fetchReadme(entry, record.readme, signal));
 								},
 							},
 						}),
 					);
 				});
 
-		loadReadme();
+		loadReadme(readmeText);
+		if (this.options.doc) this.follow({ doc: this.options.doc, hash: location.hash });
 	}
 }

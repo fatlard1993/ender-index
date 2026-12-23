@@ -9,11 +9,17 @@ let docFolders;
 let listDocs;
 let MOST_PAGES;
 let pageFetch;
+let docContents;
+let docRoute;
+let docAt;
+let wordsOf;
+let linkedRepository;
 
 beforeAll(async () => {
 	restore = browser();
 	pageFetch = globalThis.fetch;
-	({ docsOf, docFolders, listDocs, listingWait, MOST_PAGES } = await import('../client/repoDocs'));
+	({ docsOf, docFolders, listDocs, listingWait, MOST_PAGES, docContents, docRoute, docAt, wordsOf, linkedRepository } =
+		await import('../client/repoDocs'));
 });
 
 afterAll(() => {
@@ -70,8 +76,8 @@ describe("a repository's documents", () => {
 
 	test('are its markdown besides the readme, with no licence, nothing hidden, built, vendored or generated, docs first', () => {
 		expect(docsOf(paths, 'README.md')).toEqual([
-			'docs/Commands.markdown',
 			'docs/README.md',
+			'docs/Commands.markdown',
 			'docs/usage.md',
 			'docs/config/server.md',
 			'CHANGELOG.md',
@@ -83,7 +89,7 @@ describe("a repository's documents", () => {
 	test('leave out the readme the page shows, wherever it is, and the root one when the crawl kept no path', () => {
 		expect(docsOf(['docs/README.md', 'README.md'], 'docs/README.md')).toEqual(['README.md']);
 		expect(docsOf(['readme.markdown', 'guide.md'])).toEqual(['guide.md']);
-		expect(docsOf(['README.md', 'guide.md'], null)).toEqual(['guide.md', 'README.md']);
+		expect(docsOf(['README.md', 'guide.md'], null)).toEqual(['README.md', 'guide.md']);
 	});
 
 	test('are grouped by folder in their order', () => {
@@ -203,7 +209,7 @@ describe("listing a repository's documents", () => {
 describe('a document shown on its mod page', () => {
 	test('finds its images in its own folder, and knows a link to another document or the readme for what it is', async () => {
 		const { JSDOM } = await import('jsdom');
-		const { renderReadme } = await import('../client/ModPage');
+		const { renderReadme } = await import('../client/readmeProse');
 		const { readmeSources } = await import('../client/search');
 		const { docLinks } = await import('../client/repoDocs');
 		const { window: parser } = new JSDOM('');
@@ -224,6 +230,130 @@ describe('a document shown on its mod page', () => {
 			undefined,
 			undefined,
 		]);
+	});
+});
+
+describe('the documents a readme names', () => {
+	const paths = ['docs/a-first.md', 'docs/ferries.md', 'docs/sailing.md', 'docs/working-at-sea.md', 'CHANGELOG.md'];
+	const listed = (markdown, options) =>
+		docContents(
+			lithium,
+			paths.map(path => ({ path })),
+			{ markdown, readme: 'README.md', ...options },
+		).map(({ path, title, named }) => [path, title, named]);
+
+	test('come in the order of the list naming the most of them, whatever its heading, before those only mentioned', () => {
+		expect(
+			listed(
+				[
+					'Read [the log](CHANGELOG.md) or [ferries](docs/ferries.md) first.',
+					'',
+					'- [Discord](https://discord.gg/x)',
+					'- [One](docs/ferries.md)',
+					'',
+					'## Anything at all',
+					'',
+					'- [Working at sea](docs/working-at-sea.md): what works.',
+					'- <a href="./docs/sailing.md#speed"><b>Sailing</b></a>',
+					'- [here](https://github.com/CaffeineMC/lithium/blob/main/docs/ferries.md)',
+				].join('\n'),
+			),
+		).toEqual([
+			['docs/working-at-sea.md', 'Working at sea', true],
+			['docs/sailing.md', 'Sailing', true],
+			['docs/ferries.md', 'ferries', true],
+			['CHANGELOG.md', 'the log', true],
+			['docs/a-first.md', 'A first', false],
+		]);
+	});
+
+	test('fall back to the order of their files, each called by its file, for a readme naming none', () => {
+		expect(listed('# Lithium\n\n```\n- [no](docs/ferries.md)\n- [no](docs/sailing.md)\n```')).toEqual(
+			paths.map((path, at) => [path, ['A first', 'Ferries', 'Sailing', 'Working at sea', 'Changelog'][at], false]),
+		);
+	});
+
+	test("are called by their own first heading, unless it is the mod's name or another's too", () => {
+		const titled = docContents(
+			lithium,
+			[
+				{ path: 'docs/a.md', title: 'All about A' },
+				{ path: 'docs/b-c.md', title: 'Lithium' },
+				{ path: 'docs/d.md', title: 'Usage' },
+				{ path: 'docs/e.md', title: 'usage' },
+			],
+			{ markdown: '[Lead](docs/a.md) and [Dee](docs/d.md)', readme: 'README.md', names: ['Lithium'] },
+		);
+
+		expect(titled.map(({ title }) => title)).toEqual(['All about A', 'Dee', 'B c', 'E']);
+	});
+
+	test("are called by a folder's name for its own page, and an overview for the docs folder's", () => {
+		expect(['docs/README.md', 'docs/config/index.md', 'docs/GPS.md', 'api/notes.MD'].map(wordsOf)).toEqual([
+			'Overview',
+			'Config',
+			'GPS',
+			'Notes',
+		]);
+	});
+});
+
+describe("a document's address", () => {
+	test('is under its mod, and reads back to its file with no listing', () => {
+		for (const [path, address] of [
+			['docs/ferries.md', 'docs/ferries'],
+			['docs/config/index.md', 'docs/config/index'],
+			['docs/Commands.markdown', 'docs/Commands.markdown'],
+			['docs/a b#1.md', 'docs/a%20b%231'],
+			['CHANGELOG.md', 'CHANGELOG'],
+		]) {
+			expect(docRoute(lithium, path)).toBe(`/mod/github/CaffeineMC/lithium/${address}`);
+			expect(docAt(address)).toBe(path);
+		}
+	});
+
+	test("names no file outside the repository, whose words would show as the mod's", () => {
+		for (const address of ['..%2F..%2Fsomeone%2Felse', '../x', 'docs/%2e%2e/%2e%2e/x', 'docs//x', 'docs/..%5Cx', '%'])
+			expect(docAt(address)).toBeUndefined();
+	});
+});
+
+describe('a link to a repository', () => {
+	test('is known on every host, with the document it names as it is now', () => {
+		expect(linkedRepository('https://github.com/a/b')).toEqual({ host: 'github', repo: 'a/b', hash: '' });
+		expect(linkedRepository('https://github.com/a/b.git#use')).toEqual({ host: 'github', repo: 'a/b', hash: '#use' });
+		expect(linkedRepository('https://github.com/a/b/blob/main/README.md')).toEqual({
+			host: 'github',
+			repo: 'a/b',
+			hash: '',
+		});
+		expect(linkedRepository('https://github.com/a/b/blob/main/docs/x%20y.md#z')).toEqual({
+			host: 'github',
+			repo: 'a/b',
+			path: 'docs/x y.md',
+			hash: '#z',
+		});
+		expect(linkedRepository('https://codeberg.org/a/b/src/branch/main/docs/x.md').path).toBe('docs/x.md');
+		expect(linkedRepository('https://gitlab.com/g/s/b/-/blob/main/docs/x.md')).toMatchObject({
+			host: 'gitlab',
+			repo: 'g/s/b',
+			path: 'docs/x.md',
+		});
+	});
+
+	test('is left alone where a page here would not say the same: releases, issues, code, a file at a tag', () => {
+		for (const href of [
+			'https://github.com/a/b/releases',
+			'https://github.com/a/b/issues?q=x',
+			'https://github.com/a/b/blob/main/src/X.java',
+			'https://github.com/a/b/blob/v1.0/docs/x.md',
+			'https://github.com/a',
+			'https://gitlab.com/g/b/-/issues',
+			'https://example.org/a/b',
+			'mailto:a@b.example',
+			'docs/x.md',
+		])
+			expect(linkedRepository(href)).toBeUndefined();
 	});
 });
 

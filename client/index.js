@@ -1,4 +1,4 @@
-import { Notify, Page, Router, View } from '@vanilla-bean/components';
+import { Notify, Page, View } from '@vanilla-bean/components';
 
 import AuthorsPage from './AuthorsPage';
 import FindingsPage from './FindingsPage';
@@ -12,23 +12,13 @@ import PackPage from './PackPage';
 import PacksPage from './PacksPage';
 import SearchPage from './SearchPage';
 import SettingsPage from './SettingsPage';
+import SiteRouter from './SiteRouter';
 import { PLAIN_PAGE } from './pageData';
 import { local, takeKey, upgradedTo } from './local';
-import { ROUTES, addressOf, followLinks, hashRoute, navigate, routeOf } from './route';
+import { ROUTES, addressOf, followLinks, hashRoute } from './route';
 
 import '@vanilla-bean/components/app/reloadOnBuild';
 import { HOME_TITLE, pageTitle } from './pageTitle';
-
-/** The router of a site served under a base: its path is the page's below the base. */
-class SiteRouter extends Router {
-	get path() {
-		return routeOf(location);
-	}
-
-	set path(route) {
-		navigate(route);
-	}
-}
 
 takeKey();
 

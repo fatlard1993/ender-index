@@ -15,6 +15,7 @@ import {
 	modPath,
 	pictureUrl,
 	readmeSources,
+	readmeLink,
 	readmeUrl,
 	screenshotsOf,
 	supportOf,
@@ -295,11 +296,14 @@ describe('a mod page', () => {
 			'https://raw.githubusercontent.com/CaffeineMC/lithium/HEAD/docs/shot.png',
 		);
 		expect(readmeUrl('/docs/shot.png', raw)).toBe(readmeUrl('./docs/shot.png', raw));
-		expect(readmeUrl('LICENSE', page)).toBe('https://github.com/CaffeineMC/lithium/blob/HEAD/LICENSE');
+		expect(readmeLink('LICENSE', page)).toBe('https://github.com/CaffeineMC/lithium/blob/HEAD/LICENSE');
 		expect(readmeUrl('#install', raw)).toBe('#install');
 		expect(readmeUrl('https://example.com/a.png', raw)).toBe('https://example.com/a.png');
 		expect(readmeUrl('https://github.com/a/b/blob/main/shot.png', raw)).toBe(
 			'https://raw.githubusercontent.com/a/b/main/shot.png',
+		);
+		expect(readmeLink('https://github.com/a/b/blob/main/docs/x.md', page)).toBe(
+			'https://github.com/a/b/blob/main/docs/x.md',
 		);
 	});
 
@@ -310,7 +314,7 @@ describe('a mod page', () => {
 		expect(readmeUrl('shot.png', found.raw)).toBe(
 			'https://raw.githubusercontent.com/CaffeineMC/lithium/HEAD/.github/shot.png',
 		);
-		expect(readmeUrl('/LICENSE', found.page)).toBe('https://github.com/CaffeineMC/lithium/blob/HEAD/LICENSE');
+		expect(readmeLink('/LICENSE', found.page)).toBe('https://github.com/CaffeineMC/lithium/blob/HEAD/LICENSE');
 		expect(readmeSources(entry(), null).candidates).toEqual([]);
 		expect(readmeSources(entry()).candidates).toHaveLength(5);
 	});
