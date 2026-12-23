@@ -102,6 +102,7 @@ describe('the search page', () => {
 		expect(rangeLabel('[1.20,1.21]')).toBe('1.20 to 1.21');
 		expect(rangeLabel('[1.20,)')).toBe('1.20 and later');
 		expect(rangeLabel('*')).toBe('any version');
+		expect(rangeLabel('[1.21.1]')).toBe('1.21.1');
 		expect(rangeLabel('1.21.x-ish weird')).toBe('1.21.x-ish weird');
 	});
 

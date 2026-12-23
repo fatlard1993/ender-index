@@ -236,13 +236,17 @@ const BOUND = /^(>=|>|<=|<)\s*([\w.+-]+)$/;
 
 /**
  * A game version range as a player reads it, in the common shapes jars write them: Fabric's `>=1.21 <=1.21.4` and
- * `~1.21.1`, alternatives joined by `||`, and Forge's `[1.21.1,1.21.2)`. One in any other shape is shown as written.
+ * `~1.21.1`, alternatives joined by `||`, and Forge's `[1.21.1,1.21.2)` and `[1.21.1]`. One in any other shape is shown as written.
  */
 export const rangeLabel = range => {
 	const text = (range ?? '').trim();
 
 	if (text === '' || text === '*') return 'any version';
 	if (text.includes('||')) return text.split('||').map(rangeLabel).join(', ');
+
+	const exact = text.match(/^\[\s*([^,\][()]+?)\s*\]$/);
+
+	if (exact) return version(exact[1]);
 
 	const maven = text.match(/^\[\s*([^,\]]+)\s*,\s*([^\])]*)\s*([\])])$/);
 
