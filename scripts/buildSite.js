@@ -1,4 +1,4 @@
-import { mkdir, rm } from 'node:fs/promises';
+import { mkdir, rm, stat } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 
 import { LIBRARY_STYLESHEETS, buildClient } from '@vanilla-bean/components/app';
@@ -14,6 +14,7 @@ import {
 	JOIN_TITLE,
 	MOD_KIND,
 	PACKS_TITLE,
+	docNaming,
 	modNaming,
 	packNaming,
 	pageTitle,
@@ -40,6 +41,7 @@ import {
 } from '../client/search';
 import { hrefOf } from '../client/route';
 import { attribute, text } from '../client/markup';
+import { docRoute } from '../client/repoDocs';
 import {
 	NOTHING_FOUND,
 	RELEASE,
@@ -51,6 +53,7 @@ import {
 	startOf,
 	versionsSection,
 } from '../client/modSummary';
+import { docDescription, docLinksOf, plainDocPage } from './docPages';
 import { INDEXNOW_KEY, KEY_FILE, MANIFEST_FILE, fingerprint } from './indexNow';
 
 const OUT = join(import.meta.dir, '..', 'client', 'build');
@@ -187,6 +190,17 @@ export const modSchema = entry => address => {
 		sameAs: known(sourceOf(entry)),
 	};
 };
+
+/** One of a mod's documents as schema.org's TechArticle: what it is called, and the mod it is about. */
+export const docSchema =
+	(entry, { title }) =>
+	address => ({
+		'@type': 'TechArticle',
+		headline: title,
+		url: address,
+		about: { '@type': 'SoftwareApplication', name: titleOf(entry), applicationCategory: 'GameApplication' },
+		license: entry.license,
+	});
 
 /** A pack as schema.org's SoftwareApplication, on the one game version and loader it is made for. */
 export const packSchema = pack => address => ({
@@ -483,10 +497,10 @@ const togetherSection = (together, name) =>
  * What a mod's page says in plain HTML, for a search engine that does not run its script: its name, its owner, what it
  * is, then under a heading as it is searched for each thing the index knows of it that a mod's pages elsewhere do not
  * say, and links to the first of the mods its page relates it to and of its owner's others, along which a crawler finds
- * the next page. `relations` is as its page's data has them; `crashed` and `together` are what players report, as the
+ * the next page. `docs` are its documents with pages of their own; `relations` is as its page's data has them; `crashed` and `together` are what players report, as the
  * build reads them.
  */
-export const plainModPage = (entry, listing, relations, { crashed, together = [] } = {}) => {
+export const plainModPage = (entry, listing, relations, { crashed, together = [], docs = [] } = {}) => {
 	const owner = entry.repo.split('/')[0];
 	const about = aboutOf(entry);
 	const name = titleOf(entry);
@@ -495,6 +509,7 @@ export const plainModPage = (entry, listing, relations, { crashed, together = []
 		`<h1>${text(name)}</h1>`,
 		`<p>By <a href="${attribute(authorPath(entry))}">${text(owner)}</a></p>`,
 		...(about ? [`<p>${text(about.text)}</p>`] : []),
+		docLinksOf(entry, docs),
 		...(scanned(entry) ? [safetySection(entry, name)] : []),
 		...(crashed ? [crashSection(crashed, name, listing)] : []),
 		versionsSection(entry, name),
@@ -560,7 +575,7 @@ const plainRoute = route => (route.split('/').every(part => part === decodeURICo
  * 404.html, the site as it is, which shows the route all the same. Each page names its own address as canonical, since
  * Pages answers it with and without .html; 404.html names none, since it stands in for every page that has no file.
  */
-export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions = {} }) => {
+export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions = {}, docs = new Map() }) => {
 	const pages = new Map([['404.html', pageFor(shell, site, { route: ROUTES.mods, canonical: false })]]);
 	// What the pages list, as they list it: an archived mod's page says it is not in the index, and carries nothing
 	const listing = mods.filter(entry => !entry.archived);
@@ -585,6 +600,8 @@ export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions 
 
 	const paged = packs.filter(pack => pack.repo.split('/').length === 2);
 	const archivedToo = new Map(mods.map(entry => [`${entry.host ?? 'github'}:${entry.repo}`, entry]));
+
+	const listedAt = new Map(listing.map(entry => [collectionKey(entry).toLowerCase(), entry]));
 
 	const home = {
 		route: ROUTES.mods,
@@ -640,6 +657,11 @@ export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions 
 			together: runWith(suggestions, collectionKey(entry)),
 		};
 
+		const searched =
+			Boolean(data) && searchedFor(entry, data.relations, { ...known, original: originalOf(entry, listing) });
+		// Words the crawl kept of its documents, whose pages are written only for a mod whose own is worth finding
+		const words = searched ? (docs.get(collectionKey(entry)) ?? []) : [];
+
 		add(
 			{
 				route: modPath(entry),
@@ -648,14 +670,21 @@ export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions 
 				description: data && scanned(entry) ? modDescription(entry, listing, known) : plainDescription(entry),
 				image: pictureUrl(entry, 256),
 				data,
-				body: data && plainModPage(entry, listing, data.relations, known),
+				body: data && plainModPage(entry, listing, data.relations, { ...known, docs: words }),
 				schema: data && modSchema(entry),
 			},
-			{
-				searched:
-					Boolean(data) && searchedFor(entry, data.relations, { ...known, original: originalOf(entry, listing) }),
-			},
+			{ searched },
 		);
+
+		for (const doc of words)
+			add({
+				route: docRoute(entry, doc.path),
+				...docNaming(entry, doc.title),
+				description: docDescription(entry, doc),
+				image: pictureUrl(entry, 256),
+				body: plainDocPage(entry, doc, words, listedAt),
+				schema: docSchema(entry, doc),
+			});
 	}
 
 	for (const pack of paged)
@@ -759,6 +788,18 @@ const withTheirMods = packs =>
 		}),
 	);
 
+/** The words the crawl kept of each mod's documents, by the mod's key; none before a crawl has kept any. */
+export const readWords = async (data = DATA) => {
+	const words = new Map();
+
+	if (!(await stat(join(data, 'docs')).catch(() => undefined))) return words;
+
+	for await (const found of new Bun.Glob('*/*.json').scan(join(data, 'docs')))
+		words.set(`github:${found.replace(/\.json$/, '')}`, (await Bun.file(join(data, 'docs', found)).json()).docs);
+
+	return words;
+};
+
 const writePages = async (site, out = OUT) => {
 	const shell = await Bun.file(join(out, 'index.html')).text();
 	const read = async file => ((await Bun.file(join(DATA, file)).exists()) ? Bun.file(join(DATA, file)).json() : []);
@@ -769,6 +810,7 @@ const writePages = async (site, out = OUT) => {
 		packs: await withTheirMods(await read('packs.json')),
 		crashes: await read('crashes.json'),
 		suggestions: await read('suggestions.json'),
+		docs: await readWords(),
 	});
 
 	for (const [file, html] of pages) await Bun.write(join(out, file), html);

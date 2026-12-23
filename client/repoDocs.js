@@ -28,7 +28,8 @@ const FOR_DEVELOPERS = /^(development|developing|contributing|hacking|claude|age
 
 const ROOT_README = /^readme\.(md|markdown)$/i;
 
-const DOC_FOLDERS = new Set(['docs', 'doc', 'documentation', 'wiki']);
+/** Folders that hold a repository's own documentation. */
+export const DOC_FOLDERS = new Set(['docs', 'doc', 'documentation', 'wiki']);
 
 const directoryOf = path => (path.includes('/') ? path.slice(0, path.lastIndexOf('/') + 1) : '');
 
@@ -447,4 +448,45 @@ export const linkedRepository = href => {
 	}
 
 	return undefined;
+};
+
+const FRONT_MATTER = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)\r?\n(?:---|\.\.\.)[ \t]*(?:\r?\n|$)/;
+
+/** A document without the metadata a site generator reads off its top, which is no part of what it says. */
+export const withoutFrontMatter = markdown => {
+	const [whole, fields] = markdown.match(FRONT_MATTER) ?? [];
+
+	return fields !== undefined && /^[\w-]+[ \t]*:/m.test(fields) ? markdown.slice(whole.length) : markdown;
+};
+
+const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
+
+/** A heading's markdown as the words a reader sees. */
+const headingWords = markup =>
+	markup
+		.replaceAll(/!\[[^\]]*\](\([^)]*\)|\[[^\]]*\])?/g, '')
+		.replaceAll(/\[([^\]]*)\](?:\([^)]*\)|\[[^\]]*\])/g, '$1')
+		.replaceAll(/<[^>]+>/g, '')
+		.replaceAll(/`([^`]*)`/g, '$1')
+		.replaceAll(/(\*\*|__|\*|~~)(?=\S)(.*?)\1/g, '$2')
+		.replaceAll(/&(amp|lt|gt|quot|#39);/g, (_, name) => ENTITIES[name])
+		.replaceAll(/\\([!-/:-@[-`{-~])/g, '$1')
+		.replaceAll(/\s+/g, ' ')
+		.trim();
+
+const TITLE_MOST = 120;
+
+/** A document's own title: its first top heading, or the one its metadata gives; undefined when it has neither. */
+export const titleOfDocument = markdown => {
+	const [, fields = ''] = markdown.match(FRONT_MATTER) ?? [];
+	const body = withoutFrontMatter(markdown)
+		.replaceAll(/<!--[\s\S]*?-->/g, '')
+		.replaceAll(/^ {0,3}(```|~~~)[\s\S]*?^ {0,3}\1.*$/gm, '');
+	const found = body.match(
+		/^ {0,3}#[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$|^ {0,3}(\S.*)\r?\n {0,3}=+[ \t]*$|<h1\b[^>]*>([\s\S]*?)<\/h1>/im,
+	);
+	const heading = headingWords(found?.[1] ?? found?.[2] ?? found?.[3] ?? '');
+	const title = heading || headingWords(fields.match(/^title[ \t]*:[ \t]*["']?(.*?)["']?[ \t]*$/m)?.[1] ?? '');
+
+	return title && title.length <= TITLE_MOST ? title : undefined;
 };

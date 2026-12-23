@@ -14,7 +14,7 @@ For the newest five releases that carry a jar, and past those the newest that na
 
 The same scanner runs in the client when it installs and updates a mod, so a finding here and a finding there mean the same thing. A jar keeps the findings of the scanner that read it: when the scanner learns more, old findings stay true, and a jar is read again only when someone [asks for a rescan](https://github.com/fatlard1993/ender-index/issues/new?template=rescan.yml) of its mod, or the `RESCAN` repository variable is set to `full` or `throttled` (a share of old jars each crawl, so new releases never wait), until it is removed.
 
-With the releases, each repository is recorded with where its readme and pictures are, its contributors and how each takes support, its author's support links, and the project it was forked from. All but the last are read again weekly.
+With the releases, each repository is recorded with where its readme and pictures are, on GitHub its other documents by path and title, its contributors and how each takes support, its author's support links, and the project it was forked from. All but the last are read again weekly.
 
 [What each finding means](https://fatlard1993.github.io/ender-index/findings), for players and for authors, is a page of the index. Its source is [`client/findings.md`](../client/findings.md).
 
@@ -44,6 +44,7 @@ data/mods/<owner>/<repo>.json   a GitHub repository and its watched releases
 data/mods/codeberg.org/...      the same for Codeberg
 data/mods/gitlab.com/...        and for GitLab
 data/releases/...               each record's releases alone, beside it: what a launcher picks a jar by, a third of its size
+data/docs/<owner>/<repo>.json   the words of a mod's documents, for the pages the site writes of them: see below
 data/icons/<sha256>.<ext>       mods' icons, named by the hash of the image as kept
 data/search.json                one summary per repository, for listing without fetching every record; `packs` is how many listed packs install it; `modrinth` is what its Modrinth project is published for, builds the index has not read
 data/providers.json             each mod id's claimants, as placing a dependency weighs them, a fifth of search.json's size
@@ -84,6 +85,17 @@ A mod's page shows what its author's own issue tracker holds open, for a mod kep
 Crash reports are informal, and kept apart from what mods declare. A player's `ender crash --share` files an issue naming only the rule ender's diagnosis matched, the mods it blamed with their builds, and the game; the `crashes` workflow counts it, from accounts at least 30 days old and only for a crash in a mod's own code or build (ender-launcher's `MOD_FAULTS`), not one from how the game was set up, answers it and closes it. Once three players have reported a mod, or two mods crashing together, the workflow opens one tracking issue for it, labelled `crash-tracking`, and keeps its counts up to date there; the mod's page links to it under "ender players reported". Closing the tracking issue settles it: the page stops saying so, and what the mod declares about its clashes stays the index's only word on them.
 
 Suggestions are informal too, and kept apart the same way. At 50 and 100 hours of play in an instance, and whenever its player asks, ender offers the mods in it that are not yet affiliated (not libraries, not declared to go together through `suggests`, `recommends` or an optional dependency), the ones the index knows least go with anything first, and asks which really complement each other. Two mods of one owner can be suggested together. Their `ender suggest` files an issue naming only the mods they picked and the most hours played, a mark of play or 0, and the `suggestions` workflow counts each pair once per player, from accounts at least 30 days old, answers it and closes it. Once three players have suggested two mods, each mod's page lists the other under "Ender players run it with", with how many players and hours; the pair stops showing as soon as either mod's author declares it.
+
+**A mod's documents** are the markdown files of its repository besides the readme, without those written for working on its code. A record on GitHub lists up to 150 of them in `docs`, in the order its page shows them: those the readme names in the readme's order, then the rest by folder, each called by its first heading. `docsMore` is how many more there are. They are looked for weekly, in the one request that also finds the pictures, and read again only when something was pushed since. A record without `docs` has not been looked at yet, or is on another host; the visitor's browser then asks that host for the list.
+
+The site writes a page ahead, which a search engine can read, for each document that meets all of these, whoever wrote it:
+
+- it is in the repository's `docs`, `doc`, `documentation` or `wiki` folder
+- its host names the repository's license; without one, the author keeps every right to the words, and a visitor's browser reads them from the repository alone
+- the mod's own page is offered to search engines: someone starred it, downloaded it 100 times, packed it, needs it or reported on it
+- it is among the first 40 of the mod's, and no longer than 100,000 characters
+
+`data/docs/` keeps the words of those meeting all but the third, which the site's build decides. They go when the mod leaves the index. Every other document has the same address and opens there all the same, read from its repository.
 
 On GitHub Pages, a mod's page carries its own data, its entry and the mods it relates to, and its author's other mods are in a file of their own beside the pages, so a visit to a mod's page reads a few kilobytes and no listing. The search reads a copy of `search.json` the build puts beside the pages, so their visitors are not served the listing from the `data` branch, which every launcher reads. `ender web` and a local build carry neither, and read the branch's listing.
 

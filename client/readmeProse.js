@@ -3,7 +3,7 @@ import DOMPurify from 'dompurify';
 import { marked } from 'marked';
 
 import { BADGE_FILE } from './badge';
-import { anchorOf } from './repoDocs';
+import { anchorOf, withoutFrontMatter } from './repoDocs';
 import { readmeLink, readmeUrl, titleOf } from './search';
 
 /** A readme as its host would show it, kept to this column: wide images and tables scale or scroll, never the page. */
@@ -158,7 +158,7 @@ export const renderReadme = (markdown, sources, root = window, names = []) => {
 	});
 
 	return withoutOwnParts(
-		purify.sanitize(marked.parse(markdown, { gfm: true }), {
+		purify.sanitize(marked.parse(withoutFrontMatter(markdown), { gfm: true }), {
 			ADD_ATTR: ['target'],
 			FORBID_TAGS: FORM_TAGS,
 		}),

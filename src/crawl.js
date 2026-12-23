@@ -17,6 +17,7 @@ import { OPTED_OUT, optedOutOn, optsOut } from './optOut';
 import { COUNTS_EVERY, readChecks, writeChecks } from './checks';
 import { CHANGES, SEEN, changesOf, fingerprint, readSeen, seenText, track } from './changes';
 import { writeReleases } from './releases';
+import { pruneWords, readDocs, writeWords } from './docs';
 import { manifest } from './manifest';
 import { buildProviders, providersText } from './providers';
 import { readWithheld, withheldReason } from './withheld';
@@ -608,21 +609,59 @@ export const pictureFiles = paths =>
 	paths.filter(path => PICTURE.test(path) && !NOT_PICTURES.test(path) && !MARK.test(path)).slice(0, PICTURES_KEPT);
 
 /**
- * The pictures a repository keeps of its mod, by path. GitHub lists a repository's files in one request, which is
- * spent again weekly; on another host, none are looked for.
+ * Every file of a repository, when it is a week since they were looked at: GitHub lists them in one request, which
+ * tells its pictures and its documents both; on another host, none are looked for.
  */
-export const picturesOf = async ({ host, name, recorded, now }) => {
-	const known = { pictures: recorded?.pictures, picturesChecked: recorded?.picturesChecked };
-
-	if (host !== 'github') return {};
-	if (known.picturesChecked && Date.parse(now) - Date.parse(known.picturesChecked) < WEEK) return known;
+export const filesOf = async ({ host, name, checked, now }) => {
+	if (host !== 'github') return undefined;
+	if (checked && Date.parse(now) - Date.parse(checked) < WEEK) return undefined;
 
 	try {
-		return { pictures: pictureFiles(await github.filesOf(name)), picturesChecked: now };
+		return await github.filesOf(name);
 	} catch (error) {
 		if (error instanceof RateLimited) throw error;
 
-		console.error(`pictures ${name} :: ${error.message}`);
+		console.error(`files   ${name} :: ${error.message}`);
+
+		return undefined;
+	}
+};
+
+/**
+ * A repository's documents as its record keeps them, read from the files just listed: with nothing pushed since they
+ * were last looked at, those recorded stand. The words of those the site writes pages of are kept beside the record.
+ */
+export const docsKept = async ({ files, record, recorded, checked, readme, markdown }, { data = DATA, read } = {}) => {
+	const known = { docs: recorded?.docs, docsMore: recorded?.docsMore };
+
+	if (!files) return known;
+	if (known.docs && record.license === recorded.license && Date.parse(record.pushed) < Date.parse(checked))
+		return known;
+
+	try {
+		const { words, ...found } = await readDocs(
+			{
+				host: record.host,
+				repo: record.repo,
+				license: record.license,
+				readme,
+				markdown: await markdown(),
+				names: [
+					record.repo.split('/').at(-1),
+					...latestAssets(record).flatMap(asset => (asset.mods ?? []).map(mod => mod.name).filter(Boolean)),
+				],
+			},
+			files,
+			read,
+		);
+
+		await writeWords(data, relative(DATA, recordPath({ host: record.host, name: record.repo })), words);
+
+		return found;
+	} catch (error) {
+		if (error instanceof RateLimited) throw error;
+
+		console.error(`docs    ${record.repo} :: ${error.message}`);
 
 		return known;
 	}
@@ -715,7 +754,9 @@ const crawlOne = async (
 		}
 		const contributed =
 			host === 'github' ? await contributorsOf({ name: current, recorded: seen, now, people, readme: text }) : {};
-		const { contributorsChecked, fundingChecked, picturesChecked, ...kept } = {
+		const files = await filesOf({ host, name: current, checked: seen.picturesChecked, now });
+		const picturesChecked = files ? now : seen.picturesChecked;
+		const { contributorsChecked, fundingChecked, ...kept } = {
 			...result.record,
 			readme,
 			readmeSummary: await readmeSummaryOf({ host, name, repo, recorded, readme }),
@@ -728,7 +769,15 @@ const crawlOne = async (
 				readme: text,
 				contributors: contributed.contributors,
 			})),
-			...(await picturesOf({ host, name: current, recorded: seen, now })),
+			pictures: files ? pictureFiles(files) : recorded?.pictures,
+			...(await docsKept({
+				files,
+				record: result.record,
+				recorded,
+				checked: seen.picturesChecked,
+				readme,
+				markdown: text,
+			})),
 			...contributed,
 			history: HISTORY,
 		};
@@ -1276,6 +1325,10 @@ export const writeLists = async () => {
 	// Every mod page asks for it; until an author's explanation is approved it would answer 404
 	await keepPresent(join(DATA, 'explanations.json'), {});
 	await pruneIcons(records);
+	await pruneWords(
+		DATA,
+		files.map(file => relative(DATA, file)),
+	);
 
 	return { records, packs };
 };

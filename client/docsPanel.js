@@ -2,7 +2,16 @@ import { Button, Component, EmptyState, Link, styled } from '@vanilla-bean/compo
 import { HOSTS } from 'ender-launcher/rank';
 
 import { HEADING_PREFIX, Prose, headingAt, readmeNames, renderReadme } from './readmeProse';
-import { docContents, docFolders, docRoute, listDocs, listedDocs, listingWait, wordsOf } from './repoDocs';
+import {
+	docContents,
+	docFolders,
+	docRoute,
+	listDocs,
+	listedDocs,
+	listingWait,
+	titleOfDocument,
+	wordsOf,
+} from './repoDocs';
 import { hrefOf } from './route';
 import { readmeSources, repositoryUrl } from './search';
 import { Meta, Stack, Warning, count, fetchReadme } from './ui';
@@ -263,9 +272,9 @@ export const docsPanel = (entry, record, { begin, counted, titled, lead, markdow
 
 		prose.elem.innerHTML = renderReadme(found.markdown, found.sources, window);
 
-		const first = prose.elem.querySelector('h1');
+		const heading = titleOfDocument(found.markdown);
 
-		if (first?.textContent.trim()) headings.set(path, first.textContent.trim());
+		if (heading) headings.set(path, heading);
 
 		sections = [...prose.elem.querySelectorAll('h2[id]')].map(heading => ({
 			anchor: heading.id.slice(HEADING_PREFIX.length),

@@ -874,7 +874,7 @@ test("closes a page with the index's license and whose work it shows", async () 
 	const footer = siteFooter();
 
 	expect(footer.elem.textContent).toContain("The index's code and records are under the MIT license");
-	expect(footer.elem.textContent).toContain("A mod's name, description, icon and readme belong to its author");
+	expect(footer.elem.textContent).toContain("A mod's name, description, icon, readme and documents belong to its author");
 	expect(footer.elem.querySelector('a[href$="/blob/main/LICENSE"]')?.textContent).toBe('MIT license');
 });
 

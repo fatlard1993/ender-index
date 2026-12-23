@@ -25,7 +25,7 @@ The index asks authors for nothing. It reads each mod from its repository and it
 
 ## For players
 
-Search the site by name, theme or author, and filter by Minecraft version, loader and side. Each mod has its own page: its readme and pictures, its releases, what each jar's code can reach, the packs it is in, and its contributors with how each takes support. Modpacks have pages too, listing every mod in the pack and where it comes from.
+Search the site by name, theme or author, and filter by Minecraft version, loader and side. Each mod has its own page: its readme, documents and pictures, its releases, what each jar's code can reach, the packs it is in, and its contributors with how each takes support. Modpacks have pages too, listing every mod in the pack and where it comes from.
 
 To install what you find, get ender:
 
@@ -57,4 +57,4 @@ The [guide for mod authors](https://fatlard1993.github.io/ender-index/authors) c
 
 ## License
 
-The code, and the records the crawl writes, are MIT: see [LICENSE](LICENSE). What the records carry of other people's work stays theirs: a mod's name, description, icon and readme belong to its author, and a player shot to the player who shared it. Jars are never rehosted.
+The code, and the records the crawl writes, are MIT: see [LICENSE](LICENSE). What the records carry of other people's work stays theirs: a mod's name, description, icon, readme and documents belong to its author, and a player shot to the player who shared it. Jars are never rehosted.

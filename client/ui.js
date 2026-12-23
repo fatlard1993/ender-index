@@ -744,8 +744,8 @@ export const lightbox = (title, pictures, start = 0) => {
 };
 
 /**
- * What closes every page: whose work the index shows. Its own code and records are MIT; a mod's name, icon and readme
- * stay its author's, a shot its player's, and every jar is fetched from its author's own release.
+ * What closes every page: whose work the index shows. Its own code and records are MIT; a mod's name, icon, readme and
+ * documents stay its author's, a shot its player's, and every jar is fetched from its author's own release.
  */
 export const siteFooter = () =>
 	new Component({
@@ -757,7 +757,7 @@ export const siteFooter = () =>
 			append: [
 				"The index's code and records are under the ",
 				new Link({ href: `${REPOSITORY}/blob/main/LICENSE`, target: '_blank', textContent: 'MIT license' }),
-				". A mod's name, description, icon and readme belong to its author, and a shot to the player who shared it. Jars come from their authors' own releases and are never copied here. ",
+				". A mod's name, description, icon, readme and documents belong to its author, and a shot to the player who shared it. Jars come from their authors' own releases and are never copied here. ",
 				new Link({ href: REPOSITORY, target: '_blank', textContent: 'Its source is on GitHub' }),
 				'.',
 			],
