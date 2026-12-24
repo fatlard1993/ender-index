@@ -80,7 +80,7 @@ describe("a mod's first screen", () => {
 		expect(Boolean(at('.main .picture img'))).toBe(true);
 		expect(at('.main .readme').textContent).toContain('A ship is built');
 		expect(at('.aside .get').textContent).toContain('ender add gh:me/boats');
-		expect(at('.aside .safety').textContent).toContain('safe?');
+		expect(at('.aside .answer').textContent).toContain('safe?');
 		expect(at('.aside .more').textContent).toContain('versions and loaders');
 		page.destroy();
 	});
@@ -135,7 +135,7 @@ describe("a mod's first screen", () => {
 });
 
 test('a picture is worth the top of a page when large, and neither an icon nor a badge', async () => {
-	const { leads } = await import('../client/ModPage');
+	const { leads } = await import('../client/front');
 	const worth = (naturalWidth, naturalHeight) => leads({ naturalWidth, naturalHeight });
 
 	expect([worth(1920, 1080), worth(1200, 193), worth(800, 800)]).toEqual([true, true, true]);
@@ -143,7 +143,7 @@ test('a picture is worth the top of a page when large, and neither an icon nor a
 });
 
 test('a picture that links elsewhere, as an advert does, never leads', async () => {
-	const { mayLead } = await import('../client/ModPage');
+	const { mayLead } = await import('../client/front');
 	const [advert, shot, large] = ['ad', 'shot', 'large'].map(name => `https://x.example/${name}.png`);
 	const prose = document.createElement('div');
 
@@ -153,7 +153,7 @@ test('a picture that links elsewhere, as an advert does, never leads', async () 
 });
 
 test('a picture stays in its readme where the words around it speak of it, or it shares its block', async () => {
-	const { liftPicture } = await import('../client/ModPage');
+	const { liftPicture } = await import('../client/front');
 	const url = 'https://x.example/a.png';
 	const left = html => {
 		const prose = document.createElement('div');

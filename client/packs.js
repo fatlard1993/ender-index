@@ -21,10 +21,13 @@ const Mosaic = styled.Component(
 	`,
 );
 
-/** A pack's picture: its own, when Modrinth shows one, and otherwise the faces the listing picked from its mods, two by two. */
+/**
+ * A pack's picture: its own, when Modrinth shows one, and otherwise the faces the listing picked from its mods, two by
+ * two, or the first letter of its name where none of its mods has a face.
+ */
 export const packFace = (pack, size) =>
-	pack.picture
-		? avatar(pack.picture, size)
+	pack.picture || (pack.faces ?? []).length === 0
+		? avatar(pack.picture, size, pack.name)
 		: new Mosaic({
 				style: { width: `${size}px`, height: `${size}px` },
 				append: (pack.faces ?? []).map(face => avatar(pictureUrl(face, size), size / 2 - 1)),
@@ -89,9 +92,35 @@ export const packStats = pack =>
 		.filter(Boolean)
 		.join(' · ');
 
+/** A command kept to one line, cut short where it is longer: its button copies all of it, and so does selecting it. */
+const OneLine = styled(
+	Command,
+	({ space }) => `
+		&:not(pre) {
+			position: relative;
+			display: block;
+			flex: 0 1 auto;
+			line-height: 32px;
+			padding-block: 0;
+			padding-right: calc(32px + ${space.sm});
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+
+			& > button {
+				/* A button with a tooltip is placed relative by the library, which would leave it past the cut */
+				position: absolute !important;
+				top: 0;
+				right: 0;
+				margin: 0;
+			}
+		}
+	`,
+);
+
 export const installRow = (pack, ...beside) =>
 	new Row({
-		append: [new Command({ code: pack.install, copyButton: true }), ...beside],
+		append: [new OneLine({ code: pack.install, copyButton: true, attributes: { title: pack.install } }), ...beside],
 	});
 
 /** A pack in a list: what it is, how much of it the index has, what to know before installing it, and how. */

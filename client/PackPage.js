@@ -19,6 +19,7 @@ import { loadListing, loadPackPage, loadPacks } from './data';
 import { modrinthProjects } from './modrinthProjects';
 import { local } from './local';
 import { Prose, renderReadme } from './readmeProse';
+import { Front, LITTLE, leadPicture, liftPicture, mayLead, written } from './front';
 import { BRAND } from './brands';
 import { installRow, packCard, packChips, packFace, packWarnings, sourceNote } from './packs';
 import { FILTERS, comparePacks, filtersFor, listed, packRows, rowName } from './packMods';
@@ -31,6 +32,7 @@ import {
 	pictureUrl,
 	similarPacks,
 	readmeSources,
+	screenshotsOf,
 	repositoryUrl,
 	LOADERS,
 	titleOf,
@@ -59,6 +61,7 @@ import {
 	stat,
 	siteFooter,
 } from './ui';
+import { text } from './markup';
 import { ROUTES, hrefOf, navigate } from './route';
 import { packNaming, pageTitle } from './pageTitle';
 
@@ -106,7 +109,7 @@ const coverage = mods => {
 	);
 
 	return new Stack({
-		style: { gap: theme.space.xs, marginTop: theme.space.md },
+		style: { gap: theme.space.xs },
 		append: [
 			new Bar({
 				attributes: { role: 'img', 'aria-label': counted.map(kind => `${kind.count} ${kind.label}`).join(', ') },
@@ -517,11 +520,20 @@ export default class PackPage extends View {
 
 		this.content([
 			bar,
-			new Content({ column: 900, style: { paddingBlock: theme.space.md }, append: [body, siteFooter()] }),
+			new Content({
+				column: 1180,
+				style: { paddingBlock: theme.space.md, overflowWrap: 'anywhere' },
+				append: [body, siteFooter()],
+			}),
 		]);
 
-		Promise.all([loadPackPage(host, repo), loadListing().catch(() => [])])
-			.then(([pack, listing]) => {
+		// The mods' names and pictures come from the whole listing, which is long in loading: the rest does not wait for it
+		const listing = loadListing()
+			.catch(() => [])
+			.then(found => new Map(found.map(entry => [collectionKey(entry), entry])));
+
+		loadPackPage(host, repo)
+			.then(pack => {
 				if (this.signal.aborted) return;
 
 				if (!pack) {
@@ -538,7 +550,7 @@ export default class PackPage extends View {
 
 				document.title = pageTitle(packNaming(pack).title, packNaming(pack).kind);
 				bar.trail({ label: pack.name });
-				this.show(pack, new Map(listing.map(entry => [collectionKey(entry), entry])));
+				this.show(pack, listing);
 			})
 			.catch(error =>
 				body.content(
@@ -554,31 +566,106 @@ export default class PackPage extends View {
 		this.body = body;
 	}
 
-	show(pack, byKey) {
+	show(pack, listing) {
 		const { signal } = this;
 		const owner = pack.repo.split('/')[0];
-		const readme = new Stack({ append: new EmptyState({ loading: true, title: 'Fetching the readme' }) });
+		const waiting = title => new Stack({ append: new EmptyState({ loading: true, title }) });
+		const words = waiting('Fetching the readme');
+		const mods = waiting('Reading its mods');
+		const compared = waiting('Reading its mods');
 		const similar = new Stack();
-		const hasReadme = pack.host === 'github';
-		const compare = comparePanel(pack, byKey);
-		const panels = {
-			mods: modsPanel(pack, byKey),
-			...(hasReadme ? { readme } : {}),
-			similar,
-			compare: compare.panel,
-		};
-		const tabsFor = (alike = []) => [
-			{ id: 'mods', label: 'Mods', count: pack.count },
-			...(hasReadme ? [{ id: 'readme', label: 'Readme' }] : []),
+		const picture = new Stack({ addClass: 'picture' });
+		const reading = new Component({ addClass: 'readme', append: words });
+		let hasReadme = pack.host === 'github';
+		let alike = [];
+		const seeMods = new Button({
+			variant: 'flat',
+			icon: 'list',
+			textContent: `See all ${count(pack.count)} mods`,
+			style: { alignSelf: 'flex-start' },
+			onPointerPress: () => {
+				tabs.options.selected = 'mods';
+				tabs.elem.scrollIntoView();
+			},
+		});
+		const front = new Front({
+			append: [
+				new Component({ addClass: 'main', append: [picture, reading] }),
+				new Component({
+					addClass: 'aside',
+					append: [
+						new Stack({
+							addClass: 'get',
+							append: [
+								installRow(
+									pack,
+									importButton(pack),
+									...openInEnderButtons('pack', pack),
+									forStrangers(getEnderButton()),
+								),
+								forStrangers(
+									new Meta({
+										tag: 'p',
+										textContent: `The command makes an instance of it, every mod installed, with ender: the launcher this index is made for.${openInEnderNote('Import as an instance')}`,
+									}),
+								),
+							],
+						}),
+						new Stack({
+							addClass: 'answer',
+							style: { gap: theme.space.sm },
+							append: [
+								...written(`<h2>${text(`What mods are in ${pack.name}?`)}</h2>`),
+								new Meta({
+									tag: 'p',
+									style: { margin: 0 },
+									textContent: `${count(pack.count)} ${pack.count === 1 ? 'mod' : 'mods'}, by where each jar comes from:`,
+								}),
+								coverage(pack.mods),
+								seeMods,
+							],
+						}),
+						new Stack({
+							addClass: 'more',
+							append: new Row({
+								append: [
+									...(pack.stars === undefined ? [] : [stat(count(pack.stars), 'stars')]),
+									...(pack.downloads === undefined ? [] : [stat(count(pack.downloads), 'downloads on Modrinth')]),
+									...(pack.pushed
+										? [stat(date(pack.pushed), pack.host === 'modrinth' ? 'last updated' : 'last pushed')]
+										: []),
+								],
+							}),
+						}),
+					],
+				}),
+			],
+		});
+		const panels = { overview: front, mods: new Stack({ append: mods }), similar, compare: compared };
+		const tabsFor = () => [
+			// With no readme to open on, a pack opens on what it installs
+			...(hasReadme
+				? [
+						{ id: 'overview', label: 'Overview' },
+						{ id: 'mods', label: 'Mods', count: pack.count },
+					]
+				: [{ id: 'overview', label: 'Mods', count: pack.count }]),
 			...(alike.length > 0 ? [{ id: 'similar', label: 'Similar packs', count: alike.length }] : []),
 			{ id: 'compare', label: 'Compare' },
 		];
 		const tabs = new Tabs({
 			tabs: tabsFor(),
 			panels,
-			selected: 'mods',
-			style: { marginTop: theme.space.lg, overflowY: 'hidden' },
+			selected: 'overview',
+			style: { marginTop: theme.space.md, overflowY: 'hidden' },
 		});
+		const openOnMods = () => {
+			hasReadme = false;
+			seeMods.elem.remove();
+			reading.content(mods);
+			if (tabs.options.selected === 'mods') tabs.options.selected = 'overview';
+			tabs.options.tabs = tabsFor();
+		};
 
 		const summary = new Stack({ append: about(pack.description ? { text: pack.description } : undefined) });
 
@@ -590,57 +677,55 @@ export default class PackPage extends View {
 					new Stack({
 						style: { flex: '1', minWidth: '0', overflowWrap: 'anywhere', gap: theme.space.sm },
 						append: [
-							new Title({ tag: 'h1', textContent: pack.name, style: { margin: 0, fontSize: theme.fontSize.xxl } }),
-							summary,
-							new Row({ append: packChips(pack) }),
+							new Title({
+								tag: 'h1',
+								textContent: pack.name,
+								style: { margin: 0, fontSize: theme.fontSize.xl, lineHeight: '1.2' },
+							}),
 							new Row({
-								style: { fontSize: theme.fontSize.sm },
 								append: [
 									new Link({
 										href: repositoryUrl(pack),
 										target: '_blank',
 										textContent:
-											{ gist: `A gist of ${owner}'s`, modrinth: 'Its page on Modrinth' }[pack.host] ??
-											`On ${HOSTS[pack.host] ?? 'GitHub'}`,
+											{ gist: `A gist by ${owner}`, modrinth: 'Its page on Modrinth' }[pack.host] ??
+											`${pack.repo} on ${HOSTS[pack.host] ?? 'GitHub'}`,
 									}),
 									new Link({
 										href: `${hrefOf(ROUTES.packs)}${writePackQuery({ query: owner })}`,
-										textContent: `Every pack of ${owner}'s`,
+										textContent: `More packs by ${owner}`,
 									}),
 									...packByline(pack),
 								],
 							}),
+							summary,
+							new Row({ append: packChips(pack) }),
 						],
 					}),
 				],
 			}),
 			...packWarnings(pack),
-			installRow(pack, importButton(pack), ...openInEnderButtons('pack', pack), forStrangers(getEnderButton())),
-			forStrangers(
-				new Meta({
-					tag: 'p',
-					textContent: `The command makes an instance of it, every mod installed, with ender: the launcher this index is made for.${openInEnderNote('Import as an instance')}`,
-				}),
-			),
-			new Row({
-				style: { marginTop: theme.space.md },
-				append: [
-					stat(count(pack.count), 'mods'),
-					...(pack.stars === undefined ? [] : [stat(count(pack.stars), 'stars')]),
-					...(pack.downloads === undefined ? [] : [stat(count(pack.downloads), 'downloads on Modrinth')]),
-					...(pack.pushed ? [stat(date(pack.pushed), pack.host === 'modrinth' ? 'last updated' : 'last pushed')] : []),
-				],
-			}),
-			coverage(pack.mods),
 			tabs,
 			...Object.values(panels),
 		]);
+		if (!hasReadme) openOnMods();
 
-		loadPacks()
-			.then(packs => {
+		const compare = listing.then(byKey => {
+			const panel = comparePanel(pack, byKey);
+
+			if (!signal.aborted) {
+				mods.content(modsPanel(pack, byKey));
+				compared.content(panel.panel);
+			}
+
+			return panel;
+		});
+
+		Promise.all([loadPacks(), compare])
+			.then(([packs, { compareWith, offerFrom }]) => {
 				if (signal.aborted) return;
 
-				const alike = similarPacks(pack, packs);
+				alike = similarPacks(pack, packs);
 
 				similar.content([
 					new Meta({ tag: 'p', textContent: 'The packs sharing the most of its mods the index has.' }),
@@ -658,7 +743,7 @@ export default class PackPage extends View {
 												textContent: 'Compare',
 												title: `What each of ${pack.name} and ${other.name} has that the other does not`,
 												onPointerPress: () => {
-													compare.compareWith(other);
+													compareWith(other);
 													tabs.options.selected = 'compare';
 												},
 											}),
@@ -669,10 +754,10 @@ export default class PackPage extends View {
 							}),
 					),
 				]);
-				tabs.options.tabs = tabsFor(alike);
-				compare.offerFrom(packs);
+				tabs.options.tabs = tabsFor();
+				offerFrom(packs);
 				// The pack most alike is the likeliest one to set beside it
-				if (alike.length > 0) compare.compareWith(alike[0].other);
+				if (alike.length > 0) compareWith(alike[0].other);
 			})
 			.catch(() => {});
 
@@ -685,31 +770,34 @@ export default class PackPage extends View {
 				.then(found => {
 					if (signal.aborted) return;
 
-					if (found === undefined) {
-						readme.content(
-							new EmptyState({
-								icon: 'file-lines',
-								title: 'No readme',
-								message: 'No readme was found at the root of the repository.',
-							}),
-						);
+					if (found === undefined) return openOnMods();
 
-						return;
-					}
-
+					const sources = found.sources ?? readmeSources(entry);
 					const prose = new Prose();
 
-					prose.elem.innerHTML = renderReadme(found.markdown, found.sources ?? readmeSources(entry));
-					readme.content(prose);
+					prose.elem.innerHTML = renderReadme(found.markdown, sources, window, [pack.name]);
+					words.content(prose);
 
 					const opening = pack.description ? undefined : openingOf(prose.elem);
 
 					if (opening) summary.content(about({ text: opening }));
+
+					const pictures = mayLead(screenshotsOf(found.markdown, sources.raw), prose.elem);
+
+					picture.content(
+						leadPicture(pack.name, pictures, url => {
+							if (url) liftPicture(prose.elem, url);
+							front.elem.classList.toggle(
+								'brief',
+								!url && prose.elem.textContent.trim().length < LITTLE && !prose.elem.querySelector('img'),
+							);
+						}),
+					);
 				})
 				.catch(error => {
 					if (signal.aborted) return;
 
-					readme.content(
+					words.content(
 						new EmptyState({
 							icon: 'triangle-exclamation',
 							title: 'The readme did not load',
@@ -717,7 +805,7 @@ export default class PackPage extends View {
 							action: {
 								textContent: 'Try again',
 								onPointerPress: () => {
-									readme.content(new EmptyState({ loading: true, title: 'Fetching the readme' }));
+									words.content(new EmptyState({ loading: true, title: 'Fetching the readme' }));
 									loadReadme();
 								},
 							},

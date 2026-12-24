@@ -815,17 +815,18 @@ describe('the collection bar', () => {
 });
 
 describe("a pack's page", () => {
-	test('says in an EmptyState that it has no readme, and that no mod matches what was typed', async () => {
+	test('opens on its mods with no readme to open on, and says in an EmptyState that none matches what was typed', async () => {
 		document.body.innerHTML = '';
 
 		const { default: PackPage } = await import('../client/PackPage');
 		const page = new PackPage({ appendTo: document.body, host: 'github', owner: 'me', name: 'family' });
 
-		await settle(() => document.body.textContent.includes('No readme'));
+		await settle(() => !document.querySelector('[data-tab="mods"]') && document.querySelector('.readme input'));
 
 		const states = () => [...document.querySelectorAll('[class*="EmptyState"]')].map(state => state.textContent);
 
-		expect(states().some(text => text.includes('No readme was found at the root of the repository.'))).toBe(true);
+		expect(document.querySelector('[data-tab="overview"]').textContent).toBe('Mods1');
+		expect(document.querySelector('.readme').textContent).toContain('Sodium');
 
 		const filter = document.querySelector('input[aria-label="Filter its mods"]');
 
