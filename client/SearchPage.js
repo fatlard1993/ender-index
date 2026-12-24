@@ -17,6 +17,7 @@ import {
 } from '@vanilla-bean/components';
 import { HOSTS, providerOf, rank, requiredIds } from 'ender-launcher/rank';
 import { ownerName } from 'ender-launcher/support';
+import { licenseOf } from './license';
 
 import { collection } from './collection';
 import { collectButton, installControls, instancePicker } from './controls';
@@ -230,16 +231,19 @@ const cardDetails = (entry, entries, { minecraft, loader }, cautions) => {
 			details.content([
 				...cautions.map(({ text }) => new Warning({ textContent: text })),
 				...screenshots(title, shots),
-				new Meta({
-					textContent: [
-						entry.latest?.published && `released ${date(entry.latest.published)}`,
-						record.created && `created ${date(record.created)}`,
-						record.pushed && `last pushed ${date(record.pushed)}`,
-						record.license,
-						SIDES[entry.environment ?? 'both'],
-					]
-						.filter(Boolean)
-						.join(' · '),
+				new Row({
+					style: { columnGap: theme.space.md },
+					append: [
+						...[
+							entry.latest?.published && `released ${date(entry.latest.published)}`,
+							record.created && `created ${date(record.created)}`,
+							record.pushed && `last pushed ${date(record.pushed)}`,
+						]
+							.filter(Boolean)
+							.map(textContent => new Meta({ tag: 'span', textContent })),
+						...licenseOf(entry, record.license),
+						new Meta({ tag: 'span', textContent: SIDES[entry.environment ?? 'both'] }),
+					],
 				}),
 				...needs(entry, record, entries, { minecraft, loader }),
 				new Link({ href: hrefOf(modPath(entry)), textContent: `Everything about ${title}` }),

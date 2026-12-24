@@ -137,6 +137,7 @@ module.exports = {
 		'spdx',
 		'sponsors',
 		'subarray',
+		'sublicense',
 		'submodules',
 		'takedown',
 		'takedowns',

@@ -109,6 +109,7 @@ import {
 } from './ui';
 import { hrefOf, navigate } from './route';
 import { BADGE_FILE, BADGE_TEXT, badgeMarkdown } from './badge';
+import { licenseOf } from './license';
 import { docsPanel } from './docsPanel';
 import { Front, LITTLE, leadPicture, liftPicture, mayLead, written } from './front';
 import { leadLinksHere } from './indexLinks';
@@ -1712,9 +1713,7 @@ export default class ModPage extends View {
 								tooltip: `Search the index for ${owner}'s mods alone`,
 							}),
 							...(entry.forkOf ? [forkedFrom(entry)] : []),
-							...(record.license && record.license !== 'NOASSERTION'
-								? [new Meta({ textContent: record.license })]
-								: []),
+							...licenseOf(entry, record.license),
 							...(author ? [new Meta({ textContent: `by the author of ${author}` })] : []),
 						],
 					}),
