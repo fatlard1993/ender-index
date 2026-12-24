@@ -22,7 +22,7 @@ import { Prose, renderReadme } from './readmeProse';
 import { Front, LITTLE, leadPicture, liftPicture, mayLead, written } from './front';
 import { BRAND } from './brands';
 import { installRow, packCard, packChips, packFace, packWarnings, sourceNote } from './packs';
-import { FILTERS, comparePacks, filtersFor, listed, packRows, rowName } from './packMods';
+import { FILTERS, comparePacks, filtersFor, listed, packRows, shownName } from './packMods';
 import { readMoreOf } from './instanceMods';
 import {
 	aboutOf,
@@ -35,7 +35,6 @@ import {
 	screenshotsOf,
 	repositoryUrl,
 	LOADERS,
-	titleOf,
 	writePackQuery,
 } from './search';
 import {
@@ -175,7 +174,7 @@ export const entryCard = (mod, { project: asked, indexed } = {}) => {
 	const project = asked ?? (mod.icon || mod.summary ? { icon: mod.icon, description: mod.summary } : undefined);
 	const kind = indexed ? 'indexed' : mod.jar;
 	const readMore = readMoreOf(publishedAs(mod), indexed, mod.kind);
-	const name = indexed ? titleOf(indexed) : (project?.title ?? mod.name);
+	const name = shownName({ mod, indexed }, project);
 	const about = (indexed ? aboutOf(indexed)?.text : project?.description) ?? mod.description;
 	const facts = [
 		KIND_WORDS[mod.kind],
@@ -296,7 +295,7 @@ export const modsPanel = (pack, byKey) => {
 	// What Modrinth says of the mods the index has not got, once it answers
 	let published = new Map();
 	const projectOf = row => (row.mod.modrinth ? published.get(row.mod.modrinth) : undefined);
-	const nameOf = row => rowName(row, projectOf(row));
+	const nameOf = row => shownName(row, projectOf(row));
 	const textOf = row =>
 		[
 			nameOf(row),

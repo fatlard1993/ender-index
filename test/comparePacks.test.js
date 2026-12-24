@@ -53,6 +53,27 @@ describe('Compare on a pack page', () => {
 
 	afterAll(() => restore());
 
+	test('each count and name every mod of a CurseForge manifest, which gives only the numbers of its projects', async () => {
+		const numbered = {
+			name: 'Numbers',
+			host: 'github',
+			repo: 'me/numbers',
+			count: 3,
+			mods: ['417645', '556795', '238222'].map(curseforge => ({ curseforge, jar: 'curseforge' })),
+		};
+		const { modsPanel } = await import('../client/PackPage');
+		const { plainPackPage } = await import('../scripts/buildSite');
+		const panel = modsPanel(numbered, new Map());
+
+		expect([...panel.elem.querySelectorAll('h3')].map(title => title.textContent)).toEqual([
+			'CurseForge project 238222',
+			'CurseForge project 417645',
+			'CurseForge project 556795',
+		]);
+		expect(plainPackPage(numbered, new Map())).toContain('And 3 more the pack names only by number on CurseForge.');
+		expect(comparePacks(numbered, { ...numbered, mods: numbered.mods.slice(1) }).onlyHere).toHaveLength(1);
+	});
+
 	test('lists what only each has and counts what both do, those shown at a press', async () => {
 		const { comparison } = await import('../client/PackPage');
 		const holder = document.createElement('div');

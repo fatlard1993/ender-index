@@ -9,7 +9,7 @@ export const packRows = (pack, byKey = new Map()) => {
 	const seen = new Set();
 
 	return [...pack.mods, ...(pack.extras ?? [])].flatMap(mod => {
-		const id = mod.key ?? `${mod.kind ?? 'mods'}/${mod.name}/${mod.file ?? ''}`;
+		const id = mod.key ?? `${mod.kind ?? 'mods'}/${mod.name}/${mod.file ?? ''}/${mod.modrinth ?? mod.curseforge ?? ''}`;
 
 		if (seen.has(id)) return [];
 
@@ -21,6 +21,9 @@ export const packRows = (pack, byKey = new Map()) => {
 
 /** What a row is called: the index's title for it, else what Modrinth says (`project`), else the pack's own name. */
 export const rowName = (row, project) => (row.indexed ? titleOf(row.indexed) : (project?.title ?? row.mod.name));
+
+/** The same for a page that lists every row: a CurseForge manifest says only the number of each project. */
+export const shownName = (row, project) => rowName(row, project) ?? `CurseForge project ${row.mod.curseforge}`;
 
 /**
  * The tabs a pack's Mods tab filters by, each with what it lists, what it says of them, and the color of its source:
@@ -112,7 +115,7 @@ export const sameAs = mod =>
  * naming one mod are not told apart by which build of it they take.
  */
 export const comparePacks = (pack, other, byKey = new Map()) => {
-	const byName = (a, b) => rowName(a).localeCompare(rowName(b), undefined, { sensitivity: 'base' });
+	const byName = (a, b) => shownName(a).localeCompare(shownName(b), undefined, { sensitivity: 'base' });
 	const here = packRows(pack, byKey).toSorted(byName);
 	const there = packRows(other, byKey).toSorted(byName);
 	const hereKeys = new Set(here.map(row => sameAs(row.mod)));
