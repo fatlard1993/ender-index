@@ -1,0 +1,14 @@
+{
+	"docs": [
+		{
+			"path": "docs/Accounts_For_Testing.md",
+			"title": "Accounts For Testing",
+			"text": "The following accounts can be used for testing/simulating various providers / integrations\n\n| UUID | Name | What for? |\n| --- | --- | --- |\n| `2770e2ff-3f19-4386-82ea-1fcc370ffc94` | `litetex` | Default, Minecraft Capes, OptiFine, Contributors |\n| `5f91fdfd-ea97-473c-bb77-c8a2a0ed3af9` | `Cael` | Minecraft Capes, OptiFine, Cosmetica |\n| `2bc6326b-a57e-4211-9e70-783525d8e70b` | `DrSeks` | Minecraft Capes (animated) |\n| `dfbd911d-9775-495e-aac3-efe339db7efd` | `Penguin_Spy` | Sneaky Capes |\n| `4b44ca32-ca66-499d-a58d-797c9bd4f499` | `EYEZAH` | Cosmetica |\n| `581a3f25-db2c-4e52-9823-62e9e4730daa` | `robotkoer` | Default, Minecraft Capes |\n| `ba4161c0-3a42-496c-8ae0-7d13372f3371` | `james090500` | Minecraft Capes |\n"
+		},
+		{
+			"path": "docs/PROGRAMMATIC_PROVIDER.md",
+			"title": "Creating a custom programmatic cape provider",
+			"text": "# Creating a custom programmatic cape provider\n\n> [!NOTE]\n> This is more complex and some Java coding experience is required.\n\nYou can also add a custom cape provider programmatically using [Java's Service Loading](https://docs.oracle.com/en/java/javase/21/docs/api/java.base/java/util/ServiceLoader.html).\n\nTo achieve the same as in the example [from the Readme](../README.md) do the following:\n\n1. Create a new (fabric) mod\n2. Add the mod as a dependency:\n    ``build.gradle``\n    ```groovy\n    dependencies {\n        modImplementation 'net.litetex.mcm:cape-provider:<version>'\n    }\n    ```\n3. Create a custom provider:\n    ``src/main/java/com/example/capes/provider/MyCustomCapeProvider.java``\n    ```java\n    public class MyCustomCapeProvider implements CapeProvider\n    {\n        @Override\n        public String id() {\n            return \"cp\";\n        }\n\n        @Override\n        public String name() {\n            return \"Custom Provider\";\n        }\n\n        @Override\n        public String getBaseUrl(GameProfile profile) {\n            return \"https://raw.githubusercontent.com/litetex-oss/mcm-cape-provider/refs/heads/dev/custom-cape-demo/uuid.png\";\n        }\n\n        // You can add more custom code here\n    }\n    ```\n4. Register the provider\n    ``src/main/resources/META-INF/services/net.litetex.capes.provider.CapeProvider``\n    ```\n    com.example.capes.provider.MyCustomCapeProvider\n    ```\n5. (Optional) Declare that your mod needs Cape Provider\n    ``src/main/resources/fabric.mod.json``\n    ```jsonc\n      // ...\n      \"recommends\": { // You can also use \"depends\"\n        \"cape-provider\": \"*\" // Or add the corresponding version\n      }\n      // ...\n    ```\n    You might also have to declare this in other places (e.g. on Modrinth).\n"
+		}
+	]
+}

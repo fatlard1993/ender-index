@@ -1,0 +1,347 @@
+{
+	"repo": "Yanbwe/ModularShoot",
+	"host": "github",
+	"stars": 1,
+	"archived": false,
+	"license": "GPL-3.0",
+	"created": "2026-06-27T02:55:06Z",
+	"pushed": "2026-12-25T08:11:27Z",
+	"releases": [
+		{
+			"tag": "v0.4.0",
+			"published": "2026-12-25T08:12:11Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 939411271,
+					"name": "modularshoot-0.4.0.jar",
+					"url": "https://github.com/Yanbwe/ModularShoot/releases/download/v0.4.0/modularshoot-0.4.0.jar",
+					"size": 931686,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "01ae207ad3046da00d9fb22a290a31970f563d1aa17106b3c6faf39065ee1100",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "modularshoot",
+							"version": "0.4.0",
+							"name": "ModularShoot",
+							"description": "An attribute-driven, modular gun framework for Minecraft on NeoForge.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.233,)",
+								"minecraft": "[1.21.1]"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Gun",
+								"Mod Soul",
+								"Plugin"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 429,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## [0.4.0] - 2026-12-25\n\n### 破坏性变更 / Breaking Changes\n\n- **公共 API 改为显式结果与只读视图**：安装、卸载、锁定、状态读写和创建物品等操作返回带错误码的结果，不再混用布尔值、可空值或静默失败；查询返回不可变视图，扩展注册返回可注销的句柄。迁移：下游模组请直接依赖本版本的公共 API 源集，并分别处理各错误码。\n- **注册与安装约束更严格**：物品绑定必须在物品注册完成后进行，无效物品或指向不存在定义的绑定会立即失败；安装错误区分“没有匹配的槽位类型”和“槽位已满”。迁移：不要再依赖绑定必定成功或笼统的安装失败提示。\n- **扩展契约升级**：射击谓词返回是否允许、拒绝原因，以及只在成功发射后执行的动作；子弹快照不可变，提交后修改原对象不再影响已发射的子弹；子弹附加同步数据使用带命名空间的稳定标识，未知数据会被跳过而不影响其他段。迁移：把谓词中的全局副作用移到成功后的动作，按新所有权语义复用快照，并为附加数据注册稳定 ID。\n- **命名空间按声明保留**：枪械、插件、射击器、变体、状态及属性引用中，裸键仍归入 `modularshoot:`，显式写出的命名空间（包括 `minecraft:`）原样保留。迁移：过去依赖把 `minecraft:` 改写成 `modularshoot:` 的数据包，请改用裸键或 `modularshoot:`。\n- **网络协议升级到 5**：0.3.x 与 0.4.0 两端必须同时升级，不能混合连接。\n\n### 新增 / Added\n\n- **统一的定义来源与生命周期**：数据包、Java API 和动态提供者共用同一套解析、优先级与枚举规则，可注册、刷新或注销定义，相关缓存随即失效；来源冲突和未知引用会进入校验报告。\n- **更完整的开发者接口**：新增只读的枪械、插件、特性、音效、属性值与玩家状态查询，以及可注册、可反注册的提示框扩展段落。\n- **分层的枪械与插件提示框**：默认只显示核心数值与紧凑插件栏；按住 Shift 查看全部属性、特性与插件详情，Ctrl 查看全部属性，Alt 查看特性与简介。有玩家上下文时显示最终属性值，物品预览等场景显示基础值并注明。长插件描述折叠显示，展开后与插件物品提示一致。\n- **更清楚的玩家入口与命令**：新增 `list guns`、`list plugins`、无参数帮助、枪械/插件/槽位类型补全，以及管理员用的插件卸载和锁定命令；安装、卸载、锁定、校验和副手限制均给出可翻译的原因说明。\n- **命中反馈与演示内容**：命中时播放枪械配置的音效（包括穿透命中），准星旁以不同颜色区分普通命中、击杀和命中方块；示例内容提供 3 把枪、17 个插件、4 种槽位类型和 20 个创造标签物品，动作键演示会显示枪名与已装插件数。\n\n### 变更 / Changed\n\n- **开火流程更确定**：只有真正发射成功才触发成功事件、成功副作用和扩展动作；谓词拒绝、事件取消或弹药全部被拒绝时不会留下错误的冷却或副作用。动作键请求增加最小间隔限制，默认 2 tick，可配置。\n- **子弹预算与寿命可配置**：默认每维度最多 4096 颗、每玩家全服跨维度最多 512 颗、单颗最长存活 1200 tick；超限发射被拒绝并返回明确错误，玩家登出和维度卸载会回收对应子弹。大范围子弹查询改为网格索引，高弹量下开销更低。\n- **扩展失败相互隔离**：第三方效果、谓词、属性读取、特性钩子和提示框段落抛错时只记录日志并跳过该项，其余功能继续运行；高频重复错误按窗口汇总，避免刷屏。\n- **数据包容错与诊断增强**：单个坏文件或坏字段不再阻止其余合法定义加载，字段级问题定位到具体 JSON 路径，`/modularshoot validate` 同时报告实际错误与文件位置；加载汇总只把成功项计入已加载数量。\n- **枪械属性按需刷新**：从箱子、潜影盒、掉落物或离线背包取出的枪，会在下次装备、拾取、开火、登录或查看提示框时按当前定义刷新，不再长期沿用旧数值。\n- **射速与数据校验更严谨**：极低射速不会因数值溢出变成高速连发，零、负数、非数值或无穷大的射速在加载时被拒绝。\n\n### 修复 / Fixed\n\n- 修复插件修饰符前存在非法项时，校验警告指向错误的修饰符下标的问题；现在指向原始 JSON 中的实际位置。\n- 修复提示框可能显示枪械从未声明的特性的问题。\n- 修复损坏或恶意构造的子弹附加同步数据可能越界读取或吞掉后续有效数据的问题；现在保留已成功解码的段并跳过损坏部分。\n- 修复示例插件部分描述与实际效果不一致的问题，包括守护插件的散布效果、护盾/冰火等插件的数值与概率说明。\n\n\n---\n\n## [0.4.0] - 2026-12-25\n\n### Breaking Changes\n\n- **The public API now uses explicit results and read-only views**: installing, uninstalling, locking, reading or writing state, and creating items return results with error codes instead of mixing booleans, nullable values, or silent failure. Queries return immutable views, and extension registrations return handles that can be unregistered. Migration: depend on this version's public API source set directly and handle each error code.\n- **Registration and installation rules are stricter**: item bindings must be made after item registration completes, and invalid items or bindings to missing definitions fail immediately. Installation errors now distinguish \"no matching slot type\" from \"all slots full\". Migration: stop relying on bindings always succeeding or on a generic installation failure message.\n- **Extension contracts changed**: shoot predicates return whether the shot is allowed, a denial reason, and actions that run only after a successful shot. Bullet snapshots are immutable, so mutating the original object after submission no longer affects bullets already fired. Third-party bullet sync data uses stable namespaced IDs, and unknown data is skipped without affecting other segments. Migration: move global side effects out of predicates into post-shot actions, reuse snapshots under the new ownership rules, and register stable IDs for extension data.\n- **Namespaces are preserved as written**: bare keys in gun, plugin, shooter, variant, state, and attribute references still default to `modularshoot:`, while explicit namespaces, including `minecraft:`, are kept as-is. Migration: datapacks that relied on `minecraft:` being rewritten to `modularshoot:` must use bare keys or `modularshoot:` instead.\n- **Network protocol upgraded to 5**: 0.3.x and 0.4.0 clients and servers must upgrade together and cannot connect to each other.\n\n### Added\n\n\n..."
+		},
+		{
+			"tag": "v0.3.1",
+			"published": "2026-08-28T06:13:37Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 533353360,
+					"name": "modularshoot-0.3.1.jar",
+					"url": "https://github.com/Yanbwe/ModularShoot/releases/download/v0.3.1/modularshoot-0.3.1.jar",
+					"size": 737924,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "b6b686043b0539fe3b9223fda8413d2fc89de34eb56616e995400ccd194588a8",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "modularshoot",
+							"version": "0.3.1",
+							"name": "ModularShoot",
+							"description": "A modular shooting mod for Minecraft.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Gun",
+								"Mod Soul",
+								"Plugin"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 339,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## [0.3.1] - 2026-08-27\n\n### 新增 / Added\n\n- **枪械定义支持声明属性挂载点**：`attribute_mount` 可选 `item` / `player`；玩家侧枪械不再携带物品属性修饰符组件，属性由声明方挂载到玩家。\n- **玩家侧提示框属性栏**：从属性持有者读取最终值；无法解析持有者时显示基础值并提示“以持有者为准”。"
+		},
+		{
+			"tag": "v0.2.0",
+			"published": "2026-08-16T08:47:32Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 516620678,
+					"name": "modularshoot-0.2.0.jar",
+					"url": "https://github.com/Yanbwe/ModularShoot/releases/download/v0.2.0/modularshoot-0.2.0.jar",
+					"size": 719198,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "2ecddfef763ae7da2175a2ec32e5977ec43b29b87e9e4f354ae2f9645900ae44",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "modularshoot",
+							"version": "0.2.0",
+							"name": "ModularShoot",
+							"description": "A modular shooting mod for Minecraft.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Gun",
+								"Mod Soul",
+								"Plugin"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 328,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## [0.2.0] - 2026-08-14\n\n### 破坏性变更 / Breaking Changes\n\n- **移除 5 个已废弃的 `ModularShootAPI` 重载**：显式 `RegistryAccess` 版本的卸载系列与不刷新属性的 `setPluginLocked` 已删除；请改用无 `RegistryAccess` 的推荐重载，或直接调用 `PluginUninstallService` / `PluginLockService`。\n- **移除 `BulletManager#fireBullet`**：独立发弹请改用 `ModularShootAPI.fireBullet` 或新的 `CreationCoordinator`。\n- **网络协议版本升级到 3**：0.2.0 与旧版客户端/服务端不互通，联机需两端同时升级。\n\n### 性能 / Performance\n\n- **注册表查询全面缓存**：热路径不再重复解析枪械/插件/状态等定义，射击、安装卸载与 tooltip 明显变快。\n- **子弹同步大幅减负**：新增空间索引、位置量化与距离降频，并压缩全量/增量同步，多人高弹量场景带宽与 CPU 显著下降。\n- **状态系统提速**：同值写入短路、快速 NBT 编解码、PlayerState 节流，高频状态累积不再产生无谓拷贝与同步。\n- **渲染与 Tooltip 减帧**：Tooltip 帧级缓存、反向索引、纹理键哈希缓存、描边懒生成、渲染对象复用，降低每帧开销。\n- **Reload 减卡顿**：共享注册表快照与修饰符缓存，大型数据包 reload 不再重复全表解析。\n- **广播聚合**：命中与射击动画按 tick 合并，减少包数量与全玩家扫描。\n\n### 架构 / Architecture\n\n- **公共 API 单向化**：物品识别下沉内部工具，内部服务不再反向依赖门面。\n- **客户端/服务端边界更清晰**：客户端网络处理移入 client 包，common 不再引用 Minecraft 客户端类。\n- **职责拆分**：子弹管理器拆分为存储、创建、网络标记三层；射速公式抽为单一共享来源。\n\n### 健壮性 / Robustness\n\n- 无处理器短路、异常日志节流、网络包防御性解码、状态清除短路、缓存生命周期清理等多项加固。\n\n### 测试 / Testing\n\n- 全量 **673** 个测试通过。"
+		},
+		{
+			"tag": "v0.1.7",
+			"published": "2026-08-14T16:11:08Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 514622005,
+					"name": "modularshoot-0.1.7.jar",
+					"url": "https://github.com/Yanbwe/ModularShoot/releases/download/v0.1.7/modularshoot-0.1.7.jar",
+					"size": 649538,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "b1a3499b8b59f738c8c5c239e07161c8cf0c25c86ac2b1a7cc936a0133c46920",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "modularshoot",
+							"version": "0.1.7",
+							"name": "ModularShoot",
+							"description": "A modular shooting mod for Minecraft.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Gun",
+								"Mod Soul",
+								"Plugin"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 290,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## [0.1.7] - 2026-08-14\n\n### 新增 / Added\n\n- **安装 API 支持指定优先种类**：`installPlugin` 新增可选的优先种类参数（如插件面板把插件拖到某个种类安装区时指定该种类），提示命中时直接装入该种类，未命中自动回退原选择逻辑；旧调用方零改动、行为不变。\n- **有效插槽查询门面**：新增 `getEffectiveSlots` API，可直接查询枪械当前各种类的有效容量（含已装插件的加槽效果），UI 渲染安装区不再需要自行拼装。\n\n### 测试 / Testing\n\n- 新增 14 条测试覆盖优先种类命中/未命中回退/满槽回退与全流程传导（含门面透传）；全量 452 条通过。"
+		},
+		{
+			"tag": "v0.1.5",
+			"published": "2026-08-11T03:36:45Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 509613278,
+					"name": "modularshoot-0.1.5.jar",
+					"url": "https://github.com/Yanbwe/ModularShoot/releases/download/v0.1.5/modularshoot-0.1.5.jar",
+					"size": 642092,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "9fa45c37cbcea29ea5dab1950aa997efd31bed87492f74ba2db328c541e1ba15",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "modularshoot",
+							"version": "0.1.5",
+							"name": "ModularShoot",
+							"description": "A modular shooting mod for Minecraft.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Gun",
+								"Mod Soul",
+								"Plugin"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 289,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## [0.1.5] - 2026-08-11\n\n### 修复 / Fixed\n\n- **专用服务器崩溃**：修复专用服务器上枪械/插件物品名称解析抛 `NoClassDefFoundError` 崩服的问题（`/modularshoot stats` 等命令、死亡消息等路径均受保护）。\n- **插件裸键命名空间漂移**：插件定义的 `traits`/`adds_variants` 裸键与枪械一致归入 `modularshoot` 命名空间，枪械与插件同名的特性/变体现在可以正常合并。\n- **零速子弹永不消亡**：速度为 0 的子弹不再永久驻留，立即按过期移除。\n- **reload 校验误报**：插件标签仅部分未匹配时不再误报\"装不上任何枪\"；指向 Java API 注册枪械的合法绑定不再误报\"未找到\"。\n- **第一人称后坐方向修正**：枪口下压修正为微微上抬（后收进屏幕 + 枪口朝观察者上抬）。\n\n### 改进 / Improved\n\n- **卸载超编预检测试**：0.1.4 的超编预检与随机卸载候选过滤补 10 条自动化测试。\n- **健壮性**：非法伤害类型、损坏状态数据、槽位数值溢出、共享可变引用等边界情况不再导致崩溃或异常。\n- **一致性**：卸载流程尊重事件监听器的修改；tooltip 插件栏计数与超编判定口径统一；登出清理节流表；reload 校验补绑定表与 shooters 汇总。\n- **渲染**：3D 子弹光照改用插值位置，高速移动时更准确。\n- **清理**：删除 8 处死代码，修正 7 处过时 javadoc。\n- **测试补强**：出厂数据包 JSON 全量解码断言（45 个文件）；`BulletS2CPacket` 编解码往返测试；全量 414 用例。\n- **本地化补强**：tooltip 计数括号与锁定锚字符改为 lang 键，en_us 下不再显示 CJK 标点。"
+		},
+		{
+			"tag": "v0.1.4",
+			"published": "2026-08-11T02:52:02Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 509569043,
+					"name": "modularshoot-0.1.4.jar",
+					"url": "https://github.com/Yanbwe/ModularShoot/releases/download/v0.1.4/modularshoot-0.1.4.jar",
+					"size": 641265,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "a62505ba3843b093575864d676aa46fcc183e76e6bf010fa11473f6ede084136",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "modularshoot",
+							"version": "0.1.4",
+							"name": "ModularShoot",
+							"description": "A modular shooting mod for Minecraft.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Gun",
+								"Mod Soul",
+								"Plugin"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 290,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## [0.1.4] - 2026-08-10\n\n### 新增 / Added\n\n- **动态枪械定义提供者**：`GunRegistry` 新增 `registerGunDefinitionProvider` 通道，`getGun` 查询顺序扩展为 Java API 注册 → 提供者 → 数据包注册表；支持 per-player / 运行时生成的动态定义（\"玩家即枪\"类玩法），框架内所有定义查询点零改动受益。门面 `ModularShootAPI.registerGunDefinitionProvider` 对外暴露；未注册提供者时行为完全一致。\n- **插件定义支持 `adds_slots` 字段**：插件安装后可增加指定槽位数量，甚至创造枪械原本没有的槽位类型（键须为完整命名空间或 `modularshoot:` 裸键，值为任意整数，负数表示占用槽位）。有效容量 = 枪械 slots + 已装插件 adds_slots 聚合；安装匹配、tooltip 插件栏均按有效槽位计算。\n- **卸载超编预检**：非 force 卸载若会导致任意槽位类型在拆卸后仍超编（不限于加槽插件本身——卸载后残留超编即拒绝，返回 `WOULD_OVERFLOW`）；force 卸载可绕过，超编插件滞留保留但该槽位不可再装；随机卸载自动过滤会触发超编的候选。\n- **reload 校验**：`adds_slots` 键引用 `plugin_types` 注册表存在性检查（WARN）。"
+		}
+	],
+	"readme": "README.md",
+	"readmeSummary": "一个基于 NeoForge 1.21.1 的属性驱动、模块化组装的枪械系统框架模组。",
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 262,
+		"more": 0,
+		"people": [
+			{
+				"login": "Yanbwe",
+				"commits": 262,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

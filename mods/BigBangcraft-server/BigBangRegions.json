@@ -1,0 +1,380 @@
+{
+	"repo": "BigBangcraft-server/BigBangRegions",
+	"host": "github",
+	"stars": 0,
+	"archived": false,
+	"license": "CC0-1.0",
+	"created": "2026-06-26T00:57:31Z",
+	"pushed": "2026-12-17T22:08:18Z",
+	"releases": [
+		{
+			"tag": "v1.2.0",
+			"published": "2026-08-05T01:22:43Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 502011965,
+					"name": "bigbang-regions-1.2.0.jar",
+					"url": "https://github.com/BigBangcraft-server/BigBangRegions/releases/download/v1.2.0/bigbang-regions-1.2.0.jar",
+					"size": 14279407,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "20861b4a3325c3a61cf4d3c05b0a1408434d1522ff3df8a82fe7897dd9a17a14",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "bigbangregions",
+							"version": "1.2.0",
+							"name": "BigBang Regions",
+							"description": "Territorial protection system for BigBang Craft",
+							"minecraft": "~1.21.1",
+							"environment": "server",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"provides": [
+								"fabric-permissions-api-v0",
+								"org_xerial_sqlite-jdbc"
+							],
+							"suggests": [
+								"bigmoncraft",
+								"journeymap",
+								"bigbangessentials"
+							]
+						}
+					],
+					"icon": "e7681741df50ccd1fa3c35e7e4d1db63d7122f3356f2d79f86c09180b3369ec0.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 404,
+						"jars": [
+							"META-INF/jars/fabric-permissions-api-0.3.1.jar",
+							"META-INF/jars/sqlite-jdbc-3.46.0.0.jar"
+						],
+						"capabilities": {
+							"native": {
+								"META-INF/jars/sqlite-jdbc-3.46.0.0.jar!org/sqlite/SQLiteJDBCLoader.class": [
+									"java/lang/System.load",
+									"java/lang/System.loadLibrary"
+								],
+								"META-INF/jars/sqlite-jdbc-3.46.0.0.jar!org/sqlite/core/NativeDB.class": [
+									"java/lang/System.loadLibrary"
+								]
+							},
+							"network": {
+								"META-INF/jars/sqlite-jdbc-3.46.0.0.jar!org/sqlite/SQLiteJDBCLoader.class": [
+									"java/net/URL.openConnection"
+								],
+								"META-INF/jars/sqlite-jdbc-3.46.0.0.jar!org/sqlite/SQLiteConnection.class": [
+									"java/net/URL.openConnection"
+								],
+								"META-INF/jars/sqlite-jdbc-3.46.0.0.jar!org/sqlite/SQLiteJDBCLoader$VersionHolder.class": [
+									"java/net/URL.openStream"
+								]
+							},
+							"exec": {
+								"META-INF/jars/sqlite-jdbc-3.46.0.0.jar!org/sqlite/util/ProcessRunner.class": [
+									"java/lang/Runtime.exec"
+								],
+								"META-INF/jars/sqlite-jdbc-3.46.0.0.jar!org/sqlite/util/OSInfo.class": [
+									"java/lang/Runtime.exec"
+								]
+							}
+						},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\n## [1.2.0] - 2026-08-04\n\n### Added\n* **Cota conjunta de Pastures**: `virtualloot:virtual_pasture` e `cobblemon:pasture` contam na mesma cota por região, proprietário e chunk. Estruturas de duas partes consomem uma unidade (apenas a base com block entity).\n* **Limite por propagação de dois eixos**: `limits.<tier>.perPlayer` e `limits.<tier>.perRegion` substituem `maxPerPlayer`/`maxPerRegion`, com perfil `elite` incluído no padrão.\n* **Validação de blocos no boot**: blocos configurados são revalidados no `SERVER_STARTED`, sem exigir `/regions reload` no primeiro boot.\n\n### Changed\n* `VirtualPastureConfig.blockId` (schema 3) migra automaticamente para `blockIds` (schema 4), preservando valores existentes.\n* Métodos antigos `getBlockId/setBlockId/getMaxPerRegion/setMaxPerRegion/getMaxPerPlayer/setMaxPerPlayer` ficam `@Deprecated` e passam a ler/escrever as novas estruturas.\n\n### Fixed\n* **Expansion visual**: quando o cursor encontra um chunk descarregado, o pipeline solicita um ticket somente para aquele chunk e retoma da mesma posição ao carregá-la, em vez de falhar.\n* **Snapshot sem block entity**: `captureExpansionBlock` não consulta mais `getBlockEntity` em estados sem block entity.\n* **Pwarps**: criação/uso de warp de jogador agora exige papel de membro (não apenas ser o dono).\n* **Transferência de posse**: bloqueada quando o novo dono já atingiu `maxRegionsPerOwner`.\n* **Mapa BigMonCraft**: waypoints de regiões são limpos por source separado sem apagar todos do jogador.\n\n## [1.1.0] - 2026-06-25\n\n### Added (Fase 2A — Núcleo de Terrenos de Jogadores)\n* **Sistema de Ownership e Cargos**: Suporte para cargos internos (`OWNER`, `LEADER`, `MEMBER`, `VISITOR`) em `PLAYER_REGION`.\n* **Políticas baseadas em Cargos**: Nova camada central de verificação `RegionAccessService` e `RegionRolePolicy` que avalia a política de cargo intersectando com as flags da região.\n* **Cache em Memória de Membros**: Cache de membership O(1) de alta performance que evita qualquer consulta SQL no hot path de proteção.\n* **Persistência de Membros no SQLite**: Tabela `region_members` estendida com metadados de auditoria (`addedByUuid`, `createdAt`, `updatedAt`).\n* **Comandos de Jogador em Português**:\n  - `/regiao info` (mostra o papel do jogador e informações contextuais).\n  - `/regiao membros listar/adicionar/remover/promover/rebaixar`.\n  - `/regiao sair` (saída voluntária de membros).\n  - `/regiao flags listar/ver/definir` (gerenciamento restrito de flags para donos e líderes).\n* **Comandos de Administração**:\n  - `/regions create player <regionId> <owner> [priority]` (criação manual e validação de limite/sobreposição).\n  - `/regions player owner/members/addmember/removemember/setrole` (gerenciamento administrativo de claims).\n* **Testes Automatizados**: Suíte de testes expandida para 60 casos com cobertura para resolução de cargos, herança de precedência, limites de claims e integridade transacional.\n\n## [1.0.0] - 2026-06-25\n\n### Added\n* Fundação completa do mod **BigBang Regions** para Fabric 1.21.1.\n* Suporte completo para regiões administrativas cubóides com priorização e resolução determinística.\n* Motor de flags com suporte para ALLOW, DENY e INHERIT.\n* Persistência de dados utilizando SQLite (`config/bigbangregions/regions.db`) com migração de schema automática.\n* Índice espacial de cache por Chunk para otimização de consultas espaciais O(1).\n* Implementação das seguintes flags de proteção:\n  - `player-build` (quebra e colocação de blocos).\n  - `player-interact` (interação geral com blocos).\n  - `container-access` (baús, fornalhas, inventários modded).\n  - `door-use` (portas, alçapões, portões).\n  - `redstone-use` (alavancas, botões, placas de pressão via mixin).\n  - `entity-interact` (interações com armor stands, item frames, montarias).\n  - `pvp` (combate melee e à distância entre jogadores).\n  - `item-pickup` (coleta de itens no chão).\n  - `item-drop` (arremessar itens no chão).\n\n..."
+		},
+		{
+			"tag": "v1.1.0",
+			"published": "2026-08-03T21:26:58Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 500557220,
+					"name": "bigbang-regions-1.1.0.jar",
+					"url": "https://github.com/BigBangcraft-server/BigBangRegions/releases/download/v1.1.0/bigbang-regions-1.1.0.jar",
+					"size": 14272962,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "81d48cedda6132381776f7406df3f0809a39664279c847869069f50656e6ecd8",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "bigbangregions",
+							"version": "1.1.0",
+							"name": "BigBang Regions",
+							"description": "Territorial protection system for BigBang Craft",
+							"minecraft": "~1.21.1",
+							"environment": "server",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"provides": [
+								"fabric-permissions-api-v0",
+								"org_xerial_sqlite-jdbc"
+							],
+							"suggests": [
+								"bigmoncraft",
+								"journeymap",
+								"bigbangessentials"
+							]
+						}
+					],
+					"icon": "e7681741df50ccd1fa3c35e7e4d1db63d7122f3356f2d79f86c09180b3369ec0.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 403,
+						"jars": [
+							"META-INF/jars/fabric-permissions-api-0.3.1.jar",
+							"META-INF/jars/sqlite-jdbc-3.46.0.0.jar"
+						],
+						"capabilities": {
+							"native": {
+								"META-INF/jars/sqlite-jdbc-3.46.0.0.jar!org/sqlite/SQLiteJDBCLoader.class": [
+									"java/lang/System.load",
+									"java/lang/System.loadLibrary"
+								],
+								"META-INF/jars/sqlite-jdbc-3.46.0.0.jar!org/sqlite/core/NativeDB.class": [
+									"java/lang/System.loadLibrary"
+								]
+							},
+							"network": {
+								"META-INF/jars/sqlite-jdbc-3.46.0.0.jar!org/sqlite/SQLiteJDBCLoader.class": [
+									"java/net/URL.openConnection"
+								],
+								"META-INF/jars/sqlite-jdbc-3.46.0.0.jar!org/sqlite/SQLiteConnection.class": [
+									"java/net/URL.openConnection"
+								],
+								"META-INF/jars/sqlite-jdbc-3.46.0.0.jar!org/sqlite/SQLiteJDBCLoader$VersionHolder.class": [
+									"java/net/URL.openStream"
+								]
+							},
+							"exec": {
+								"META-INF/jars/sqlite-jdbc-3.46.0.0.jar!org/sqlite/util/ProcessRunner.class": [
+									"java/lang/Runtime.exec"
+								],
+								"META-INF/jars/sqlite-jdbc-3.46.0.0.jar!org/sqlite/util/OSInfo.class": [
+									"java/lang/Runtime.exec"
+								]
+							}
+						},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\n## [1.1.0] - 2026-06-25\n\n### Added (Fase 2A — Núcleo de Terrenos de Jogadores)\n* **Sistema de Ownership e Cargos**: Suporte para cargos internos (`OWNER`, `LEADER`, `MEMBER`, `VISITOR`) em `PLAYER_REGION`.\n* **Políticas baseadas em Cargos**: Nova camada central de verificação `RegionAccessService` e `RegionRolePolicy` que avalia a política de cargo intersectando com as flags da região.\n* **Cache em Memória de Membros**: Cache de membership O(1) de alta performance que evita qualquer consulta SQL no hot path de proteção.\n* **Persistência de Membros no SQLite**: Tabela `region_members` estendida com metadados de auditoria (`addedByUuid`, `createdAt`, `updatedAt`).\n* **Comandos de Jogador em Português**:\n  - `/regiao info` (mostra o papel do jogador e informações contextuais).\n  - `/regiao membros listar/adicionar/remover/promover/rebaixar`.\n  - `/regiao sair` (saída voluntária de membros).\n  - `/regiao flags listar/ver/definir` (gerenciamento restrito de flags para donos e líderes).\n* **Comandos de Administração**:\n  - `/regions create player <regionId> <owner> [priority]` (criação manual e validação de limite/sobreposição).\n  - `/regions player owner/members/addmember/removemember/setrole` (gerenciamento administrativo de claims).\n* **Testes Automatizados**: Suíte de testes expandida para 60 casos com cobertura para resolução de cargos, herança de precedência, limites de claims e integridade transacional.\n\n## [1.0.0] - 2026-06-25\n\n### Added\n* Fundação completa do mod **BigBang Regions** para Fabric 1.21.1.\n* Suporte completo para regiões administrativas cubóides com priorização e resolução determinística.\n* Motor de flags com suporte para ALLOW, DENY e INHERIT.\n* Persistência de dados utilizando SQLite (`config/bigbangregions/regions.db`) com migração de schema automática.\n* Índice espacial de cache por Chunk para otimização de consultas espaciais O(1).\n* Implementação das seguintes flags de proteção:\n  - `player-build` (quebra e colocação de blocos).\n  - `player-interact` (interação geral com blocos).\n  - `container-access` (baús, fornalhas, inventários modded).\n  - `door-use` (portas, alçapões, portões).\n  - `redstone-use` (alavancas, botões, placas de pressão via mixin).\n  - `entity-interact` (interações com armor stands, item frames, montarias).\n  - `pvp` (combate melee e à distância entre jogadores).\n  - `item-pickup` (coleta de itens no chão).\n  - `item-drop` (arremessar itens no chão).\n* Sistema de seleção de coordenadas em memória (`/regions pos1` e `/regions pos2`).\n* Comandos completos `/regions` com suporte a aliases em português (`/regiao` e `/regioes`).\n* Registros de auditoria locais (`CREATE_REGION`, `DELETE_REGION`, `SET_FLAG`, `RELOAD`).\n* Testes de integração de banco de dados e testes unitários cobrindo o core de prioridades, colisão e resolução de flags.\n* Documentação técnica detalhada das decisões arquiteturais (ADRs) e matriz de compatibilidade.\n\n### Fixed during Audit Phase\n* **PlayerMixin.onDrop Signature**: Fixed invalid method arguments signature for `Player.drop` in Minecraft 1.21.1 mappings to prevent Knots classloading transformation errors on Dedicated Servers.\n* **Database Thread-Safety**: All database connection requests and query executions in `RegionRepository` and `AuditRepository` are now synchronized to prevent concurrency locks/failures during async audit logging.\n* **Clean Lifecycle Management**: Properly registered a `SERVER_STOPPING` callback to safely flush async log queues and close the SQLite connection before shutdown.\n* **Drop Prevention Security**: Enhanced drop cancellation logic to prevent any visual duplication (ghost items) or item loss when the inventory is full by updating the carried slots and broadcasting container changes."
+		}
+	],
+	"readme": "README.md",
+	"readmeSummary": "A alocação inicial continua gratuita e funciona sem BigBangEssentials. Para expansão paga, veja o contrato e deployment Gems e o runbook de recovery.",
+	"funding": [],
+	"pictures": [],
+	"docs": [
+		{
+			"path": "docs/virtual-pastures.md",
+			"title": "Limites conjuntos de Pastures"
+		},
+		{
+			"path": "docs/integrations/bigbangessentials-gems.md",
+			"title": "BigBangEssentials Gems integration"
+		},
+		{
+			"path": "docs/runbooks/gems-payment-recovery.md",
+			"title": "Gems payment recovery runbook"
+		},
+		{
+			"path": "docs/architecture.md",
+			"title": "Arquitetura do Mod"
+		},
+		{
+			"path": "docs/commands.md",
+			"title": "Commands and Permissions"
+		},
+		{
+			"path": "docs/compatibility-matrix.md",
+			"title": "Matriz de Compatibilidade"
+		},
+		{
+			"path": "docs/flags.md",
+			"title": "Catálogo de Flags"
+		},
+		{
+			"path": "docs/manual-test-plan.md",
+			"title": "Plano de Teste Manual"
+		},
+		{
+			"path": "docs/member-roles.md",
+			"title": "Member Roles"
+		},
+		{
+			"path": "docs/mixins.md",
+			"title": "Documentação de Mixins"
+		},
+		{
+			"path": "docs/operations.md",
+			"title": "Guia de Operações e Administração"
+		},
+		{
+			"path": "docs/player-regions.md",
+			"title": "Player Regions"
+		},
+		{
+			"path": "docs/protection-coverage.md",
+			"title": "Cobertura de Proteção"
+		},
+		{
+			"path": "docs/protection-model.md",
+			"title": "Modelo de Proteção e Resolução"
+		},
+		{
+			"path": "docs/region-model.md",
+			"title": "Modelo de Regiões"
+		},
+		{
+			"path": "docs/adr/0001-custom-region-engine.md",
+			"title": "ADR 0001: Motor de Regiões Customizado"
+		},
+		{
+			"path": "docs/adr/0002-server-side-first.md",
+			"title": "ADR 0002: Mod Estritamente Server-Side"
+		},
+		{
+			"path": "docs/adr/0003-sqlite-and-memory-cache.md",
+			"title": "ADR 0003: SQLite e Cache de Memória Otimizado"
+		},
+		{
+			"path": "docs/adr/0004-region-priority-resolution.md",
+			"title": "ADR 0004: Resolução de Prioridades de Região"
+		},
+		{
+			"path": "docs/adr/0005-flag-resolution-model.md",
+			"title": "ADR 0005: Modelo de Resolução de Flags"
+		},
+		{
+			"path": "docs/bigbangregions/allocation-performance-roadmap.md",
+			"title": "Allocation performance roadmap"
+		},
+		{
+			"path": "docs/bigbangregions/chunky-pregen.md",
+			"title": "Pré-geração com Chunky e Alocação de Terrenos"
+		},
+		{
+			"path": "docs/bigbangregions/expansion-visual-pipeline.md",
+			"title": "Pipeline visual de expansao"
+		},
+		{
+			"path": "docs/bigbangregions/flags-membership-migration.md",
+			"title": "Flags, Members, and Invites Migration Notes"
+		},
+		{
+			"path": "docs/bigbangregions/flags-membership-qa.md",
+			"title": "Flags, Members, and Invites QA"
+		},
+		{
+			"path": "docs/bigbangregions/journeymap-integration.md",
+			"title": "JourneyMap Region Overlay Integration"
+		},
+		{
+			"path": "docs/bigbangregions/journeymap-qa.md",
+			"title": "JourneyMap Integration — QA Plan"
+		},
+		{
+			"path": "docs/bigbangregions/region-creation-audit.md",
+			"title": "Audit and Architecture: BigBangRegions Region Creation System"
+		},
+		{
+			"path": "docs/guides/admin-commands.md",
+			"title": "Comandos de Administração — BigBang Regions"
+		},
+		{
+			"path": "docs/guides/player-commands.md",
+			"title": "Comandos do Jogador — BigBang Regions"
+		},
+		{
+			"path": "docs/reviews/bigbangessentials-integration-audit.md",
+			"title": "BigBangRegions ↔ BigBangEssentials Gems audit"
+		},
+		{
+			"path": "docs/reviews/free-allocation-paid-expansion-final-audit.md",
+			"title": "Free Allocation + Paid Expansion Final Audit"
+		},
+		{
+			"path": "docs/reviews/full-project-independent-audit.md",
+			"title": "Full Project Independent Audit"
+		},
+		{
+			"path": "docs/reviews/independent-foundation-review.md",
+			"title": "Independent Foundation Review"
+		},
+		{
+			"path": "docs/reviews/p0-remediation-plan.md",
+			"title": "P0 Remediation Plan"
+		},
+		{
+			"path": "docs/reviews/p0-remediation-report.md",
+			"title": "P0 Remediation Report"
+		},
+		{
+			"path": "docs/reviews/phase-2a-acceptance.md",
+			"title": "Aceitação da Fase 2A — Núcleo de Terrenos de Jogadores"
+		},
+		{
+			"path": "docs/reviews/phase-2b-independent-review.md",
+			"title": "Phase 2B Independent Review"
+		},
+		{
+			"path": "docs/reviews/terrain-experience-complete-report.md",
+			"title": "Terrain Experience — Complete Implementation Report"
+		},
+		{
+			"path": "CHANGELOG.md",
+			"title": "Changelog"
+		},
+		{
+			"path": "DOCUMENTACAO.md",
+			"title": "Documentação Completa — BigBang Regions"
+		},
+		{
+			"path": "session-ses_0acc.md",
+			"title": "Hotfix: restaurar busca de biomas BigBangRegions"
+		},
+		{
+			"path": "WIKI.md",
+			"title": "📚 Wiki Geral — BigBang Regions"
+		}
+	],
+	"contributors": {
+		"commits": 177,
+		"more": 0,
+		"people": [
+			{
+				"login": "pedro-dalben",
+				"commits": 177,
+				"name": "Pedro Dalben",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

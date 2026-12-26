@@ -1,0 +1,756 @@
+{
+	"repo": "mc-myo-s-mod/Myotus",
+	"host": "github",
+	"description": "myogoo's ae2 library",
+	"stars": 0,
+	"archived": false,
+	"license": "LGPL-3.0",
+	"created": "2026-03-10T14:10:35Z",
+	"pushed": "2026-12-25T08:27:11Z",
+	"releases": [
+		{
+			"tag": "v1.20.1-15.2.0",
+			"published": "2026-12-25T08:40:03Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 939547272,
+					"name": "Myotus-1.20.1-15.2.0.jar",
+					"url": "https://github.com/mc-myo-s-mod/Myotus/releases/download/v1.20.1-15.2.0/Myotus-1.20.1-15.2.0.jar",
+					"size": 851422,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "a2ae599ef8b2afc1b07d97edb5433dae5500b14107276a562d6b8063db952f47",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "myotus",
+							"version": "15.2.0",
+							"name": "Myotus",
+							"description": "\"Myotus is a terminal extension mod for Applied Energistics 2. This library provides hooks and utilities for other mods to extend Myotus' functionality.\"",
+							"minecraft": "[1.20.1,1.21)",
+							"environment": "*",
+							"depends": [
+								"forge",
+								"minecraft",
+								"ae2"
+							],
+							"dependsVersions": {
+								"forge": "[47,)",
+								"minecraft": "[1.20.1,1.21)",
+								"ae2": "[15.4.10,16)"
+							},
+							"suggests": [
+								"inventoryprofilesnext",
+								"inventoryessentials"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"group": [
+								"Myotus"
+							],
+							"item": [
+								"Charged Ender Pearl",
+								"Compat Processor",
+								"Inscriber Compat Press",
+								"Myotus Upgrade Card",
+								"Printed Compat Processor"
+							],
+							"block": [
+								"Charged Ender Pearl Block",
+								"Ender Pearl Block"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 452,
+						"jars": [
+							"META-INF/jarjar/mixinextras-forge-0.3.6.jar",
+							"META-INF/jarjar/mixinextras-forge-0.3.6.jar!META-INF/jars/MixinExtras-0.3.6.jar",
+							"META-INF/jarjar/ssec-commands-1.20.1-1.20.1+0.1.jar"
+						],
+						"capabilities": {
+							"unsafe": {
+								"META-INF/jarjar/mixinextras-forge-0.3.6.jar!META-INF/jars/MixinExtras-0.3.6.jar!com/llamalad7/mixinextras/utils/ClassGenUtils.class": [
+									"sun/misc/Unsafe in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"github.com": [
+								"me/myogoo/myotus/client/gui/widgets/button/MyoReportButton.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\n## Features\n\n- **Terminal Module Cards**: Add support for addon-supplied terminal module cards with dedicated slots, persistent per-module inventories (1–256 slots per card), and automatic panel placement around the terminal margins.\n- **Floating Panels & Drag UX**: Add floating panels for AE2 terminals and ordinary container screens. Drag panels by the top handle (with a 1 px lift while dragging), snap edges to nearby panels or the terminal (hold `Shift` to temporarily disable snapping), preview valid drop positions when blocked, and reset saved positions from the Myotus settings tab. Panel animations, edge snapping, and drag-handle highlighting can each be toggled separately.\n- **Recipe Viewer Integration (JEI / EMI / REI)**: Register visible floating and module panels as exclusion areas in JEI, EMI, and REI. Support JEI and EMI recipe transfers directly into compatible terminal modules (hold the module transfer key, `Alt` by default, when clicking transfer).\n- **Configurable Terminal Upgrade Capacity**: Make `terminalUpgradeSlots` configurable in `myotus-server.toml` (default `5`, range `1–27`). Scroll through additional upgrades with a custom AE2-styled classic grayscale scrollbar while leaving View Cells managed natively by AE2.\n- **Compact / Wide Terminal Width Mode**: Add a Compact / Wide width toggle button to the left toolbar of supported ME terminals (saved globally in client config). Wide mode loads a dedicated sibling AE2 screen style (`*_wide.json`) supplied by resource packs or addons to resize the storage grid and widgets.\n- **Configurable Experience-Fluid Conversion**: Add server-authoritative XP-fluid conversion settings in `myotus-server.toml` (`defaultFluidMbPerExperience`, default `20` mB/XP; `fluidMbPerExperienceOverrides`, default `create_enchantment_industry:experience=1`). Overridden fluid IDs are recognized even without an experience-fluid tag, and configured rates are synced to clients.\n- **Inventory Sorting Blacklist (`@MyoSortBlacklist`)**: Support excluding annotated menus and screens from Inventory Tweaks Refoxed, Inventory Sorter, Inventory Profiles Next, and Inventory Essentials.\n  - *Optional dependency minimums (when installed):* Inventory Profiles Next `>= 1.10.20`, Inventory Essentials `>= 8.2.19`.\n- **Localization**: Updated English, Korean (`ko_kr`), and Simplified Chinese (`zh_cn`) UI translations for the new settings, tooltips, and key bindings.\n\n## Bug Fixes\n\n- Preserve Myotus terminal upgrades when crafting or expanding a Wireless Universal Terminal (AE2WTLib), safely migrating per-player inventories without mutating recipe inputs or previews.\n- Preserve module state and recipe/pattern selections when switching between AE2 and Myotus terminal settings tabs.\n- Limit Charged Ender Pearl batches in the Reaction Chamber to 16 (250 mB water, 400,000 energy) to respect the output stack limit.\n- Keep hidden items intact when opening or saving a smaller module inventory, reject invalid capacities before binding, and isolate failing change/close listeners so they do not prevent saving or other callbacks.\n- Keep `NonNullList` slot counts intact when clearing module containers.\n- Fix floating/module panel drag-handle hit testing and prevent invalid mid-drag resizing.\n- Scope embedded SSEC command discovery to Myotus and mods declaring a `myotus` dependency, so independent mods bundling SSEC can register their own command trees without conflict.\n- Exclude datagen `.cache` files and development example recipes (`dev_*.json`) from published JARs.\n\n## Addon Compatibility & API Changes\n\n- **New Public APIs**:\n  - Terminal modules & cards: `ITerminalCard`, `ITerminalModuleCard`, `MyotusAPI.terminalCards()`, `MyotusAPI.terminalModules()`, `ITerminalModuleProvider`, `TerminalModuleContainer`, `TerminalModuleSlot`, `TerminalModuleContext`, `AbstractTerminalModuleWidget`, `AbstractSlotTerminalModuleWidget`, `ScrollableSlotModuleWidget`, and `ITerminalModuleRecipeTransfer`.\n\n..."
+		},
+		{
+			"tag": "v1.21.1-19.2.0",
+			"published": "2026-12-25T08:39:44Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 939545992,
+					"name": "Myotus-1.21.1-19.2.0.jar",
+					"url": "https://github.com/mc-myo-s-mod/Myotus/releases/download/v1.21.1-19.2.0/Myotus-1.21.1-19.2.0.jar",
+					"size": 669935,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "da39606d959a4839ae06d629b2f62e444484dd663c5336a8e62c44807e4ebad9",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "myotus",
+							"version": "19.2.0",
+							"name": "Myotus",
+							"description": "\"Myotus is a terminal extension mod for Applied Energistics 2. This library provides hooks and utilities for other mods to extend Myotus' functionality.\"",
+							"minecraft": "[1.21.1,1.22)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"ae2"
+							],
+							"dependsVersions": {
+								"neoforge": "[21,)",
+								"minecraft": "[1.21.1,1.22)",
+								"ae2": "[19.2.17,20)"
+							},
+							"suggests": [
+								"inventoryprofilesnext",
+								"inventoryessentials"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"group": [
+								"Myotus"
+							],
+							"item": [
+								"Charged Ender Pearl",
+								"Compat Processor",
+								"Inscriber Compat Press",
+								"Myotus Upgrade Card",
+								"Printed Compat Processor"
+							],
+							"block": [
+								"Charged Ender Pearl Block",
+								"Ender Pearl Block"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 329,
+						"jars": [
+							"META-INF/jarjar/ssec-commands-1.21.1-1.21.1+0.1.jar"
+						],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"github.com": [
+								"me/myogoo/myotus/client/gui/widgets/button/MyoReportButton.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\n## Features\n\n- **Terminal Module Cards**: Add support for addon-supplied terminal module cards with dedicated slots, persistent per-module inventories (1–256 slots per card), and automatic panel placement around the terminal margins.\n- **Floating Panels & Drag UX**: Add floating panels for AE2 terminals and ordinary container screens. Drag panels by the top handle (with a 1 px lift while dragging), snap edges to nearby panels or the terminal (hold `Shift` to temporarily disable snapping), preview valid drop positions when blocked, and reset saved positions from the Myotus settings tab. Panel animations, edge snapping, and drag-handle highlighting can each be toggled separately.\n- **Recipe Viewer Integration (JEI / EMI / REI)**: Register visible floating and module panels as exclusion areas in JEI, EMI, and REI. Support JEI and EMI recipe transfers directly into compatible terminal modules (hold the module transfer key, `Alt` by default, when clicking transfer).\n- **Configurable Terminal Upgrade Capacity & Side Panels**: Make `terminalUpgradeSlots` configurable in `myotus-server.toml` (default `5`, range `1–27`). The upgrade and View Cell side panels follow visible terminal rows (capped at 5 rows) with native AE2 small scrollers and pin shorter columns while scrolling.\n- **Compact / Wide Terminal Width Mode**: Add a Compact / Wide width toggle button to the left toolbar of supported ME terminals (saved globally in client config). Wide mode loads a dedicated sibling AE2 screen style (`*_wide.json`) supplied by resource packs or addons to resize the storage grid and widgets.\n- **Configurable Experience-Fluid Conversion**: Add server-authoritative XP-fluid conversion settings in `myotus-server.toml` (`defaultFluidMbPerExperience`, default `20` mB/XP; `fluidMbPerExperienceOverrides`, default `create_enchantment_industry:experience=1`). Overridden fluid IDs are recognized even without an experience-fluid tag, and configured rates are synced to clients.\n- **Inventory Sorting Blacklist (`@MyoSortBlacklist`)**: Support excluding annotated menus and screens from Inventory Tweaks Refoxed, Inventory Sorter, Inventory Profiles Next, and Inventory Essentials.\n  - *Optional dependency minimums (when installed):* Inventory Profiles Next `>= 2.2.5`, Inventory Essentials `>= 21.1.20`.\n- **Localization**: Updated English, Korean (`ko_kr`), and Simplified Chinese (`zh_cn`) UI translations for the new settings, tooltips, and key bindings.\n\n## Bug Fixes\n\n- Preserve Myotus terminal upgrades when crafting or expanding a Wireless Universal Terminal (AE2WTLib), safely migrating per-player inventories without mutating recipe inputs or previews, and retry pending migrations when space or missing addons become available on reopen.\n- Enforce bound card placement and keep module slot contents in sync when a card changes in place.\n- Keep hidden items intact when opening or saving a smaller module inventory, reject invalid capacities before binding, and isolate failing change/close listeners so they do not prevent saving or other callbacks.\n- Keep `NonNullList` slot counts intact when clearing module containers.\n- Fix floating/module panel drag-handle hit testing and prevent invalid mid-drag resizing.\n- Scope embedded SSEC command discovery to Myotus and mods declaring a `myotus` dependency, so independent mods bundling SSEC can register their own command trees without conflict.\n- Exclude datagen `.cache` files and development example recipes (`dev_*.json`) from published JARs.\n\n## Addon Compatibility & API Changes\n\n- **New Public APIs**:\n  - Terminal modules & cards: `ITerminalCard`, `ITerminalModuleCard`, `MyotusAPI.terminalCards()`, `MyotusAPI.terminalModules()`, `ITerminalModuleProvider`, `TerminalModuleContainer`, `TerminalModuleSlot`, `TerminalModuleContext`, `AbstractTerminalModuleWidget`, `AbstractSlotTerminalModuleWidget`, `ScrollableSlotModuleWidget`, and `ITerminalModuleRecipeTransfer`.\n\n..."
+		},
+		{
+			"tag": "v26.1.2-26.1.0",
+			"published": "2026-12-25T08:39:30Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 939545541,
+					"name": "Myotus-26.1.2-26.1.0.jar",
+					"url": "https://github.com/mc-myo-s-mod/Myotus/releases/download/v26.1.2-26.1.0/Myotus-26.1.2-26.1.0.jar",
+					"size": 681865,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "6145a26bea4c2ffa9a8a22ef09e0b22de046ceb2ad91802e43c6c6e8671f795e",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "myotus",
+							"version": "26.1.0",
+							"name": "Myotus",
+							"description": "\"Myotus is a terminal extension mod for Applied Energistics 2. This library provides hooks and utilities for other mods to extend Myotus' functionality.\"",
+							"minecraft": "[26.1.2,26.2)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"ae2"
+							],
+							"dependsVersions": {
+								"neoforge": "[26.1.2.97,26.2)",
+								"minecraft": "[26.1.2,26.2)",
+								"ae2": "[26.1.10-beta,27)"
+							},
+							"suggests": [
+								"inventoryprofilesnext",
+								"inventoryessentials"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"group": [
+								"Myotus"
+							],
+							"item": [
+								"Charged Ender Pearl",
+								"Compat Processor",
+								"Inscriber Compat Press",
+								"Myotus Upgrade Card",
+								"Printed Compat Processor"
+							],
+							"block": [
+								"Charged Ender Pearl Block",
+								"Ender Pearl Block"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 330,
+						"jars": [
+							"META-INF/jarjar/ssec-commands-26.1.2-26.1.2+0.1.jar"
+						],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"github.com": [
+								"me/myogoo/myotus/client/gui/widgets/button/MyoReportButton.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\n## Features\n\n- **Terminal Module Cards**: Add support for addon-supplied terminal module cards with dedicated slots, persistent per-module inventories (1–256 slots per card), and automatic panel placement around the terminal margins.\n- **Floating Panels & Drag UX**: Add floating panels for AE2 terminals and ordinary container screens. Drag panels by the top handle (with a 1 px lift while dragging), snap edges to nearby panels or the terminal (hold `Shift` to temporarily disable snapping), preview valid drop positions when blocked, and reset saved positions from the Myotus settings tab. Panel animations, edge snapping, and drag-handle highlighting can each be toggled separately.\n- **Recipe Viewer Integration (JEI / PF-EMI / REI)**: Register visible floating and module panels as exclusion areas in JEI, PF-EMI, and REI. Support JEI and PF-EMI recipe transfers directly into compatible terminal modules (hold the module transfer key, `Alt` by default, when clicking transfer).\n- **Configurable Terminal Upgrade Capacity & Side Panels**: Make `terminalUpgradeSlots` configurable in `myotus-server.toml` (default `5`, range `1–27`). The upgrade and View Cell side panels follow visible terminal rows (capped at 5 rows) with native AE2 small scrollers and pin shorter columns while scrolling.\n- **Compact / Wide Terminal Width Mode**: Add a Compact / Wide width toggle button to the left toolbar of supported ME terminals (saved globally in client config). Wide mode loads a dedicated sibling AE2 screen style (`*_wide.json`) supplied by resource packs or addons to resize the storage grid and widgets.\n- **Configurable Experience-Fluid Conversion**: Add server-authoritative XP-fluid conversion settings in `myotus-server.toml` (`defaultFluidMbPerExperience`, default `20` mB/XP; `fluidMbPerExperienceOverrides`, default `create_enchantment_industry:experience=1`). Overridden fluid IDs are recognized even without an experience-fluid tag, and configured rates are synced to clients.\n- **Inventory Sorting Blacklist (`@MyoSortBlacklist`)**: Support excluding annotated menus and screens from Inventory Tweaks Refoxed, Inventory Sorter, Inventory Profiles Next, and Inventory Essentials.\n  - *Optional dependency minimums (when installed):* Inventory Profiles Next `>= 2.3.8`, Inventory Essentials `>= 26.1.2.7`.\n- **Localization**: Updated English, Korean (`ko_kr`), and Simplified Chinese (`zh_cn`) UI translations for the new settings, tooltips, and key bindings.\n\n## Bug Fixes\n\n- Preserve Myotus terminal upgrades when crafting or expanding a Wireless Universal Terminal (AE2WTLib), safely migrating per-player inventories without mutating recipe inputs or previews.\n- Enforce bound card placement and keep module slot contents in sync when a card changes in place.\n- Route JEI previews and clicks consistently to the selected terminal module across both JEI transfer implementations, and enable the PF-EMI fill button for recipes supported by a module.\n- Keep hidden items intact when opening or saving a smaller module inventory, reject invalid capacities before binding, and isolate failing change/close listeners so they do not prevent saving or other callbacks.\n- Keep `NonNullList` slot counts intact when clearing module containers.\n- Fix floating/module panel drag-handle hit testing and prevent invalid mid-drag resizing.\n- Scope embedded SSEC command discovery to Myotus and mods declaring a `myotus` dependency, so independent mods bundling SSEC can register their own command trees without conflict.\n- Exclude datagen `.cache` files and development example recipes (`dev_*.json`) from published JARs.\n\n## Addon Compatibility & API Changes\n\n- **New Public APIs**:\n\n..."
+		},
+		{
+			"tag": "v1.20.1-15.1.1",
+			"published": "2026-10-06T13:50:29Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 615675168,
+					"name": "Myotus-1.20.1-15.1.1.jar",
+					"url": "https://github.com/mc-myo-s-mod/Myotus/releases/download/v1.20.1-15.1.1/Myotus-1.20.1-15.1.1.jar",
+					"size": 630590,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "c6c189728c16cb6942d1f78db24c9c681857bccd9d3194e12ec10de53e4bdac1",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "myotus",
+							"version": "15.1.1",
+							"name": "Myotus",
+							"description": "\"Myotus is a terminal extension mod for Applied Energistics 2. This library provides hooks and utilities for other mods to extend Myotus' functionality.\"",
+							"minecraft": "[1.20.1,1.21)",
+							"environment": "*",
+							"depends": [
+								"forge",
+								"minecraft",
+								"ae2"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"group": [
+								"Myotus"
+							],
+							"item": [
+								"Charged Ender Pearl",
+								"Compat Processor",
+								"Inscriber Compat Press",
+								"Myotus Upgrade Card",
+								"Printed Compat Processor"
+							],
+							"block": [
+								"Charged Ender Pearl Block",
+								"Ender Pearl Block"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe",
+							"structure"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 319,
+						"jars": [
+							"META-INF/jarjar/mixinextras-forge-0.3.6.jar",
+							"META-INF/jarjar/mixinextras-forge-0.3.6.jar!META-INF/jars/MixinExtras-0.3.6.jar"
+						],
+						"capabilities": {
+							"unsafe": {
+								"META-INF/jarjar/mixinextras-forge-0.3.6.jar!META-INF/jars/MixinExtras-0.3.6.jar!com/llamalad7/mixinextras/utils/ClassGenUtils.class": [
+									"sun/misc/Unsafe"
+								]
+							}
+						},
+						"hosts": {
+							"github.com": [
+								"me/myogoo/myotus/client/gui/widgets/button/MyoReportButton.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\n## BugFixes\n- Fix issue [Clutter No More compatibility issue #20](https://github.com/mc-myo-s-mod/Myotus/issues/20)"
+		},
+		{
+			"tag": "v26.1.2-26.0.1",
+			"published": "2026-10-06T13:50:11Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 615674932,
+					"name": "Myotus-26.1.2-26.0.1.jar",
+					"url": "https://github.com/mc-myo-s-mod/Myotus/releases/download/v26.1.2-26.0.1/Myotus-26.1.2-26.0.1.jar",
+					"size": 467623,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "6940d3a4d72ce10928abf9b9b828f888143b6ed724c415be5a0d03ee18839a5b",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "myotus",
+							"version": "26.0.1",
+							"name": "Myotus",
+							"description": "\"Myotus is a terminal extension mod for Applied Energistics 2. This library provides hooks and utilities for other mods to extend Myotus' functionality.\"",
+							"minecraft": "[26.1.2,26.2)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"ae2"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"group": [
+								"Myotus"
+							],
+							"item": [
+								"Charged Ender Pearl",
+								"Compat Processor",
+								"Inscriber Compat Press",
+								"Myotus Upgrade Card",
+								"Printed Compat Processor"
+							],
+							"block": [
+								"Charged Ender Pearl Block",
+								"Ender Pearl Block"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe",
+							"structure"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 198,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {
+							"github.com": [
+								"me/myogoo/myotus/client/gui/widgets/button/MyoReportButton.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\n## BugFixes\n- Fix issue [Clutter No More compatibility issue #20](https://github.com/mc-myo-s-mod/Myotus/issues/20)"
+		},
+		{
+			"tag": "v1.21.1-19.1.2",
+			"published": "2026-10-06T13:49:54Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 615675483,
+					"name": "Myotus-1.21.1-19.1.2.jar",
+					"url": "https://github.com/mc-myo-s-mod/Myotus/releases/download/v1.21.1-19.1.2/Myotus-1.21.1-19.1.2.jar",
+					"size": 445801,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "5c148ead7e2f35fb9c596c30b5fe561c2313038c33299f874f18d6340abd8015",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "myotus",
+							"version": "19.1.2",
+							"name": "Myotus",
+							"description": "\"Myotus is a terminal extension mod for Applied Energistics 2. This library provides hooks and utilities for other mods to extend Myotus' functionality.\"",
+							"minecraft": "[1.21.1,1.22)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"ae2"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"group": [
+								"Myotus"
+							],
+							"item": [
+								"Charged Ender Pearl",
+								"Compat Processor",
+								"Inscriber Compat Press",
+								"Myotus Upgrade Card",
+								"Printed Compat Processor"
+							],
+							"block": [
+								"Charged Ender Pearl Block",
+								"Ender Pearl Block"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe",
+							"structure"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 194,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {
+							"github.com": [
+								"me/myogoo/myotus/client/gui/widgets/button/MyoReportButton.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\n## BugFixes\n- Fix issue [Clutter No More compatibility issue #20](https://github.com/mc-myo-s-mod/Myotus/issues/20)"
+		},
+		{
+			"tag": "v1.20.1-15.1.0",
+			"published": "2026-09-14T08:18:31Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 562941989,
+					"name": "Myotus-1.20.1-15.1.0.jar",
+					"url": "https://github.com/mc-myo-s-mod/Myotus/releases/download/v1.20.1-15.1.0/Myotus-1.20.1-15.1.0.jar",
+					"size": 630259,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "eb30969afb30d0a0b7a6e07865f257d7e956ceb175567074ffdd239a3db88099",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "myotus",
+							"version": "15.1.0",
+							"name": "Myotus",
+							"description": "\"Myotus is a terminal extension mod for Applied Energistics 2. This library provides hooks and utilities for other mods to extend Myotus' functionality.\"",
+							"minecraft": "[1.20.1,1.21)",
+							"environment": "*",
+							"depends": [
+								"forge",
+								"minecraft",
+								"ae2"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"group": [
+								"Myotus"
+							],
+							"item": [
+								"Charged Ender Pearl",
+								"Compat Processor",
+								"Inscriber Compat Press",
+								"Myotus Upgrade Card",
+								"Printed Compat Processor"
+							],
+							"block": [
+								"Charged Ender Pearl Block",
+								"Ender Pearl Block"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe",
+							"structure"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 319,
+						"jars": [
+							"META-INF/jarjar/mixinextras-forge-0.3.6.jar",
+							"META-INF/jarjar/mixinextras-forge-0.3.6.jar!META-INF/jars/MixinExtras-0.3.6.jar"
+						],
+						"capabilities": {
+							"unsafe": {
+								"META-INF/jarjar/mixinextras-forge-0.3.6.jar!META-INF/jars/MixinExtras-0.3.6.jar!com/llamalad7/mixinextras/utils/ClassGenUtils.class": [
+									"sun/misc/Unsafe"
+								]
+							}
+						},
+						"hosts": {
+							"github.com": [
+								"me/myogoo/myotus/client/gui/widgets/button/MyoReportButton.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\n- Ported Myotus from 1.21.1-19.1.1 to 15.1.0"
+		},
+		{
+			"tag": "v26.1.2-26.0.0",
+			"published": "2026-09-14T08:18:04Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 562940159,
+					"name": "Myotus-26.1.2-26.0.0.jar",
+					"url": "https://github.com/mc-myo-s-mod/Myotus/releases/download/v26.1.2-26.0.0/Myotus-26.1.2-26.0.0.jar",
+					"size": 467346,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "e25a8b46a2f83d04f473ce1d4d77138c3458cf9ff2f42fd39f80615befc8d2f6",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "myotus",
+							"version": "26.0.0",
+							"name": "Myotus",
+							"description": "\"Myotus is a terminal extension mod for Applied Energistics 2. This library provides hooks and utilities for other mods to extend Myotus' functionality.\"",
+							"minecraft": "[26.1.2,26.2)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"ae2"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {
+							"group": [
+								"Myotus"
+							],
+							"item": [
+								"Charged Ender Pearl",
+								"Compat Processor",
+								"Inscriber Compat Press",
+								"Myotus Upgrade Card",
+								"Printed Compat Processor"
+							],
+							"block": [
+								"Charged Ender Pearl Block",
+								"Ender Pearl Block"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe",
+							"structure"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 198,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {
+							"github.com": [
+								"me/myogoo/myotus/client/gui/widgets/button/MyoReportButton.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\n- Ported Myotus from 1.21.1-19.1.1 to 26.1.2"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [
+		"readme/extended_terminal.png"
+	],
+	"docs": [
+		{
+			"path": "docs/releases/1.20.1-15.2.0.md",
+			"title": "15.2.0"
+		},
+		{
+			"path": "docs/releases/1.21.1-19.2.0.md",
+			"title": "19.2.0"
+		},
+		{
+			"path": "docs/releases/26.1.2-26.2.0.md",
+			"title": "26.2.0"
+		},
+		{
+			"path": "docs/floating-gui.md",
+			"title": "Floating GUI API"
+		},
+		{
+			"path": "docs/terminal-width-mode.md",
+			"title": "ME 터미널 폭: Compact / Wide"
+		},
+		{
+			"path": "common/src/main/resources/assets/myotus/ae2guide/index.md",
+			"title": "Ae2guide"
+		},
+		{
+			"path": "common/src/main/resources/assets/myotus/ae2guide/_ko_kr/index.md",
+			"title": "Ko kr"
+		},
+		{
+			"path": "common/src/main/resources/assets/myotus/ae2guide/_ko_kr/feature/terminal-settings.md",
+			"title": "터미널 설정"
+		},
+		{
+			"path": "common/src/main/resources/assets/myotus/ae2guide/_ko_kr/item/charged_ender_pearl.md",
+			"title": "Charged ender pearl"
+		},
+		{
+			"path": "common/src/main/resources/assets/myotus/ae2guide/_ko_kr/item/compat_processor.md",
+			"title": "Compat processor"
+		},
+		{
+			"path": "common/src/main/resources/assets/myotus/ae2guide/_zh_cn/index.md",
+			"title": "Zh cn"
+		},
+		{
+			"path": "common/src/main/resources/assets/myotus/ae2guide/_zh_cn/feature/terminal-settings.md",
+			"title": "终端设置"
+		},
+		{
+			"path": "common/src/main/resources/assets/myotus/ae2guide/_zh_cn/item/charged_ender_pearl.md",
+			"title": "充能末影珍珠"
+		},
+		{
+			"path": "common/src/main/resources/assets/myotus/ae2guide/_zh_cn/item/compat_processor.md",
+			"title": "兼容处理器"
+		},
+		{
+			"path": "common/src/main/resources/assets/myotus/ae2guide/feature/terminal-settings.md",
+			"title": "Terminal Settings"
+		},
+		{
+			"path": "common/src/main/resources/assets/myotus/ae2guide/item/charged_ender_pearl.md",
+			"title": "Charged ender pearl"
+		},
+		{
+			"path": "common/src/main/resources/assets/myotus/ae2guide/item/compat_processor.md",
+			"title": "Compat processor"
+		},
+		{
+			"path": "neoforge-1-21-1/src/multiplayer/README.md",
+			"title": "Local two-client terminal test"
+		},
+		{
+			"path": "readme/ae2-license.md",
+			"title": "CC BY-NC-SA 3.0"
+		},
+		{
+			"path": "readme/curseforge-readme.md",
+			"title": "Extended Terminal"
+		},
+		{
+			"path": "readme/modrinth-readme.md",
+			"title": "Modrinth readme"
+		}
+	],
+	"contributors": {
+		"commits": 121,
+		"more": 0,
+		"people": [
+			{
+				"login": "myogoo",
+				"commits": 120,
+				"funding": []
+			},
+			{
+				"login": "ChuijkYahus",
+				"commits": 1,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

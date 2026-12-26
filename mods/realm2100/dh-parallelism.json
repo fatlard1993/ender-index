@@ -1,0 +1,401 @@
+{
+	"repo": "realm2100/dh-parallelism",
+	"host": "github",
+	"description": "A Minecraft Fabric mod that offloads Distant Horizons LOD terrain generation to the GPU via Vulkan Compute Shaders",
+	"stars": 1,
+	"archived": false,
+	"license": "MIT",
+	"created": "2026-12-21T10:29:05Z",
+	"pushed": "2026-12-24T15:22:23Z",
+	"releases": [
+		{
+			"tag": "v4.0.0-dev1",
+			"published": "2026-12-24T15:22:24Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 935226315,
+					"name": "dh-parallelism-4.0.0-dev1.jar",
+					"url": "https://github.com/realm2100/dh-parallelism/releases/download/v4.0.0-dev1/dh-parallelism-4.0.0-dev1.jar",
+					"size": 697440,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "6884b1bbd4c7ecce2b0a4f19d0ffd7db5f1512b80d5b750aa60111c6fb54acf1",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "dh-parallelism",
+							"version": "4.0.0-dev1",
+							"name": "DH Parallelism",
+							"description": "Offloads Distant Horizons LOD terrain generation to the GPU via Vulkan compute shaders for multi-thousand chunk/s generation.",
+							"minecraft": "~26.4",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"distanthorizons"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4",
+								"java": ">=25",
+								"distanthorizons": ">=3.4.0 <3.7.0"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "21e702130ba7457e38f08a908de999f11a16d13dddab788676dce3963f9a0132.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 130,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\n## v4.0.0-dev1 (2026-12-25)\n\n### Highlights\n- **Stateless / Zero-SQLite Virtual LOD Streaming**: GPU-generated LOD sections are now served directly from a memory-bounded, LZ4-compressed immutable SoA cache (`~34 KB` per `64×64` section, `~5.2×` ratio, default `256 MB`) with single-flight deduplication and active neighborhood pinning, eliminating SQLite disk bloat for unvisited terrain while compositing real visited (`LIGHT`) chunks seamlessly on top.\n- **Seed-Accurate GPU Landmarks & Structures Across All 3 Dimensions**: Added compact 4-level mipmapped VRAM voxel atlases (`~1.79 MB` total) rendering Villages, Ocean Monuments, Woodland Mansions, Desert Pyramids, Jungle Temples, Pillager Outposts, exact Nether Fortresses, Bastion Remnants, exact End Cities & floating End Ships (`100.00%` Detail-0 voxel parity), and bit-exact End Chorus Fruit directly on the GPU.\n- **Deterministic Surface Lakes, Basalt Deltas Puddles & Surface Ravines**: Added `Xoroshiro128++` surface lava lakes (with 8-point lower-basin rim validation rejecting hillside false positives), Basalt Deltas lava/magma puddles, and thread-safe `CanyonWorldCarver` GPU ravine carving on Detail 0–2.\n- **Automatic Frame-Time Governor**: Replaced legacy DH CPU-queue backpressure and CPU Parity Mode with a real-time AIMD Frame-Time Governor featuring auto-calibrating baseline floors (VSync/FPS-cap safe), bounded severe-spike pauses, and idle/pause boosting.\n- **Distant Horizons 3.5.0 Support & Localization**: Updated to Distant Horizons `3.5.0` (MC `26.4` / `26.4.1`, Java 25), streamlined `configVersion = 14`, redesigned the native in-game config screen (`/dhp config`), and added full English (`en_us`) and Korean (`ko_kr`) translations.\n\n### World Generation, Structures & Visual Fidelity\n- **GPU Landmark Atlas & Layout Solvers (`LandmarkStructureCompiler`, `EndCityStructureCompiler`, `NetherFortressLayoutSolver`, `ProceduralStructureBaker`)**:\n  - Compiles live MC 26.4 structure templates + procedural bakes into 4-level mipmapped VRAM atlases (`354` Overworld templates / `695 KB`, `174` Nether templates / `1,042 KB`, `20` End templates / `50 KB`).\n  - Thread-safe Nether Fortress (`100.00%` layout parity across 24 fortresses / 2,909 pieces) and End City (`100.00%` layout parity across 32 cities / 1,406 pieces / 15 ships) layout solvers.\n  - Added per-family live toggles: `enableOverworldStructures`, `enableVillageStructures`, `enableNetherStructures`, and `enableEndStructures`.\n  - Fixed dynamic mipmap histogram sizing in `EndCityStructureCompiler` and fallback `LevelStorageAccess` / `dhp_struct_templates_*` temp directory cleanup via JVM shutdown hook.\n- **Surface Lakes, Basalt Deltas & Ravines (`RavineCarverPlanner`, `DeterministicFeatureCompiler`, `WorldShaderAssembler`)**:\n  - Added deterministic surface lava lakes with 8-point lower-basin rim checks (`enableSurfaceLakes`) and Basalt Deltas lava/magma puddles.\n  - Added surface-breaking `CanyonWorldCarver` GPU ravines on Detail 0–2 (`enableSurfaceRavines`) with bare-rock canyon walls and ocean-floor protection.\n  - Added bit-exact GPU End Chorus Fruit (`25/25 = 100%` Detail-0 voxel parity) and improved Swamp/Jungle/Bamboo foliage parity.\n  - Fixed `s_detLakeValid` biome validation on non-multiple-of-8 grid widths and introduced `DET_LAKE_SLICES_Y` so surface lakes still work when `USE_CELL_GRID == false`.\n- **Terrain & Compiler Accuracy (`MaterialRuleGlslCompiler`, `DensityGlslCompiler`, `NoiseLayerTable`, `Glsl64BitLib`)**:\n  - Fixed MC 26.4 default solid block inference from terminal `BlockRule`s (`MaterialRuleGlslCompiler.inferDefaultSolidBlock`).\n  - Fixed `PowFunction` (`base <= 0`), `IntervalSelectFunction` (`functions.size() == 1`), `u64Rotl(a, 0u)`, and unsigned decimal literal suffixes in GLSL codegen.\n\n### Virtual LOD Streaming & Performance\n\n..."
+		},
+		{
+			"tag": "v3.0.0",
+			"published": "2026-12-22T14:56:56Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 922320838,
+					"name": "dh-parallelism-3.0.0.jar",
+					"url": "https://github.com/realm2100/dh-parallelism/releases/download/v3.0.0/dh-parallelism-3.0.0.jar",
+					"size": 504712,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "c707a47f9f3dda2671a428480e6e554f022aeba62594b3183e87d300dc19b78b",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "dh-parallelism",
+							"version": "3.0.0",
+							"name": "DH Parallelism",
+							"description": "Offloads Distant Horizons LOD terrain generation to the GPU via Vulkan compute shaders for multi-thousand chunk/s generation.",
+							"minecraft": "~26.4",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"distanthorizons"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "21e702130ba7457e38f08a908de999f11a16d13dddab788676dce3963f9a0132.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 81,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog — DH Parallelism v3.0.0\n\n## Highlights\n- **Deterministic Vanilla-Matched GPU World Features**: Replaced generic procedural scatter with a 64-bit GPU `Xoroshiro128++` / `LegacyRandomSource` implementation and full Minecraft 26.4 `PlacedFeature` compiler (trees, giant mushrooms, surface foliage, seagrass/kelp, icebergs, ice spikes, and riverbed disks) running 100% on Vulkan compute.\n- **Exact Vanilla Frozen Ocean Icebergs**: Compiled MC 26.4's `SurfaceExtensions.extendFrozenOcean` (`ICEBERG_SURFACE`, `ICEBERG_PILLAR`, `ICEBERG_PILLAR_ROOF`) alongside deterministic `IcebergFeature` cutout carving, skinny-needle smoothing, faceted roughness, and snow mantles.\n- **Low-CPU Pacing, Backpressure & Lazy Detail-0**: Keeps gameplay smooth by pacing GPU dispatches against Distant Horizons' CPU meshing/SQLite backlog, using low-priority Vulkan compute queues, and deferring distant 1×1 Detail-0 LODs until approached or zoomed in.\n- **Zoom-Safe LOD Rendering**: Fixed Distant Horizons hiding rendered coarse LODs behind empty ungenerated children when zooming in with a spyglass or zoom mod.\n- **New Auto-Fading Progress HUD Card & Unified Commands**: New default top-right HUD card with consistent `done / total` progress counts, plus `/dhp clearlods` and unified `/dhparallelism` / `/dhp` client commands.\n\n---\n\n## World Generation & Visual Fidelity\n- **GPU 64-bit PRNG & Deterministic Feature Compiler (`Glsl64BitLib`, `DeterministicFeatureCompiler`)**:\n  - Ported exact 64-bit `uvec2` arithmetic, SplitMix64, `Xoroshiro128++`, and `LegacyRandomSource` (`setDecorationSeed` / `setFeatureSeed`) directly into GLSL 450 compute shaders.\n  - Compiles biome `PlacedFeature` specs directly from Minecraft 26.4 registries: per-biome tree families (including oak, fancy oak, birch, spruce, pine, mega spruce/pine, jungle, mega jungle, acacia, dark oak, cherry, pale oak, mangrove, azalea, swamp oak, giant red/brown mushrooms, huge crimson/warped fungi), icebergs, ice spikes, and riverbed sand/clay/gravel/mud disks.\n  - **Tree Geometry & Soil Fixes**: Fixed Dark Oak 2×2 trunks & rounded umbrella canopies, Cherry Tree arched branches & hanging blossom skirts, Mushroom Island giant mushrooms on `MYCELIUM`, and per-trunk `s_topY` ground anchoring across Detail 0, Detail 1, and coarse Detail 2+ LODs.\n  - **Exact Vanilla Frozen Ocean Icebergs**: Added exact MC 26.4 `SurfaceExtensions.extendFrozenOcean` noise evaluation in `MaterialRuleGlslCompiler` + `WorldShaderAssembler` merged with cutout-carved, smoothed, faceted `IcebergFeature` pillars and snow caps.\n  - **Surface Foliage & Underwater Seabeds**: Added GPU-generated biome foliage (bamboo, sugar cane, grass, ferns, flowers, pink petals, dead bushes, Nether roots) plus deterministic **seagrass**, **tall seagrass**, and depth-clamped **kelp** columns on ocean/riverbeds (`enableSurfaceFoliage`, default `true`).\n  - **Non-Noise / Superflat Dimension Guard**: Improved handling so superflat / non-noise generators do not erroneously spawn procedural overworld features.\n- **Shader & Terrain Compiler Improvements (`DensityGlslCompiler`, `MaterialRuleGlslCompiler`, `NoiseLayerTable`, `WorldShaderAssembler`)**:\n  - Shared-memory (`s_topY`) tile evaluation and coalesced `relZ`/`relX` unpacking layout.\n  - Exact vanilla biome temperature & height-adjusted snow/ice checks (`isColdEnoughToSnow` / `shouldSnowAt`).\n  - Support for flat spline/table encoding and expanded shader compilation options.\n\n## Performance, Pacing & Vulkan Pipeline\n- **Low-Priority Vulkan Compute Queue (`VulkanComputeContext`, `VulkanComputePipeline`)**:\n  - Requests `VK_QUEUE_GLOBAL_PRIORITY_LOW_KHR` when supported so background LOD compute yields gracefully to Minecraft's frame rendering.\n  - Uses `Thread.MIN_PRIORITY` for background generator/worker threads.\n- **DH CPU-Queue Backpressure & GPU Throttle Presets (`DhCpuBackpressure`, `WorldGenerationQueueMixin`, `GeneratedFullDataSourceProviderMixin`, `DhParallelismConfig`)**:\n\n..."
+		},
+		{
+			"tag": "v2.1.0",
+			"published": "2026-12-21T11:42:41Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 915570868,
+					"name": "dh-parallelism-2.1.0.jar",
+					"url": "https://github.com/realm2100/dh-parallelism/releases/download/v2.1.0/dh-parallelism-2.1.0.jar",
+					"size": 416044,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "3a0797de03938d79aa2aadf68d22a6cc31456b3d48e188fb1d13be4622b406dd",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "dh-parallelism",
+							"version": "2.1.0",
+							"name": "DH Parallelism",
+							"description": "Offloads Distant Horizons LOD terrain generation to the GPU via Vulkan compute shaders for multi-thousand chunk/s generation.",
+							"minecraft": "~26.4",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"distanthorizons"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "21e702130ba7457e38f08a908de999f11a16d13dddab788676dce3963f9a0132.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 61,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## DH Parallelism v2.1.0 (Fabric 26.4)\n\n### Performance & Compatibility\n- **~4× faster first-time shader compilation & 8.6× smaller SPIR-V (fixes stalls on older CPUs & GPUs like RTX 3060):**\n  - Switched `shaderc` to `shaderc_optimization_level_zero` (letting the GPU Vulkan driver's backend optimize the compact SPIR-V directly): Overworld SPIR-V shrank from **3.8 MB → 441 KB** and `shaderc` compile dropped **135×** (`15.5 s → 0.11 s`).\n  - Collapsed `evalColumn2D`, `evalCellCore3D`, `evalCellAux3D`, and `classifyBiome` in `main()` from 2–3× duplicated call sites down to a single call site each, cutting Vulkan driver `vkCreateComputePipelines` time by ~2.5×–3× with full `24,737 ch/s` Detail-0 throughput and unchanged vanilla parity (`0.06` block near error).\n\n### Bug Fixes & UX\n- **Fixed duplicate multiplayer seed prompt:** No longer prompts for `/dhparallelism seed <seed>` while shader compilation is already in progress with a saved seed, and cleanly retries auto-seed if initial client chunks are still loading.\n- **Explicit multiplayer compile & error chat feedback:** Displays `[DH Parallelism] GPU shader ready on <GPU> (X.Xs) — generating LODs...` on completion and prints red diagnostic errors in chat if Vulkan initialization or pipeline creation fails instead of failing silently."
+		},
+		{
+			"tag": "v2.0.2",
+			"published": "2026-12-21T11:12:37Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 915449931,
+					"name": "dh-parallelism-2.0.2.jar",
+					"url": "https://github.com/realm2100/dh-parallelism/releases/download/v2.0.2/dh-parallelism-2.0.2.jar",
+					"size": 415003,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "5f03e905a81a0344206438df8f05030299dd01fd9b2eed5920626974894a88d6",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "dh-parallelism",
+							"version": "2.0.2",
+							"name": "DH Parallelism",
+							"description": "Offloads Distant Horizons LOD terrain generation to the GPU via Vulkan compute shaders for multi-thousand chunk/s generation.",
+							"minecraft": "~26.4",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"distanthorizons"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "21e702130ba7457e38f08a908de999f11a16d13dddab788676dce3963f9a0132.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 61,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## DH Parallelism v2.0.2 (Fabric 26.4)\n\n### Bug Fixes\n- **Reset session generation metrics on disconnect / world switch:** The HUD `\"done\"` counter now starts fresh at `0` on rejoin instead of accumulating across previous sessions in the same game launch.\n- **Strictly cap multiplayer hole-repair & Ring 4 radius to `targetRadiusChunks`:** Removed the extra `+32` / `+64` chunk outer halo that chased `applyToParent` edge sections into unnecessary coarse `detail 4` generations on rejoin.\n\n### Tests\n- Added a real Distant Horizons SQLite (`FullDataSourceV2Repo`) save → close → reopen persistence round-trip test in `VulkanLodGeneratorTest` verifying that saved sections are recognized as 100% complete across restarts and rejoins."
+		},
+		{
+			"tag": "v2.0.1",
+			"published": "2026-12-21T11:01:09Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 915405016,
+					"name": "dh-parallelism-2.0.1.jar",
+					"url": "https://github.com/realm2100/dh-parallelism/releases/download/v2.0.1/dh-parallelism-2.0.1.jar",
+					"size": 414963,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "b0b5031e59fcaf8ff887ac8a610cb0ffbc110876a2da3d14635d95a4bdba4c96",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "dh-parallelism",
+							"version": "2.0.1",
+							"name": "DH Parallelism",
+							"description": "Offloads Distant Horizons LOD terrain generation to the GPU via Vulkan compute shaders for multi-thousand chunk/s generation.",
+							"minecraft": "~26.4",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"distanthorizons"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "21e702130ba7457e38f08a908de999f11a16d13dddab788676dce3963f9a0132.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 61,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## DH Parallelism v2.0.1 (Fabric 26.4)\n\n### Bug Fixes\n- **Fixed permanent multiplayer LOD holes touching preexisting chunks:**\n  - Replaced whole-section `existsWithKey` skipping with batched `getTimestampsForRange` + `getColumnGenerationStepForPos` column-level hole detection (with an `O(1)` timestamp cache for already-complete sections).\n  - Sections containing preexisting visited chunks (`LIGHT`) alongside unvisited `EMPTY` / `DOWN_SAMPLED` columns now have only their missing columns filled on the GPU while masking out and strictly preserving all preexisting `LIGHT` and `FEATURES` columns.\n  - Added a bottom-up existing-section repair pass (`detail 0 -> 4`, closest to player first) so partially-filled boundary sections never retain holes or propagate empty holes upward into parent LODs.\n  - Removed the multiplayer inner-radius moat (now starts from radius `0` instead of client render distance, preventing ungenerated rings when server `view-distance < client renderDistance`) and widened detail-ring overlaps to prevent corner gaps.\n\n### Tests\n- Added unit tests in `VulkanLodGeneratorTest` covering partially-filled section hole detection (`LIGHT` + `DOWN_SAMPLED` + `EMPTY`) and `LIGHT`-column preservation on merge (all 9 GPU tests passing)."
+		},
+		{
+			"tag": "2.0.0",
+			"published": "2026-12-21T10:39:13Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 915312302,
+					"name": "dh-parallelism-2.0.0.jar",
+					"url": "https://github.com/realm2100/dh-parallelism/releases/download/2.0.0/dh-parallelism-2.0.0.jar",
+					"size": 411496,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "273cc82d38d3c63b8582b3a4df40a07ef2fa2fa83554b5aa3147245c030c629f",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "dh-parallelism",
+							"version": "2.0.0",
+							"name": "DH Parallelism",
+							"description": "Offloads Distant Horizons LOD terrain generation to the GPU via Vulkan compute shaders for multi-thousand chunk/s generation.",
+							"minecraft": "~26.4",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"distanthorizons"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4",
+								"java": ">=25"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "21e702130ba7457e38f08a908de999f11a16d13dddab788676dce3963f9a0132.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 61,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "initial release"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 6,
+		"more": 0,
+		"people": [
+			{
+				"login": "realm2100",
+				"commits": 6,
+				"name": "realm",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

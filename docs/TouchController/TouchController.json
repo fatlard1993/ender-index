@@ -1,0 +1,54 @@
+{
+	"docs": [
+		{
+			"path": "doc/src/index.md",
+			"title": "TouchController-Monorepo 开发文档",
+			"text": "# TouchController-Monorepo 开发文档\n\n随着项目的增加，构建系统迁移到 Bazel，仓库的规模越来越大。为了方便开发和协作，也是为了方便自己，我打算编写一份开发文档，介绍构建系统、每个项目的结构等对开发有用的信息。\n\n计划中这篇文档会包括：\n\n- 构建系统介绍\n- 项目结构指南\n- 测试 & 发布指南\n"
+		},
+		{
+			"path": "doc/src/SUMMARY.md",
+			"title": "Summary",
+			"text": "# Summary\n\n[封面](./index.md)\n\n# 构建系统\n\n- [介绍](./building/introduction.md)\n- [环境配置](./building/environment-setup.md)\n- [构建流水线](./building/building-pipeline.md)\n- [常用规则](./building/common-rules.md)\n\n# 多版本打包\n\n- [介绍](./packing/introduction.md)\n- [Fabric 打包](./packing/fabric.md)\n- [NeoForge 打包](./packing/neoforge.md)\n- [统一 JAR 架构](./packing/unified-jar.md)\n"
+		},
+		{
+			"path": "doc/src/building/building-pipeline.md",
+			"title": "构建流水线",
+			"text": "# 构建流水线\n\n在了解构建系统前，我们先需要了解如何构建一个 Minecraft 模组。这些构建流程常常被隐藏在 Gradle 插件中，经常被开发者忽略。\n而且不同加载器的模组构建流程也不同，更是为配置增加了复杂度。更麻烦的事，到了 Bazel 里，我们需要显示指定所有流程，才能构建出一个模组。\n\n综上所述，对 Minecraft 模组的构建流程了解是非常有必要的。这篇文章会介绍每个加载器的构建流程，从而为编写对应 Bazel 规则做好准备。\n\n## 命名和映射\n\n传统上来说（26.1 以前），Minecraft 发布时是以混淆的形式发布的，因此我们需要把 Minecraft 的各种符号名重映射到一个可读的名称下，才可以进行开发。\n\n我们用以下的称呼表示不同的命名：\n\n- official：官方 minecraft.jar 内的符号名，在 26.1 之前是混淆的\n- intermediary：Fabric 采用的中间名，在 26.1 及其之后不存在\n- named：开发时采用的符号名，对于 1.14.4 及其之后的版本采用 Mojang 官方符号名，对于 1.14.4 之前的版本采用 Legacy Yarn / Biny 混淆名\n\n## Fabric\n\nFabric 的构建流程相对简单且固定，主要分为以下几个步骤：\n\n- 映射处理\n- 重映射 Minecraft 从 official 到 named\n- 重映射依赖从 intermediary 到 named\n- 编译 named 命名的模组\n- 在 named 命名下进行测试\n- 重映射模组从 named 到 intermediary\n- 发布！\n\n要注意的是，由于 Minecraft 26.1 开始取消了混淆，因此一切映射处理在 26.1 及其之后的版本都不需要了，步骤简化为：\n\n- 编译模组\n- 进行测试\n- 发布！\n\n接下来介绍一些关键步骤：\n\n### 映射处理\n\n在 26.1 之前的版本，我们有以下映射表：\n\n- Mojang 官方映射表（1.14.4 及其之后的版本）/ Legacy Yarn（老版本）/ Biny（Beta 1.7.3）\n- Intermediary 映射表\n- Parchment 映射表（可能没有）\n\n在开发时，为了方便考虑，我们需要把所有映射表合并到一个文件中，项目中有一个工具 `mapping_merger` 可以完成这个工作。\n\n### 重映射 JAR\n\nMinecraft 和依赖模组的重映射，和发布前对我们自己的模组的重映射由项目中的 `tiny_remapper_worker` 来完成。\n\n## NeoForge / Forge\n\nNeoForge 和 Forge 的构建流程稍微复杂一些，但步骤基本是一样的：\n\n- 映射处理\n- 准备 NeoForm / MCP 工件\n- 对之前得到的工件加入 NeoForge / Forge 并重编译\n- 编译 named 命名的模组\n- 在 named 命名下进行测试\n- 重映射模组从 named 到 srg（在 1.20.1 之后不再需要）\n- 发布！\n\n### 准备 NeoForm / MCP 工件\n\n相对于 Fabric 的固定步骤，NeoForge 和 Forge 采用动态的配置文件来对 minecraft.jar 进行处理，具体的实现在 `neoform.bzl` 内。\n\n一般来说，配置文件里会定义以下步骤：\n\n- 反编译 minecraft.jar，得到 minecraft.srcjar\n- 对反编译后的 minecraft.srcjar 的符号重映射到 named\n- 对重映射后的 minecraft.srcjar 打补丁，确保代码能重编译\n\n因为涉及到反编译，这个阶段的速度会很慢。\n\n### 对之前得到的工件加入 NeoForge / Forge 并重编译\n\n这个阶段的实现在 `neoforge.bzl` 内。和 Fabric API 的运行时注入不一样，NeoForge / Forge 在编译时直接对代码打补丁，因此我们需要对\nminecraft.srcjar 内打上补丁，然后重新编译得到最终可用的工件。\n\n因为涉及到编译整个 Minecraft，这个阶段的速度也很慢。\n\n其他的步骤和 Fabric 都是一致的。\n"
+		},
+		{
+			"path": "doc/src/building/common-rules.md",
+			"title": "常用规则",
+			"text": "# 常用规则\n\n如[构建流水线](./building-pipeline.md)所述，构建 Minecraft 模组需要一些复杂的流程，这些操作常常被封装在 Fabric Loom、NeoGradle、\nModDevGradle 或者是 ForgeGradle 中，而且每个插件的配置方法还不一致，为开发多加载器模组带来了不必要的麻烦。\n\n从 Gradle 侧吸取经验，项目选择了包装主要来自于 Fabric 的工具，并提供对 Bazel 友好的构建规则：\n\n- extract_jar：从 JAR 内提取指定的文件。常用来从 Yarn、Intermediary 的 JAR 内提取映射。\n- merge_mapping：按一定的规则，合并多个映射文件。用于将官方映射、Intermediary 映射、Yarn 映射等映射表合并，并输出一个 Tiny v2 映射文件。\n- remap_jar：重映射指定的输入 JAR 文件。\n\n另外的，还有一些特定于模组加载器的规则：\n\n- fabric_merge_jij：合并给定的 JAR，得到一个 Fabric Jar-In-Jar 模组。\n- apply_access_widener：应用 Access Widener 到给定的 JAR 文件上。\n- extract_access_widener：从给定的 JAR 文件提取 Access Widener 文件。\n- remap_access_widener：重映射给定的 Access Widener 文件。\n- neoforge_merge_jij：合并给定的 JAR，得到一个 Forge / NeoForge Jar-In-Jar 模组。\n- convert_access_widener：把 Fabric 的 Access Widener 转换为 Forge / NeoForge 的 Access Transformer。\n\n通过组合以上的规则，我们能构建一个完整的 Minecraft 模组构建流水线。\n"
+		},
+		{
+			"path": "doc/src/building/environment-setup.md",
+			"title": "环境配置",
+			"text": "# 环境配置\n\n项目主要支持在 Linux 上编译，不过大部分内容也可以在 Windows 上编译。具体环境配置的步骤如下：\n\n## 安装 Bazel\n\n建议采用 [Bazelisk](https://bazel.build/install/bazelisk) 安装 Bazel，以获得自动更新功能。\n\n如果是在 Windows 上构建，你还需要安装 [MSYS2](https://www.msys2.org/) 和 [Visual Studio Build Tools](https://aka.ms/buildtools)。\n\n## 安装 Android SDK & NDK\n\n项目中有部分 Android 相关代码要求 Android SDK 和 NDK。\n\n你需要安装一份 Android SDK，包括 build-tools 和 platform，还需要安装一份 NDK。具体安装方法这里不再赘述。\n\n安装好后，设置 ANDROID_HOME 和 ANDROID_NDK_HOME 环境变量，指向安装好的 Android SDK 和 NDK 路径即可。\n\n## 准备就绪\n\n接下来你就可以尝试编译了。\n\n例如，运行以下命令可以编译 ArmorStand：\n\n```shell\nbazel build //armorstand:mod_fabric //armorstand:mod_neoforge\n```\n\n你可能需要把上面命令的 bazel 换成 bazelisk 才能运行。\n"
+		},
+		{
+			"path": "doc/src/building/introduction.md",
+			"title": "Introduction",
+			"text": "# 介绍\n\n虽然大部分 Minecraft 模组采用 Gradle，但是本项目采用 Bazel 构建系统。主要原因有：\n\n- 在同一套系统内，完成 Fabric、NeoForge、Forge（待完善）的多加载器构建\n- 更方便编写自定义规则，相对于 Gradle 更不容易出错\n- 采用 Aspects，为构建时做一些更激进的优化\n- 方便构建 C++、Rust 等多语言的库，也方便交叉编译 Windows、Linux、Android 等平台的库\n\n不过，Minecraft modding 社区生态几乎都在 Gradle 上，因此我们需要自己从头在 Bazel 上从头编写一套自定义规则，满足 Minecraft 模组开发的需求。\n\n这部分文档旨在介绍自定义规则的使用，以及如何使用这些规则来准备模组开发环境、构建模组、发布模组。\n"
+		},
+		{
+			"path": "doc/src/packing/fabric.md",
+			"title": "Fabric 打包",
+			"text": "# Fabric 打包\n\nFabric Loader 里对于不同来源的模组有不同优先级：mods 下的模组是顶层模组，它们**必须**加载；而 JiJ 的嵌套模组只会**尽力**加载，如果依赖关系\n不满足则会静默跳过，这就给我们留下了很大的操作空间。\n\n## 最终 JAR 结构\n\n```\ntouchcontroller-fabric.jar\n├── fabric.mod.json                          ← 根模组元数据，声明所有嵌套 JAR\n├── META-INF/jars/\n│   ├── touchcontroller-1-21-1.jar           ← 仅在 MC 1.21.1 时加载\n│   ├── touchcontroller-1-21-10.jar          ← 仅在 MC 1.21.10 时加载\n│   ├── touchcontroller-1-21-11.jar          ← 仅在 MC 1.21.11 时加载\n│   ├── touchcontroller-26-1.jar             ← 仅在 MC 26.1 时加载\n│   ├── combine-1-21-1.jar                   ← Combine 库，仅在 MC 1.21.1 时加载\n│   ├── combine-1-21-10.jar                  ← Combine 库，仅在 MC 1.21.10 时加载\n│   ├── touchcontroller-api.jar              ← 公共 API（无版本限制，始终加载）\n│   └── ...其他 JiJ 依赖\n└── ...\n```\n\n通过每个版本特定的 JAR 都携带一个独立的 `fabric.mod.json`，声明了 `\"depends\": { \"minecraft\": \"1.21.1\" }` 等版本约束，我们就可以让\n给定的 JiJ 只在条件满足时才加载。\n"
+		},
+		{
+			"path": "doc/src/packing/introduction.md",
+			"title": "Introduction",
+			"text": "# 介绍\n\n曾经的 TouchController 每个版本打个包，不论是构建上用 R8 打包、还是发布时逐个发布，都非常麻烦。\nTouchController 0.3 采用多合一 JAR 策略，把所有的版本支持全部打包在一个 JAR 内，解决所有的问题。\n\n## 两种加载器，两种思路\n\n对于 Fabric 和 NeoForge，实现方式不同：\n\n- **Fabric** 的 Jar-in-Jar 机制采用尽力加载的机制，因此可以利用版本约束实现根据 Minecraft 版本的动态加载。\n- **NeoForge** 的 JarJar 系统是为库依赖版本选择的，不支持按 Minecraft 版本条件加载，因此我们需要一些黑魔法。\n\n下文分别介绍两种加载器下的打包方案，以及最终的统一 JAR 架构。\n"
+		},
+		{
+			"path": "doc/src/packing/neoforge.md",
+			"title": "NeoForge 打包",
+			"text": "# NeoForge 打包\n\nNeoForge 的 JarJar 和 Fabric 的 JiJ 机制不同：JarJar 并不存在一个静默跳过机制，它总是会被加载进游戏，因此 Fabric 的方案行不通。\n不过我们可以用一些黑魔法：通过 FML 的扩展点 `IDependencyLocator`，自己实现一个 Jar-in-Jar 机制，从而变相实现这个功能。\n\n## 最终 JAR 结构\n\n```\ntouchcontroller-neoforge.jar\n├── META-INF/neoforge.mods.toml                                   ← 供启动器检测\n├── META-INF/services/\n│   ├── net.neoforged.neoforgespi.locating.IDependencyLocator     ← Early Service SPI\n│   └── net.neoforged.neoforgespi.locating.IModFileReader         ← Early Service SPI\n├── META-INF/jars/\n│   ├── touchcontroller-common.jar                                ← 公共代码（GAMELIBRARY）\n│   ├── touchcontroller-1.21.1.jar                                ← MC 1.21.1 特定代码（MOD）\n│   ├── touchcontroller-1.21.10.jar                               ← MC 1.21.10 特定代码（MOD）\n│   ├── multijar-neoforge-manifest.json                           ← 加载器清单\n│   └── ...\n└── NeoV3Locator.class                                            ← 自举加载器\n```\n\n外层 JAR 实际上不是一个 NeoForge 模组：它的作用只是加载嵌套的 JAR 文件。\n"
+		},
+		{
+			"path": "doc/src/packing/unified-jar.md",
+			"title": "统一 JAR 架构",
+			"text": "# 统一 JAR 架构\n\n前面分别介绍了 Fabric 和 NeoForge 下的打包方案。很巧的是：它们并不冲突。因此我们完全可以实现 Fabric + NeoForge 双加载器模组。\n\n## 最终 JAR 结构\n\n```\ntouchcontroller.jar\n│\n│   # 加载器元数据（各自只读自己认识的部分）\n├── fabric.mod.json                                            ← Fabric Loader 读取\n├── META-INF/neoforge.mods.toml                                ← 供启动器检测\n├── META-INF/services/\n│   ├── net.neoforged.neoforgespi.locating.IDependencyLocator  ← NeoForge 早期服务\n│   └── net.neoforged.neoforgespi.locating.IModFileReader      ← NeoForge 早期服务\n│\n│   # JiJ 嵌套 JAR\n├── META-INF/jars/\n│   ├── multijar-neoforge-manifest.json        ← NeoForge 定位器的版本清单\n│   │\n│   │  # 加载器无关的公共代码（始终加载）\n│   ├── touchcontroller-common.jar             ← 公共代码\n│   ├── touchcontroller-api.jar                ← 公共 API\n│   ├── combine-common.jar                     ← Combine 公共代码\n│   │\n│   │  # 26.1+ 无混淆版本\n│   ├── touchcontroller-common-26.1.jar        ← 版本相关、加载器无关\n│   ├── touchcontroller-fabric-26.1.jar        ← Fabric 专属\n│   ├── touchcontroller-neoforge-26.1.jar      ← NeoForge 专属\n│   ├── combine-common-26.1.jar                ← Combine 版本相关、加载器无关\n│   ├── combine-fabric-26.1.jar                ← Combine Fabric 专属\n│   ├── combine-neoforge-26.1.jar              ← Combine NeoForge 专属\n│   │\n│   │  # 26.1- 有混淆版本\n│   ├── touchcontroller-fabric-1.21.1.jar      ← Fabric，intermediary 映射\n│   ├── touchcontroller-neoforge-1.21.1.jar    ← NeoForge，mojmap 映射\n│   ├── combine-fabric-1.21.1.jar              ← Combine Fabric，intermediary 映射\n│   ├── combine-neoforge-1.21.1.jar            ← Combine NeoForge，mojmap 映射\n│   │\n│   │  # ... 其他版本同理\n│   ├── touchcontroller-fabric-1.21.10.jar\n│   ├── touchcontroller-neoforge-1.21.10.jar\n│   └── ...\n│\n├── NeoV10Locator.class                        ← NeoForge 10+ 自举加载器\n└── NeoV3Locator.class                         ← NeoForge 3+ 自举加载器\n```\n"
+		}
+	]
+}

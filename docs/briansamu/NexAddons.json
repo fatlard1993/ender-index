@@ -1,0 +1,14 @@
+{
+	"docs": [
+		{
+			"path": "docs/ARCHITECTURE.md",
+			"title": "Architecture",
+			"text": "# Architecture\n\nNexAddons starts as a single Fabric client module.\n\n## Entry Point\n\n`dev.nexaddons.NexAddons` is the Fabric client entrypoint declared in `fabric.mod.json`. It initializes config, commands, and client tick hooks.\n\n## Config\n\n`ConfigManager` stores a small JSON file in the Fabric config directory. Keep config defaults backward compatible when adding fields.\n\n## Commands\n\n`/nexaddons` and `/na` are registered with Fabric API's client command API. Commands should be safe to run anywhere and should not require being on Hypixel unless the command explicitly reads SkyBlock state.\n\n## SkyBlock Context\n\n`SkyBlockContext` is the starter state boundary for Hypixel and SkyBlock detection. Today it only detects Hypixel server addresses. Future SkyBlock detection should be added here before feature modules depend on it.\n\n## Feature Packages\n\nAdd features under `dev.nexaddons.feature.<name>`. Prefer this shape:\n\n```kotlin\nobject ExampleFeature {\n    fun register() {\n        // Register events, commands, or render hooks here.\n    }\n}\n```\n\nKeep parsing and calculations pure where possible so they can be unit-tested without launching Minecraft.\n"
+		},
+		{
+			"path": "docs/ROADMAP.md",
+			"title": "Roadmap",
+			"text": "# Roadmap\n\n## Phase 0: Starter\n\n- Fabric Kotlin build.\n- Client entrypoint.\n- Basic commands.\n- JSON config.\n- Hypixel address detection.\n- CI and repo hygiene.\n\n## Phase 1: Real SkyBlock State\n\n- Detect SkyBlock reliably from scoreboard/tab data.\n- Track island/location state.\n- Add debug command output for current context.\n- Add ModMenu config screen.\n\n## Phase 2: First Features\n\n- Small HUD overlay framework.\n- Chat message parser utilities.\n- Inventory and item helper utilities.\n- Feature toggles in config.\n\n## Phase 3: Public Releases\n\n- Replace placeholder GitHub URLs.\n- Add Modrinth metadata.\n- Add changelog workflow.\n- Add signed or checksummed release artifacts.\n"
+		}
+	]
+}

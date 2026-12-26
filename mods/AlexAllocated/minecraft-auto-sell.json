@@ -1,0 +1,506 @@
+{
+	"repo": "AlexAllocated/minecraft-auto-sell",
+	"host": "github",
+	"description": "Client-only Fabric mod that safely automates an approved Minecraft /sell inventory workflow",
+	"stars": 0,
+	"archived": false,
+	"license": "MIT",
+	"created": "2026-08-21T09:54:04Z",
+	"pushed": "2026-12-17T02:07:15Z",
+	"releases": [
+		{
+			"tag": "v1.1.3",
+			"published": "2026-12-17T02:08:24Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 893519644,
+					"name": "autosell-1.1.3.jar",
+					"url": "https://github.com/AlexAllocated/minecraft-auto-sell/releases/download/v1.1.3/autosell-1.1.3.jar",
+					"size": 42821,
+					"downloads": 8,
+					"inspection": 2,
+					"sha256": "cea37dc82f93a5a9399ae63f80d599bb3b564ded5073eb76962de7f7cdaec29d",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "autosell",
+							"version": "1.1.3",
+							"name": "Auto Sell",
+							"description": "Automatically deposits a full player inventory into an approved server sell menu.",
+							"minecraft": "~26.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.2",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 18,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Recovery when several slots look empty\n\nAuto Sell now watches the total number of visible items across the main inventory and hotbar. Pickups that increase an existing stack also restart the idle timer. Seeing the same stack disappear and reappear cannot keep delaying a refresh.\n\n- A full inventory still triggers an immediate sale.\n- At 33–35 occupied slots, the default check runs after five seconds without a new high in the visible item count. If the refreshed inventory still has at least 33 occupied slots, Auto Sell can deposit the visible stacks. This includes genuinely stalled loads with one to three empty slots.\n- Smaller loads get a general check after 15 idle seconds by default. If the refresh shows 32 or fewer occupied slots, the window closes without a deposit. The next general check waits 60 idle seconds by default.\n- The existing timers and failure limit still apply. Three consecutive refreshes without a deposit stop Auto Sell by default.\n\n## Install or update\n\nUse Minecraft Java 26.2 with Fabric Loader 0.19.3 or newer and Fabric API for 26.2. Close Minecraft, replace the old Auto Sell JAR in your instance's `mods` folder with **autosell-1.1.3.jar**, and keep `config/autosell.json`.\n\nPress **F6** to enable Auto Sell on a server that permits it. If it stalls, press **F7** before touching the inventory. The diagnostic log now includes the visible item count, its peak, and the number of idle ticks.\n\n[Settings and diagnostics](https://github.com/AlexAllocated/minecraft-auto-sell/blob/v1.1.3/README.md)"
+		},
+		{
+			"tag": "v1.1.2",
+			"published": "2026-12-16T23:04:39Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 892895212,
+					"name": "autosell-1.1.2.jar",
+					"url": "https://github.com/AlexAllocated/minecraft-auto-sell/releases/download/v1.1.2/autosell-1.1.2.jar",
+					"size": 42725,
+					"downloads": 6,
+					"inspection": 2,
+					"sha256": "b6098b708bf68deed7d3d737f037c0265f84384bad6c48137b7bca1adcdee799",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "autosell",
+							"version": "1.1.2",
+							"name": "Auto Sell",
+							"description": "Automatically deposits a full player inventory into an approved server sell menu.",
+							"minecraft": "~26.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.2",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 18,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Auto Sell now stops after three consecutive refreshes without a deposit\n\nA refresh that finds too few items closes the menu without moving anything. Closing that empty window used to clear the retry counter. Auto Sell now counts failed refreshes separately and displays a message when it stops. A successful deposit followed by closing the window clears the count. Check the farm and press **F6** to restart.\n\n## Update\n\nClose Minecraft and replace the previous Auto Sell JAR with **autosell-1.1.2.jar** in the active instance's `mods` folder. Keep your config. Minecraft Java 26.2, Fabric Loader 0.19.3 or newer and Fabric API for 26.2 are required.\n\n## Tune the checks\n\nLaunch Minecraft once, then close it before editing `config/autosell.json`. The three new fields appear automatically.\n\n| Setting | Default | What it controls |\n| --- | ---: | --- |\n| `stallCheckTicks` | 300 | First fallback check after 15 seconds |\n| `partialRecheckTicks` | 1200 | Wait 60 seconds before checking again after an empty refresh |\n| `maxFailedRefreshes` | 3 | Stop on this many consecutive unsuccessful refreshes |\n\nUse positive whole numbers. At 20 ticks per second, 600 ticks is 30 seconds. The existing `nearFullResyncTicks` setting controls the separate 35-slot check and can trigger earlier. Both kinds of refresh count toward the limit. The existing retry budget still covers technical failures.\n\n[Full settings and diagnostics](https://github.com/AlexAllocated/minecraft-auto-sell/blob/v1.1.2/README.md)"
+		},
+		{
+			"tag": "v1.1.1",
+			"published": "2026-12-16T13:31:39Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 890621031,
+					"name": "autosell-1.1.1.jar",
+					"url": "https://github.com/AlexAllocated/minecraft-auto-sell/releases/download/v1.1.1/autosell-1.1.1.jar",
+					"size": 40716,
+					"downloads": 6,
+					"inspection": 2,
+					"sha256": "870401058bd6a821101c82f7442e8529e63c901fe8e2a56689c328783169b7e1",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "autosell",
+							"version": "1.1.1",
+							"name": "Auto Sell",
+							"description": "Automatically deposits a full player inventory into an approved server sell menu.",
+							"minecraft": "~26.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.2",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 17,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Inventory recovery\n\nAuto Sell now checks for stale inventory even when multiple slots appear empty or the visible count keeps changing. The usual check at 35 occupied slots remains. After 15 seconds without a sale during normal monitoring, the mod opens the sell menu to refresh inventory. If 34 or fewer slots are occupied after the refresh, it closes the window without depositing items and waits a minute before another fallback check.\n\nThe mod also waits for the server to populate the menu before choosing stacks and retries a stuck close within the existing retry limit. The fast batch transfers from 1.1.0 are unchanged.\n\n## Install\n\nUse Minecraft Java 26.2 with Fabric Loader 0.19.3 or newer and Fabric API for 26.2. Fully close Minecraft and replace the old Auto Sell JAR in the active instance's `mods` folder with `autosell-1.1.1.jar`. Keep your config.\n\nPress **F6** to enable it on a server that permits this automation. If it stalls, press **F7** before toggling or refreshing the inventory. This marks `autosell-debug.log` and copies its path for troubleshooting."
+		},
+		{
+			"tag": "v1.1.0",
+			"published": "2026-12-16T02:17:37Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 888219487,
+					"name": "autosell-1.1.0.jar",
+					"url": "https://github.com/AlexAllocated/minecraft-auto-sell/releases/download/v1.1.0/autosell-1.1.0.jar",
+					"size": 39658,
+					"downloads": 8,
+					"inspection": 2,
+					"sha256": "dfc06f016376a1dfbbc0a2ef90a38a67fb6cca587af815bb6dbd48e3ffc2805d",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "autosell",
+							"version": "1.1.0",
+							"name": "Auto Sell",
+							"description": "Automatically deposits a full player inventory into an approved server sell menu.",
+							"minecraft": "~26.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.2",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 17,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Faster transfers\n\nAuto Sell now sends up to 26 stacks in a single client tick and waits for the items to appear in the sell menu. It skips the confirmation button and checks deposits even when the farm instantly refills the inventory. If a batch times out, later batches shrink automatically until the next toggle.\n\n## Install or upgrade\n\n1. Use Minecraft Java 26.2 with Fabric Loader 0.19.3 or newer and Fabric API for 26.2.\n2. Close Minecraft, remove the previous Auto Sell JAR from the active instance's `mods` folder, and put `autosell-1.1.0.jar` there. Keep your config file.\n3. Join a server where this automation is allowed. Use only items you intend to sell. Press **F6** to enable Auto Sell.\n4. Let it run for a few minutes. Press **F7** while enabled to see estimated items deposited per hour and copy the diagnostic log path.\n\nThe update adds `batchSize` to `config/autosell.json`. It changes the old 10-tick close delays to 3 ticks each and keeps other positive timing values. Set `batchSize` to `1` and restart Minecraft if the server requires single-stack transfers.\n\nFor details, see the [configuration and troubleshooting guide](https://github.com/AlexAllocated/minecraft-auto-sell/blob/v1.1.0/README.md)."
+		},
+		{
+			"tag": "v1.0.6",
+			"published": "2026-08-27T22:05:45Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 532927456,
+					"name": "autosell-1.0.6.jar",
+					"url": "https://github.com/AlexAllocated/minecraft-auto-sell/releases/download/v1.0.6/autosell-1.0.6.jar",
+					"size": 38645,
+					"downloads": 8,
+					"inspection": 2,
+					"sha256": "d756e59646479699ed7d6c52c4bdd1d93ee97165844c22a827ce03969c751906",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "autosell",
+							"version": "1.0.6",
+							"name": "Auto Sell",
+							"description": "Automatically deposits a full player inventory into an approved server sell menu.",
+							"minecraft": "~26.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 16,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## What changed\n\nThis is a diagnostic-focused release. It keeps the v1.0.5 selling behavior and adds the evidence needed to diagnose the remaining invisible-slot stall.\n\n- Writes a dedicated rolling trace to `logs/autosell-debug.log`.\n- Records state phases/timers, exact inventory and sell-menu item IDs/counts, screen changes, container/state IDs, `/sell` attempts, clicks, acknowledgements, retries, closes, and 10-second heartbeats.\n- Adds **F7 – Capture Auto Sell Diagnostics**. Press F7 immediately when the problem is visible; it writes an `incident_marker` with a complete snapshot and copies the exact log path.\n- Keeps `autosell-debug.log` and `autosell-debug-previous.log` capped at 4 MiB each. Ordinary writes are batched so diagnostics do not add a disk flush to every item transfer.\n- Does not record chat, coordinates, player name, or server address.\n\n## What to send after a failure\n\nBefore toggling the mod, disconnecting, or restarting Minecraft, press **F7** and attach `autosell-debug.log`. If requested, also attach `autosell-debug-previous.log` from the same folder.\n\n## Install\n\n1. Install Minecraft Java 26.2, Fabric Loader 0.19.3 or newer, and Fabric API for Minecraft 26.2.\n2. Download **autosell-1.0.6.jar** from the Assets section below.\n3. Copy the JAR into the Minecraft `mods` directory, replacing the older Auto Sell JAR.\n4. Join the server and press **F6** to enable Auto Sell.\n\nAuto Sell always starts disabled. F6 and F7 can be changed in Minecraft Controls."
+		},
+		{
+			"tag": "v1.0.5",
+			"published": "2026-08-25T13:40:04Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 529257698,
+					"name": "autosell-1.0.5.jar",
+					"url": "https://github.com/AlexAllocated/minecraft-auto-sell/releases/download/v1.0.5/autosell-1.0.5.jar",
+					"size": 27188,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "dde4c6c1ba2eb2ce5a47c3032a4890eab8a4d2b8703dd41b16936733fc2210b8",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "autosell",
+							"version": "1.0.5",
+							"name": "Auto Sell",
+							"description": "Automatically deposits a full player inventory into an approved server sell menu.",
+							"minecraft": "~26.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 14,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## What changed\n\n- Restores fast transfer pacing: the default delay is now 1 tick after each server acknowledgement instead of 3 ticks.\n- If one occupied slot appears empty and leaves the client stuck at 35/36 slots for 5 seconds, Auto Sell opens the sell window to refresh the server inventory and continue.\n- Preserves the server-acknowledged transfer flow and five-attempt recovery limit that stopped the interrupted-transfer loop.\n- Existing v1.0.4 configs using the old default click delay migrate automatically; custom delay values remain unchanged.\n\n## Install\n\n1. Install Minecraft Java 26.2, Fabric Loader 0.19.3 or newer, and Fabric API for Minecraft 26.2.\n2. Download **autosell-1.0.5.jar** from the Assets section below.\n3. Copy the JAR into the Minecraft `mods` directory, replacing the older Auto Sell JAR.\n4. Join the server and press **F6** to enable Auto Sell.\n\nAuto Sell always starts disabled. The F6 key can be changed in Minecraft Controls."
+		},
+		{
+			"tag": "v1.0.4",
+			"published": "2026-08-24T20:46:51Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 528164545,
+					"name": "autosell-1.0.4.jar",
+					"url": "https://github.com/AlexAllocated/minecraft-auto-sell/releases/download/v1.0.4/autosell-1.0.4.jar",
+					"size": 25533,
+					"downloads": 5,
+					"inspection": 2,
+					"sha256": "ee4f75ca1cff91d897f19415b60f65103037b74cdcb5e6c75f97908c1ed52fb6",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "autosell",
+							"version": "1.0.4",
+							"name": "Auto Sell",
+							"description": "Automatically deposits a full player inventory into an approved server sell menu.",
+							"minecraft": "~26.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 13,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## What changed\n\n- Sends server-authoritative item moves and waits for each menu-state acknowledgement before continuing or closing. This prevents late updates for an already-closed container from creating invisible/ghost inventory slots.\n- Queues at most the number of empty sell-menu slots, so a 35-slot menu never receives a failing 36th move.\n- Confirms both the visible screen and the underlying container are closed, then gives the server 500 ms to finish the sale before another `/sell`.\n- Automatically recovers from failed window opens, interrupted transfers, no-progress transfers, and unacknowledged moves.\n- Uses one bounded recovery budget: after five retries without a successful sale, Auto Sell disables itself until the toggle key is pressed.\n- Replaces the old retry settings with `clickAckTimeoutTicks`, `postCloseDelayTicks`, `retryDelayTicks`, and `maxRetries`; existing config files are migrated automatically.\n\n## Install\n\n1. Fully close Minecraft. This also clears any ghost inventory state left by an older version.\n2. Remove the older Auto Sell JAR from the Minecraft `mods` directory.\n3. Install Minecraft Java 26.2, Fabric Loader 0.19.3 or newer, and Fabric API for Minecraft 26.2.\n4. Download **autosell-1.0.4.jar** from the Assets section below and copy it into the `mods` directory.\n5. Join the server and press **F6** to enable Auto Sell.\n\nAuto Sell always starts disabled. F6 can be changed in Minecraft Controls."
+		},
+		{
+			"tag": "v1.0.3",
+			"published": "2026-08-24T08:20:35Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 527300744,
+					"name": "autosell-1.0.3.jar",
+					"url": "https://github.com/AlexAllocated/minecraft-auto-sell/releases/download/v1.0.3/autosell-1.0.3.jar",
+					"size": 23265,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "ff91146c7be5210b4b1469918d7f614b18c2cc0bcfb2dfdb55558a791e4d3733",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "autosell",
+							"version": "1.0.3",
+							"name": "Auto Sell",
+							"description": "Automatically deposits a full player inventory into an approved server sell menu.",
+							"minecraft": "~26.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 13,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## What changed\n\n- Removes the fixed three-second wait after every successful sale.\n- Confirms that the sell window has actually closed, then immediately starts the next cycle if the inventory is full again.\n- Waits without sending `/sell` if the sell window or another GUI is still open.\n- Keeps the v1.0.2 safety behavior: a sell window that fails to open is retried once after three seconds, and a late-opening window is accepted without a duplicate command.\n- Removes `postSaleDelayTicks`; existing config files are rewritten automatically on the next Minecraft launch.\n\n## Install\n\n1. Remove the older Auto Sell JAR from the Minecraft `mods` directory.\n2. Install Minecraft Java 26.2, Fabric Loader 0.19.3 or newer, and Fabric API for Minecraft 26.2.\n3. Download **autosell-1.0.3.jar** from the Assets section below and copy it into the `mods` directory.\n4. Join the server and press **F6** to enable Auto Sell.\n\nAuto Sell always starts disabled. F6 can be changed in Minecraft Controls."
+		},
+		{
+			"tag": "v1.0.2",
+			"published": "2026-08-24T07:56:33Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 527271929,
+					"name": "autosell-1.0.2.jar",
+					"url": "https://github.com/AlexAllocated/minecraft-auto-sell/releases/download/v1.0.2/autosell-1.0.2.jar",
+					"size": 23414,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "86f6200e7649d525e98bfc1e532e79633011d4287aba6dc82b78e0196aa0fc54",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "autosell",
+							"version": "1.0.2",
+							"name": "Auto Sell",
+							"description": "Automatically deposits a full player inventory into an approved server sell menu.",
+							"minecraft": "~26.2",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 13,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## What changed\n\n- Waits 3 seconds after a successful sale before starting another `/sell` cycle.\n- If the sell window does not open within 5 seconds, waits 3 seconds and retries `/sell` once.\n- Accepts a late-opening sell window during the retry delay without sending a duplicate command.\n- Adds configurable `postSaleDelayTicks`, `screenRetryDelayTicks`, and `maxScreenOpenRetries` settings. Existing config files are extended automatically the next time Minecraft starts.\n\n## Install\n\n1. Remove the older Auto Sell JAR from the Minecraft `mods` directory.\n2. Install Minecraft Java 26.2, Fabric Loader 0.19.3 or newer, and Fabric API for Minecraft 26.2.\n3. Download **autosell-1.0.2.jar** from the Assets section below and copy it into the `mods` directory.\n4. Join the server and press **F6** to enable Auto Sell.\n\nAuto Sell always starts disabled. F6 can be changed in Minecraft Controls."
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"docs": [],
+	"contributors": {
+		"commits": 13,
+		"more": 0,
+		"people": [
+			{
+				"login": "AlexAllocated",
+				"commits": 13,
+				"name": "Alex Ford",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

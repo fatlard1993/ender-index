@@ -1,0 +1,110 @@
+{
+	"repo": "badkidpmg/adaptive-difficulty-fabric-compat",
+	"host": "github",
+	"description": "Fabric port of Adaptive difficulty mod by Spiderman31807, with my vision",
+	"stars": 0,
+	"archived": false,
+	"license": "AGPL-3.0",
+	"created": "2026-12-01T09:22:18Z",
+	"pushed": "2026-12-08T21:59:35Z",
+	"forkOf": "putzwirk/adaptive-difficulty-fabric",
+	"releases": [
+		{
+			"tag": "1.0.3",
+			"published": "2026-12-08T21:59:35Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 852462188,
+					"name": "adaptive-difficulty-1.0.3+1.21.1.jar",
+					"url": "https://github.com/badkidpmg/adaptive-difficulty-fabric-compat/releases/download/1.0.3/adaptive-difficulty-1.0.3%2B1.21.1.jar",
+					"size": 208325,
+					"downloads": 56,
+					"inspection": 2,
+					"sha256": "ca5400d417876d24475888ecf5c25d33467935042b5ac053a5680b34604b6f00",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "adaptive-difficulty",
+							"version": "1.0.3+1.21.1",
+							"name": "Fabricated Difficulty",
+							"description": "Fabric port of adaptive difficulty mod made by Spiderman31807 + my enhancements.",
+							"minecraft": "1.21.1",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"cardinal-components-base",
+								"cardinal-components-entity"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.16.0",
+								"minecraft": "1.21.1",
+								"java": ">=17"
+							},
+							"provides": [
+								"cardinal-components-base",
+								"cardinal-components-entity"
+							],
+							"bundled": {
+								"cardinal-components-base": "6.1.3",
+								"cardinal-components-entity": "6.1.3"
+							},
+							"suggests": [
+								"gemstones",
+								"tiered"
+							]
+						}
+					],
+					"icon": "4677319d162b4c71b46eaadc1fae1cb544feda31a50019102b9586c6778a1847.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 120,
+						"jars": [
+							"META-INF/jars/cardinal-components-base-6.1.3.jar",
+							"META-INF/jars/cardinal-components-entity-6.1.3.jar"
+						],
+						"capabilities": {
+							"classloading": {
+								"META-INF/jars/cardinal-components-base-6.1.3.jar!org/ladysnake/cca/internal/base/asm/CcaAsmHelper.class": [
+									"java/lang/invoke/MethodHandles$Lookup.defineHiddenClass in generateClass",
+									"java/lang/invoke/MethodHandles$Lookup.defineClass in generateClass"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Fabricated Difficulty 1.0.3 — Minecraft 1.21.1\n\nPer-player adaptive difficulty for Fabric is now available on **Minecraft 1.21.1**. Every player keeps their own difficulty — Peaceful, Easy, Normal, Hard or Nightmare — and damage, hunger, starvation and mob XP scale with that choice.\n\nThis release also adds optional **Legendary Gemstones** support and a full rework of the **TierZ** integration, including difficulty-scaled mob gear, per-item reforge pity, a Unique guarantee and an in-game reforge odds panel.\n\n## Highlights\n\n- **Minecraft 1.21.1 port** with updated Fabric API and Cardinal Components usage.\n- **Legendary Gemstones compatibility:** difficulty-scaled geodes, mob gemstone socketing and stationary-farm damping.\n- **TierZ rework:** hostile mob gear scales with difficulty; player reforges get floors, pity curves, a Unique guarantee and a live odds panel.\n- **New command:** `/adaptive damping` for checking farm-damping status.\n- **No new hard dependencies.** TierZ and Legendary Gemstones remain optional.\n\n## Difficulty at a glance\n\n| Difficulty | Damage taken | Hunger drain | Mob XP |\n|---|---:|---:|---:|\n| Peaceful | ×0.0 | ×1.0 | ×0.5 |\n| Easy | ×0.5 | ×1.0 | ×0.75 |\n| Normal | ×1.0 | ×1.0 | ×1.0 |\n| Hard | ×1.5 | ×1.25 | ×1.25 |\n| Nightmare | ×2.5 | ×2.0 | ×2.0 |\n\nPeaceful is immune to starvation and slowly refills the hunger bar. Easy stops starvation at 5 hearts and Normal at 0.5 hearts. Full numeric tables live in `BALANCE.md`.\n\n## TierZ integration\n\nRequires **TierZ 1.3.9+**. The integration is fully optional and the mod starts normally without TierZ.\n\n### Hostile mob gear\n\nHostile mobs that load within 128 blocks of a non-spectator player can receive TierZ modifiers based on the nearest player's difficulty:\n\n| Difficulty | Modifier chance | Max pieces | Rarity buff | Drop chance |\n|---|---:|---:|---:|---:|\n| Normal | 50% | 1 | ×1.0 | 10% |\n| Hard | 75% | 1 | ×1.4 | 20% |\n| Nightmare | 100% | 2 | ×2.5 | 30% |\n\n- Peaceful and Easy never apply mob gear.\n- The roll is UUID-seeded, so unloading and reloading a chunk produces the same result.\n- Gear that already has a TierZ modifier is skipped, so pieces never stack.\n- TierZ's own first-tick mob modifier pass is suppressed on hostile mobs so difficulty controls modifier presence. Passive mobs keep TierZ defaults.\n- TierZ's `entityItemModifier` option is checked at runtime; disabling it stops the integration without a restart.\n- **Player anvil/reforge rolls are difficulty-independent.** Switching difficulty cannot improve your own reforges.\n\n### Reforge floors, pity and Unique\n\nReforge behaviour is difficulty-independent and stored per item.\n\n- **Netherite:** requires a netherite ingot. The floor is `max(Rare, current rarity)`, so netherite gear never downgrades. The 16th successful reforge is **guaranteed Unique**, with Unique chance following `(N/15)^1.27` before that. The panel displays `N/16`.\n- **Diamond:** starts at **0.5%** Unique and ramps to **100% on the 100th successful reforge**. Can lose at most one rarity level per reforge.\n- **Low tier:** starts at **0.1%** Unique and follows the same 100-success guarantee. Can lose at most one rarity level.\n- **Early jump suppression:** Epic/Legendary weights above the item's current rarity start at **0.25×** and return to normal after 8 prior successes.\n- **Downgrade suppression:** weights below the current rarity decay to **5%** over 40 prior successes, while the one-level floor still applies.\n- **Unique is terminal:** a Unique item cannot be reforged. The button is darkened and disabled, the server-side reforge is blocked, and the counter resets when a reforge produces Unique.\n- Only a successful reforge — one where the catalyst is consumed — advances the counter.\n- Pity is stored in `minecraft:custom_data` under `adaptive_difficulty_reforge_count` and survives closing the anvil, chunk unloads and item transfers.\n\n..."
+		}
+	],
+	"readme": null,
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 13,
+		"more": 0,
+		"people": [
+			{
+				"login": "putzwirk",
+				"commits": 13,
+				"name": "Putzwirk",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

@@ -1,0 +1,311 @@
+{
+	"repo": "Jose76Tron/The-Obsessed-Knocker-Fabric",
+	"host": "github",
+	"description": "Port a Fabric (Minecraft Java 26.4) del addon de Bedrock The Obsessed Knocker, con traducción completa al español e inglés y sistema de idiomas configurable.",
+	"stars": 0,
+	"archived": false,
+	"license": "NOASSERTION",
+	"created": "2026-12-16T22:36:23Z",
+	"pushed": "2026-12-25T23:21:27Z",
+	"releases": [
+		{
+			"tag": "v1.4.0",
+			"published": "2026-12-25T23:21:41Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 943287074,
+					"name": "obsessed-knocker-1.4.0.jar",
+					"url": "https://github.com/Jose76Tron/The-Obsessed-Knocker-Fabric/releases/download/v1.4.0/obsessed-knocker-1.4.0.jar",
+					"size": 7084392,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "7e6dc4ad9b8dad445d1d4a5cf4607f2f2b669ec7a871e61bdec0ef4699201065",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "obsessedknocker",
+							"version": "1.4.0",
+							"name": "The Obsessed Knocker",
+							"description": "Port a Fabric de Java Edition (Minecraft 26.4) del addon de Bedrock 'The Obsessed Knocker' de Poosh (concepto original de m_productions15). Incluye traducción completa al español e inglés.",
+							"minecraft": "~26.4",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "771b3b57d59a884f9b1f61108163961a3f62537eb4e4fddeee846dd295fce804.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Spawn §4The Knocker",
+								"§8The Whisper"
+							],
+							"entity": [
+								"The Knocker"
+							],
+							"group": [
+								"The Obsessed Knocker"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 52,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## The Obsessed Knocker — 1.4.0 (Fabric · Minecraft Java 26.4 · ES/EN)\n\nVersión **1.4.0**: **integración opcional con el mod [PatPat](https://modrinth.com/mod/patpat)** para que el Knocker sienta **celos cuando haces pat pat** a otros seres vivos o jugadores. **PatPat no es obligatorio**: The Obsessed Knocker funciona exactamente igual sin él y no lo incluye en el JAR ni en sus dependencias. Incluye todo lo de [v1.3.1](https://github.com/Jose76Tron/The-Obsessed-Knocker-Fabric/releases/tag/v1.3.1), [v1.3.0](https://github.com/Jose76Tron/The-Obsessed-Knocker-Fabric/releases/tag/v1.3.0) y [v1.2.7](https://github.com/Jose76Tron/The-Obsessed-Knocker-Fabric/releases/tag/v1.2.7), que se conservan intactas. Historial completo en [CHANGELOG.md](https://github.com/Jose76Tron/The-Obsessed-Knocker-Fabric/blob/main/CHANGELOG.md).\n\n### Novedades de 1.4.0\n\n- **Integración opcional con PatPat (probada con `1.3.3+26.4+fabric`):** PatPat 1.3.x no expone una API pública de eventos, así que la integración intercepta de forma condicional su manejador de paquetes de pat en el servidor (`PatPatServerPacketManager.handlePacket`) mediante un mixin que **solo se aplica si el mod `patpat` está cargado** (`IMixinConfigPlugin`). La dependencia es solo de compilación (`compileOnly` desde el Maven de Modrinth): PatPat no se empaqueta ni aparece en `depends`.\n- **Qué hace:** cuando haces **pat pat** (por defecto **Mayús + clic derecho** con la mano vacía) a cualquier ser vivo que no sea un Knocker —mascotas, animales, aldeanos u otros jugadores—, el Knocker reacciona con las mismas rutinas de celos que al acariciar mascotas o hablar con aldeanos: mismas probabilidades (**15 % / 30 % / 55 % / 100 %** según vínculo), 12 s de espera, mirada fija, acercamiento, **empujón sin daño** (también a otros jugadores, sincronizado con `ClientboundSetEntityMotionPacket`) e **interposición** si repites el pat pat durante el episodio. Acariciar al propio Knocker no provoca celos; los jugadores en creativo/espectador no se eligen como objetivo.\n- **Interruptor:** nueva clave `patpat_jealousy_enabled` en `config/obsessedknocker.json` (`true` por defecto). Ponla a `false` para desactivar solo estos celos; los configs antiguos sin la clave usan `true` con un aviso. Total: 17 claves.\n- **Robustez:** el mixin usa `require = 0`, de modo que si una versión futura de PatPat cambia el método, la integración deja de aplicarse con un aviso en vez de romper la partida. Sin PatPat el plugin no aplica el mixin y no hay ningún cambio.\n- **Verificación:** sin PatPat, 61/61 comprobaciones de regresión en cliente real. Con PatPat 1.3.3+26.4+fabric en `run/mods`: 61/61 de regresión + **14/14** comprobaciones específicas (pat a una vaca → celos, mensaje y empujón; segundo pat → interposición; pat al propio Knocker → sin celos; `patpat_jealousy_enabled=false` → sin celos; pat a otro jugador con `FakePlayer` → celos, mensaje y empuje; celos clásicos con aldeano → siguen funcionando). Arnés temporal eliminado antes del build final; sin `AutoTest` ni clases de PatPat dentro del JAR.\n\n### Instalación\n\n1. Minecraft Java **26.4** con Fabric Loader 0.20.1 y [Fabric API 0.169.4+26.4](https://modrinth.com/mod/fabric-api).\n2. Coloca **`obsessed-knocker-1.4.0.jar`** (adjunto abajo) en la carpeta `mods`.\n3. Java 25.\n4. **Opcional:** si ya tienes [PatPat](https://modrinth.com/mod/patpat) instalado, la integración se activa sola; no hace falta instalar nada más.\n\n### Artefacto\n\n- `obsessed-knocker-1.4.0.jar` — **7.084.392 bytes** · SHA-256 `7e6dc4ad9b8dad445d1d4a5cf4607f2f2b669ec7a871e61bdec0ef4699201065`\n- Fuentes: `dist/obsessed-knocker-1.4.0-sources.jar` en el repositorio.\n\n> **Versionado:** cada tanda nueva de cambios se publica en su propia versión, etiqueta y release. Las releases y etiquetas `v1.3.1`, `v1.3.0` y `v1.2.7` no se han modificado."
+		},
+		{
+			"tag": "v1.3.1",
+			"published": "2026-12-25T21:28:53Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 942858789,
+					"name": "obsessed-knocker-1.3.1.jar",
+					"url": "https://github.com/Jose76Tron/The-Obsessed-Knocker-Fabric/releases/download/v1.3.1/obsessed-knocker-1.3.1.jar",
+					"size": 7080775,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "22ed069f2d667349c66fff6f1c8f4b4a34b03c862dd40ec27f36ad183b6d35bd",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "obsessedknocker",
+							"version": "1.3.1",
+							"name": "The Obsessed Knocker",
+							"description": "Port a Fabric de Java Edition (Minecraft 26.4) del addon de Bedrock 'The Obsessed Knocker' de Poosh (concepto original de m_productions15). Incluye traducción completa al español e inglés.",
+							"minecraft": "~26.4",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "771b3b57d59a884f9b1f61108163961a3f62537eb4e4fddeee846dd295fce804.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Spawn §4The Knocker",
+								"§8The Whisper"
+							],
+							"entity": [
+								"The Knocker"
+							],
+							"group": [
+								"The Obsessed Knocker"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 50,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## The Obsessed Knocker — 1.3.1 (Fabric · Minecraft Java 26.4 · ES/EN)\n\nVersión **1.3.1**: parche de **rendimiento en servidor** (sin cambios de comportamiento ni de cliente) y **corrección de los regalos devueltos**. Incluye todo lo de [v1.3.0](https://github.com/Jose76Tron/The-Obsessed-Knocker-Fabric/releases/tag/v1.3.0) y [v1.2.7](https://github.com/Jose76Tron/The-Obsessed-Knocker-Fabric/releases/tag/v1.2.7), que se conservan intactas. Historial completo en [CHANGELOG.md](https://github.com/Jose76Tron/The-Obsessed-Knocker-Fabric/blob/main/CHANGELOG.md).\n\n### Novedades de 1.3.1\n\n- **Una sola consulta de Knockers por nivel y tick** en `KnockerMoodManager`: la lista se reutiliza para bloqueo, trueque, empujón, oferta, arrastre, sombra, gestos, vigilia, «detrás de ti», atención, regalos y defensa territorial. En la defensa territorial, los Knockers candidatos se consultan una vez por nivel (solo si hay un jugador bajo techo) y los monstruos una vez por jugador, compartidos entre Knockers.\n- **Regalos más ligeros:** el escaneo de objetos en el suelo se hace como máximo cada 10 ticks (antes cada 5), con el mismo radio de 9 bloques y solo si hay un Knocker libre a ≤10 bloques. Mientras no lo haya no se consulta ninguna entidad `ItemEntity` y el escaneo es inmediato en cuanto aparece uno.\n- **Búsqueda de puerta/pasillo cacheada:** el escaneo de ~405 bloques de `findBlockingSpot` se guarda por posición y orientación del jugador durante 1 s (antes se repetía 4 veces por segundo aunque no hubiera puerta cerca).\n- **Menos raycasts con el mismo resultado:** `isLookingAtMe` comprueba primero con aritmética pura si la mirilla atraviesa la caja del Knocker y solo entonces lanza el raycast de línea de visión; las condiciones que ya se cumplen por producto escalar/orientación se evalúan antes, y las de «no te está mirando» (`dot < 0,35`) descartan al candidato antes de llamar a `isLookingAtMe`.\n- **Corrección de regalos devueltos:** si el temporizador de devolución vencía sin ningún Knocker cerca, antes quedaba atascado en 0 y el regalo pendiente no se entregaba hasta regalar otra cosa; ahora reintenta en cada muestra y se entrega en cuanto un Knocker vuelve a estar a ≤24 bloques.\n- **Verificación:** 61/61 comprobaciones automáticas en cliente real (arnés temporal eliminado antes del build final): regalo con Knocker ausente y reaparecido, bloqueo, trueque off-hand, gestos, oferta señuelo, arrastre→empujón, sombra, calma/castigo, exceso de atención, trampa al hacer clic y regresiones de seguir/cantar/detrás de ti/visitas naturales.\n\n### Instalación\n\n1. Minecraft Java **26.4** con Fabric Loader 0.20.1 y [Fabric API 0.169.4+26.4](https://modrinth.com/mod/fabric-api).\n2. Coloca **`obsessed-knocker-1.3.1.jar`** (adjunto abajo) en la carpeta `mods`.\n3. Java 25.\n\n### Artefacto\n\n- `obsessed-knocker-1.3.1.jar` — **7.080.775 bytes** · SHA-256 `22ed069f2d667349c66fff6f1c8f4b4a34b03c862dd40ec27f36ad183b6d35bd`\n- Fuentes: `dist/obsessed-knocker-1.3.1-sources.jar` en el repositorio.\n\n> **Versionado:** cada tanda nueva de cambios se publica en su propia versión, etiqueta y release. Las releases y etiquetas `v1.3.0` y `v1.2.7` no se han modificado."
+		},
+		{
+			"tag": "v1.3.0",
+			"published": "2026-12-25T20:42:29Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 942677051,
+					"name": "obsessed-knocker-1.3.0.jar",
+					"url": "https://github.com/Jose76Tron/The-Obsessed-Knocker-Fabric/releases/download/v1.3.0/obsessed-knocker-1.3.0.jar",
+					"size": 7080211,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "b591fd25379ce0ee61b23a8d1b3610b92039ca89c467eaf0ee78ba67334dd59c",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "obsessedknocker",
+							"version": "1.3.0",
+							"name": "The Obsessed Knocker",
+							"description": "Port a Fabric de Java Edition (Minecraft 26.4) del addon de Bedrock 'The Obsessed Knocker' de Poosh (concepto original de m_productions15). Incluye traducción completa al español e inglés.",
+							"minecraft": "~26.4",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "771b3b57d59a884f9b1f61108163961a3f62537eb4e4fddeee846dd295fce804.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Spawn §4The Knocker",
+								"§8The Whisper"
+							],
+							"entity": [
+								"The Knocker"
+							],
+							"group": [
+								"The Obsessed Knocker"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 50,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## The Obsessed Knocker — 1.3.0 (Fabric · Minecraft Java 26.4 · ES/EN)\n\nVersión **1.3.0**: primera versión nueva con su propia etiqueta y release tras la serie 1.2.7 (que se conserva intacta en [v1.2.7](https://github.com/Jose76Tron/The-Obsessed-Knocker-Fabric/releases/tag/v1.2.7)). Incluye **todo lo de 1.2.7** (traducción ES/EN, rediseño stalker, acecho diurno, llamada/conversación, chat `>`, páginas 5–6, música de caja de música, seguir/cantar reales, celos, ofensa, defensa territorial, «detrás de ti», vigilia al dormir y visita del mediodía) y añade las **rutinas de contacto físico y control del espacio**. Historial completo en [CHANGELOG.md](https://github.com/Jose76Tron/The-Obsessed-Knocker-Fabric/blob/main/CHANGELOG.md).\n\n### Novedades de 1.3.0\n\n- **Agarrarte o bloquearte el paso (sin pegarte):** si te enfrentas a una puerta (≤3,5 bloques) o avanzas por un pasillo estrecho, puede plantarse en el marco o en medio del pasillo mirándote. No ataca, no se aparta y **no se mueve aunque lo empujes**. Tienes que rodearlo o quedarte quieto mirándolo unos segundos (4 s en Obsessed; 5–7 s en niveles menores) hasta que **se aparte despacio** deslizándose de lado (~2 bloques). Probabilidad 35/55/80/100 % según vínculo; 2 min de espera.\n- **Empujón de hombro + giro de cámara:** si te quedas quieto o trasteando con un cofre y no lo miras, aparece justo detrás de ti, te da un **empujón seco** hacia delante y **te gira la cámara ~75° hacia él** con un golpe sordo, un susurro y una frase («Mírame cuando te hablo.», «Aquí estoy.», «No me ignores.»…). Después se esfuma 22 bloques detrás. Probabilidad 20/40/65/100 %; 90 s de espera.\n- **Pegado a tu espalda:** mientras caminas, se coloca **a un solo bloque detrás de ti** y copia exactamente tu velocidad y tus paradas (si te detienes, frena en seco). Si giras la cámara rápido lo pillas justo antes de dar un paso atrás (queda tieso 0,25–0,4 s y retrocede 2,8 bloques). Si una pared o puerta se interpone, pierde el rastro. Probabilidad 25/45/65/100 %; 2 min de espera.\n- **Trueque en la mano secundaria (off-hand):** en un encuentro cara a cara, tras un **parpadeo** (ceguera breve + partículas + sonido) el objeto de tu off-hand pasa a tu **inventario** (nunca se pierde) y en la off-hand aparece otro objeto de tu inventario o un **regalo suyo** (flor, hueso, pluma, carbón, bayas, ámbar, concha de nautilo, un **libro escrito con un mensaje dentro**…). Probabilidad 35/55/75/100 %; 60 s de espera.\n- **Regalos arrojados y devolución:** si le tiras un objeto cerca, lo recoge, **lo recuerda** (+2 de vínculo) y ~10 s después te devuelve un **regalo hecho con ítems aleatorios** (1–3 unidades, +1 de vínculo).\n- **Reacción a tus gestos:** si te agachas delante de él, **a veces te imita** agachándose mientras sigas agachado (35/50/75/100 %); si saltas, **ladea la cabeza** (~1,2 s). Si lo ignoras (quieto o con un cofre abierto), **empieza a acercarse** hasta ~2,5 bloques de tu espalda.\n- **«Intercambio» forzado (señuelo):** se acerca despacio con un **objeto aleatorio en la mano** (manzana dorada, disco de música, lingote de hierro, diamante, esmeralda, perla de ender…) y se queda quieto extendiéndotelo. Si te acercas a menos de 1,75 bloques, haces clic sobre él o lo golpeas, **desaparece al instante** y te deja un efecto breve (**ceguera ~1,2 s** o **lentitud II ~3,5 s**) con una frase («Cobrado.», «Me lo quedo yo.»…). Si lo ignoras hasta que se cansa (~19 s), se marcha ofendido (−1 de vínculo). Probabilidad 20/40/60/100 %; 2,5 min de espera.\n\n..."
+		},
+		{
+			"tag": "v1.2.7",
+			"published": "2026-12-16T22:37:47Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 937735833,
+					"name": "obsessed-knocker-1.2.7.jar",
+					"url": "https://github.com/Jose76Tron/The-Obsessed-Knocker-Fabric/releases/download/v1.2.7/obsessed-knocker-1.2.7.jar",
+					"size": 7057531,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "0a54fe7868f4c35e73859cae71f382472f1334068ab2a9ef431747faecd901d5",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "obsessedknocker",
+							"version": "1.2.7",
+							"name": "The Obsessed Knocker",
+							"description": "Port a Fabric de Java Edition (Minecraft 26.4) del addon de Bedrock 'The Obsessed Knocker' de Poosh (concepto original de m_productions15). Incluye traducción completa al español e inglés.",
+							"minecraft": "~26.4",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "771b3b57d59a884f9b1f61108163961a3f62537eb4e4fddeee846dd295fce804.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"Spawn §4The Knocker",
+								"§8The Whisper"
+							],
+							"entity": [
+								"The Knocker"
+							],
+							"group": [
+								"The Obsessed Knocker"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 50,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					},
+					"replaced": [
+						{
+							"id": 899027227,
+							"sha256": "e57d0ea7c6adf389563134ff2435bc421ee7e58fe35d9ac86382e99fa450c0ca",
+							"until": "2026-12-25T06:51:51.734Z"
+						}
+					]
+				}
+			],
+			"notes": "## The Obsessed Knocker — Fabric 1.2.7 (Minecraft Java 26.4)\n\nPort a **Fabric** del addon de Bedrock **The Obsessed Knocker v1.2.7** de Poosh (concepto original de m_productions15), con **traducción completa al español e inglés**, sistema de idiomas configurable, rediseño de terror stalker, **acecho diurno, aviso de noche, llamada/conversación, chat privado, página 5 de interacciones, página 6 de gustos, objetos en la mano, música de caja de música con 4 pistas, órdenes reales de seguir y cantar, celos, ofensa, defensa territorial, «detrás de ti», vigilia al dormir y visita del mediodía**; todas las respuestas de diálogo son privadas.\n\n### Novedades de esta actualización (órdenes reales de seguir y cantar, celos, ofensa, territorio, «detrás de ti», vigilia al dormir y visita del mediodía)\n- **«Sígueme» y «Deja de seguirme» funcionan de verdad (según vínculo):** el Knocker decide si te obedece (**25 % / 55 % / 85 % / 100 %** en Stranger / Watched / Familiar / Obsessed) y, si acepta, te sigue caminando durante **20 s / 1 min / 3 min / 6 min**, abriendo puertas, parándose a tu lado (9 / 6 / 4 / 3 bloques) y alcanzándote en silencio si te quedas a más de 40 bloques o se atasca. Si se niega, te lo dice con una frase propia. *Deja de seguirme* corta el seguimiento al momento. Botón de la página 5 o chat (`> sígueme`, `> follow me`, `> deja de seguirme`…).\n- **«Cántame algo» funciona de verdad:** según el vínculo se niega (**70 % / 35 % / 0 % / 0 %**) o te canta una **melodía turbia de caja de música** mirándote y sin moverse: **corta (7,6 s)** en Stranger/Watched o **larga (18,6 s)** en Familiar/Obsessed. Si no hay ningún Knocker cerca, la melodía suena igualmente a tu alrededor. Botón o chat (`> cántame algo`, `> sing for me`…).\n- **Celos de mascotas y aldeanos:** si acaricias a una mascota domesticada (lobo, gato, loro, caballo…) o interactúas con un aldeano/comerciante con un Knocker cerca, puede sentir celos (**15 % / 30 % / 55 % / 100 %** según vínculo): la mira desde lejos, se acerca y **la empuja** alejándola de ti con un bufido y una frase posesiva, **sin hacerle nunca daño**. Si vuelves a hablarle a esa mascota o aldeano durante el episodio, **se interpone entre los dos** durante ~3,5 s. El episodio dura 11–23 s según vínculo.\n- **Se ofende si lo ignoras:** si te ve mirarlo y luego le das la espalda (por ejemplo para ordenar cofres), con **35 % / 60 % / 90 % / 100 %** de probabilidad aparece junto a la puerta más cercana y **golpea fuerte y rápido** (6 golpes seguidos + bufido + frase dolida); ~2 s después **se asoma por otra ventana** distinta de la anterior antes de volver a su acecho.\n- **Defensa territorial (sin esperar órdenes):** si estás dentro de casa y un **zombi, esqueleto, creeper, araña o enderman** se acerca demasiado, el Knocker puede ir a matarlo él solo (abre puertas, lo persigue y, si se atasca, aparece junto a él) y luego te mira y suelta `Aquí solo entro yo.` / `Este territorio es mío. Tú también.`.\n- **Ocupar tu espacio sin avisar:** al cerrar un **cofre, horno, ahumador, alto horno, tolva o caja de shulker** (con un Knocker cerca y 2 min de espera), aparece **justo detrás de ti**, quieto, en silencio y respirando. Cuando te giras o te mueves, **desaparece y deja un regalo tímido** en el suelo (flor, pluma, carbón… o un objeto raro con más probabilidad cuanto mayor es tu vínculo) con una frase tímida.\n- **Mirarte dormir:** algunas noches, al acostarte, el Knocker puede **entrar en casa y observarte dormir** a unos 2–4 bloques de la cama (**30 % / 45 % / 60 % / 75 %** según vínculo), respirando y susurrando frases en la barra de acción; si la habitación es pequeña o está cerrada, **se asoma desde fuera por una ventana** cercana. Al despertarte se va.\n\n..."
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"docs": [],
+	"contributors": {
+		"commits": 8,
+		"more": 0,
+		"people": [
+			{
+				"login": "Jose76Tron",
+				"commits": 8,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

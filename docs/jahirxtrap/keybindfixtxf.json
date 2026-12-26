@@ -1,0 +1,9 @@
+{
+	"docs": [
+		{
+			"path": "wiki/Home.md",
+			"title": "Home",
+			"text": "# Keybind Fix TXF\n\nA lightweight Fabric library that fixes keybinding conflicts in Minecraft. Available for **1.18 to 1.21.8** (fixed in later versions).\n\n## Setup\n\n### Dependency\n\nThe library is published on [Maven Central](https://central.sonatype.com/artifact/io.github.jahirxtrap/keybindfixtxf).\n\nAdd the dependency to your `build.gradle`:\n\n```gradle\ndependencies {\n    include(implementation(\"io.github.jahirxtrap:keybindfixtxf:1.1.1\"))\n}\n```\n\n## Usage\n\nRegister your keybindings with `KeybindFixer.putKey()` to fix conflicts:\n\n```java\nimport com.jahirtrap.keybindfix.KeybindFixer;\n\npublic class MyModClient implements ClientModInitializer {\n    public static final KeyMapping MY_KEY = new KeyMapping(\n        \"key.mymod.action\",\n        GLFW.GLFW_KEY_R,\n        \"category.mymod\"\n    );\n\n    @Override\n    public void onInitializeClient() {\n        KeyMappingHelper.registerKeyMapping(MY_KEY);\n        KeybindFixer.putKey(MY_KEY);\n    }\n}\n```\n\nCall `KeybindFixer.putKey()` for each keybinding that may conflict with other mods. The library ensures that all registered keys work independently even when bound to the same physical key.\n\n## Compatibility\n\n| Minecraft Version | Status |\n|---|---|\n| 1.18 - 1.21.8 | Supported |\n| 1.21.9+ | Not needed (fixed in vanilla) |"
+		}
+	]
+}

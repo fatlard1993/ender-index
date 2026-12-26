@@ -1,0 +1,4036 @@
+{
+	"repo": "GermanCGArtist/Vitruvius",
+	"host": "github",
+	"description": "A Blender-style 3D scene editor and procedural Assembly Workbench for Litematica (Fabric)",
+	"stars": 0,
+	"archived": false,
+	"license": "MIT",
+	"created": "2026-11-17T16:06:39Z",
+	"pushed": "2026-12-26T01:01:54Z",
+	"topics": [
+		"fabric",
+		"litematica",
+		"minecraft",
+		"minecraft-mod",
+		"schematic"
+	],
+	"releases": [
+		{
+			"tag": "v2.0.0-alpha.116+mc26.3",
+			"published": "2026-12-26T13:52:39Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 946716909,
+					"name": "vitruvius-2.0.0-alpha.116+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.116%2Bmc26.3/vitruvius-2.0.0-alpha.116%2Bmc26.3.jar",
+					"size": 2945833,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "9eb99a1a41222c7c2b0992d433e64cbc0e23e435225f6f7b52dbe30d0cf4517e",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.116+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.4.0",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 902,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Sign text support & 3D preview rendering\n\n- **Block node sign text:** Added optional signText (up to 4 newline-separated lines), signColor (Minecraft dye color name, default \black), and signGlow fields on Op.BLOCK nodes, persisted in .lasm files, serialized/parsed in GraphScript, and included in evaluation cache signatures.\n- **MC 26.3 block entity export:** WorkbenchFiles.blockEntity builds waxed minecraft:sign / minecraft:hanging_sign NBT (\front_text / \back_text, is_waxed: true) carried through transforms, mirrors, .litematic exports, and world copies.\n- **Workbench inspector:** Selecting a sign Block node shows a 4-line text field, dye color selector, and glowing toggle.\n- **3D preview rendering:** SolidView renders sign text directly onto visible front-facing wall, standing, and hanging signs (supporting plain strings and JSON text components, including signs loaded from .litematic files), scaled to screen size with culling and optional glow outline.\n\n## Installation\n\nUse the attached JAR with Minecraft 26.3, Fabric, Fabric API, and Liskov 0.4.0 or newer (recommended: Liskov 0.4.6-beta.2+mc26.3 for the ImGui host OOM recovery fix).\n\n## Verification\n\n./gradlew build passed with JDK 25 (1008 tests, 0 failures/errors), including new SignTextDataTest. Verified \brutalist_bot_base_hda.vgs via workbenchCli with all 12 signText entries intact (22,041 blocks)."
+		},
+		{
+			"tag": "v2.0.0-alpha.115+mc26.3",
+			"published": "2026-12-26T01:01:58Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 943674456,
+					"name": "vitruvius-2.0.0-alpha.115+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.115%2Bmc26.3/vitruvius-2.0.0-alpha.115%2Bmc26.3.jar",
+					"size": 2935921,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "63736817f608235de8283292e615a5d2497bd6c7dac31ef2cd9a7a282630238f",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.115+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.4.0",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 900,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Viewport handles, spline editing and validation in the Assembly Workbench\n\n- **Spline editing:** Select a Curve node, or an asset with an editable route, and press Tab over the Workbench viewport. Points are numbered, and extruding or moving takes exact distances (`E X 28 Enter`). There is a move gizmo, plus handles to add points, and right-angle routing.\n- **Handles:** Drag or click handles in the viewport to change an assembly's parameters, also those of a nested asset. One drag is one undo step. Handles are made with nodes or declared in Python.\n- **Validation:** Problems are marked on the route with an explanation, and some offer a fix to preview. Errors block placing, baking and exporting, while the preview stays editable.\n- **Python:** Scripts can use `curve1`, `guides`, `handles` and `validation`.\n- **Examples:** **File > New from example** has an ice pipe, a tower, a wall and a tree.\n\nHandles work in the Workbench viewport only, not on assets placed in the main scene.\n\nGuide: [Handles, spline editing and checks](https://github.com/GermanCGArtist/Vitruvius/blob/main/docs/user-guide/viewport-handles.md) · [Python reference](https://github.com/GermanCGArtist/Vitruvius/blob/main/docs/reference/python-handles.md)\n\n## Booleans (PR #25)\n\n- **Cutters shown as wire** keep cutting.\n- **Apply Boolean** works again.\n- **Exports, bakes and build job counts** leave out blocks lost to Booleans and front order.\n\n## Installation\n\nUse the attached JAR with Minecraft 26.3, Fabric, Fabric API, and Liskov 0.4.0 or newer. Litematica and malilib are optional.\n\n## Verification\n\n`./gradlew clean build --stacktrace` passed with JDK 25 (1004 tests, 0 failures). The new in-game `Splines` suite passed on the same code before the version change: building and correcting an ice pipe route, handles, undo, nested editing, saving, and placing in the world.\n\nNot tried in game: rotating and scaling points, box select, Bézier tangents, quick fixes, typing a value after a double-click, connection snapping, and the Boolean changes. The existing `Advanced` UI suite stops at the Place button in the Assets tab, with and without this feature."
+		},
+		{
+			"tag": "v2.0.0-alpha.114+mc26.3",
+			"published": "2026-12-25T21:57:17Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 942964950,
+					"name": "vitruvius-2.0.0-alpha.114+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.114%2Bmc26.3/vitruvius-2.0.0-alpha.114%2Bmc26.3.jar",
+					"size": 2589297,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "68c96e27f273ac3b80241f1ab63b9d662f52e95e0e7be331cf513902432209c7",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.114+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.4.0",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 807,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Fix data loss, vanishing Loose objects, and misplaced blocks\n\nIncludes PR #24 (`1b8d82b`) with the fixes from the alpha.113 audit:\n\n- **Unreadable files:** A Loose or session file that cannot be read is renamed to `.broken-<time>` instead of being saved over. If it cannot be renamed, it is not written at all. Losing the session file no longer makes the 1.x migration replace Loose objects.\n- **Closing and sharing:** A project that cannot be saved stays open with an error. Sharing and \"stop sharing\" check the save as well.\n- **Loose objects:** Loose objects are placed again after a restart or a visit to another world. The Litematica port behaves as before.\n- **Creative Paste:** Queued `/setblock` commands are dropped on disconnect and when the level changes.\n- **Easy Place:** The click targets the intended position itself instead of its neighbour when there is air behind it. If Minecraft would still place the block elsewhere (e.g. snow layers), nothing is placed.\n\n## Installation\n\nUse the attached JAR with Minecraft 26.3, Fabric, Fabric API, and Liskov 0.4.0 or newer. Litematica and malilib are optional.\n\n## Verification\n\n`./gradlew clean build --stacktrace` passed with JDK 25 (944 tests, 0 failures, 0 errors, 0 skipped). This release was not tested in game (including Creative Paste on a server, Easy Place, and the sharing error paths)."
+		},
+		{
+			"tag": "v2.0.0-alpha.113+mc26.3",
+			"published": "2026-12-25T14:23:00Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 941016071,
+					"name": "vitruvius-2.0.0-alpha.113+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.113%2Bmc26.3/vitruvius-2.0.0-alpha.113%2Bmc26.3.jar",
+					"size": 2587132,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "cf0fc0c9c8ef18d0612e7f90f880fb7d50dd02685bb906e5c44a0f5d1eeac1e3",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.113+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.4.0",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 806,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Generate Heavymatic regions directly in the Assembly Workbench.\n\n- Choose Geometry > Assign role to convert occupied blocks into boxes while preserving gaps.\n- In Python, use `geo.role_box(0, 0, 0, 30, 59, 127, \"DIG\", \"Pit\")` for a 31 × 60 × 128 excavation. Both corners are inclusive.\n- Use `geo.assign_role(\"DIG\")` to convert a connected shape or scripted blocks, or `geo.clear_roles()` to remove role boxes.\n- Connect the result to Assembly Output and choose Bake → Write .heavymatic.\n\nBuilt for Minecraft 26.3. The full Gradle build and test suite passed."
+		},
+		{
+			"tag": "v2.0.0-alpha.112+mc26.3",
+			"published": "2026-12-23T20:30:38Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 930291510,
+					"name": "vitruvius-2.0.0-alpha.112+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.112%2Bmc26.3/vitruvius-2.0.0-alpha.112%2Bmc26.3.jar",
+					"size": 2583545,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "dc5359165e2d6b5200570e0cd79680d309c6e391b84919b16563f569db82ae13",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.112+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.4.0",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 806,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Faster large schematic loading, off-thread diff overlays, and loading HUD\n\n- **Async schematic loading**: Uncached or large schematics (> 65,536 blocks) now load off the main thread in VitruviusPlacementPort instead of freezing the client during import or world re-entry. Added SchematicCache.getIfCached.\n- **Lazy \nonAirCount()**: BlockPaletteGrid no longer eagerly scans the entire volume in its constructor and uses long indexing to avoid overflow on huge schematics.\n- **Fast-path LiveScene evaluation**: Single unrotated, unmirrored placements without Boolean rules now read directly from each region's BlockPaletteGrid over the intersecting bounds instead of calling \rawBlockAt() and string transforms per voxel.\n- **Off-thread diff overlays & faster meshing**: SectionMeshBuilder.buildDiffsFromSnapshot runs on background worker threads using a thread-safe 18×18×18 padded world snapshot. SectionMeshCache scales workers to 2–8 threads, prioritizes block and diff rebuilds nearest-to-camera, and uses per-frame GPU upload time budgets (4 ms blocks / 2 ms diffs).\n- **Loading progress HUD**: Added SchematicLoadingHud above ExportProgressHud, showing progress while reading large schematics, meshing sections, and building diff overlays.\n\n## Installation\nUse the attached JAR with Minecraft 26.3, Fabric, Fabric API and Liskov 0.4.0 or newer. Litematica and malilib are optional.\n\n## Verification\nThe build and its unit tests passed (./build.bat --stacktrace with JDK 25). This release was not tested in game."
+		},
+		{
+			"tag": "v2.0.0-alpha.111+mc26.3",
+			"published": "2026-12-22T18:05:47Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 923126233,
+					"name": "vitruvius-2.0.0-alpha.111+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.111%2Bmc26.3/vitruvius-2.0.0-alpha.111%2Bmc26.3.jar",
+					"size": 2570891,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "5fa06bfd58f90fee91a65569cd00d684687883024d76aaee9c2284daeda93f7a",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.111+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.4.0",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 803,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Build jobs get the blocks the scene shows\nFor use with Manhattan.\n\n- Fixed: files whose regions do not start at 0,0,0 were given to build jobs with the wrong origin.\n- Fixed: blocks cut away by Booleans or overlaps are left out of build jobs.\n- Fixed: an object inside an arrayed assembly gives every copy.\n- New (API 5): `livePlacements()` and `placementFile(id)` let other mods build what is placed in the scene right now, also with F6 closed.\n\nManhattan support for live placements comes with a later Manhattan release. Older Manhattan versions do not use it.\n\n## Installation\nUse the attached JAR with Minecraft 26.3, Fabric, Fabric API and Liskov 0.4.0 or newer. Litematica and malilib are optional.\n\n## Verification\nThe build and its unit tests passed. This release was not tested in game."
+		},
+		{
+			"tag": "v2.0.0-alpha.110+mc26.3",
+			"published": "2026-12-21T17:32:47Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 917056629,
+					"name": "vitruvius-2.0.0-alpha.110+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.110%2Bmc26.3/vitruvius-2.0.0-alpha.110%2Bmc26.3.jar",
+					"size": 2556855,
+					"downloads": 5,
+					"inspection": 2,
+					"sha256": "10c2bd43b6367085e76835622ba119774ec47e7950f5f598ae1c068357f39149",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.110+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 798,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Six editor workspaces\nSwitch between Layout, Assembly, Assets, Planning, Terrain and Verify from the top bar. Each workspace remembers its panels and docking. Use the Windows menu to reset a workspace or restore the previous layout.\n\n- Select a project tab to isolate editing. Other projects stay visible for snapping.\n- Preview a schematic in Layout before placing it. Rotate, mirror or cancel with Escape.\n- Track unknown quantities separately from missing materials and inspect grouped verification issues.\n- Press H during gameplay for quick terrain controls.\n\n## Installation\nUse the attached JAR with Minecraft 26.3, Fabric, Fabric API and Liskov 0.4.4. Litematica and malilib are optional.\n\n## Verification\n924 unit tests passed. Graphical checks covered OpenGL and Vulkan, workspace recovery, placement and cross-project editing. Visual review covered 720p and 1080p."
+		},
+		{
+			"tag": "v2.0.0-alpha.109+mc26.3",
+			"published": "2026-12-19T23:12:13Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 908114532,
+					"name": "vitruvius-2.0.0-alpha.109+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.109%2Bmc26.3/vitruvius-2.0.0-alpha.109%2Bmc26.3.jar",
+					"size": 2500126,
+					"downloads": 5,
+					"inspection": 2,
+					"sha256": "cab63e0e78503f64ac1e12b7099073b22b7df5f4a50d82781744cc8da12da4fb",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.109+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 784,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Editor\n- **Windows → Solid project rendering**: projects can render solid instead of see-through with a blue tint. The choice is saved.\n- The Move/Rotate readout no longer hides behind the toolbar and layer bar when the toolbar is pushed down (for example by Neurath's spectate pill).\n\n## Skyscraper generators\n- Workstation pods are set into the floor's top layer. Plug your own workstation asset into the Python node's second input to use it instead (**Asset Sink Into Floor** sets how deep it goes).\n- **Light Ring**: Both / Floor / Ceiling / None (sea lanterns along the glass).\n- Ribbon tower: separate **Ribbon Border** and **Stripes** blocks.\n- Depth: stripes, ribbon borders and the lattice can stand 0–2 blocks out from the facade.\n- The extra shaft next to the core is now off by default.\n\nBuilt for Minecraft 26.3. The Gradle build and test suite passed."
+		},
+		{
+			"tag": "v2.0.0-alpha.108+mc26.3",
+			"published": "2026-12-19T19:50:48Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 907468495,
+					"name": "vitruvius-2.0.0-alpha.108+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.108%2Bmc26.3/vitruvius-2.0.0-alpha.108%2Bmc26.3.jar",
+					"size": 2499582,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "de6dd2ec948ea89aaf463af89d7c45d05e9bf653d44370d9ddc19e48ab4227b5",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.108+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 784,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Python node\n- Pasting a whole graph script (`.vgs`) into a Python node now keeps only the Python between `code … <<<` and `>>>`. Graphs saved with such a node are fixed when they load.\n\n## Skyscraper generators\n- Both `skyscraper_generator` and `ribbon_tower_generator` now build proper floors: a **Floor Top Block** and **Floor Bottom Block** layer, with a 1-block sea lantern light ring along the glass.\n- A 9×9 core space (or simple shaft) is kept open through every floor, plus a configurable 3×3 **Extra Shaft** (e.g. for a lift).\n- The ribbon tower gets a **Glass Pattern: Diagrid** option.\n- Default floor height is 5; floors are capped at 100 and floor height at 8 to stay under the block limit.\n\nBuilt for Minecraft 26.3. The Gradle build and test suite passed."
+		},
+		{
+			"tag": "v2.0.0-alpha.107+mc26.3",
+			"published": "2026-12-19T18:54:35Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 907279895,
+					"name": "vitruvius-2.0.0-alpha.107+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.107%2Bmc26.3/vitruvius-2.0.0-alpha.107%2Bmc26.3.jar",
+					"size": 2498932,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "414bca213cbaebaec9f096b7ad5815d7f8925c9409d1fbed40c739f2fedcb0ce",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.107+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 784,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "- Workbench: Python nodes with many `# @param` controls no longer slow down the node graph and viewport. The parameters were re-parsed from the script for every socket on every frame; they are now parsed once per script.\n- Viewport: the face between two identical see-through blocks (glass, water) is no longer drawn, as in Minecraft, so glass facades draw fewer faces.\n- Adds `ribbon_tower_generator.py` / `.vgs`: a twisted rounded-square tower with smooth glass sides and striped ribbon sides whose white borders spiral up into an open arched crown. 23 parameters, including plan size, corner sharpness, twist, ribbon sides, stripes, crown height and six block pickers.\n- `skyscraper_generator.py` / `.vgs`: quieter default palette (dark girders over white glass, white floor lines, less window variety) so the diagrid stands out.\n\nBuilt for Minecraft 26.3. The Gradle build and test suite passed."
+		},
+		{
+			"tag": "v2.0.0-alpha.106+mc26.3",
+			"published": "2026-12-19T18:10:20Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 907112185,
+					"name": "vitruvius-2.0.0-alpha.106+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.106%2Bmc26.3/vitruvius-2.0.0-alpha.106%2Bmc26.3.jar",
+					"size": 2497750,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "cef44a00407e7c0da99d82cee61fa08baea3f28083d1eb71dae643b08f9a8e39",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.106+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 783,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "- Python nodes: `geo.set()` and `geo.fill()` keep a block in its groups, like Replace blocks, so a script can repaint tagged blocks and later nodes still find them. `merge()` and `remove()` still take the block out of its groups.\n- Python nodes: `geo.fill(..., None)` no longer leaves emptied positions in their groups.\n- Adds `skyscraper_lattice.vgs`, a GraphScript example: a twisted lattice tower built from three chained Python nodes (Base, Facade, Lattice) that pass tags downstream.\n\nBuilt for Minecraft 26.3. The Gradle build and test suite passed."
+		},
+		{
+			"tag": "v2.0.0-alpha.105+mc26.3",
+			"published": "2026-12-19T17:48:36Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 907035979,
+					"name": "vitruvius-2.0.0-alpha.105+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.105%2Bmc26.3/vitruvius-2.0.0-alpha.105%2Bmc26.3.jar",
+					"size": 2497538,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "c84aef0da48cd0d65ad03b581c06ed818af8c52ea1086436a223c51186c6de68",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.105+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 783,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "- Expose Python parameters directly from the top-level Assembly Workbench graph.\n- Keep named choices such as Species as dropdowns and boolean options such as Details as checkboxes on placed assets and group inputs.\n- Keep Python parameter defaults when exposing them through nested groups.\n\nBuilt for Minecraft 26.3. The Gradle build and test suite passed."
+		},
+		{
+			"tag": "v2.0.0-alpha.104+mc26.3",
+			"published": "2026-12-19T13:12:38Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 906046265,
+					"name": "vitruvius-2.0.0-alpha.104+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.104%2Bmc26.3/vitruvius-2.0.0-alpha.104%2Bmc26.3.jar",
+					"size": 2494930,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "01204465f605fb540ae7501b921bfb796be7130dfc666103b2aa32a6fde65a3a",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.104+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 783,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Assembly assets\n\n- Use the Asset tab beside the graph to expose instance controls and save a reusable assembly to Local or Liskov.\n- Browse assets with generated thumbnails or previews captured from the Assembly Creator viewport.\n- Place assets by clicking the world viewport. Select a placed asset to adjust its controls or pick new input points. Each placement keeps its settings when the project is reopened.\n- Projects retain the saved definition until you click Update in Properties.\n- In an integrated world with build-command permission, Copy blocks into world places a block copy and keeps the project instance editable.\n\nBuilt for Minecraft 26.3. The Gradle build and all 918 tests passed."
+		},
+		{
+			"tag": "v2.0.0-alpha.103+mc26.3",
+			"published": "2026-12-19T12:41:06Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 905933312,
+					"name": "vitruvius-2.0.0-alpha.103+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.103%2Bmc26.3/vitruvius-2.0.0-alpha.103%2Bmc26.3.jar",
+					"size": 2460447,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "abfe82f9ee501bf94c3a2ecb18aa5b6a9c219dc0058d418828b14bd0b7e739ec",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.103+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 773,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Fixes macOS Cmd+V in the Python editor. Pasted scripts retain their quotes, brackets, and line breaks. Cmd+A followed immediately by Cmd+V also replaces the selected script.\n\nRequires Minecraft 26.3 and Liskov 0.4.4+mc26.3."
+		},
+		{
+			"tag": "v2.0.0-alpha.102+mc26.3",
+			"published": "2026-12-19T12:33:48Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 905909182,
+					"name": "vitruvius-2.0.0-alpha.102+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.102%2Bmc26.3/vitruvius-2.0.0-alpha.102%2Bmc26.3.jar",
+					"size": 2460194,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "e4071c0f4c769edd30aea1e15f0ab603e67692c9ff7d6dd8105d02e5a6bc1992",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.102+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 773,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Fix\n\n- Routed macOS `Cmd+A/C/X/V` directly from `EditorInputLayer.onKey` into `PythonCodeEditor.onSuperKey` (matching how `NodeEditor` handles `Cmd+C/V`), reading/writing Minecraft's clipboard directly.\n- Keeps native ImGui `Ctrl+A/C/X/V/Z` working everywhere.\n\nRequires **Liskov 0.4.4+mc26.3** and **Minecraft 26.3**."
+		},
+		{
+			"tag": "v2.0.0-alpha.101+mc26.3",
+			"published": "2026-12-19T12:28:06Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 905889838,
+					"name": "vitruvius-2.0.0-alpha.101+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.101%2Bmc26.3/vitruvius-2.0.0-alpha.101%2Bmc26.3.jar",
+					"size": 2459835,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "40be755016968cd2394cffa5916c8855a624eb526dda703dff146f92f9191533",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.101+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 773,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Fix\n\n- Reverted `ImGui.getIO().setConfigMacOSXBehaviors(true)` so native `Ctrl+A/C/X/V/Z` works again across all ImGui inputs.\n- Kept macOS `Cmd+A/C/X/V` handling in `PythonCodeEditor` via `LiskovUiHost.isKeyDown(GLFW_KEY_LEFT_SUPER / RIGHT_SUPER)` so both `Ctrl` and `Cmd` work without interfering.\n\nRequires **Liskov 0.4.4+mc26.3** and **Minecraft 26.3**."
+		},
+		{
+			"tag": "v2.0.0-alpha.100+mc26.3",
+			"published": "2026-12-19T08:10:01Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 905035602,
+					"name": "vitruvius-2.0.0-alpha.100+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.100%2Bmc26.3/vitruvius-2.0.0-alpha.100%2Bmc26.3.jar",
+					"size": 2460159,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "1f98bf30a075a600a8e73c3c7a9910fd7d9290a8a21dbeab348b71d2a8fa4cad",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.100+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 773,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Fix\n\n- Fixed macOS `Cmd+A/C/X/V` in `PythonCodeEditor` (with `ConfigMacOSXBehaviors=true`, Dear ImGui swaps `ModSuper` into `io.getKeyCtrl()`, leaving `io.getKeySuper()` false — the previous `&& !ctrl` guard skipped handling `Cmd`).\n- Removed the temporary macOS key diagnostic log from `EditorInputLayer`.\n\nRequires **Liskov 0.4.4+mc26.3** and **Minecraft 26.3**."
+		},
+		{
+			"tag": "v2.0.0-alpha.99+mc26.3",
+			"published": "2026-12-19T08:07:14Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 905027211,
+					"name": "vitruvius-2.0.0-alpha.99+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.99%2Bmc26.3/vitruvius-2.0.0-alpha.99%2Bmc26.3.jar",
+					"size": 2460394,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "a3ce7be68080cc6faeff29280fca8091f5c20f40167a58792d9776abfff99baa",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.99+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 773,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Fix\n\n- Added a `LiskovUiHost.isKeyDown(GLFW_KEY_LEFT_SUPER / RIGHT_SUPER)` fallback in `PythonCodeEditor` for macOS `Cmd+A/C/X/V` in case `ImGuiKey.ModSuper` is not set.\n- Added diagnostic logging for macOS modifier/clipboard keys in `EditorInputLayer` when typing in a text input.\n\nRequires **Liskov 0.4.4+mc26.3** and **Minecraft 26.3**."
+		},
+		{
+			"tag": "v2.0.0-alpha.98+mc26.3",
+			"published": "2026-12-19T07:59:18Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 905001302,
+					"name": "vitruvius-2.0.0-alpha.98+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.98%2Bmc26.3/vitruvius-2.0.0-alpha.98%2Bmc26.3.jar",
+					"size": 2459713,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "555b93e774c14267a85e8aa13e86025deb7f279a762648ed3c9b9dca5ab5e122",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.98+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 773,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Fix\n\n- Enabled Dear ImGui's `ConfigMacOSXBehaviors` on macOS so all ImGui text fields and multiline editors use native OS shortcuts (`Cmd+A/C/X/V/Z`, `Cmd+Left/Right`, `Option+Left/Right`, etc.) instead of `Ctrl`.\n- Switched Python editor shortcuts (`Enter` run, `/`, `D`, `F`, `H`) to use the OS primary modifier (`Cmd` on macOS, `Ctrl` on Windows/Linux). `Ctrl+Space` stays `Ctrl+Space` to avoid Spotlight.\n\nRequires **Liskov 0.4.4+mc26.3** and **Minecraft 26.3**."
+		},
+		{
+			"tag": "v2.0.0-alpha.97+mc26.3",
+			"published": "2026-12-19T07:55:58Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 904991583,
+					"name": "vitruvius-2.0.0-alpha.97+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.97%2Bmc26.3/vitruvius-2.0.0-alpha.97%2Bmc26.3.jar",
+					"size": 2459625,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "0a8e3ca8a4647cafa046e2c01ea1ab6741f004995a7f7949fb2c6f4e94cbad16",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.97+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 773,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Fix\n\n- Added macOS `Cmd+A`, `Cmd+C`, `Cmd+X`, and `Cmd+V` support in `PythonCodeEditor` (Liskov's ImGui host doesn't enable `ConfigMacOSXBehaviors`, so `InputTextMultiline` only listened to `Ctrl`).\n\nRequires **Liskov 0.4.4+mc26.3** and **Minecraft 26.3**."
+		},
+		{
+			"tag": "v2.0.0-alpha.96+mc26.3",
+			"published": "2026-12-19T07:51:59Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 904979336,
+					"name": "vitruvius-2.0.0-alpha.96+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.96%2Bmc26.3/vitruvius-2.0.0-alpha.96%2Bmc26.3.jar",
+					"size": 2459265,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "dced65b3e76a343f9883915a42c25ce7ebb75d8657a972ba1e4abf10bef4cb76",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.96+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 773,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Fix\n\n- Fixed an `IndexOutOfBoundsException` crash in `PythonCodeEditor` when editing or pasting changed the line count mid-frame (which also triggered a follow-up ImGui Begin/End assertion). Visible line bounds (`firstVis`/`lastVis`) are now recomputed and clamped after `ensureTokenCache(text)`.\n\nRequires **Liskov 0.4.4+mc26.3** and **Minecraft 26.3**."
+		},
+		{
+			"tag": "v2.0.0-alpha.93+mc26.3",
+			"published": "2026-12-17T21:24:00Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 897900835,
+					"name": "vitruvius-2.0.0-alpha.93+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.93%2Bmc26.3/vitruvius-2.0.0-alpha.93%2Bmc26.3.jar",
+					"size": 2441761,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "4250577816fcb2f7c5167c4025286adc794e55013746bce9a43b7a239a50f0ed",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.93+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 771,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Parallel Python generators\n\nAdd `# @parallel 16 workers=4` as the first line of a Python node to generate independent pieces concurrently. Each task has a private interpreter, empty output and seeded random stream. The Workbench combines blocks, groups and console output in task order. Existing scripts keep their normal sequential behavior.\n\nKeep the task count fixed and change only the worker count to tune performance. See the [grove example and limits](https://github.com/GermanCGArtist/Vitruvius/blob/d635a5a/docs/user-guide/assembly-workbench.md#parallel-generation).\n\n## Workbench\n\n- Choose graph-only, model-only or split view. Toggle the assembly tree from Layout.\n- Reduce redundant wire calculations and reuse unchanged ghost projections.\n- Preserve region offsets when baking and reimporting schematics.\n- Improve Python block writes, cancellation and interpreter lookups.\n\n## Local benchmarks\n\nMedian generation time across seven measured runs after two warmups per configuration. Block order, block states, groups and printed output matched across worker counts. Results depend on hardware and script design.\n\n| Workload | 1 worker | 2 workers | 4 workers |\n|---|---:|---:|---:|\n| 24-floor tower, 197,400 blocks | 105.5 ms | 53.2 ms | 43.1 ms |\n| 256-tree forest, 141,808 blocks | 175.4 ms | 90.7 ms | 53.1 ms |\n\n[Reproduce the benchmark](https://github.com/GermanCGArtist/Vitruvius/blob/d635a5a/tools-dev/PythonTaskBenchmark.java) with JDK 25 and the attached JAR."
+		},
+		{
+			"tag": "v2.0.0-alpha.92+mc26.3",
+			"published": "2026-12-14T22:53:48Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 882164616,
+					"name": "vitruvius-2.0.0-alpha.92+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.92%2Bmc26.3/vitruvius-2.0.0-alpha.92%2Bmc26.3.jar",
+					"size": 2422586,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "16f704058a9e64261c4830104d8e5cb97918a9485ccd4867149e3c8dbd2218ba",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.92+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 764,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								],
+								"dev/vitruvius/editor/workbench/PythonCodeEditor.class": [
+									"java/awt/Desktop.open in launchFile",
+									"java/lang/ProcessBuilder.<init> in launchFile",
+									"java/lang/ProcessBuilder.start in launchFile"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Cheaper LLM scripting backend for the Assembly Workbench (merging the 8-tool MCP optimization with GraphScript as the main path, compact text responses, and opt-in images) alongside bidirectional GraphScript.dump() with nested enter/leave subnets, get_graph format=script, a pure-Java headless WorkbenchCli (validate, dump, run, eval, types), and automatic .lasm disk reload + Graph Script dialog in the Workbench.\n\nUpgrades the Python SOP node into a Houdini-style code editor with syntax highlighting (including f-strings and Minecraft block IDs), sticky line-number gutter, clickable error-line jump, bracket matching, indent guides, context-aware autocomplete (geo/geo1/geo2/math/random, local symbols, and block IDs), inline signature calltips, smart auto-indent, Tab/Shift+Tab, Ctrl+/, Ctrl+D, Alt+Up/Down, Find & Replace, built-in snippets, Pop-Out window (Alt+E), and External Editor file watching."
+		},
+		{
+			"tag": "v2.0.0-alpha.91+mc26.3",
+			"published": "2026-12-12T14:56:39Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 870529411,
+					"name": "vitruvius-2.0.0-alpha.91+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.91%2Bmc26.3/vitruvius-2.0.0-alpha.91%2Bmc26.3.jar",
+					"size": 2330452,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "978e7931edd97a64d2455ea8d91e489b86929785c935c2742f7c5c3a2bb1f082",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.91+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 740,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "The assembly graph skips unnecessary socket checks, wire sampling and offscreen layout work. Viewport orbit and zoom are gentler, and resizing the panel no longer progressively shrinks the model. Fit and Frame all restore the model and graph independently. Toolbar controls wrap on narrower panels."
+		},
+		{
+			"tag": "v2.0.0-alpha.90+mc26.3",
+			"published": "2026-12-11T22:11:30Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 867473750,
+					"name": "vitruvius-2.0.0-alpha.90+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.90%2Bmc26.3/vitruvius-2.0.0-alpha.90%2Bmc26.3.jar",
+					"size": 2329399,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "8fcb0512e94973bbe821da796252284a1e037f8487026dcda4d0f05e0a2dfd45",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.90+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 739,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Vitruvius 2.0.0-alpha.90 (MC 26.3)\n\n- Fixed a game crash when right-dragging to fly in the Assembly Workbench viewport (Minecraft 26.3 no longer has GLFW; the fly now uses Liskov's cursor capture). The mouse wheel still sets the fly speed.\n- Fixed the same hidden GLFW problem in box editing.\n- Heavymatica multi-part folder exports no longer fail on Windows at the final \"Saved ... part-*.txt\" message."
+		},
+		{
+			"tag": "v2.0.0-alpha.89+mc26.3",
+			"published": "2026-12-11T18:22:03Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 866648297,
+					"name": "vitruvius-2.0.0-alpha.89+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.89%2Bmc26.3/vitruvius-2.0.0-alpha.89%2Bmc26.3.jar",
+					"size": 2329469,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "d7d742b83a3b12444be8a8c363d70da333a4dcbf4dce88f224f199ea545adaa3",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.89+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 739,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Vitruvius 2.0.0-alpha.89 (MC 26.3)\n\n- Placements show up again after rejoining a server (for example after an auto-reconnect), without hiding and showing them first.\n- Fixed whole chunks of a placement sometimes missing: a rebuild requested while that section was still building is no longer dropped.\n- The Python node shows the Python logo in the node editor instead of the calculator icon."
+		},
+		{
+			"tag": "v2.0.0-alpha.88+mc26.3",
+			"published": "2026-12-11T14:48:30Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 865824054,
+					"name": "vitruvius-2.0.0-alpha.88+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.88%2Bmc26.3/vitruvius-2.0.0-alpha.88%2Bmc26.3.jar",
+					"size": 2328933,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "1eb46543476b0a869289f59feb6a61a12d7c4f0cabefc58fd121be5897eb7f8a",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.88+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 739,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								],
+								"dev/vitruvius/mcp/McpServer.class": [
+									"java/net/ServerSocket.getLocalPort in start, port",
+									"java/net/ServerSocket.<init> in start",
+									"java/net/ServerSocket.setReuseAddress in start",
+									"java/net/ServerSocket.bind in start",
+									"java/net/ServerSocket.close in stop",
+									"java/net/ServerSocket.isClosed in running, acceptLoop",
+									"java/net/ServerSocket.accept in acceptLoop",
+									"java/net/Socket.getInetAddress in acceptLoop",
+									"java/net/Socket.close in acceptLoop, serve",
+									"java/net/Socket.setSoTimeout in serve",
+									"java/net/Socket.getInputStream in serve",
+									"java/net/Socket.getOutputStream in serve"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							],
+							"127.0.0.1": [
+								"dev/vitruvius/editor/view/EditorChrome.class",
+								"dev/vitruvius/mcp/McpBridge.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Vitruvius 2.0.0-alpha.88 (MC 26.3)\n\n- **MCP server for AI clients.** Vitruvius now runs a Model Context Protocol server on `http://127.0.0.1:25595/mcp` (your computer only). Claude Code (`claude mcp add --transport http vitruvius http://127.0.0.1:25595/mcp`) or Claude Desktop (via `mcp-remote`) can read and build node setups in the Assembly Workbench while you watch; every change is one undo step. Toggle it under Window > MCP server.\n- **Graph scripts.** A short text form of node setups (`row = array geometry=tower step=[10,0,0] count=4`, `output row`) that builds many wired nodes in one step.\n- **Previews for the AI.** The `preview` tool renders what a node makes as images (isometric from any corner, top, front, side) with block counts, bounds and errors pinned to the failing node; `inspect_blocks` gives exact layer maps.\n- **Python node** (Add > Utility > Python): Houdini's Python SOP for the workbench. Scripts edit `geo` (a copy of input 1) with `geo.set(x, y, z, \"minecraft:stone\")`, `fill`, `merge`, groups, `noise()` and the math/random modules, on a built-in Python subset (no install, sandboxed, step limit). Errors show on the node with their line; print() output shows under the code.\n- Guides: docs/user-guide/mcp-server.md and the Python section of docs/user-guide/assembly-workbench.md"
+		},
+		{
+			"tag": "v2.0.0-alpha.87+mc26.3",
+			"published": "2026-12-11T11:56:40Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 865192031,
+					"name": "vitruvius-2.0.0-alpha.87+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.87%2Bmc26.3/vitruvius-2.0.0-alpha.87%2Bmc26.3.jar",
+					"size": 2130756,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "810f4f1eaf2a8fd1d6e494cfba8771650d8a6728b46fa9bacaf83944f13800e4",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.87+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan",
+								"liskov_extras"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 667,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Vitruvius 2.0.0-alpha.87 (MC 26.3)\n\n- The Liskov Extras printer can print Vitruvius placements directly (respects the layer view), so Litematica is no longer needed for printing.\n- Built against Liskov 0.4.4: printer with its own Litematica Printer style controls (hold V to print, Caps Lock printing mode) and clear reasons when the server refuses blocks."
+		},
+		{
+			"tag": "v2.0.0-alpha.86+mc26.3",
+			"published": "2026-12-11T11:00:59Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 864984479,
+					"name": "vitruvius-2.0.0-alpha.86+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.86%2Bmc26.3/vitruvius-2.0.0-alpha.86%2Bmc26.3.jar",
+					"size": 2129152,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "b1ca337ac01f6f87ae6fa049decd2885ec812557d500018dd089c56566971b66",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.86+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 666,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### Assembly Workbench\n\n- Fly through the viewport: hold right mouse to look around, W A S D to move, Q / E down and up, Shift for 3x speed, and the wheel sets the speed while flying. Flying switches to a new perspective view; Numpad 5 or the Perspective box goes back to orthographic. Right drag now flies, and middle drag still orbits (PR #14).\n- No more black boxes in the 3D preview while the camera turns, and no small holes when zoomed in close (PR #13).\n\n### Liskov 0.4.3\n\nThis build expects Liskov 0.4.3 or newer. Liskov 0.4.3 scans watched folders off the game thread, which removes a hitch of about 190 ms every two seconds. Install `liskov-0.4.3+mc26.3.jar` with this release.\n\nBuilt and tested with GitHub Actions for Minecraft 26.3."
+		},
+		{
+			"tag": "v2.0.0-alpha.85+mc26.3",
+			"published": "2026-12-10T20:44:51Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 862254380,
+					"name": "vitruvius-2.0.0-alpha.85+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.85%2Bmc26.3/vitruvius-2.0.0-alpha.85%2Bmc26.3.jar",
+					"size": 2120726,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "b80be8229b682bad72518936497ab2de05d9f04e37eab12db0b72cf44001486c",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.85+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 664,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### Assembly Workbench\n\n- New Null node, a Houdini-style bypass flag (Q), and Mirror, Group, Blast, Replace blocks, Hollow/fill and Object merge nodes, with dot reroutes, sticky notes, template and freeze flags, and assembly presets (PR #8).\n- New Block mask node to pick blocks by type, orientation and free space in front of a face, and a Min spacing option on Scatter (PR #9).\n- G now moves network boxes together with their contents (PR #10).\n- Previewable noise and field nodes (Noise, Field math, Remap, Sample field, Filter points, Paint by field) and a Density input on Scatter (PR #11).\n- The 3D preview draws only the faces that can be seen, so large models and the node graph stay responsive (PR #12).\n\nBuilt and tested with GitHub Actions for Minecraft 26.3."
+		},
+		{
+			"tag": "v2.0.0-alpha.84+mc26.3",
+			"published": "2026-12-10T18:40:10Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 861760496,
+					"name": "vitruvius-2.0.0-alpha.84+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.84%2Bmc26.3/vitruvius-2.0.0-alpha.84%2Bmc26.3.jar",
+					"size": 2051660,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "0c9611bc593a9ce09d2bc4867c05ee9b30917d2354748a1f9a91c76c83de72c1",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.84+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 648,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### Assembly Workbench\n\n- Each node shows its block count, size and evaluation time after a preview; slow nodes turn amber or red (PR #1).\n- Evaluation errors are pinned to the failing node with a red badge, tooltip and ringed input socket (PR #3).\n- Network boxes own their nodes, and boxes and nodes can take custom colors (PR #2).\n- The preview recomputes only the nodes an edit affects, so large graphs update faster (PR #4).\n- New Repeat (loop) and Random value nodes, and lighter diff-based undo (PR #5).\n- Relative references accept math expressions with `ch()` (PR #7).\n\nAlso includes the Distant Horizons chunk handoff from alpha.83.\n\nBuilt and tested with GitHub Actions for Minecraft 26.3."
+		},
+		{
+			"tag": "v2.0.0-alpha.83+mc26.3",
+			"published": "2026-12-10T18:23:32Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 861692316,
+					"name": "vitruvius-2.0.0-alpha.83+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.83%2Bmc26.3/vitruvius-2.0.0-alpha.83%2Bmc26.3.jar",
+					"size": 2003472,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "80479258802baf2f703b750aa3ff96ce32415edeab4fc94ca5d7feb0716bdfc0",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.83+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 632,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### Distant Horizons compatibility\n\n- Full-detail schematic meshes and distant LODs now switch at the same camera-based chunk boundary.\n- Block-state comparison overlays fade out before the transition, and distant schematics respect the hologram opacity setting.\n- The bridge selects the client dimension correctly in singleplayer.\n\nBuilt and tested with GitHub Actions for Minecraft 26.3. The handoff was also checked in-game with Distant Horizons 3.4.0."
+		},
+		{
+			"tag": "v2.0.0-alpha.82+mc26.3",
+			"published": "2026-12-10T12:53:12Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 860384807,
+					"name": "vitruvius-2.0.0-alpha.82+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.82%2Bmc26.3/vitruvius-2.0.0-alpha.82%2Bmc26.3.jar",
+					"size": 2000653,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "33824784a906a53f8fe374b500901e414e0a7da8211ed6c60cadb8dc0f095810",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.82+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 630,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### Assembly Workbench\n\n- Moved the graph above a compact, resizable Parameters panel. Aligned node fields and placed the block browser beside the block state field where space permits.\n- Grouped graph arrangement, network boxes, and trackpad settings in the Actions menu. Kept Parameters and Preview output in the graph toolbar.\n- Added Switch and curve nodes, integer parameters, relative parameter references, viewport grid and axes, and faster graph interaction since alpha.81.\n\n### Known issue\n\nThe Workbench bake self-test still reports that a `.litematic` round trip changes source coordinates. This also reproduces on alpha.81."
+		},
+		{
+			"tag": "v2.0.0-alpha.81+mc26.3",
+			"published": "2026-12-09T20:42:23Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 857169860,
+					"name": "vitruvius-2.0.0-alpha.81+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.81%2Bmc26.3/vitruvius-2.0.0-alpha.81%2Bmc26.3.jar",
+					"size": 1965604,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "c9f1e7ae15b864b2437a6f4585e71932d20c95e53702b841f1fc7576700c0192",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.81+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 623,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Heavymatica: projects keep their heavymatics\n\n- **No more emptied projects**: worlds played with the standalone Heavymatica kept most of their placements in `config/heavymatica/placements`, and the one-time copy into Liskov skipped a world whose file already existed there. The editor then deleted every project heavymatic whose placement it could not find. Now an object is only removed when its placement was deleted in the same session; anything else is left alone.\n- **Old placements come back**: a heavymatic whose placement only the old `config/heavymatica` file still has gets it imported automatically when its project is open.\n- **Closed projects no longer cause duplicates**: a placement remembers its editor object, so while its project is closed it no longer gets a stand-in object in Loose (which made the real object a \"copy\" with a second placement when the project was opened again).\n\nIf heavymatics disappeared from your projects with alpha.79, older project versions in Liskov's history still contain them; restoring such a version with alpha.81 installed brings them back with their placements."
+		},
+		{
+			"tag": "v2.0.0-alpha.80+mc26.3",
+			"published": "2026-12-09T20:22:58Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 857102257,
+					"name": "vitruvius-2.0.0-alpha.80+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.80%2Bmc26.3/vitruvius-2.0.0-alpha.80%2Bmc26.3.jar",
+					"size": 1964686,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "8fff8cbdfc53cdfd87fd723cd644109dc3a463be5b0304f6924149acf080e310",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.80+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 623,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Heavymatica fixes\n\n- **Old heavymatics no longer duplicate or vanish on join**: opening the editor (F6) right after joining could let the Heavymatica sync run against the placeholder scene that is replaced when the world loads. Every existing heavymatic then got a second placement and a second \"… 2\" object in the outliner. The sync now waits until the world's scene is loaded, and an object whose tracked node is gone is adopted again instead of being treated as a copy.\n- **Shown/Hidden sticks**: the Shown/Hidden buttons in the Heavymatica window (H) now also show or hide the heavymatic in the editor, so the change is no longer undone on the next join. Hiding in the editor (H / Alt+H) still hides it in the world.\n- **API**: new `VitruviusApi.setObjectHidden(id, hidden)` for mods that mirror their own objects in the editor.\n\n## Workbench\n\n- Inverted/natural trackpad pan toggle."
+		},
+		{
+			"tag": "v2.0.0-alpha.79+mc26.3",
+			"published": "2026-12-07T19:30:42Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 847061764,
+					"name": "vitruvius-2.0.0-alpha.79+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.79%2Bmc26.3/vitruvius-2.0.0-alpha.79%2Bmc26.3.jar",
+					"size": 1962229,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "86a5ab7e36b6c6a65d6ac74c07290af1e229a5a1095a9d7c913622af5ddd83a0",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.79+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 622,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Assembly Workbench Overhaul\n\n- **Full Blender Math & Rounding**: Floating-point scalar and vector math (`Vec3d`), including Round (nearest), Ceil (up), Floor (down), Trunc, Fract, Wrap, Snap, Ping-Pong, Modulo, Floored Modulo, Trig, Log/Exp, Smooth Min/Max, Compare, Radians/Degrees, Clamp (0..1), and full Blender Vector Math (`Project`, `Reflect`, `Refract`, `Faceforward`, `Normalize`, `Multiply Add`, etc.).\n- **Houdini-style Clip Node**: Clip geometry along independent X/Y/Z axes (`Off` / `Keep +` / `Keep -`) or an arbitrary plane (`Direction` + `Distance`), relative to bounds center or an absolute origin.\n- **Houdini-style Compact Nodes & Lucide Icons**: High-contrast category-colored pills with dark open-source Lucide icons (ISC license), external type + name labels to the right of each pill, and a clickable display-flag bar on geometry nodes.\n- **Selected-Only Auto-Reorganize**: Sugiyama layered DAG layout (`L`) strictly over 2+ selected nodes with sink pull-down, crossing minimization, label clearance, and zero camera jump.\n- **Network Boxes**: Colored, titled spatial boxes (`Shift+O` or **Box** button) with header-drag movement, edge/corner resizing, color picker, rename, and non-destructive deletion.\n- **Blender macOS Trackpad Navigation**: 2-finger scroll 2D panning and `Cmd/Ctrl`+scroll zoom at cursor with a quick `Trackpad`/`Mouse` toggle.\n- **Drag-to-Insert on Links**: Live wire highlighting and split preview when dragging a compatible node over a link.\n- **Bug Fixes**: Fixed zoomed-out node selection (capped socket hit zones) and immediate 3D viewport display when switching the render/preview flag."
+		},
+		{
+			"tag": "v2.0.0-alpha.78+mc26.3",
+			"published": "2026-12-07T18:14:42Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 846812134,
+					"name": "vitruvius-2.0.0-alpha.78+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.78%2Bmc26.3/vitruvius-2.0.0-alpha.78%2Bmc26.3.jar",
+					"size": 1883166,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "e42818896ac84af0cafcd7192ae32ef1e9dac0748f07e43e9304b655e697b393",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.78+mc26.3",
+							"name": "Vitruvius",
+							"description": "Standalone Blender-style 3D scene editor, persistent-VBO schematic renderer, and built-in Heavymatics for Minecraft 26.3 (OpenGL + Vulkan): edit projects and assemblies, verify builds with diff overlays, compute terrain cutaways and Manhattan/LLM exports, generate shapes, and share over Liskov — no Litematica or malilib required.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": [
+								"heavymatica"
+							],
+							"suggests": [
+								"distanthorizons",
+								"manhattan"
+							]
+						}
+					],
+					"icon": "abdb38a2c5af629e7be27a638a0d66d7da6cd767201f8e2208f7307f0f5fc33b.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 617,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Standalone Renderer & Litematica Retirement\n- Ships Vitruvius's own persistent RenderPearl VBO schematic renderer (OpenGL & Vulkan) with translucent holograms, shape-accurate non-full-block and diff overlays, depth-sorted block/cutout/translucent passes, instant world-block-change ghost/diff sync, and Distant Horizons LOD bridging.\n- Retires Litematica and malilib as required dependencies.\n\n## Built-in Heavymatica\n- Merged Heavymatica directly into Vitruvius (`provides: [\"heavymatica\"]`) with Liskov ImGui UI, Sodium + vanilla terrain cutaway lighting, global and per-placement outline visibility toggles, and Manhattan/LLM export.\n\n## Editor & UI Polish\n- Tightened the top Layer Range bar layout and shifted the toolbar clear of Neurath's Spectating pill.\n- Bound `Page Up` / `Page Down` (and `M + Page Up/Down`) layer shortcuts in both gameplay and F6 Editor mode.\n- Updated the `Vt` mod icon."
+		},
+		{
+			"tag": "v2.0.0-alpha.77+mc26.3",
+			"published": "2026-12-06T22:36:35Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 842847685,
+					"name": "vitruvius-2.0.0-alpha.77+mc26.3.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.77%2Bmc26.3/vitruvius-2.0.0-alpha.77%2Bmc26.3.jar",
+					"size": 1359006,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "f8887cecbbc4f94989923e72e4676ac53d6f479bd36b63ae0e2a1e9b73131260",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.77+mc26.3",
+							"name": "Vitruvius",
+							"description": "A Blender-style 3D scene editor for Litematica: organize schematics into projects and assemblies, build procedural assemblies in the Assembly Workbench, apply arrays and Booleans, generate shapes, and share projects over Liskov.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"liskov",
+								"litematica",
+								"malilib",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.3",
+								"liskov": ">=0.2.3",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "b6c9182be819670d3c57b58087a705aebd7fa2b54fbdd0d2b8c80319dd89bbd1.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 503,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"dev/vitruvius/editor/EditorSession$HostImpl.class": [
+									"java/lang/ProcessBuilder.<init> in showInExplorer",
+									"java/lang/ProcessBuilder.start in showInExplorer"
+								]
+							},
+							"network": {
+								"dev/vitruvius/editor/assets/online/OnlineClient.class": [
+									"java/net/URL.openConnection in get"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.minemev.com": [
+								"dev/vitruvius/editor/assets/online/MinemevApi.class"
+							],
+							"schemas.openxmlformats.org": [
+								"dev/vitruvius/editor/plan/XlsxWriter.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Assembly Workbench\n\n- Click Drive next to an unwired number, vector, or block-state input to create a node with the current value and wire it automatically. For example, use Drive next to Array Count, then use the same Value node to control other inputs.\n- Add a standalone Value node from Shift+A → Input → Value. It is also searchable by its previous name, Number.\n- Shape Generator and Component axes, plus Surface axis and direction, can now be driven by numeric wires.\n- Inside groups, use Expose to add an input to the parent assembly's interface, or Drive to create a local node."
+		},
+		{
+			"tag": "v2.0.0-alpha.9",
+			"published": "2026-11-17T21:42:28Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 760742914,
+					"name": "vitruvius-2.0.0-alpha.9+mc26.1.1.jar",
+					"url": "https://github.com/GermanCGArtist/Vitruvius/releases/download/v2.0.0-alpha.9/vitruvius-2.0.0-alpha.9%2Bmc26.1.1.jar",
+					"size": 9172538,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "cc9b59bad00916b6442bd77e28173bd6ac1d6351947ab872c5e14bad9a14db7a",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "vitruvius",
+							"version": "2.0.0-alpha.9+mc26.1.1",
+							"name": "Vitruvius",
+							"description": "Arrays Litematica placements: copies and gaps along X, Y and Z right in the placement configuration (under Rotate), shown live as linked placements that follow the original. Also adds a Shape Generator (Litematica main menu) that builds boxes, spheres, domes, cylinders, arches and more as schematics, with a live in-world preview.",
+							"minecraft": "~26.1.1",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"cg-uihost",
+								"litematica",
+								"malilib",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~26.1.1",
+								"java": ">=25"
+							},
+							"provides": [
+								"cg-uihost"
+							],
+							"bundled": {
+								"cg-uihost": "0.1.0"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 575,
+						"jars": [
+							"META-INF/jars/cg-uihost-0.1.0.jar"
+						],
+						"capabilities": {
+							"native": {
+								"META-INF/jars/cg-uihost-0.1.0.jar!imgui/ImGui.class": [
+									"java/lang/System.load in <clinit>",
+									"java/lang/System.loadLibrary in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "- Fix: the Add schematic picker now lists every folder of Litematica's schematics folder (also empty ones and folders deeper than 4 levels), like Litematica's own Load Schematic screen. Before, folders without a .litematic file (for example Autobahn) were missing."
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"docs": [
+		{
+			"path": "docs/user-guide/editor.md",
+			"title": "Editor guide (2.0)"
+		},
+		{
+			"path": "docs/user-guide/assembly-workbench.md",
+			"title": "Assembly Workbench"
+		},
+		{
+			"path": "docs/reference/nodes.md",
+			"title": "Assembly Workbench Node Reference"
+		},
+		{
+			"path": "docs/user-guide/mcp-server.md",
+			"title": "MCP server: let an AI build node setups"
+		},
+		{
+			"path": "docs/user-guide/shape-generator.md",
+			"title": "Shape generator"
+		},
+		{
+			"path": "docs/reference/controls.md",
+			"title": "Keyboard and mouse reference"
+		},
+		{
+			"path": "docs/reference/file-formats.md",
+			"title": "File formats and config files"
+		},
+		{
+			"path": "docs/reference/api.md",
+			"title": "API for other mods"
+		},
+		{
+			"path": "docs/editor-2.0/API-v2.md",
+			"title": "Vitruvius API v2: scene objects of your own"
+		},
+		{
+			"path": "docs/editor-2.0/DECISIONS.md",
+			"title": "Vitruvius 2.0: Blender-style editor, decisions"
+		},
+		{
+			"path": "docs/editor-2.0/EDITOR-2.0.md",
+			"title": "Vitruvius 2.0: editor architecture and work packages"
+		},
+		{
+			"path": "docs/README.md",
+			"title": "Documentation"
+		},
+		{
+			"path": "docs/ui-tests.md",
+			"title": "Running the editor UI tests"
+		},
+		{
+			"path": "docs/editor-2.0/design/DESIGN-NOTES.md",
+			"title": "Design notes (v2)"
+		},
+		{
+			"path": "docs/editor-2.0/design/DESIGN.md",
+			"title": "Vitruvius 2.0 editor: design spec"
+		},
+		{
+			"path": "docs/user-guide/placement-folders.md",
+			"title": "Placement folders"
+		}
+	],
+	"contributors": {
+		"commits": 215,
+		"more": 0,
+		"people": [
+			{
+				"login": "GermanCGArtist",
+				"commits": 165,
+				"funding": []
+			},
+			{
+				"login": "claude",
+				"commits": 50,
+				"name": "Claude",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

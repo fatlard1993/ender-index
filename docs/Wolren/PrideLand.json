@@ -1,0 +1,9 @@
+{
+	"docs": [
+		{
+			"path": "docs/mc-versions.md",
+			"title": "Multi-version trees (mc-versions/)",
+			"text": "# Multi-version trees (mc-versions/)\n\nEach version under `mc-versions/` is a full Architectury multi-loader setup\nwith common, fabric, forge, and quilt modules. Active versions are listed in\n`settings.gradle`. Standalone 26.x trees build with their own wrappers.\nArchives of old standalone Fabric versions are in `archive/` for reference.\n\n## Creating a new MC version\n\n1. Create the tree:\n   `mkdir -p mc-versions/<mc>/{common,fabric,forge,quilt}/src/main/{java,resources}`\n2. Copy source from the closest API version. The root modules suit 1.20.x:\n   `robocopy common\\src mc-versions\\<mc>\\common\\src /E` (same for fabric, forge, quilt).\n3. Copy `mc-versions/1.20.4/gradle.properties` as the template for version-specific properties.\n4. Copy a module `build.gradle` from an existing version (for example 1.20.4) and update the project path references.\n5. Add the modules to `settings.gradle`, one line per module:\n   `include(\"mc-versions:<mc>:common\")` and the same for fabric, forge, quilt.\n6. Build one module to verify: `./gradlew :mc-versions:<mc>:<module>:build` (fabric, forge, quilt).\n7. Adapt the source for the MC API differences (`Registries` vs `Registry`, removed or added blocks) until it compiles.\n8. Forge modules require `loom.platform=forge` in their `gradle.properties` (see `mc-versions/1.20.4/forge/gradle.properties`).\n"
+		}
+	]
+}

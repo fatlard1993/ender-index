@@ -1,0 +1,19 @@
+{
+	"docs": [
+		{
+			"path": "docs/README.md",
+			"title": "More Apoli Documentation",
+			"text": "# More Apoli Documentation\n\nWelcome to the documentation of More Apoli! Use the folders to navigate\nto what you're looking for, or search the repository."
+		},
+		{
+			"path": "docs/powers/action_on_item_dropped.md",
+			"title": "Action on Item Dropped",
+			"text": "# Action on Item Dropped\n\nThe `action_on_item_dropped` power enables you to trigger an action after a\nplayer drops an item through a power. This is **only** triggered on players,\nnot other entities.\n\n### Fields\n\n| Field                | Type                                                                                | Default  | Description                                                                                           |\n|----------------------|-------------------------------------------------------------------------------------|----------|-------------------------------------------------------------------------------------------------------|\n| `item_condition`     | [Item Condition](https://origin.readthedocs.io/en/latest/item_condition_types)      | optional | If specified, the actions will only execute if this condition is fulfilled by the item after dropped. |\n| `entity_action`      | [Entity Action](https://origins.readthedocs.io/en/latest/types/entity_action_types) | optional | If specified, this action will be executed on the player after they drop an item.                     |\n| `item_action`        | [Item Action](https://origins.readthedocs.io/en/latest/types/item_action_types)     | optional | If specified, this action will be executed on **a copy** of the stack of dropped items.               |\n| `item_entity_action` | [Entity Action](https://origins.readthedocs.io/en/latest/types/entity_action_types) | optional | If specified, this action will be executed on the entity corresponding to the dropped item(s).        |\n\n### Example\n\nThe following example power deals 4 damage (2 hearts) to the player when\nthey drop a food item.\n\n```json\n{\n  \"type\": \"more_apoli:action_on_item_drop\",\n  \"name\": \"Item Drop Action Test\",\n  \"description\": \"Drop an item, see what happens ;)\",\n  \"item_condition\": {\n    \"type\": \"origins:food\"\n  },\n  \"entity_action\": {\n    \"type\": \"origins:damage\",\n    \"amount\": 4,\n    \"source\": {\n      \"name\": \"onFire\",\n      \"fire\": true,\n      \"bypasses_armor\": false\n    }\n  }\n}\n```"
+		},
+		{
+			"path": "docs/powers/step_height.md",
+			"title": "Step Height",
+			"text": "# Step Height\n\nThe `step_height` power enables easy modification to an entity's step height.\nAn entity's step height determines whether they are able to walk up a certain\nheight of blocks. As an example, the player uses the default step height of\nliving entities, which is 0.6. Players can walk on lanterns, carpets, slabs,\netc., but not full blocks. In contrast, horses have a step height of 1, and\n_can_ walk a full block.\n\nThe step height is not guaranteed to be modified in the case that something\nelse modifies it, such as another `step_height` applied somehow or if it\nis modified by another mod, like\n[Pehkui](https://www.curseforge.com/minecraft/mc-mods/pehkui).\n\n| Field    | Type                                                                     | Default | Description                        |\n|----------|--------------------------------------------------------------------------|---------|------------------------------------|\n| `height` | [Float](https://origins.readthedocs.io/en/latest/types/data_types/float) | 0.6     | The new step height of the entity. |\n\n### Example\n\n```json\n{\n  \"type\": \"more_apoli:step_height\",\n  \"name\": \"Step Height Test\",\n  \"description\": \"you can step really high\",\n  \"height\": 1.6\n}\n```\n\nEntities with this example power have their step height at 1.6."
+		}
+	]
+}

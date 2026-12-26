@@ -1,0 +1,448 @@
+{
+	"repo": "Mine-IO-Craft/IO-Craft-Mod",
+	"host": "github",
+	"description": "A Minecraft Fabric mod for IO-Craft, enabling interaction between Minecraft and real-world hardware",
+	"stars": 0,
+	"archived": false,
+	"license": "CC0-1.0",
+	"created": "2026-08-27T06:26:45Z",
+	"pushed": "2026-12-22T13:52:06Z",
+	"topics": [
+		"esp32",
+		"io-craft",
+		"fabric",
+		"minecraft"
+	],
+	"releases": [
+		{
+			"tag": "v0.4.4",
+			"published": "2026-12-22T13:52:06Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 921894253,
+					"name": "io-craft-0.4.4.jar",
+					"url": "https://github.com/Mine-IO-Craft/IO-Craft-Mod/releases/download/v0.4.4/io-craft-0.4.4.jar",
+					"size": 5776991,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "30c2b6658b91c2164eabd48551043b9f173d89708d72e578ae7c9c925bed0902",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "mcbledevice",
+							"version": "0.2.4",
+							"name": "IO-Craft",
+							"description": "Minecraft 数据桥接模组：通过 BLE / 串口 / TCP 将玩家数据发送给硬件设备。",
+							"minecraft": "~1.21.1",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"cloth-config"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.3",
+								"minecraft": "~1.21.1",
+								"java": ">=21",
+								"cloth-config": ">=15.0.140"
+							},
+							"provides": [
+								"com_fazecast_jserialcomm",
+								"org_simpleble_simplejavable"
+							],
+							"bundled": {
+								"com_fazecast_jserialcomm": "2.10.4",
+								"org_simpleble_simplejavable": "1.1.0"
+							}
+						}
+					],
+					"icon": "6a3aaf05498a21b2e0338e2a0bfc12784aaeb2734a80069fd23908b600752c2b.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"ESP32-S3",
+								"mcSender"
+							],
+							"block": [
+								"MC Sender"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 88,
+						"jars": [
+							"META-INF/jars/jSerialComm-2.10.4.jar",
+							"META-INF/jars/simplejavable-1.1.0.jar"
+						],
+						"capabilities": {
+							"exec": {
+								"META-INF/jars/jSerialComm-2.10.4.jar!com/fazecast/jSerialComm/SerialPort.class": [
+									"java/lang/Runtime.exec in openPort"
+								]
+							},
+							"native": {
+								"META-INF/jars/jSerialComm-2.10.4.jar!com/fazecast/jSerialComm/SerialPort.class": [
+									"java/lang/System.load in loadNativeLibrary",
+									"java/lang/System.loadLibrary in <clinit>"
+								],
+								"META-INF/jars/simplejavable-1.1.0.jar!org/simplejavable/NativeLibraryLoader.class": [
+									"java/lang/System.load in loadLibrary"
+								]
+							},
+							"network": {
+								"com/ble/mcbledevice/tools/NetworkHandler.class": [
+									"java/net/Socket.isConnected in isConnected, ensureConnected",
+									"java/net/Socket.isClosed in isConnected, ensureConnected",
+									"java/net/DatagramSocket.<init> in doDiscover",
+									"java/net/DatagramSocket.setBroadcast in doDiscover",
+									"java/net/DatagramSocket.close in doDiscover",
+									"java/net/DatagramSocket.setSoTimeout in doDiscover",
+									"java/net/DatagramSocket.receive in doDiscover",
+									"java/net/DatagramSocket.send in sendDiscoveryBroadcasts",
+									"java/net/Socket.<init> in doConnect, ensureConnected",
+									"java/net/Socket.connect in doConnect, ensureConnected",
+									"java/net/Socket.setSoTimeout in doConnect, ensureConnected",
+									"java/net/Socket.close in ensureConnected, closeSocket, writeFrames, lambda$sendData$3",
+									"java/net/Socket.getOutputStream in writeFrames, lambda$sendData$3"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# IO-Craft Mod v0.4.4｜优化高频数据同步与蓝牙通信\n\n本次更新重点改善了高频发送时硬件显示滞后、调慢发送周期后仍持续收到旧数据的问题。现在生命值、饥饿值和坐标等数据会在同一轮采样中打包，通信繁忙时优先发送最新状态。\n\n## 数据同步\n\n- BLE、串口和 TCP 分别管理待发送数据。每条通道只保留一份最新的待发状态，避免旧数据持续积压。\n- 同一周期的多个数据帧合并发送。单人开启全部八项数据时共 64 字节，蓝牙单次写入容量足够时只需写入一次。\n- 发送间隔最低可设为 100 ms。修改间隔或切换世界时重新计时并清除待发旧数据，游戏卡顿后跳过错过的周期。\n- 在客户端采集当前玩家的状态，支持单人游戏和远程联机。速度改为根据实际水平移动计算，单位为方块/秒。\n\n## 蓝牙与连接\n\n- 玩家和世界数据使用 `FFF0` 服务，硬件控制使用 `FFE0` 服务。两类数据分别接收回执，硬件控制指令按顺序发送。\n- 修复蓝牙 UUID 匹配错误导致设备已连接却提示「FFF1 不可写」的问题。\n- 修复退出存档后再次进入游戏时通信线程池已关闭的问题。\n\n## 安装\n\n适用于 Minecraft 1.21.1 Fabric。安装 Fabric API 和 Cloth Config 后，将 `io-craft-0.4.4.jar` 放入 `mods` 文件夹。进入游戏后按 `P` 打开设置页。建议搭配 IO-Craft 固件 v0.2.3，蓝牙硬件控制需要设备提供 `FFE0` 服务。"
+		},
+		{
+			"tag": "v0.3.0",
+			"published": "2026-11-04T06:41:38Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 708524180,
+					"name": "io-craft-0.3.0.jar",
+					"url": "https://github.com/Mine-IO-Craft/IO-Craft-Mod/releases/download/v0.3.0/io-craft-0.3.0.jar",
+					"size": 5769081,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "f4d6c668a5d42d1b95527eba7de571304d83c8384e05ddf620b3ba1d4e51bc91",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "mcbledevice",
+							"version": "0.2.0",
+							"name": "IO-Craft",
+							"description": "Minecraft 数据桥接模组：通过 BLE / 串口 / TCP 将玩家数据发送给硬件设备。",
+							"minecraft": "~1.21.1",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"cloth-config"
+							],
+							"provides": [
+								"com_fazecast_jserialcomm",
+								"org_simpleble_simplejavable"
+							],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "6a3aaf05498a21b2e0338e2a0bfc12784aaeb2734a80069fd23908b600752c2b.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"ESP32-S3",
+								"mcSender"
+							],
+							"block": [
+								"MC Sender"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 86,
+						"jars": [
+							"META-INF/jars/jSerialComm-2.10.4.jar",
+							"META-INF/jars/simplejavable-1.1.0.jar"
+						],
+						"capabilities": {
+							"exec": {
+								"META-INF/jars/jSerialComm-2.10.4.jar!com/fazecast/jSerialComm/SerialPort.class": [
+									"java/lang/Runtime.exec"
+								]
+							},
+							"native": {
+								"META-INF/jars/jSerialComm-2.10.4.jar!com/fazecast/jSerialComm/SerialPort.class": [
+									"java/lang/System.load",
+									"java/lang/System.loadLibrary"
+								],
+								"META-INF/jars/simplejavable-1.1.0.jar!org/simplejavable/NativeLibraryLoader.class": [
+									"java/lang/System.load"
+								]
+							},
+							"network": {
+								"com/ble/mcbledevice/tools/NetworkHandler.class": [
+									"java/net/Socket.isConnected",
+									"java/net/Socket.isClosed",
+									"java/net/DatagramSocket.<init>",
+									"java/net/DatagramSocket.setBroadcast",
+									"java/net/DatagramSocket.close",
+									"java/net/DatagramSocket.setSoTimeout",
+									"java/net/DatagramSocket.receive",
+									"java/net/DatagramSocket.send",
+									"java/net/Socket.<init>",
+									"java/net/Socket.connect",
+									"java/net/Socket.setSoTimeout",
+									"java/net/Socket.close",
+									"java/net/Socket.getOutputStream"
+								]
+							}
+						},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "新增协议编辑器页面\n支持通过选择 Module 和 CMD 自动生成对应数据编辑 UI，\n并根据已保存的协议帧恢复对应界面(对，也就是说不用手敲了)。\n\n新增 ESP32-S3 手持物品\n添加 ESP32-S3 物品及贴图，支持右键打开协议编辑界面，\n新增发送按钮，可直接发送当前编辑的数据。"
+		},
+		{
+			"tag": "v0.2.0",
+			"published": "2026-11-04T05:21:45Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 708337941,
+					"name": "io-craft-0.2.0.jar",
+					"url": "https://github.com/Mine-IO-Craft/IO-Craft-Mod/releases/download/v0.2.0/io-craft-0.2.0.jar",
+					"size": 4872655,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "f08d77cbd54f04e5f3f56ff20d31ee4e6edbce9d34d6a2eb61299e4201de00e6",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "mcbledevice",
+							"version": "0.2.0",
+							"name": "IO-Craft",
+							"description": "Minecraft 数据桥接模组：通过 BLE / 串口 / TCP 将玩家数据发送给硬件设备。",
+							"minecraft": "~1.21.1",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"cloth-config"
+							],
+							"provides": [
+								"com_fazecast_jserialcomm",
+								"org_simpleble_simplejavable"
+							],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "6a3aaf05498a21b2e0338e2a0bfc12784aaeb2734a80069fd23908b600752c2b.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"mcSender"
+							],
+							"block": [
+								"MC Sender"
+							]
+						},
+						"data": [
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 71,
+						"jars": [
+							"META-INF/jars/jSerialComm-2.10.4.jar",
+							"META-INF/jars/simplejavable-1.1.0.jar"
+						],
+						"capabilities": {
+							"exec": {
+								"META-INF/jars/jSerialComm-2.10.4.jar!com/fazecast/jSerialComm/SerialPort.class": [
+									"java/lang/Runtime.exec"
+								]
+							},
+							"native": {
+								"META-INF/jars/jSerialComm-2.10.4.jar!com/fazecast/jSerialComm/SerialPort.class": [
+									"java/lang/System.load",
+									"java/lang/System.loadLibrary"
+								],
+								"META-INF/jars/simplejavable-1.1.0.jar!org/simplejavable/NativeLibraryLoader.class": [
+									"java/lang/System.load"
+								]
+							},
+							"network": {
+								"com/ble/mcbledevice/tools/NetworkHandler.class": [
+									"java/net/Socket.isConnected",
+									"java/net/Socket.isClosed",
+									"java/net/DatagramSocket.<init>",
+									"java/net/DatagramSocket.setBroadcast",
+									"java/net/DatagramSocket.close",
+									"java/net/DatagramSocket.setSoTimeout",
+									"java/net/DatagramSocket.receive",
+									"java/net/DatagramSocket.send",
+									"java/net/Socket.<init>",
+									"java/net/Socket.connect",
+									"java/net/Socket.setSoTimeout",
+									"java/net/Socket.close",
+									"java/net/Socket.getOutputStream"
+								]
+							}
+						},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "将发送器内部数据直接显示在方块外表上(告示牌那样)"
+		},
+		{
+			"tag": "v0.1.0",
+			"published": "2026-08-31T15:33:38Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 538175889,
+					"name": "io-craft-0.1.0.jar",
+					"url": "https://github.com/Mine-IO-Craft/IO-Craft-Mod/releases/download/v0.1.0/io-craft-0.1.0.jar",
+					"size": 4858541,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "fbfe086bd0d042d883f7b8a887f838c307918b005cde0eef928180db02176769",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "mcbledevice",
+							"version": "1.0.0",
+							"name": "IO-Craft",
+							"description": "Minecraft 数据桥接模组：通过 BLE / 串口 / TCP 将玩家数据发送给硬件设备。",
+							"minecraft": "~1.21.1",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api",
+								"cloth-config"
+							],
+							"provides": [
+								"com_fazecast_jserialcomm",
+								"org_simpleble_simplejavable"
+							],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "6a3aaf05498a21b2e0338e2a0bfc12784aaeb2734a80069fd23908b600752c2b.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"item": [
+								"mcSender"
+							],
+							"block": [
+								"MC Sender"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 67,
+						"jars": [
+							"META-INF/jars/jSerialComm-2.10.4.jar",
+							"META-INF/jars/simplejavable-1.1.0.jar"
+						],
+						"capabilities": {
+							"exec": {
+								"META-INF/jars/jSerialComm-2.10.4.jar!com/fazecast/jSerialComm/SerialPort.class": [
+									"java/lang/Runtime.exec"
+								]
+							},
+							"native": {
+								"META-INF/jars/jSerialComm-2.10.4.jar!com/fazecast/jSerialComm/SerialPort.class": [
+									"java/lang/System.load",
+									"java/lang/System.loadLibrary"
+								],
+								"META-INF/jars/simplejavable-1.1.0.jar!org/simplejavable/NativeLibraryLoader.class": [
+									"java/lang/System.load"
+								]
+							},
+							"network": {
+								"com/ble/mcbledevice/tools/NetworkHandler.class": [
+									"java/net/Socket.isConnected",
+									"java/net/Socket.isClosed",
+									"java/net/DatagramSocket.<init>",
+									"java/net/DatagramSocket.setBroadcast",
+									"java/net/DatagramSocket.close",
+									"java/net/DatagramSocket.setSoTimeout",
+									"java/net/DatagramSocket.receive",
+									"java/net/DatagramSocket.send",
+									"java/net/Socket.<init>",
+									"java/net/Socket.connect",
+									"java/net/Socket.setSoTimeout",
+									"java/net/Socket.close",
+									"java/net/Socket.getOutputStream"
+								]
+							}
+						},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "第一次公开发布\n单人模式下测试ok，多人联机暂未测试"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 6,
+		"more": 0,
+		"people": [
+			{
+				"login": "adgfe3",
+				"commits": 6,
+				"name": "甲基橘子<!>",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

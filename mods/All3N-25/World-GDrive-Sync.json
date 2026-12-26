@@ -1,0 +1,348 @@
+{
+	"repo": "All3N-25/World-GDrive-Sync",
+	"host": "github",
+	"description": "A Minecraft Java mod that link's your world into a Google Drive folder. This mod is made for LAN  hosted Minecraft worlds.",
+	"stars": 0,
+	"archived": false,
+	"license": "CC0-1.0",
+	"created": "2026-11-22T19:58:38Z",
+	"pushed": "2026-12-15T16:23:46Z",
+	"releases": [
+		{
+			"tag": "v1.1.1",
+			"published": "2026-12-15T16:25:26Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 886023672,
+					"name": "world-gdrive-sync-1.1.1.jar",
+					"url": "https://github.com/All3N-25/World-GDrive-Sync/releases/download/v1.1.1/world-gdrive-sync-1.1.1.jar",
+					"size": 339808,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "88d5baf104f27e67983ec142bd5ed833cb3ed15d456667f475f1e41b6fb29d4c",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "world-gdrive-sync",
+							"version": "1.1.1",
+							"name": "World-GDrive-Sync",
+							"description": "Shares Minecraft worlds across friends via Google Drive, taking turns hosting with an explicit Lock, Revision history, and automatic Backups.",
+							"minecraft": "~26.4",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "78788fe3e0ea074272474562d7ad51bdc63ab1575610454892bbf7b021f48c0b.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 172,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"net/aii3n/worldgdrivesync/drive/DriveHttp$ResumableUpload.class": [
+									"java/net/http/HttpClient.send in put"
+								],
+								"net/aii3n/worldgdrivesync/drive/DriveHttp.class": [
+									"java/net/http/HttpClient.newBuilder in <init>",
+									"java/net/http/HttpClient.send in streamTo, send"
+								],
+								"net/aii3n/worldgdrivesync/google/GoogleAccount.class": [
+									"java/net/http/HttpClient.newBuilder in <init>",
+									"com/sun/net/httpserver/HttpServer.create in signIn",
+									"com/sun/net/httpserver/HttpServer.getAddress in signIn",
+									"com/sun/net/httpserver/HttpServer.createContext in signIn",
+									"com/sun/net/httpserver/HttpServer.start in signIn",
+									"java/net/http/HttpClient.sendAsync in fetchAccountEmail, postForm",
+									"com/sun/net/httpserver/HttpServer.stop in lambda$signIn$1"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.googleapis.com": [
+								"net/aii3n/worldgdrivesync/drive/DriveCloudStore.class",
+								"net/aii3n/worldgdrivesync/drive/DriveHttp.class",
+								"net/aii3n/worldgdrivesync/google/GoogleAccount.class",
+								"net/aii3n/worldgdrivesync/google/GoogleEndpoints.class"
+							],
+							"127.0.0.1": [
+								"net/aii3n/worldgdrivesync/google/GoogleAccount.class"
+							],
+							"accounts.google.com": [
+								"net/aii3n/worldgdrivesync/google/GoogleEndpoints.class"
+							],
+							"oauth2.googleapis.com": [
+								"net/aii3n/worldgdrivesync/google/GoogleEndpoints.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## What's New in 1.1.1\n\n### Faster Google Drive Sync and Lower API Usage\n- Batched Shared World listing into constant-plus-locks requests (`4 + L` Drive API calls regardless of world count) with full pagination support and fallback for legacy `metadata.json` worlds.\n- Reused cached Drive file IDs and known save byte sizes internally across Heartbeats, lock releases, and downloads to eliminate redundant Drive searches.\n- Hardened Drive HTTP and OAuth handling: added download idle-body timeouts, `Retry-After` and token-endpoint backoff handling, account-switch cache invalidation so changing Google accounts works without restarting Minecraft, 122-byte UTF-8 truncation on backup host labels, and CSRF `state` verification on OAuth error redirects.\n\n### World Locking, Backups, and Storage Safety\n- Hardened Lock lifecycle and Heartbeat races (`WorldLockManager`): guards against split-brain on empty Lock reads, Heartbeat ABA races across quick quit/rejoin, and failed Lock releases by persisting pending releases across game restarts.\n- Fenced delayed `replaceCurrentSave` and `restoreBackup` uploads so a stalled Host cannot overwrite a friend's newer Revision; late uploads are kept in `backups/` as Unmerged Backups, made idempotent across dropped TCP replies, and discovered across duplicate `backups/` folders.\n- Reconciled post-upload and leftover `incoming.zip` quota math so storage warnings match Google Drive's remaining space immediately after pruning backups, fixed `1024.0 MB` rounding to show `1.0 GB`, and clarified notices when Gmail, Photos, or Drive Trash consume account storage.\n- Made `copyToSingleplayer` stage temporary folders on the target `saves/` volume for atomic cross-volume moves without deleting an existing local world on move errors.\n- Flushed Minecraft 26.4 `PoiManager` storage synchronously before zipping periodic uploads so villager beds, workstations, and portals stay consistent.\n- Decoupled periodic upload timers from remote clock skew and prevented duplicate Unmerged Backups when retrying lost responses.\n\n### Client Lifecycle, UI Polish, and Mod Metadata\n- Prevented Lock leaks and jammed background tasks: disabled `Esc` dismissal on the Unmerged Backup `Continue` screen, ensured failed world loads release Locks on non-vanilla title screens (such as Essential), completed periodic upload and sign-in futures before world-disconnect queue cleanup, and blocked Play/Retry during startup `LaunchRetry` scanning.\n- Fixed UI and settings issues: made `SettingsFile` writes atomic on disk before updating memory, synced backup-count slider state on screen exit, wrapped narrow-screen storage warnings, fixed error overlap and `Locale.ROOT` MB formatting on `CoordinatorProgressScreen`, cleared stale state on disconnect or screen reopen, gated double-click row launches to left-click, and added distinct per-world Lock-lost toasts.\n- Cached formatted timestamps and elapsed durations per second/minute/hour bucket in list screens and eliminated a duplicate `init()` rebuild when opening `SharedWorldsScreen`.\n- Removed unused Fabric template mixins and startup boilerplate (`ExampleMixin`, `ExampleClientMixin`, `world-gdrive-sync.mixins.json`) and marked the mod `environment: \"client\"` in `fabric.mod.json`.\n\n**Full Changelog**: https://github.com/All3N-25/World-GDrive-Sync/compare/v1.1.0...v1.1.1"
+		},
+		{
+			"tag": "v1.1.0",
+			"published": "2026-12-10T11:39:36Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 886121035,
+					"name": "world-gdrive-sync-1.1.0.jar",
+					"url": "https://github.com/All3N-25/World-GDrive-Sync/releases/download/v1.1.0/world-gdrive-sync-1.1.0.jar",
+					"size": 266570,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "4161e5618bc39110947f07b9b91554055847024aec5e9337d69c6b715961b524",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "world-gdrive-sync",
+							"version": "1.1.0",
+							"name": "World-GDrive-Sync",
+							"description": "This is an example description! Tell everyone what your mod is about!",
+							"minecraft": "~26.4",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "78788fe3e0ea074272474562d7ad51bdc63ab1575610454892bbf7b021f48c0b.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 130,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"net/aii3n/worldgdrivesync/drive/DriveHttp$ResumableUpload.class": [
+									"java/net/http/HttpClient.send in put"
+								],
+								"net/aii3n/worldgdrivesync/drive/DriveHttp.class": [
+									"java/net/http/HttpClient.newBuilder in <init>",
+									"java/net/http/HttpClient.send in streamTo, send"
+								],
+								"net/aii3n/worldgdrivesync/google/GoogleAccount.class": [
+									"java/net/http/HttpClient.newBuilder in <init>",
+									"com/sun/net/httpserver/HttpServer.create in signIn",
+									"com/sun/net/httpserver/HttpServer.getAddress in signIn",
+									"com/sun/net/httpserver/HttpServer.createContext in signIn",
+									"com/sun/net/httpserver/HttpServer.start in signIn",
+									"java/net/http/HttpClient.sendAsync in fetchAccountEmail, postForm",
+									"com/sun/net/httpserver/HttpServer.stop in lambda$signIn$1"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.googleapis.com": [
+								"net/aii3n/worldgdrivesync/drive/DriveCloudStore.class",
+								"net/aii3n/worldgdrivesync/drive/DriveHttp.class",
+								"net/aii3n/worldgdrivesync/google/GoogleAccount.class",
+								"net/aii3n/worldgdrivesync/google/GoogleEndpoints.class"
+							],
+							"127.0.0.1": [
+								"net/aii3n/worldgdrivesync/google/GoogleAccount.class"
+							],
+							"accounts.google.com": [
+								"net/aii3n/worldgdrivesync/google/GoogleEndpoints.class"
+							],
+							"oauth2.googleapis.com": [
+								"net/aii3n/worldgdrivesync/google/GoogleEndpoints.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## What's Changed\n* Minecraft 26.4 (1.1.0) and Copy to Singleplayer by @All3N-25 in https://github.com/All3N-25/World-GDrive-Sync/pull/37\n\n\n**Full Changelog**: https://github.com/All3N-25/World-GDrive-Sync/compare/v1.0.0...v1.1.0"
+		},
+		{
+			"tag": "v1.0.0",
+			"published": "2026-12-10T05:58:05Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 886123282,
+					"name": "world-gdrive-sync-1.0.0.jar",
+					"url": "https://github.com/All3N-25/World-GDrive-Sync/releases/download/v1.0.0/world-gdrive-sync-1.0.0.jar",
+					"size": 236363,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "6243dbb4d258fc26915556d0a80d5505089501c75aa5ba6a2c296bb5164da39e",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "world-gdrive-sync",
+							"version": "1.0.0",
+							"name": "World-GDrive-Sync",
+							"description": "This is an example description! Tell everyone what your mod is about!",
+							"minecraft": "~26.3",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.3",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "78788fe3e0ea074272474562d7ad51bdc63ab1575610454892bbf7b021f48c0b.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 114,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"net/aii3n/worldgdrivesync/drive/DriveHttp$ResumableUpload.class": [
+									"java/net/http/HttpClient.send in put"
+								],
+								"net/aii3n/worldgdrivesync/drive/DriveHttp.class": [
+									"java/net/http/HttpClient.newBuilder in <init>",
+									"java/net/http/HttpClient.send in streamTo, send"
+								],
+								"net/aii3n/worldgdrivesync/google/GoogleAccount.class": [
+									"java/net/http/HttpClient.newBuilder in <init>",
+									"com/sun/net/httpserver/HttpServer.create in signIn",
+									"com/sun/net/httpserver/HttpServer.getAddress in signIn",
+									"com/sun/net/httpserver/HttpServer.createContext in signIn",
+									"com/sun/net/httpserver/HttpServer.start in signIn",
+									"java/net/http/HttpClient.sendAsync in fetchAccountEmail, postForm",
+									"com/sun/net/httpserver/HttpServer.stop in lambda$signIn$1"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"www.googleapis.com": [
+								"net/aii3n/worldgdrivesync/drive/DriveCloudStore.class",
+								"net/aii3n/worldgdrivesync/drive/DriveHttp.class",
+								"net/aii3n/worldgdrivesync/google/GoogleAccount.class",
+								"net/aii3n/worldgdrivesync/google/GoogleEndpoints.class"
+							],
+							"127.0.0.1": [
+								"net/aii3n/worldgdrivesync/google/GoogleAccount.class"
+							],
+							"accounts.google.com": [
+								"net/aii3n/worldgdrivesync/google/GoogleEndpoints.class"
+							],
+							"oauth2.googleapis.com": [
+								"net/aii3n/worldgdrivesync/google/GoogleEndpoints.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## What's Changed\n* Shared Worlds synced through Google Drive with rotating Hosts by @All3N-25 in https://github.com/All3N-25/World-GDrive-Sync/pull/30\n* Version 1.0.0 by @All3N-25 in https://github.com/All3N-25/World-GDrive-Sync/pull/31\n* Add AGENTS.md, Matt Pocock skills, and refresh issue tracker docs by @All3N-25 in https://github.com/All3N-25/World-GDrive-Sync/pull/32\n* Add tag-triggered GitHub Release workflow for Minecraft 26.3 (v1.0.0) by @All3N-25 in https://github.com/All3N-25/World-GDrive-Sync/pull/36\n\n## New Contributors\n* @All3N-25 made their first contribution in https://github.com/All3N-25/World-GDrive-Sync/pull/30\n\n**Full Changelog**: https://github.com/All3N-25/World-GDrive-Sync/commits/v1.0.0"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"docs": [
+		{
+			"path": "docs/google-drive.md",
+			"title": "Google OAuth and Drive notes"
+		},
+		{
+			"path": "docs/minecraft-26.4.md",
+			"title": "Minecraft 26.4 integration notes"
+		},
+		{
+			"path": "docs/adr/0001-shared-google-account-narrow-drive-permission.md",
+			"title": "Google Drive on one shared Google account, with the narrow Drive permission"
+		},
+		{
+			"path": "docs/adr/0002-local-copies-in-sharedsaves.md",
+			"title": "Local Copies live in sharedsaves/, not the vanilla saves/ folder"
+		},
+		{
+			"path": "docs/agents/domain.md",
+			"title": "Domain Docs"
+		},
+		{
+			"path": "docs/agents/issue-tracker.md",
+			"title": "Issue tracker: GitHub"
+		},
+		{
+			"path": "docs/agents/triage-labels.md",
+			"title": "Triage Labels"
+		},
+		{
+			"path": "docs/agents/worktrees.md",
+			"title": "Working in a git worktree"
+		},
+		{
+			"path": "CODING_STANDARDS.md",
+			"title": "Coding standards"
+		},
+		{
+			"path": "GLOSSARY.md",
+			"title": "World GDrive Sync"
+		}
+	],
+	"contributors": {
+		"commits": 123,
+		"more": 0,
+		"people": [
+			{
+				"login": "All3N-25",
+				"commits": 123,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

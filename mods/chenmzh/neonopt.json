@@ -1,0 +1,171 @@
+{
+	"repo": "chenmzh/neonopt",
+	"host": "github",
+	"description": "NeonOpt v0.3 — Minecraft Java Edition 26.4 Fabric performance optimization mod (15 directions, 21 modules, 121 Mixins; additive on Lithium + C2ME)",
+	"stars": 0,
+	"archived": false,
+	"license": "CC0-1.0",
+	"created": "2026-12-09T16:10:36Z",
+	"pushed": "2026-12-09T16:11:23Z",
+	"releases": [
+		{
+			"tag": "v0.3.0",
+			"published": "2026-12-09T16:11:24Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 856154926,
+					"name": "neonopt-0.3.0-SNAPSHOT.jar",
+					"url": "https://github.com/chenmzh/neonopt/releases/download/v0.3.0/neonopt-0.3.0-SNAPSHOT.jar",
+					"size": 680434,
+					"downloads": 8,
+					"inspection": 2,
+					"sha256": "0a490d8936d6d782323d833b06a510ae06b65ec6e4fa8d41ce49a712d52dfd45",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "neonopt",
+							"version": "0.3.0-SNAPSHOT",
+							"name": "NeonOpt",
+							"description": "High-craft, formally verified performance optimizations for Minecraft 26.4.",
+							"minecraft": "~26.4",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "e7681741df50ccd1fa3c35e7e4d1db63d7122f3356f2d79f86c09180b3369ec0.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 324,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## NeonOpt v0.3.0 — Minecraft Java Edition 26.4 (Fabric)\n\n- **Environment:** Minecraft `26.4` · Fabric Loader `>=0.20.1` · Fabric API `0.169.2+26.4` · Java `25` (zero Vector-API crash fallback included)\n- **Scope:** 15 / 20 optimization directions · 21 modules · 121 Mixins (`119` server + `2` client) · `161/161` JUnit 5 tests passing · CC0-1.0 Public Domain\n- **Drop-In Stacking:** Surgically coexists with **Sodium 0.9.4**, **Lithium 0.27.0**, and **C2ME 0.4.2-alpha** (`97/119` Mixins active by default, 100% vanilla-exact).\n\n### Highlights (Measured Directly on Top of Lithium 0.27.0 + C2ME 0.4.2-alpha)\n- **Default Vanilla-Exact Mode (out of the box):**\n  - 4,000 items merge storm: `25.22 -> 7.52 ms` (`3.36x`), P99 `633.0 -> 10.6 ms` (`59.9x` lower)\n  - 2,500 dense mobs arena: `70.32 -> 31.97 ms` (`2.20x`, `14.2 -> 31.3 TPS`)\n  - 150 real TCP bots hub: `5.53 -> 14.35 TPS` (`2.60x`), P99 `999.4 -> 104.1 ms` (`9.60x`); spread locked `20.0 TPS`\n  - 289-chunk lighting storm: max sky spike `-20.6%`, light CPU `-32.7%`, total allocation `-72.5%`\n  - 4,096-chunk worldgen: `+10.7%` mean / `+19.1%` median throughput, total allocation `30,132 -> 15,491 MiB` (`-48.6%` / `-14,641 MiB`)\n- **Opt-In Extreme Switches (`default=false`):**\n  - `-Dneonopt.module.entities.max_push_collisions=true` — 500 villagers in 1x1 pit: `33.59 -> 7.67 ms` (`4.38x`)\n  - `-Dneonopt.module.worldtick.fast_default_redstone=true` — 6,144-wire vanilla redstone storm: `32.36 -> 4.75 ms` (`6.82x`, `-96.5%` alloc)\n  - `-Dneonopt.module.concurrency.async_pathfinding=true` — **Experimental** (keep OFF on production survival servers)\n\nSee [docs/V03_EXTREME_SCALE_BENCHMARK_AND_DELIVERY_REPORT.md](https://github.com/chenmzh/neonopt/blob/main/docs/V03_EXTREME_SCALE_BENCHMARK_AND_DELIVERY_REPORT.md) for the complete 71-run audit & 19 JFR profiles."
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"docs": [
+		{
+			"path": "docs/V03_EXTREME_SCALE_BENCHMARK_AND_DELIVERY_REPORT.md",
+			"title": "NeonOpt v0.3.0-SNAPSHOT — Extreme-Scale & High-Concurrency Benchmark, JFR Delta Proof & Delivery Report"
+		},
+		{
+			"path": "docs/V03_EXTREME_SCALE_PHASE0_BASELINE.md",
+			"title": "NeonOpt v0.3 — Stage 1 Phase 0 Extreme-Scale & High-Concurrency SOTA Stress Baseline"
+		},
+		{
+			"path": "docs/V03_EXTREME_SCALE_ARCHITECTURAL_BLUEPRINT.md",
+			"title": "NeonOpt v0.3 — Extreme-Scale 100× Architectural Blueprint & Formal Invariant Audit (Stage 1 / Phase 1)"
+		},
+		{
+			"path": "docs/20_OPTIMIZATION_DIRECTIONS.md",
+			"title": "NeonOpt — Minecraft 26.4 二十大源码级性能优化方向总览蓝图"
+		},
+		{
+			"path": "docs/directions_01_10_world.md",
+			"title": "Directions 01 10 world"
+		},
+		{
+			"path": "docs/directions_11_20_runtime.md",
+			"title": "方向 #11–#20：实体 AI、寻路、碰撞、空间查询、漏斗、网络、内存布局、模型加载与 Vulkan 渲染"
+		},
+		{
+			"path": "docs/reports/v3_multiplayer_report.md",
+			"title": "NeonOpt v0.3 Extreme Scale — Domain 1 (v3-multiplayer) Completion Report"
+		},
+		{
+			"path": "docs/reports/v3_entities_report.md",
+			"title": "NeonOpt v0.3 — Stage 2 Track D2 (v3-entities) Delivery & Phase 5 Verification Report"
+		},
+		{
+			"path": "docs/reports/v3_lighting_report.md",
+			"title": "NeonOpt v0.3 — Track D3 (v3-lighting) Engineering & Verification Report"
+		},
+		{
+			"path": "docs/reports/v3_worldtick_report.md",
+			"title": "NeonOpt v0.3 Track D4 (v3-worldtick) + FIX-1 Engineering Report"
+		},
+		{
+			"path": "docs/reports/v3_worldgen_concurrency_report.md",
+			"title": "NeonOpt v0.3 — Stage 2 Track D5 (v3-worldgen-concurrency) + FIX-3 Delivery Report"
+		},
+		{
+			"path": "docs/NEONOPT_V02_BENCHMARK_AND_DELIVERY_REPORT.md",
+			"title": "NeonOpt v0.2 — Full Integrated Verification, 6-Arm Community-Stack Benchmark, JFR Delta Proof & Delivery Report"
+		},
+		{
+			"path": "docs/COMMUNITY_MIXIN_COVERAGE_MATRIX.md",
+			"title": "Minecraft 26.4 Community Mixin Coverage Matrix & NeonOpt v0.2 Architecture Blueprint"
+		},
+		{
+			"path": "docs/reports/v2_boost_report.md",
+			"title": "NeonOpt v0.2 Community-Stack Turbocharger & Surgical Compat Report (feat/v2-boost)"
+		},
+		{
+			"path": "docs/reports/v2_memory_report.md",
+			"title": "NeonOpt v0.2 Memory Layout & Deduplication Track (memory — Direction #17, FerriteCore MC 26.4 Gap-Filler)"
+		},
+		{
+			"path": "docs/reports/v2_net_io_startup_report.md",
+			"title": "NeonOpt v0.2 Network, Startup/Resources & Chunk I/O Gap-Filler Report (feat/v2-net-io-startup)"
+		},
+		{
+			"path": "docs/BENCHMARK_AND_VERIFICATION_REPORT.md",
+			"title": "NeonOpt v0.1 — Integrated Verification, Live MC 26.4 A/B Benchmark & Phase 5 Audit Report"
+		},
+		{
+			"path": "docs/reports/opt_worldgen_report.md",
+			"title": "NeonOpt Worldgen Optimization Track (feat/worldgen) — Phase 5 Measured Delivery Report"
+		},
+		{
+			"path": "docs/reports/opt_spatial_report.md",
+			"title": "NeonOpt Spatial, Pathfinding & Collision Optimization Report (feat/spatial)"
+		},
+		{
+			"path": "docs/reports/opt_simulation_report.md",
+			"title": "NeonOpt Simulation Track Optimization Report (feat/simulation)"
+		},
+		{
+			"path": "docs/COMMUNITY_BENCHMARK_AND_GAP_AUDIT.md",
+			"title": "Stage 1 Empirical Head-to-Head Community Benchmark & OpenJDK 25 JFR/Heap Gap Audit (Minecraft 26.4)"
+		}
+	],
+	"contributors": {
+		"commits": 37,
+		"more": 0,
+		"people": [
+			{
+				"login": "chenmzh",
+				"commits": 37,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

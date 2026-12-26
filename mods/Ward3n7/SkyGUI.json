@@ -1,0 +1,182 @@
+{
+	"repo": "Ward3n7/SkyGUI",
+	"host": "github",
+	"description": "A QoL mod for Hypixel SkyBlock, added custom GUIs for important and most frequent SkyBlock menus.",
+	"stars": 0,
+	"archived": false,
+	"license": "CC0-1.0",
+	"created": "2026-12-15T04:24:22Z",
+	"pushed": "2026-12-25T21:48:23Z",
+	"releases": [
+		{
+			"tag": "v0.0.4",
+			"published": "2026-12-25T21:48:24Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 942931858,
+					"name": "skygui-0.0.4.jar",
+					"url": "https://github.com/Ward3n7/SkyGUI/releases/download/v0.0.4/skygui-0.0.4.jar",
+					"size": 700229,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "a3114fce1e11680635499ccc994ac8ac2a5bfe4490d1b6e9aed379a04a66ad42",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "skygui",
+							"version": "0.0.4",
+							"name": "SkyGUI",
+							"description": "A QoL mod for Hypixel SkyBlock, added custom GUIs for important and most frequent SkyBlock menus.",
+							"minecraft": "~26.2",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.2",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "01aae135b833c78d31d43abda9a47486f9ec46d588be2a7dabd9faeb50cfe7d7.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 106,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"mc/warden/client/data/SkyblockApiClient.class": [
+									"java/net/http/HttpClient.send in getJson",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"mc/warden/client/data/UpdateChecker.class": [
+									"java/net/http/HttpClient.newBuilder in fetchLatestRelease",
+									"java/net/http/HttpClient.send in fetchLatestRelease",
+									"java/net/http/HttpClient.close in fetchLatestRelease"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.hypixel.net": [
+								"mc/warden/client/data/SkyblockApiClient.class"
+							],
+							"textures.minecraft.net": [
+								"mc/warden/client/data/SkyblockApiClient.class"
+							],
+							"api.github.com": [
+								"mc/warden/client/data/UpdateChecker.class"
+							],
+							"github.com": [
+								"mc/warden/client/data/UpdateChecker.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### Added\n- **V2 Architecture Rewrite**: Unified `SkyGuiScreen`, `SlotLayout`, `SlotRole`, `SlotSelectors`, `ScreenRegistry` (explicit `ScopeBehavior` and priority tiers), and declarative `ScreenDefinitions` driving 6 reusable templates (`SimpleGridScreen`, `CardScreen`, `SearchGridScreen`, `PerkTreeScreen`, `BrowserScreen`, `UniversalScreen`).\n- **Universal Menu Fallback**: Added `UniversalScreen` at the lowest-priority `FALLBACK` tier for unregistered server menus (e.g. NPC shops, Kat exchanges), hiding blank glass panes while keeping interactive air input slots editable and leaving all registered/disabled routes unaffected.\n- **GitHub Releases Update Checker**: Added `UpdateChecker` to asynchronously check `Ward3n7/SkyGUI` latest releases and send a clickable chat update link once per session on Hypixel servers.\n- **Milestone Enchanted Outlines**: Added crisp `1px` white outlines (`0xFFFFFFFF`) in `SkillDetailScreen` around milestone nodes whose items have explicit enchantments/glint (`SlotItemHelper.isExplicitlyEnchanted`).\n- **Debug Mode Toggle Command**: Added `/skygui debug` and `/skygui debug <true|false>` with a colored `SystemToast` notification, hiding `[D]` (`Copy Debug Info`) buttons unless debug mode is enabled.\n- **Offline Testing & Fuzz Toolkit**: Added `MenuFixtureDumper` (`/skygui dump`), `MenuGalleryManager` (`/skygui gallery`), pure-Java `MenuTextParsers`, and 9 JUnit test suites.\n\n### Changed\n- **Flat Panels & Resource-Pack Divider**: Replaced recessed upper content trays with unified panel backgrounds by default and replaced hardcoded divider lines with `GuiDrawer.drawHorizontalDivider` sampled from `generic_54.png` across the full inner frame width (`upperPanelWidth - 8`).\n- **Corner Pagination Arrows**: Updated `SkyGuiScreen.placeUtilitySlots` and `LoadoutsScreen` to pin `Previous Page` far-left and `Next Page` far-right while centering `Go Back` and middle controls.\n- **Config & Cache Paths**: Migrated config, catalogs, profile cache, loadouts, and dumps under `config/skygui/` and scoped loadouts cleanly per player, slot, and name (`formatVersion = 3`).\n\n### Fixed\n- **Catharsis & Resource Pack Slot Pinning**: Added `GuiGraphicsExtractorMixin` (priority `2000`) alongside `SkyGuiScreen.extractSlot` so slot-context resource pack textures stay active without letting GUI modifiers shift utility buttons onto neighboring slots.\n- **Profile & Active Pet Accuracy**: Fixed `StatsEquipmentScreen` active pet slot placement directly below Boots (`PET_SLOT = 47`), inspected-player pet syncing guards, normalized pet matching (`ProfileCache`), and fallback `Items.BONE` rendering for untextured skulls.\n- **Bazaar Category Pagination**: Fixed `BrowserScreen.Spec.isBazaarCategoryBrowserMenu` and utility slot sets so multi-page Bazaar sub-menus display Next/Previous Page buttons properly.\n\n### Unlogged Changes\n- ci: trigger release automatically when gradle.properties version differs (1039405)\n- ci: add automated GitHub Release workflow with latest-version changelog (5306fc1)\n\n**Full Changelog**: https://github.com/Ward3n7/SkyGUI/compare/0.0.1...v0.0.4"
+		},
+		{
+			"tag": "0.0.1",
+			"published": "2026-12-15T04:36:24Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 883295438,
+					"name": "skygui-0.0.1.jar",
+					"url": "https://github.com/Ward3n7/SkyGUI/releases/download/0.0.1/skygui-0.0.1.jar",
+					"size": 305021,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "976e4037ccf581186f3f7c5d929bcd04eda577c2ee2d3978e5fdd9c46405ea81",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "skygui",
+							"version": "0.0.1",
+							"name": "SkyGUI",
+							"description": "A QoL mod for Hypixel SkyBlock, added custom GUIs for important and most frequent SkyBlock menus.",
+							"minecraft": "~26.2",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.2",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "01aae135b833c78d31d43abda9a47486f9ec46d588be2a7dabd9faeb50cfe7d7.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 94,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"mc/warden/client/data/SkyblockApiClient.class": [
+									"java/net/http/HttpClient.newBuilder in getJson",
+									"java/net/http/HttpClient.send in getJson",
+									"java/net/http/HttpClient.close in getJson"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"api.hypixel.net": [
+								"mc/warden/client/data/SkyblockApiClient.class",
+								"mc/warden/client/gui/bazaar/BazaarCatalog.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "This is the initial release of SkyGUI. \n\n## Added Features\n\nGeneral & Inventory\n- SkyBlock Menu\n- Inventory Overlay\n- Universal Menus\n\nProfile & Gears\n- Stats & Equipment\n- Loadouts\n- Armor & Equipement Sets\n\nProgression\n- Your Skills, Level & Tier Tracks\n- Pets & Bestiary\n\nMining/Foraging\n- HOTM and HOTF\n- The Forge\n\nEconomy\n- Bazaar\n- Auction House\n- Bank\n- NPC Shops\n\nStations/Utitlies\n- Crating Table\n- Enchant Item\n- Experimentation Table (Does support SkyHanni and Skyblocker works with every suggestions)\n- Recipe Book"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"contributors": {
+		"commits": 6,
+		"more": 0,
+		"people": [
+			{
+				"login": "Ward3n7",
+				"commits": 6,
+				"name": "Warden7",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

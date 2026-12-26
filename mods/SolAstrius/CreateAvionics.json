@@ -1,0 +1,744 @@
+{
+	"repo": "SolAstrius/CreateAvionics",
+	"host": "github",
+	"description": "ComputerCraft peripherals for Create: Simulated and Create: Aeronautics",
+	"stars": 12,
+	"archived": false,
+	"license": "NOASSERTION",
+	"created": "2026-05-04T15:47:44Z",
+	"pushed": "2026-12-23T01:42:45Z",
+	"topics": [
+		"cc-tweaked",
+		"computercraft",
+		"create",
+		"create-mod",
+		"minecraft"
+	],
+	"releases": [
+		{
+			"tag": "v0.8.3",
+			"published": "2026-12-22T14:31:02Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 922088095,
+					"name": "create_avionics-neoforge-1.21.1-0.8.3.jar",
+					"url": "https://github.com/SolAstrius/CreateAvionics/releases/download/v0.8.3/create_avionics-neoforge-1.21.1-0.8.3.jar",
+					"size": 535652,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "7670e1a1f1b2946965a70ded1984cca95f0b593e50b9210ad28c068fc0b3fe65",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "create_avionics",
+							"version": "0.8.3",
+							"name": "Create: Avionics",
+							"description": "Processes main resources.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"simulated",
+								"computercraft",
+								"create",
+								"sable"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.247,)",
+								"minecraft": "[1.21.1]",
+								"simulated": "[1.3.1,)",
+								"computercraft": "[1.115,)",
+								"create": "[6.0.10,)",
+								"sable": "[2.0.4,)"
+							},
+							"suggests": [
+								"aeronautics",
+								"offroad",
+								"thermoo",
+								"sereneseasons"
+							]
+						}
+					],
+					"icon": "fdedec0348fb43015a2dad8f59a87f7ed4bc2b312c87eda003bdcddf277f621c.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"group": [
+								"Create: Avionics"
+							],
+							"block": [
+								"Almanac",
+								"Avionics Controller",
+								"Barometer",
+								"Hygrometer",
+								"Radar Mk.1",
+								"Rain Gauge",
+								"Thermometer"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 247,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"solastrius.github.io": [
+								"ink/astrius/create_avionics/neoforge/client/UpdateAnnouncer.class"
+							],
+							"github.com": [
+								"ink/astrius/create_avionics/neoforge/client/UpdateAnnouncer.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### Changed\n\n- **Consistent per-tick sensor readings:** Measurements such as speeds, angles, thrust, ship attitude, and balloons are now snapshotted once at the start of each tick before computers execute, preventing duplicate reads or double-tick jumps under server load. Reads remain non-blocking, and setting reads still reflect changes immediately.\n- **Tick-aligned peripheral calls:** `sequenced_gearshift.getInstructions` and `name_plate.setName` now wait for the next tick.\n- **Inverted `throttle_lever.setSignal` fix:** `setSignal` now matches `getState` on inverted levers instead of inverting the value. Scripts with manual workarounds should be updated.\n- **More accurate target distance:** `navigation_table.getDistanceToTarget` updates every tick (previously every 11th) and returns `-1` when no target is set.\n- **Script name length limits:** Script-assigned names are now limited to 64 characters for name plates, and to Create's own 4 / 90 characters for elevator contact short and long names.\n\n### Fixed\n\n- **Non-mutating elevator queries:** Calling `getMovementSpeed`, `getOffset`, or `getCurrentY` on an elevator pulley no longer advances cabin acceleration or swallows arrival events.\n- **Multi-plate `name_plate.setName`:** Fixed a Java exception when updating a row of name plates that left the display at a single plate's width.\n- **`navigation_table.getClosureRate` spikes:** Stopped bogus multi-thousand-block/s jumps when inserting items and stale values after removal.\n- **Slow dials and comparators:** Fixed visual freezing on slowly moving dials and adjacent comparators (most notably the almanac).\n- **Radar chunk safety:** Radar beams outside loaded areas no longer load or generate chunks.\n- **Chunk persistence for scripted controls:** Analog transmission overrides—as well as scripted instructions, steering, brakes, and tilt—now mark chunks dirty for saving even without other ground changes.\n- **Idempotent propeller assembly:** Calling `propeller_bearing.assemble` on an already assembled bearing is now a no-op.\n- **Gadgets & Gizmos controller stability:** Fixed twice-per-second detach/reattach thrashing and intermittent call failures on linked Simulated blocks.\n- **Broken blocks stay broken:** Script updates no longer resurrect a Simurail coupler, clutch, or gearshift that was just broken.\n- **`wheel_mount.clearControls`:** Now reliably clears steering and brakes regardless of how they were applied.\n- **Deduplicated roller counts:** `physics_roller.getMaterialCount` no longer double-counts inventories shared across multiple rollers.\n- **Goggle query bounds:** Restricted goggle block-name lookups to blocks near the player.\n- **Docs clarifications:** Noted that stress impact/contribution are per RPM and mechanical bearing angular speed is in degrees per tick.\n- **Torn/failing reads:** Fixed race conditions and failures in `linked_typewriter.getPressedKeyCodes`, `rope_winch.getLength`, and balloon readings during active updates.\n\n\n**Full Changelog**: https://github.com/SolAstrius/CreateAvionics/compare/v0.8.2...v0.8.3"
+		},
+		{
+			"tag": "v0.8.2",
+			"published": "2026-12-22T02:45:17Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 919152667,
+					"name": "create_avionics-neoforge-1.21.1-0.8.2.jar",
+					"url": "https://github.com/SolAstrius/CreateAvionics/releases/download/v0.8.2/create_avionics-neoforge-1.21.1-0.8.2.jar",
+					"size": 507724,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "ed7e1b734110b4db3dfb99b5cc33a692f7fcf8111eaba802516c6e7c90b4c533",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "create_avionics",
+							"version": "0.8.2",
+							"name": "Create: Avionics",
+							"description": "Processes main resources.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"simulated",
+								"computercraft",
+								"create",
+								"sable"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.247,)",
+								"minecraft": "[1.21.1]",
+								"simulated": "[1.3.1,)",
+								"computercraft": "[1.115,)",
+								"create": "[6.0.10,)",
+								"sable": "[2.0.4,)"
+							},
+							"suggests": [
+								"aeronautics",
+								"offroad",
+								"thermoo",
+								"sereneseasons"
+							]
+						}
+					],
+					"icon": "fdedec0348fb43015a2dad8f59a87f7ed4bc2b312c87eda003bdcddf277f621c.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"group": [
+								"Create: Avionics"
+							],
+							"block": [
+								"Almanac",
+								"Avionics Controller",
+								"Barometer",
+								"Hygrometer",
+								"Radar Mk.1",
+								"Rain Gauge",
+								"Thermometer"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 239,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"solastrius.github.io": [
+								"ink/astrius/create_avionics/neoforge/client/UpdateAnnouncer.class"
+							],
+							"github.com": [
+								"ink/astrius/create_avionics/neoforge/client/UpdateAnnouncer.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### Added\n\n- **Scripts can set clutches and gearshifts.** `clutch.setEngaged(bool)`,\n  `gearshift.setReversed(bool)` and `directional_gearshift.setMode(\"forward\" |\n  \"reverse\" | \"stop\")`. The block then ignores redstone until `releaseSignal()`,\n  as the analog transmission does, also after a reload; `isExternallyControlled()`\n  tells. Create's own clutch and gearshift only: other mods' variants keep\n  following redstone. With a torsion spring and a bearing after it, a\n  directional gearshift moves a flap or a rudder.\n- **`swivel_bearing.turnTo(angle)`** stops the bearing at an angle. The cog on its\n  rim still turns it, at the cog's speed and whichever way the cog turns, so a\n  shaft that always runs can move a flap both ways and hold it anywhere in\n  between. `release()` lets it follow the cog again, `getTurnTarget()` gives the\n  angle asked for, and `getAngle()` where the carried part really is.\n- **Wings in `parts`.** `parts{type = \"wing\"}` lists the ship's sails, those that\n  touch and face the same way as one wing: where it is, the side it lifts\n  towards, its `area`, its `lift` and `drag` per m/s of air, and for a flap or\n  rudder the `bearing` that turns it. Wings can't be wrapped, so `parts()`\n  leaves them out unless asked.\n- **`drivetrain()` works at rest.** Each block has `links`, the ids of the blocks it\n  is joined to, turning or not, also through a disengaged clutch, so a program\n  can find the engine behind a propeller before anything runs. `sourceId` is\n  still only there while it turns.\n\n### Changed\n\n- **`drivetrain()` is lighter on the server.** Computers that ask in the same tick\n  share one reading, and long shaft lines are no longer followed from every block.\n\n\n**Full Changelog**: https://github.com/SolAstrius/CreateAvionics/compare/v0.8.1...v0.8.2"
+		},
+		{
+			"tag": "v0.8.1",
+			"published": "2026-12-22T00:00:36Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 918556671,
+					"name": "create_avionics-neoforge-1.21.1-0.8.1.jar",
+					"url": "https://github.com/SolAstrius/CreateAvionics/releases/download/v0.8.1/create_avionics-neoforge-1.21.1-0.8.1.jar",
+					"size": 484566,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "aae6a7b55b7088155da53fa69c709d9d093041aef210e16591731b1df8ed0240",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "create_avionics",
+							"version": "0.8.1",
+							"name": "Create: Avionics",
+							"description": "Processes main resources.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"simulated",
+								"computercraft",
+								"create",
+								"sable"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.247,)",
+								"minecraft": "[1.21.1]",
+								"simulated": "[1.3.1,)",
+								"computercraft": "[1.115,)",
+								"create": "[6.0.10,)",
+								"sable": "[2.0.4,)"
+							},
+							"suggests": [
+								"aeronautics",
+								"offroad",
+								"thermoo",
+								"sereneseasons"
+							]
+						}
+					],
+					"icon": "fdedec0348fb43015a2dad8f59a87f7ed4bc2b312c87eda003bdcddf277f621c.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"group": [
+								"Create: Avionics"
+							],
+							"block": [
+								"Almanac",
+								"Avionics Controller",
+								"Barometer",
+								"Hygrometer",
+								"Radar Mk.1",
+								"Rain Gauge",
+								"Thermometer"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 228,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"solastrius.github.io": [
+								"ink/astrius/create_avionics/neoforge/client/UpdateAnnouncer.class"
+							],
+							"github.com": [
+								"ink/astrius/create_avionics/neoforge/client/UpdateAnnouncer.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### Added\n\n- **Ecliptic Seasons on the instruments.** The almanac follows its seasons and\n  has `getSolarTerm()` for the year's 24 solar terms (`\"grain_rain\"`); where its\n  weather is regional, the rain gauge, hygrometer and barometer read the region\n  they stand in.\n- **Item tooltips** in Create's style: hold Shift on an instrument, the radar or\n  the avionics controller for what it does.\n- **Simplified Chinese translation**, and tooltips in English, Chinese and\n  Russian.\n\n### Changed\n\nSome values that were wrong are now right, so check scripts that made up for them:\n\n- `parts{}`: `thrust[].push` is reversed for propellers and Gadgets & Gizmos'\n  thrusters.\n- `gyroscopic_propeller_bearing.setManualTarget` takes a world direction, not\n  one in the ship's axes.\n- `Create_ElevatorPulley.getCurrentY` is the cabin's contact, not the end of the\n  cable.\n\n### Fixed\n\n- **Ship peripheral names survive taking the ship apart.** Sable puts every\n  assembly into a fresh plot, and controllers kept names by block position, so\n  disassembling and reassembling a ship numbered its parts afresh in block\n  order: two parts of a type could trade names, and a part added in between\n  shifted the rest. Controllers now save names, joint numbers and the bow\n  relative to themselves, measured from their facing, so names come back\n  whether the ship lands in a new plot or is put down turned. A controller on\n  the ground keeps its names until the ship is assembled again. Saves from\n  earlier versions load as before and switch over on the next save.\n- **`parts` had propellers and Gadgets & Gizmos' thruster pushing the wrong\n  way.** `thrust[].push` gave the side they blow towards; it is now the side\n  they push the ship to, for a propeller while its `getThrust` is positive.\n  Scripts that swapped the sides themselves need to stop.\n  `parts{push = …}` finds the same propellers as before, since they push both\n  ways, but Gadgets & Gizmos' thrusters now match the opposite side.\n- **Smart propellers have `thrust` in `parts`.** They were left out, having no\n  facing.\n- **The barometer and bad weather.** Rain and thunder lower it under a roof and\n  in dry biomes too, and no longer twice when another mod (FlyHigher, a climate\n  simulation) already changes the air pressure.\n- **A ship's own roof shelters its rain gauge**, whatever way up the ship is.\n- **`gyroscopic_propeller_bearing.setManualTarget` takes a world direction**, as\n  documented. It was used in the ship's own axes, so the target turned with the\n  ship.\n- **`wheel_mount.getAngularVelocity` works.** It was always 0, as only the client\n  worked out how fast a wheel turns.\n- **`wheel_mount.getBrake` reads the redstone brake** when no script has\n  overridden it, as documented; it gave the last override instead.\n- **`Create_ElevatorPulley.stop()` halts the cabin where it is.** It sent a\n  parked cabin up a block, and one whose contact isn't in its top block further\n  off, as `getCurrentY` gave the end of the cable. `getCurrentY` now gives the\n  height of the cabin's contact: parked at a floor, that floor's `y`.\n- **The server forgets who used goggles when they log out.** It kept a small\n  record of every such player until it restarted.\n\n### Documentation\n\n- `gimbal_sensor.getAngularRates`: the roll rate has the opposite sign to the\n  change of `getAngles`' roll, not the same one; damp roll with `-wz`.\n- `navigation_table.getHeading`: 90 is east, the reverse of player yaw.\n- `propeller_bearing.getThrustVector` is the way the air goes, not the ship.\n- `Create_MechanicalPiston`: which rotation extends it depends on the way it\n  faces; motion vectors are in the ship's own axes.\n\n### Known issue in another mod\n\n- Create Simurail 0.1.8 crashes with Sable 2.0.7, with an error in Simurail's `SubLevelEntityCollisionMixin`. Simurail has newer versions out.\n\n**Full Changelog**: https://github.com/SolAstrius/CreateAvionics/compare/v0.8.0...v0.8.1"
+		},
+		{
+			"tag": "v0.8.0",
+			"published": "2026-12-20T13:46:09Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 910874193,
+					"name": "create_avionics-neoforge-1.21.1-0.8.0.jar",
+					"url": "https://github.com/SolAstrius/CreateAvionics/releases/download/v0.8.0/create_avionics-neoforge-1.21.1-0.8.0.jar",
+					"size": 462578,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "4a769cd1cf9920a9d4f6494f3d6bd99173e899f7280cb5077e1636057619ece1",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "create_avionics",
+							"version": "0.8.0",
+							"name": "Create: Avionics",
+							"description": "Processes main resources.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"simulated",
+								"computercraft",
+								"create",
+								"sable"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.247,)",
+								"minecraft": "[1.21.1]",
+								"simulated": "[1.3.1,)",
+								"computercraft": "[1.115,)",
+								"create": "[6.0.10,)",
+								"sable": "[2.0.4,)"
+							},
+							"suggests": [
+								"aeronautics",
+								"offroad",
+								"thermoo",
+								"sereneseasons"
+							]
+						}
+					],
+					"icon": "fdedec0348fb43015a2dad8f59a87f7ed4bc2b312c87eda003bdcddf277f621c.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"group": [
+								"Create: Avionics"
+							],
+							"block": [
+								"Almanac",
+								"Avionics Controller",
+								"Barometer",
+								"Hygrometer",
+								"Radar Mk.1",
+								"Rain Gauge",
+								"Thermometer"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 220,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"solastrius.github.io": [
+								"ink/astrius/create_avionics/neoforge/client/UpdateAnnouncer.class"
+							],
+							"github.com": [
+								"ink/astrius/create_avionics/neoforge/client/UpdateAnnouncer.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## What's Changed\n* ci: bump actions/checkout from 6 to 7 by @dependabot[bot] in https://github.com/SolAstrius/CreateAvionics/pull/21\n* ci: bump gradle/actions from 6 to 6.2.0 by @dependabot[bot] in https://github.com/SolAstrius/CreateAvionics/pull/26\n* ci: bump actions/setup-java from 5 to 6 by @dependabot[bot] in https://github.com/SolAstrius/CreateAvionics/pull/27\n\n\n**Full Changelog**: https://github.com/SolAstrius/CreateAvionics/compare/v0.7.0...v0.8.0"
+		},
+		{
+			"tag": "v0.7.0",
+			"published": "2026-10-27T22:52:32Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 683124651,
+					"name": "create_avionics-neoforge-1.21.1-0.7.0.jar",
+					"url": "https://github.com/SolAstrius/CreateAvionics/releases/download/v0.7.0/create_avionics-neoforge-1.21.1-0.7.0.jar",
+					"size": 300143,
+					"downloads": 17,
+					"inspection": 2,
+					"sha256": "ad80e3d5ca6fafb1575f823c0bb904b55872a41f9761f5639d759a6ef317e69e",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "create_avionics",
+							"version": "0.7.0",
+							"name": "Create: Avionics",
+							"description": "Processes main resources.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"simulated",
+								"computercraft",
+								"create",
+								"sable"
+							],
+							"suggests": [
+								"aeronautics",
+								"offroad",
+								"thermoo",
+								"sereneseasons"
+							]
+						}
+					],
+					"icon": "fdedec0348fb43015a2dad8f59a87f7ed4bc2b312c87eda003bdcddf277f621c.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"group": [
+								"Create: Avionics"
+							],
+							"block": [
+								"Almanac",
+								"Avionics Controller",
+								"Barometer",
+								"Hygrometer",
+								"Radar Mk.1",
+								"Rain Gauge",
+								"Thermometer"
+							]
+						},
+						"data": [
+							"advancement",
+							"loot_table",
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 145,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {
+							"solastrius.github.io": [
+								"ink/astrius/create_avionics/neoforge/client/UpdateAnnouncer.class"
+							],
+							"github.com": [
+								"ink/astrius/create_avionics/neoforge/client/UpdateAnnouncer.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## What's Changed\n* feat(simulated): nav table waypoint names, bearing rate and range limit by @SolAstrius in https://github.com/SolAstrius/CreateAvionics/pull/31\n* docs: propeller_bearing speed units and gimbal sensor attitude by @SolAstrius in https://github.com/SolAstrius/CreateAvionics/pull/32\n* fix(cc): make every Lua method final by @SolAstrius in https://github.com/SolAstrius/CreateAvionics/pull/34\n* feat: weather instruments, avionics controller, transponder and Radar Mk.1 by @SolAstrius in https://github.com/SolAstrius/CreateAvionics/pull/35\n* feat: say once per version what's new, with community links by @SolAstrius in https://github.com/SolAstrius/CreateAvionics/pull/36\n\n\n**Full Changelog**: https://github.com/SolAstrius/CreateAvionics/compare/v0.6.0...v0.7.0"
+		},
+		{
+			"tag": "v0.6.0",
+			"published": "2026-09-01T14:11:12Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 539644306,
+					"name": "create_avionics-neoforge-1.21.1-0.6.0.jar",
+					"url": "https://github.com/SolAstrius/CreateAvionics/releases/download/v0.6.0/create_avionics-neoforge-1.21.1-0.6.0.jar",
+					"size": 170122,
+					"downloads": 9,
+					"inspection": 2,
+					"sha256": "32869cfa71e1339db59bb0edd92f5a8235a524a574ca06d7f26866cb30662d88",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "create_avionics",
+							"version": "0.6.0",
+							"name": "Create: Avionics",
+							"description": "Processes main resources.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"simulated",
+								"computercraft",
+								"create",
+								"sable"
+							],
+							"suggests": [
+								"aeronautics",
+								"offroad"
+							]
+						}
+					],
+					"icon": "fdedec0348fb43015a2dad8f59a87f7ed4bc2b312c87eda003bdcddf277f621c.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 99,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## What's Changed\n* feat(create): rebuild Create_GantryShaft on real carriage tracking by @SolAstrius in https://github.com/SolAstrius/CreateAvionics/pull/25\n\n\n**Full Changelog**: https://github.com/SolAstrius/CreateAvionics/compare/v0.5.2...v0.6.0"
+		},
+		{
+			"tag": "v0.5.2",
+			"published": "2026-07-25T17:20:57Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 489609389,
+					"name": "create_avionics-neoforge-1.21.1-0.5.2.jar",
+					"url": "https://github.com/SolAstrius/CreateAvionics/releases/download/v0.5.2/create_avionics-neoforge-1.21.1-0.5.2.jar",
+					"size": 155868,
+					"downloads": 8,
+					"inspection": 2,
+					"sha256": "a82b04407b437583247cf40149ed38c69a621ccfdd2fb988c02f89825534b599",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "create_avionics",
+							"version": "0.5.2",
+							"name": "Create: Avionics",
+							"description": "Processes main resources.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"simulated",
+								"computercraft",
+								"create",
+								"sable"
+							],
+							"suggests": [
+								"aeronautics",
+								"offroad"
+							]
+						}
+					],
+					"icon": "fdedec0348fb43015a2dad8f59a87f7ed4bc2b312c87eda003bdcddf277f621c.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 94,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## What's Changed\n* ci: bump gradle/actions from 4 to 6 by @dependabot[bot] in https://github.com/SolAstrius/CreateAvionics/pull/16\n* ci: bump actions/upload-pages-artifact from 3 to 5 by @dependabot[bot] in https://github.com/SolAstrius/CreateAvionics/pull/17\n\n\n**Full Changelog**: https://github.com/SolAstrius/CreateAvionics/compare/v0.5.1...v0.5.2"
+		},
+		{
+			"tag": "v0.5.1",
+			"published": "2026-06-09T18:59:38Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 442974615,
+					"name": "create_avionics-neoforge-1.21.1-0.5.1.jar",
+					"url": "https://github.com/SolAstrius/CreateAvionics/releases/download/v0.5.1/create_avionics-neoforge-1.21.1-0.5.1.jar",
+					"size": 151025,
+					"downloads": 12,
+					"inspection": 2,
+					"sha256": "0764b22558b639e675a12aee439b74f965277eac883a015c02191ce9e895cb95",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "create_avionics",
+							"version": "0.5.1",
+							"name": "Create: Avionics",
+							"description": "Processes main resources.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"simulated",
+								"computercraft",
+								"create",
+								"sable"
+							],
+							"suggests": [
+								"aeronautics",
+								"offroad"
+							]
+						}
+					],
+					"icon": "fdedec0348fb43015a2dad8f59a87f7ed4bc2b312c87eda003bdcddf277f621c.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 90,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "> [!WARNING]\n> **0.5.0 was withdrawn** — it crashed on launch with every mod configuration and has been removed from Modrinth and GitHub releases. Upgrade from 0.4.0 directly to 0.5.1. Since nobody should have 0.5.0, its full changelog is included below.\n\n> [!IMPORTANT]\n> **Breaking change for Lua scripts** (introduced in 0.5.0): the per-block `getStressCapacity` of the kinetic SCADA pack is renamed to **`getStressContribution`** (on `KineticPeripheral`, `SimKineticPeripheral`, and `KineticSource`). The old name collided with `Create_Stressometer.getStressCapacity`, which reports the network-wide total and keeps its name.\n\n## 0.5.1\n\n### Fixed\n\n- **0.5.0 crashed on launch** for everyone: `PeripheralComposition`\n  resolved Simulated's portable-engine block-entity holder during mod\n  construction, before block-entity registries are bound, throwing\n  \"Trying to access unbound value\". Suppliers are now parked and resolved\n  on first lookup. 0.5.0 has been withdrawn from Modrinth and GitHub\n  releases — upgrade directly from 0.4.0 to 0.5.1.\n- Composed peripherals now report their generic type names: portable\n  engines answer `peripheral.hasType(name, \"inventory\")` and are returned\n  by `peripheral.find(\"inventory\")`. 0.5.0 composed only the methods, not\n  the types, so scripts that locate inventories by type still missed them\n  (follow-up to [#15]).\n\n## 0.5.0 (yanked) — included because the release was withdrawn\n\n### Added\n\n- `swivel_bearing`: locking-mode control and assembly diagnostics —\n  `isLocked`, `getLockingMode`, `setLockingMode` (one of `locked_always`,\n  `locked_default`, `unlocked_default`, `unlocked_always`), and\n  `getLastAssemblyException` (the message from the most recent failed\n  assembly attempt, or nil). Public API\n  `ink.astrius.create_avionics.api.simulated.SwivelBearingExt` —\n  mixin-supplied interface for downstream addons.\n- Kinetic SCADA pack on bare kinetic blocks: a new `KineticSource` generic\n  source applies the full pack to every `KineticBlockEntity` that has no\n  explicit peripheral (encased shafts, gearboxes, mixers, …). Thanks\n  @TechTastic ([#6]).\n- Generic-source methods now compose onto capability-supplied peripherals:\n  blocks whose peripheral Avionics supplies via the NeoForge capability\n  (e.g. `portable_engine`) also expose matching generic packs instead of\n  shadowing them.\n\n### Changed\n\n- **Breaking**: the per-block `getStressCapacity` of the kinetic SCADA pack\n  is renamed to `getStressContribution` (on `KineticPeripheral`,\n  `SimKineticPeripheral`, and `KineticSource`). The old name collided with\n  `Create_Stressometer.getStressCapacity`, which reports the network-wide\n  total and keeps its name.\n- `gas_provider.getGasType()`: third-party `LiftingGasType` implementations\n  now return their class's simple name instead of `\"unknown\"`. Stock types\n  still return `\"steam\"` / `\"default\"`.\n- Simulated-side peripherals deduplicated against the originals Simulated\n  ships: `altitude_sensor`, `gimbal_sensor`, and `linked_typewriter` now\n  extend their upstream counterparts; standalone duplicates of the\n  nameplate, modulating-link, directional-link, docking-connector,\n  nav-table, optical-sensor, and velocity-sensor peripherals were removed\n  in favor of upstream's, with method parity preserved. Thanks @TechTastic\n  ([#6]).\n\n### Fixed\n\n- Portable engines are inventory peripherals again: the capability-supplied\n  peripheral no longer drops CC: Tweaked's generic inventory methods\n  ([#15]).\n\n### Docs\n\n- The kinetic SCADA pack is declared once on the `KineticScadaSurface`\n  interface; the cct-javadoc fork gained interface scanning\n  (1.10.0-mainthread.4) so `@LuaFunction` default methods on interfaces\n  document correctly.\n- `StressGauge`: use `@code` instead of `@link` for non-peripheral types so\n  references render instead of breaking.\n\n**Full Changelog**: https://github.com/SolAstrius/CreateAvionics/compare/v0.5.0...v0.5.1"
+		},
+		{
+			"tag": "v0.4.0",
+			"published": "2026-05-11T00:32:24Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 416997226,
+					"name": "create_avionics-neoforge-1.21.1-0.4.0.jar",
+					"url": "https://github.com/SolAstrius/CreateAvionics/releases/download/v0.4.0/create_avionics-neoforge-1.21.1-0.4.0.jar",
+					"size": 148350,
+					"downloads": 11,
+					"inspection": 2,
+					"sha256": "2f61b6f7cc89de6efdc676bcda3cb33a1d2d4b8c14e21f17db85d2abd0c3a338",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "create_avionics",
+							"version": "0.4.0",
+							"name": "Create: Avionics",
+							"description": "Processes main resources.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"simulated",
+								"computercraft",
+								"create",
+								"sable"
+							],
+							"suggests": [
+								"aeronautics",
+								"offroad"
+							]
+						}
+					],
+					"icon": "fdedec0348fb43015a2dad8f59a87f7ed4bc2b312c87eda003bdcddf277f621c.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 89,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "**Full Changelog**: https://github.com/SolAstrius/CreateAvionics/compare/v0.3.1...v0.4.0"
+		}
+	],
+	"readme": "README.md",
+	"funding": [
+		{
+			"platform": "github",
+			"url": "https://github.com/sponsors/SolAstrius"
+		}
+	],
+	"pictures": [],
+	"docs": [
+		{
+			"path": "doc/index.md",
+			"title": "Overview"
+		},
+		{
+			"path": "doc/guides/instruments.md",
+			"title": "Weather instruments"
+		},
+		{
+			"path": "doc/guides/mainthread.md",
+			"title": "Yielding peripheral calls and the parallel idiom"
+		},
+		{
+			"path": "doc/guides/ship_bridge.md",
+			"title": "The avionics controller and the ship bridge"
+		},
+		{
+			"path": "CHANGELOG.md",
+			"title": "Changelog"
+		},
+		{
+			"path": "CODEMAP.md",
+			"title": "CODEMAP — Create: Avionics"
+		},
+		{
+			"path": "NOTICE.md",
+			"title": "Attribution"
+		}
+	],
+	"contributors": {
+		"commits": 149,
+		"more": 0,
+		"people": [
+			{
+				"login": "SolAstrius",
+				"commits": 135,
+				"name": "Sol Astrius Phœnix",
+				"funding": [
+					{
+						"platform": "github",
+						"url": "https://github.com/sponsors/SolAstrius"
+					}
+				]
+			},
+			{
+				"login": "TechTastic",
+				"commits": 14,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}
