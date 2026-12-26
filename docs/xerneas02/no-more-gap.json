@@ -1,0 +1,9 @@
+{
+	"docs": [
+		{
+			"path": "docs/ARCHITECTURE.md",
+			"title": "Architecture",
+			"text": "# Architecture\n\nUn bloc conteneur représente la cellule ; sa `CompositeBlockEntity` passive conserve les `PartInstance`. Cela évite des milliers de variantes `BlockState` et tout travail périodique : aucun ticker n’est enregistré. Une modification incrémente la révision, invalide la géométrie, marque la block entity et déclenche sa synchronisation.\n\nChaque partie associe un `BlockState`, un identifiant local, des flags et un `LocalTransform` déterministe. Les translations persistées sont entières (256 unités par bloc, 16 par pixel) et la rotation est limitée aux quarts de tour. Le cache sépare collision, sélection, occlusion et supports ; il n’est recalculé qu’après invalidation.\n\nLe code commun ne référence aucune classe client. Le renderer, dans le source set client, affiche provisoirement la première partie via le pipeline 26.1.2. La synchronisation initiale utilise le paquet vanilla borné de block entity ; les schémas custom payload préparent les intentions futures et imposent 16 parties au décodage.\n\nLa restauration du bloc vanilla quand une partie simple reste, ainsi que les systèmes neige/fluides, viendront séparément. Les blocs contenant leur propre block entity ne sont pas pris en charge dans ce socle.\n\n```mermaid\nflowchart TD\n    A[Bloc vanilla] -->|Ajout d'une seconde partie| B[Bloc composite]\n    B --> C[CompositeBlockEntity]\n    C --> D[PartContainer]\n    D --> E[PartInstance 1]\n    D --> F[PartInstance 2]\n    C --> G[Geometry Cache]\n    C --> H[Network Sync]\n    B -->|Une seule partie simple reste| A\n```\n"
+		}
+	]
+}
