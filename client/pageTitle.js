@@ -92,5 +92,8 @@ export const packNaming = pack => {
 	return title ? { title } : { title: pack.name, kind: PACK_KIND };
 };
 
+/** A mod's or pack's title on the card a chat shows of its link: its name and what it is, asking nothing. */
+export const cardTitle = (name, kind) => `${name} - ${kind}`;
+
 /** The title and kind of a page of a mod's documents, as pageTitle takes them: the document, then whose it is. */
 export const docNaming = (entry, title) => ({ title, kind: `${titleOf(entry)} docs` });

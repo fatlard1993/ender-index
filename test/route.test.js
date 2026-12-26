@@ -2,6 +2,7 @@ import { describe, expect, test } from 'bun:test';
 
 import {
 	SITEMAP_MOST,
+	cardDescription,
 	modDescription,
 	plainModPage,
 	searchedFor,
@@ -135,7 +136,7 @@ describe('the pages GitHub Pages serves', () => {
 			'<meta property="og:image" content="https://raw.githubusercontent.com/fatlard1993/ender-index/data/icons/abc.png" />',
 		);
 		expect(pages.get('pack/github/a/pack.html')).toContain(
-			'<meta property="og:title" content="A Pack &lt;/script&gt; mod list: every mod in it, A to Z" />',
+			'<meta property="og:title" content="A Pack &lt;/script&gt; - Minecraft modpack" />',
 		);
 	});
 
@@ -294,7 +295,7 @@ describe('the pages GitHub Pages serves', () => {
 		const schema = JSON.parse(page.match(/<script type="application\/ld\+json">(.*?)<\/script>/)[1]);
 
 		expect(page).toContain(`<meta property="og:description" content="${words.replace('&', '&amp;')}" />`);
-		expect(page).toContain(`<meta property="og:title" content="Pay $'" />`);
+		expect(page).toContain(`<meta property="og:title" content="Pay $' - Minecraft mod" />`);
 		expect(schema).toMatchObject({ name: "Pay $'", description: words });
 		expect(page.match(/<\/head>/g)).toHaveLength(1);
 	});
@@ -611,6 +612,30 @@ describe("a scanned mod's page", () => {
 			'Is A Name So Long That Nothing But The Name Fits In It safe? - ender index',
 		);
 		expect(titleOf('mod/github/someone/source.html')).toBe('Source - Minecraft mod - ender index');
+	});
+
+	test('shows a chat its name and its own words, not the question a search asks', () => {
+		const card = (file, property) =>
+			pages.get(file).match(new RegExp(`<meta property="og:${property}" content="([^"]*)"`))[1];
+
+		expect(card('mod/github/CaffeineMC/lithium.html', 'title')).toBe('Lithium - Minecraft mod');
+		expect(card('mod/github/CaffeineMC/lithium.html', 'description')).toStartWith(
+			'A performance mod. A Minecraft mod by CaffeineMC for Fabric and NeoForge, Minecraft ',
+		);
+		for (const file of pages.keys()) if (file.startsWith('mod/')) expect(card(file, 'title')).not.toContain('safe?');
+	});
+
+	test('keeps a chat card to what fits, a known-bad jar said first and versions left out where Modrinth has newer', () => {
+		const long = { ...lithium, description: 'Many words '.repeat(60) };
+
+		expect(cardDescription(long).length).toBeLessThanOrEqual(300);
+		expect(cardDescription(long)).toEndWith('for Fabric and NeoForge, ' + versionSpan(lithium.targets) + '.');
+		expect(cardDescription({ ...lithium, latest: { ...lithium.latest, knownBad: ['fractureiser'] } })).toStartWith(
+			"Its latest jar is on the index's known-bad list: fractureiser. A performance mod.",
+		);
+		expect(cardDescription({ ...lithium, modrinth: { slug: 'lithium', minecraft: '99.1', loaders: ['fabric'] } })).toBe(
+			'A performance mod. A Minecraft mod by CaffeineMC for Fabric and NeoForge.',
+		);
 	});
 
 	test('says it has versions to show only where its jars name a loader', () => {

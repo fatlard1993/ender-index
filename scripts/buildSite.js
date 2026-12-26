@@ -14,9 +14,12 @@ import {
 	JOIN_TITLE,
 	MOD_KIND,
 	PACKS_TITLE,
+	PACK_KIND,
+	cardTitle,
 	docNaming,
 	modNaming,
 	packNaming,
+	pageName,
 	pageTitle,
 	scanned,
 } from '../client/pageTitle';
@@ -49,6 +52,7 @@ import {
 	hostName,
 	listed,
 	loaderNames,
+	publishedNewer,
 	safetySection,
 	startOf,
 	versionsSection,
@@ -119,21 +123,23 @@ export const UNLISTED = '<meta name="robots" content="noindex, follow" />';
 
 /**
  * The site's page as one route's own: served under `site`, and naming what it shows in the tags a chat or a search
- * engine reads from a link, since neither runs the page's script to see it.
+ * engine reads from a link, since neither runs the page's script to see it. `card` is the title and description a
+ * chat shows, where they differ from a search result's.
  */
 export const pageFor = (
 	shell,
 	site,
-	{ route, title, kind, description, image, data, body, schema, canonical = true, listed = true },
+	{ route, title, kind, description, card, image, data, body, schema, canonical = true, listed = true },
 ) => {
 	const { pathname } = new URL(site);
 	const address = new URL(route.replace(/^\//, ''), site).href;
+	const shown = { title, description, ...card };
 	const tags = [
 		['og:site_name', 'ender index'],
 		['og:type', 'website'],
 		['og:url', address],
-		...(title ? [['og:title', title]] : []),
-		...(description ? [['og:description', description]] : []),
+		...(shown.title ? [['og:title', shown.title]] : []),
+		...(shown.description ? [['og:description', shown.description]] : []),
 		['og:image', image ?? new URL(PREVIEW_FILE, site).href],
 	];
 
@@ -415,18 +421,23 @@ const foundIn = latest => [
 	...byLevel([...(latest.capabilities ?? []), ...(latest.warnings ?? [])]),
 ];
 
+const knownBadSentence = latest =>
+	(latest.knownBad ?? []).length > 0
+		? `Its latest jar is on the index's known-bad list: ${latest.knownBad.join(', ')}.`
+		: undefined;
+
 /** What a scan of its latest jars found, as one sentence of findings, never a verdict. */
 const findingsSentence = latest => {
 	const found = foundIn(latest);
 
 	return [
-		...((latest.knownBad ?? []).length > 0
-			? [`Its latest jar is on the index's known-bad list: ${latest.knownBad.join(', ')}.`]
-			: []),
+		knownBadSentence(latest),
 		found.length === 0
 			? NOTHING_FOUND
 			: `A scan of its latest jar finds that it ${listed(found.map(findingLabel))}: findings, not verdicts.`,
-	].join(' ');
+	]
+		.filter(Boolean)
+		.join(' ');
 };
 
 /** A mod by the key the index keeps it under, called by its title where the listing has it. */
@@ -466,6 +477,21 @@ export const modDescription = (entry, listing, { crashed, together = [] } = {}) 
 	const room = DESCRIBED - facts.length - 1;
 
 	return aboutOf(entry) && room >= ENOUGH_WORDS ? `${facts} ${brief(aboutOf(entry).text, room)}` : brief(facts);
+};
+
+/**
+ * A scanned mod's description on the card a chat shows of its link: its own words, then what it runs on. Its scan is
+ * left to its page, but for a known-bad jar, which is said first.
+ */
+export const cardDescription = entry => {
+	const targets = entry.targets ?? [];
+	const runsOn = [listed(loaderNames(targets)), !publishedNewer(entry) && versionSpan(targets)].filter(Boolean);
+	const facts = `A Minecraft mod by ${entry.repo.split('/')[0]}${runsOn.length > 0 ? ` for ${runsOn.join(', ')}` : ''}.`;
+	const warning = knownBadSentence(entry.latest);
+	const room = DESCRIBED - [warning, facts].filter(Boolean).join(' ').length - 2;
+	const words = aboutOf(entry) && room >= ENOUGH_WORDS ? brief(aboutOf(entry).text.trim(), room) : undefined;
+
+	return [warning, words && (/[.!?]$/.test(words) ? words : `${words}.`), facts].filter(Boolean).join(' ');
 };
 
 /** A mod's description where it has no scan to tell of: its own words, or who made it. */
@@ -668,6 +694,10 @@ export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions 
 				lastmod: entry.fromSource ? entry.pushed : (entry.latest?.published ?? entry.pushed),
 				...(data ? modNaming(entry, data) : { title: titleOf(entry), kind: MOD_KIND }),
 				description: data && scanned(entry) ? modDescription(entry, listing, known) : plainDescription(entry),
+				card: {
+					title: cardTitle(pageName(entry, data), MOD_KIND),
+					...(data && scanned(entry) ? { description: cardDescription(entry) } : {}),
+				},
 				image: pictureUrl(entry, 256),
 				data,
 				body: data && plainModPage(entry, listing, data.relations, { ...known, docs: words }),
@@ -693,6 +723,7 @@ export const sitePages = ({ shell, site, mods, packs, crashes = {}, suggestions 
 			lastmod: pack.pushed,
 			...packNaming(pack),
 			description: packDescription(pack),
+			card: { title: cardTitle(pack.name, PACK_KIND) },
 			image: pictureUrl(pack, 256),
 			body: plainPackPage(pack, archivedToo),
 			schema: packSchema(pack),
