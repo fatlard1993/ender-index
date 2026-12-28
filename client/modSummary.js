@@ -63,10 +63,9 @@ export const loaderNames = targets => [
 ];
 
 export const NOTHING_FOUND =
-	'A scan of its latest jar found none of what the index looks for, as talking to the internet or starting other programs.';
+	'A scan of its latest jar found nothing to flag, like internet access or starting other programs.';
 
-export const NOT_A_VERDICT =
-	'A finding is not a verdict: an update checker reaches the network, and the index approves and rejects nothing.';
+export const NOT_A_VERDICT = 'A finding alone does not make a mod unsafe.';
 
 const findingsLink = () => `<a href="${attribute(hrefOf(ROUTES.findings))}">What findings mean</a>`;
 
@@ -91,8 +90,8 @@ export const safetySection = (entry, name, { alarmsShown = false } = {}) => {
 				: [],
 		),
 		nothing
-			? `<p>${text(`${NOTHING_FOUND} A finding is not a verdict, and neither is finding none: the index approves and rejects nothing.`)} ${findingsLink()}</p>`
-			: `<p>${text(`What a scan of its latest jar finds its code can reach. ${NOT_A_VERDICT}`)} ${findingsLink()}</p>`,
+			? `<p>${text(`${NOTHING_FOUND} That is no guarantee.`)} ${findingsLink()}</p>`
+			: `<p>${text(`What a scan found its latest jar can do. ${NOT_A_VERDICT}`)} ${findingsLink()}</p>`,
 		...told((latest.secrets ?? []).length > 0 ? [`<p>${text(secretsSentence(latest.secrets))}</p>`] : []),
 		...(reached.length > 0
 			? [

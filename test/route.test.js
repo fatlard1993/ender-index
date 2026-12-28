@@ -661,10 +661,10 @@ describe("a scanned mod's page", () => {
 
 	test('is described by what its jar reaches, what it runs on, what players report and run it with, then its own words', () => {
 		expect(descriptionOf('mod/github/CaffeineMC/lithium.html')).toBe(
-			'Lithium by CaffeineMC, a Minecraft mod for Fabric and NeoForge, Minecraft 26.3+, 26.3.x and 1.21.1 on GitHub. A scan of its latest jar found none of what the index looks for, as talking to the internet or starting other programs. 3 ender players reported crashing with it. Ender players run it with...',
+			'Lithium by CaffeineMC, a Minecraft mod for Fabric and NeoForge, Minecraft 26.3+, 26.3.x and 1.21.1 on GitHub. A scan of its latest jar found nothing to flag, like internet access or starting other programs. 3 ender players reported crashing with it. Ender players run it with Sodium.',
 		);
 		expect(modDescription({ ...lithium, targets: [] }, [])).toBe(
-			'Lithium by CaffeineMC, a Minecraft mod. A scan of its latest jar found none of what the index looks for, as talking to the internet or starting other programs. A performance mod.',
+			'Lithium by CaffeineMC, a Minecraft mod. A scan of its latest jar found nothing to flag, like internet access or starting other programs. A performance mod.',
 		);
 		expect(descriptionOf('mod/github/someone/voice.html')).toBe(
 			'Voice by someone, a Minecraft mod for Fabric, Minecraft 1.21.1 on GitHub. A scan of its latest jar finds that it names Discord&#39;s login token, starts other programs, uses your clipboard and talks to the internet: findings, not verdicts.'.replaceAll(
@@ -698,8 +698,8 @@ describe("a scanned mod's page", () => {
 
 		const page = plain('mod/github/CaffeineMC/lithium.html');
 
-		expect(page).toContain('A finding is not a verdict');
-		expect(page).toContain('found none of what the index looks for');
+		expect(page).toContain('That is no guarantee.');
+		expect(page).toContain('found nothing to flag');
 		expect(page).toContain('<a href="./findings">What findings mean</a>');
 		expect(page).toContain(
 			'<li>Lithium for Fabric: Minecraft 26.3+, 1.21.1</li><li>Lithium for NeoForge: Minecraft 26.3.x</li>',
