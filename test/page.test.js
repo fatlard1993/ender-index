@@ -886,6 +886,9 @@ test("closes a page with the index's license and whose work it shows", async () 
 		"A mod's name, description, icon, readme and documents belong to its author",
 	);
 	expect(footer.elem.querySelector('a[href$="/blob/main/LICENSE"]')?.textContent).toBe('MIT license');
+	expect(footer.elem.querySelector('a[href="https://fatlard1993.github.io/"]')?.textContent).toBe(
+		'more from fatlard1993',
+	);
 });
 
 describe('a pack page', () => {

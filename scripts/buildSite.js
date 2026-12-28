@@ -118,6 +118,11 @@ export const writeSiteFiles = async (out = OUT) => {
 	await Bun.write(join(out, PREVIEW_FILE), Bun.file(join(LAUNCHER_PACKAGE, 'assets', 'ender.png')));
 };
 
+// Joins the sites on this host for someone who came in by its front page, and draws nothing otherwise. The launcher serves
+// these pages too, on players' own machines, which it leaves alone
+const SITES = 'https://fatlard1993.github.io/';
+const SITE_BAR = `<script src="${SITES}bar.js"></script>`;
+
 /** What asks a search engine to leave a page out of its results and still follow its links to the pages that are in. */
 export const UNLISTED = '<meta name="robots" content="noindex, follow" />';
 
@@ -155,7 +160,7 @@ export const pageFor = (
 		.replace(
 			'</head>',
 			() =>
-				`${canonical ? `\t<link rel="canonical" href="${attribute(address)}" />\n` : ''}${listed ? '' : `\t${UNLISTED}\n`}${tags.map(([property, content]) => `\t<meta property="${property}" content="${attribute(content)}" />`).join('\n')}\n\t<meta name="twitter:card" content="summary" />\n${schema ? `\t${schemaScript(schema(address))}\n` : ''}${data ? `\t${pageDataScript(data)}\n` : ''}</head>`,
+				`${canonical ? `\t<link rel="canonical" href="${attribute(address)}" />\n` : ''}${listed ? '' : `\t${UNLISTED}\n`}${tags.map(([property, content]) => `\t<meta property="${property}" content="${attribute(content)}" />`).join('\n')}\n\t<meta name="twitter:card" content="summary" />\n${schema ? `\t${schemaScript(schema(address))}\n` : ''}${data ? `\t${pageDataScript(data)}\n` : ''}${site.startsWith(SITES) ? `\t${SITE_BAR}\n` : ''}</head>`,
 		);
 };
 

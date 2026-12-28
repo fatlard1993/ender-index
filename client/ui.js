@@ -759,6 +759,8 @@ export const siteFooter = () =>
 				new Link({ href: `${REPOSITORY}/blob/main/LICENSE`, target: '_blank', textContent: 'MIT license' }),
 				". A mod's name, description, icon, readme and documents belong to its author, and a shot to the player who shared it. Jars come from their authors' own releases and are never copied here. ",
 				new Link({ href: REPOSITORY, target: '_blank', textContent: 'Its source is on GitHub' }),
+				', and there is ',
+				new Link({ href: 'https://fatlard1993.github.io/', target: '_blank', textContent: 'more from fatlard1993' }),
 				'.',
 			],
 		}),

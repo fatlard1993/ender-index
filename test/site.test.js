@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, test } from 'bun:test';
 
-import { copyLibraryStylesheets } from '../scripts/buildSite';
+import { copyLibraryStylesheets, pageFor } from '../scripts/buildSite';
 
 import {
 	avatarUrl,
@@ -510,4 +510,12 @@ describe("the site's listing", () => {
 
 		await expect(firstListing(neither.read)).rejects.toThrow('offline');
 	});
+});
+
+test('the bar over the project sites is on the published pages, and not on what the launcher serves', () => {
+	const shell = '<html><head><title>x</title></head><body></body></html>';
+	const page = { route: '/packs', title: 'Packs' };
+
+	expect(pageFor(shell, 'https://fatlard1993.github.io/ender-index/', page)).toContain('/bar.js"></script>');
+	expect(pageFor(shell, 'http://localhost:4000/', page)).not.toContain('bar.js');
 });
