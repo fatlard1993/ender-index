@@ -12,7 +12,7 @@ import {
 } from '../scripts/buildSite';
 import { pageDataOf } from '../client/pageData';
 import { newestVersion } from '../client/modSummary';
-import { modHeadline, packTitle } from '../client/pageTitle';
+import { modKind, packTitle } from '../client/pageTitle';
 import { ROUTES, addressOf, followsHere, hashRoute, hrefOf, routeOf, routeTo, underMod } from '../client/route';
 
 const SITE = 'https://fatlard1993.github.io/ender-index/';
@@ -492,13 +492,13 @@ describe('a page no search would ask for, left unlisted', () => {
 		const listedHere = repo => !built.get(`mod/github/${repo}.html`).includes(NOINDEX);
 
 		test('is titled with its owner, or its repository where its owner has two, and the first a search finds by the name alone', () => {
-			expect(titled('first/voxy')).toBe('Is Voxy safe? Jar scan, Fabric, up to Minecraft 1.21.1 - ender index');
+			expect(titled('first/voxy')).toBe('Voxy - Minecraft mod for Fabric, up to 1.21.1 - ender index');
 			expect(titled('porter/voxy-neoforge')).toBe(
-				'Is Voxy (porter/voxy-neoforge) safe? Jar scan and versions - ender index',
+				'Voxy (porter/voxy-neoforge) - Minecraft mod for Fabric - ender index',
 			);
-			expect(titled('porter/voxy-forge')).toBe('Is Voxy (porter/voxy-forge) safe? Jar scan and versions - ender index');
-			expect(titled('copier/voxy')).toBe('Is voxy by copier safe? Jar scan, Fabric up to 1.21.1 - ender index');
-			expect(titled('forker/renamed')).toBe('Is Renamed safe? Jar scan, Fabric, up to Minecraft 1.21.1 - ender index');
+			expect(titled('porter/voxy-forge')).toBe('Voxy (porter/voxy-forge) - Minecraft mod for Fabric - ender index');
+			expect(titled('copier/voxy')).toBe('voxy by copier - Minecraft mod for Fabric, up to 1.21.1 - ender index');
+			expect(titled('forker/renamed')).toBe('Renamed - Minecraft mod for Fabric, up to 1.21.1 - ender index');
 		});
 
 		test('is listed only with a following of its own: ten stars, a pack installing it or a mod needing it', () => {
@@ -600,21 +600,21 @@ describe("a scanned mod's page", () => {
 	const plain = file => pages.get(file).match(/<main id="plain-page">(.*)<\/main>/s)[1];
 	const headings = file => [...plain(file).matchAll(/<h2>([^<]*)<\/h2>/g)].map(([, heading]) => heading);
 
-	test('is titled with the question it answers and what it runs on, shorter for a longer name, by name past what fits', () => {
+	test('is titled with its name, then what it is and runs on, less of it for a longer name', () => {
 		expect(titleOf('mod/github/CaffeineMC/lithium.html')).toBe(
-			'Is Lithium safe? Jar scan, Fabric and NeoForge up to 26.3 - ender index',
+			'Lithium - Minecraft mod for Fabric and NeoForge, up to 26.3 - ender index',
 		);
-		expect(titleOf('mod/github/someone/20.html')).toBe('Is Twenty Characters Ok safe? Jar scan - ender index');
+		expect(titleOf('mod/github/someone/20.html')).toBe('Twenty Characters Ok - Minecraft mod - ender index');
 		expect(titleOf('mod/github/someone/34.html')).toBe(
-			'Is Thirty Five Characters In A Name!! safe? Jar scan - ender index',
+			'Thirty Five Characters In A Name!! - Minecraft mod - ender index',
 		);
 		expect(titleOf('mod/github/someone/51.html')).toBe(
-			'Is A Name So Long That Nothing But The Name Fits In It safe? - ender index',
+			'A Name So Long That Nothing But The Name Fits In It - Minecraft mod - ender index',
 		);
 		expect(titleOf('mod/github/someone/source.html')).toBe('Source - Minecraft mod - ender index');
 	});
 
-	test('shows a chat its name and its own words, not the question a search asks', () => {
+	test('shows a chat its name and its own words, not its scan', () => {
 		const card = (file, property) =>
 			pages.get(file).match(new RegExp(`<meta property="og:${property}" content="([^"]*)"`))[1];
 
@@ -622,7 +622,6 @@ describe("a scanned mod's page", () => {
 		expect(card('mod/github/CaffeineMC/lithium.html', 'description')).toStartWith(
 			'A performance mod. A Minecraft mod by CaffeineMC for Fabric and NeoForge, Minecraft ',
 		);
-		for (const file of pages.keys()) if (file.startsWith('mod/')) expect(card(file, 'title')).not.toContain('safe?');
 	});
 
 	test('keeps a chat card to what fits, a known-bad jar said first and versions left out where Modrinth has newer', () => {
@@ -638,19 +637,14 @@ describe("a scanned mod's page", () => {
 		);
 	});
 
-	test('says it has versions to show only where its jars name a loader', () => {
+	test('says what it runs on only where its jars name a loader and the name leaves room', () => {
 		const jar = { repo: 'a/b', latest: { mods: [{ name: 'Twenty Characters Ok' }], capabilities: [] } };
 
-		expect(modHeadline({ ...jar, targets: [{ loader: 'fabric' }] })).toBe(
-			'Is Twenty Characters Ok safe? Jar scan and versions',
+		expect(modKind({ ...jar, targets: [{ loader: 'fabric' }] })).toBe('Minecraft mod for Fabric');
+		expect(modKind({ ...jar, targets: [{ minecraft: '1.21.1' }] })).toBe('Minecraft mod');
+		expect(modKind({ ...jar, targets: [{ loader: 'fabric' }] }, 'A Name So Long That No Loader Fits After It')).toBe(
+			'Minecraft mod',
 		);
-		expect(modHeadline({ ...jar, targets: [] })).toBe('Is Twenty Characters Ok safe? Jar scan');
-		expect(
-			modHeadline({
-				...jar,
-				latest: { mods: [{ name: 'A Name So Long That Not Even The Question Fits Around It' }], capabilities: [] },
-			}),
-		).toBeUndefined();
 	});
 
 	test('names the newest game version its jars run on, not the bound a range stops short of', () => {

@@ -443,7 +443,7 @@ describe("a mod's page", () => {
 
 		await settle(() => document.title !== '');
 		expect(titleIn('mod/github/CaffeineMC/lithium.html')).toBe(
-			'Is Lithium safe? Jar scan, Fabric, up to Minecraft 26.3 - ender index',
+			'Lithium - Minecraft mod for Fabric, up to 26.3 - ender index',
 		);
 		expect(document.title).toBe(titleIn('mod/github/CaffeineMC/lithium.html'));
 		page.destroy();
@@ -666,7 +666,7 @@ describe("a mod's Docs tab", () => {
 
 			document.querySelector('[data-tab="readme"]').click();
 			expect(location.pathname).toBe('/ender-index/mod/github/CaffeineMC/lithium');
-			expect(document.title).toStartWith('Is Lithium safe?');
+			expect(document.title).toStartWith('Lithium - Minecraft mod');
 
 			page.destroy();
 		} finally {

@@ -1,7 +1,7 @@
 import { describe, expect, test } from 'bun:test';
 
 import { safetySection, versionsSection } from '../client/modSummary';
-import { modHeadline } from '../client/pageTitle';
+import { modKind } from '../client/pageTitle';
 import { modSchema } from '../scripts/buildSite';
 
 describe("a mod's answer to whether it is safe", () => {
@@ -74,8 +74,8 @@ describe('a mod its author publishes newer builds of on Modrinth', () => {
 	});
 
 	test('leaves the newest version its jars name out of its title, where it would read as out of date', () => {
-		expect(modHeadline(sodium)).toBe('Is Sodium safe? Jar scan, Fabric, up to Minecraft 1.21');
-		expect(modHeadline(newer)).toBe('Is Sodium safe? Jar scan, Fabric versions');
+		expect(modKind(sodium)).toBe('Minecraft mod for Fabric, up to 1.21');
+		expect(modKind(newer)).toBe('Minecraft mod for Fabric');
 	});
 
 	test('says nothing of Modrinth where it has nothing newer than the jars here', () => {
@@ -83,6 +83,6 @@ describe('a mod its author publishes newer builds of on Modrinth', () => {
 
 		expect(versionsSection(same, 'Sodium')).not.toContain('Modrinth page');
 		expect(versionsSection(same, 'Sodium')).toContain('A build its author publishes only elsewhere, as on Modrinth');
-		expect(modHeadline(same)).toBe('Is Sodium safe? Jar scan, Fabric, up to Minecraft 1.21');
+		expect(modKind(same)).toBe('Minecraft mod for Fabric, up to 1.21');
 	});
 });

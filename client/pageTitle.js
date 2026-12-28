@@ -29,30 +29,20 @@ export const TITLE_SHOWN = 60;
 export const scanned = entry => !entry.fromSource && Array.isArray(entry.latest?.capabilities);
 
 /**
- * A scanned mod's title, asking what its page answers as a search asks it, whether it is safe, then what it runs on,
- * its newest version left out where Modrinth has newer builds than the jars it read, in the longest form a search
- * result shows whole; undefined for a mod with no scan, which keeps its own name.
+ * What a mod is, after its name in its page's title: a Minecraft mod, and for a scanned one the loaders and newest
+ * version it runs on, its newest version left out where Modrinth has newer builds than the jars the index read, in the
+ * longest form a search result shows whole.
  */
-export const modHeadline = (entry, name = titleOf(entry)) => {
-	if (!scanned(entry)) return undefined;
+export const modKind = (entry, name = titleOf(entry)) => {
+	const loaders = scanned(entry) ? listed(loaderNames(entry.targets ?? [])) : '';
+	const newest = publishedNewer(entry) ? undefined : newestVersion(entry.targets ?? []);
 
-	const loaders = listed(loaderNames(entry.targets ?? []));
-	const newest = newestVersion(entry.targets ?? []);
-	const outdated = publishedNewer(entry) !== undefined;
-	const runsOn = loaders && newest && !outdated;
-
-	return [
-		...(runsOn
-			? [
-					`Is ${name} safe? Jar scan, ${loaders}, up to Minecraft ${newest}`,
-					`Is ${name} safe? Jar scan, ${loaders} up to ${newest}`,
-				]
-			: []),
-		...(loaders && outdated ? [`Is ${name} safe? Jar scan, ${loaders} versions`] : []),
-		...(loaders ? [`Is ${name} safe? Jar scan and versions`] : []),
-		`Is ${name} safe? Jar scan`,
-		`Is ${name} safe?`,
-	].find(form => form.length <= TITLE_SHOWN);
+	return (
+		[
+			...(loaders && newest ? [`${MOD_KIND} for ${loaders}, up to ${newest}`] : []),
+			...(loaders ? [`${MOD_KIND} for ${loaders}`] : []),
+		].find(kind => `${name} - ${kind}`.length <= TITLE_SHOWN) ?? MOD_KIND
+	);
 };
 
 /**
@@ -77,12 +67,11 @@ export const pageName = (entry, { namesake = false } = {}) => {
 	return namesake ? `${titleOf(entry)} by ${entry.repo.split('/')[0]}` : titleOf(entry);
 };
 
-/** A mod page's title and kind, as pageTitle takes them: its headline alone, else its name as a Minecraft mod. */
+/** A mod page's title and kind, as pageTitle takes them: its name, then what it is and runs on. */
 export const modNaming = (entry, naming) => {
 	const name = pageName(entry, naming);
-	const headline = modHeadline(entry, name);
 
-	return headline ? { title: headline } : { title: name, kind: MOD_KIND };
+	return { title: name, kind: modKind(entry, name) };
 };
 
 /** A pack page's title and kind, as pageTitle takes them: the list of its mods alone, else its name as a modpack. */
