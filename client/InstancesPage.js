@@ -70,13 +70,19 @@ export const crashedLaunch = job => job?.state === 'failed' && jobProgress(job.l
 /** What a finished job came to, in ender's own words: the last line it marked ok, such as "3 mods updated". */
 export const verdictOf = (lines = []) => lines.findLast(line => line.startsWith('ok '))?.slice(3);
 
+/** What ender warned of the update before a launch, when it left mods as they were; it says so just before the game starts. */
+export const notUpdated = (lines = []) =>
+	lines.find(line => /^!! .*; launching with what is installed$/.test(line))?.slice(3);
+
 export const jobLine = job => {
 	if (job === undefined) return '';
 
 	const { step, playing, counted } = jobProgress(job.lines);
 
 	if (job.state === 'running' && playing)
-		return `Playing ${step.replace(/^Launching /, '')}; closing the game ends this`;
+		return [`Playing ${step.replace(/^Launching /, '')}; closing the game ends this`, notUpdated(job.lines)]
+			.filter(Boolean)
+			.join('. ');
 	if (job.state === 'running' && step)
 		return `${job.title}: ${step}${counted ? `, ${counted.label} ${counted.done} of ${counted.total}` : ''}`;
 	if (job.state === 'running') return `${job.title}: ${lastSaid(job.lines) || 'starting'}`;

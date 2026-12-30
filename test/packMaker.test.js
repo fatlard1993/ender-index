@@ -121,6 +121,14 @@ describe('what the instances page says of a job', () => {
 			counted: undefined,
 		});
 		expect(instances.jobLine(playing)).toBe('Playing survival as Chase (offline); closing the game ends this');
+		expect(
+			instances.jobLine({
+				...playing,
+				lines: ['!! The update did not run (403); launching with what is installed', ...playing.lines],
+			}),
+		).toBe(
+			'Playing survival as Chase (offline); closing the game ends this. The update did not run (403); launching with what is installed',
+		);
 		expect(instances.jobLine({ ...playing, state: 'done', lines: [...playing.lines, 'ok survival closed'] })).toBe(
 			'survival closed',
 		);
