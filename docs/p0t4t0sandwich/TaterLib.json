@@ -1,0 +1,34 @@
+{
+	"docs": [
+		{
+			"path": "docs/research/CommandRegistration.md",
+			"title": "Command Registration",
+			"text": "# Command Registration\n\n## Fabric\n\n### 1.14.4 - 1.18.2\n\n`net.fabricmc.fabric.api.command.v1.CommandRegistrationCallback`\n\n`CommandRegistrationCallback.EVENT.register((dispatcher, dedicated) -> {});`\n\n### 1.19 - 1.21.5\n\n`net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback`\n\n`CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, dedicated) -> {});`\n\n## Forge\n\n### 1.14.4 - 1.15.2\n\n`net.minecraftforge.common.MinecraftForge`\n`net.minecraftforge.fml.event.server.FMLServerStartingEvent`\n\n`MinecraftForge.EVENT_BUS.<FMLServerStartingEvent>addListener((FMLServerStartingEvent event) -> {});`\n\n### 1.16.1 - 1.21.5\n\n`net.minecraftforge.common.MinecraftForge`\n`net.minecraftforge.event.RegisterCommandsEvent`\n\n`MinecraftForge.EVENT_BUS.<RegisterCommandsEvent>addListener((RegisterCommandsEvent event) -> {});`\n"
+		},
+		{
+			"path": "docs/research/CommandSource.md",
+			"title": "CommandSource",
+			"text": "# CommandSource\n\n# sendMessage\n\n## 1.14 - 1.15.2\n`void sendMessage(net.minecraft.network.chat.Component)`\n\n## 1.16 - 1.18.2\n`void sendMessage(net.minecraft.network.chat.Component, UUID)`\n\n## 1.19 - 1.21.5\n`void sendSystemMessage(net.minecraft.network.chat.Component)`\n\n# acceptsSuccess, acceptsFailure, shouldInformAdmins\n\n## 1.14 - 1.21.5\n`boolean acceptsSuccess()`\n\n`boolean acceptsFailure()`\n\n`boolean shouldInformAdmins()`\n\n# alwaysAccepts\n\n## 1.17 - 1.21.5\n`boolean alwaysAccepts() default false`\n"
+		},
+		{
+			"path": "docs/research/Components.md",
+			"title": "String -> Component",
+			"text": "# String -> Component\n\n## 1.14 - 1.18.2\n`static Component net.minecraft.network.chat.TextComponent#new(String)`\n\n## 1.16 - 1.16.5 @OnlyIn(Dist.CLIENT)\n`static Component net.minecraft.network.chat.Component#nullToEmpty(String)`\n\n## 1.17 - 1.21.5\n`static Component net.minecraft.network.chat.Component#nullToEmpty(String)`\n\n## 1.19 - 1.21.5\n`static Component net.minecraft.network.chat.Component#literal(String)`\n"
+		},
+		{
+			"path": "docs/research/Entity.md",
+			"title": "Entity",
+			"text": "# Entity\n`net.minecraft.world.entity.Entity`\n\n# net.minecraft.world.Nameable\n\n## 1.14 - 1.21.5\n\n# getUUID, setCustomName\n\n## 1.14 - 1.21.5\n`UUID Entity#getUUID()`\n\n`void setCustomName(@Nullable net.minecraft.network.chat.Component)`\n\n# net.minecraft.commands.CommandSource\n\n## 1.14 - 1.21.1\n\n# getPermissionLevel, hasPermissions\n\n## 1.14 - 1.21.1\n\n`int getPermissionLevel()`\n\n`boolean hasPermissions(int)`\n"
+		},
+		{
+			"path": "docs/research/Nameable.md",
+			"title": "Nameable",
+			"text": "# Nameable\n`net.minecraft.world.Nameable`\n\n## 1.14 - 1.21.5\n\n`net.minecraft.network.chat.Component getName()`\n\n`boolean hasCustomName()` default `this.getCustomName() != null`\n\n`net.minecraft.network.chat.Component getDisplayName()` default `getName()`\n\n`net.minecraft.network.chat.Component getCustomName()` default `null`\n"
+		},
+		{
+			"path": "docs/research/Player.md",
+			"title": "Player",
+			"text": "# Player\n`net.minecraft.world.entity.player.Player`\n\n# sendMessage\n\n## 1.14 - 1.15.2\n`void sendMessage(net.minecraft.network.chat.Component)`\n- indirectly through `net.minecraft.commands.CommandSource`\n\n## 1.16 - 1.18.2\n`void sendMessage(net.minecraft.network.chat.Component, UUID)`\n- indirectly through `net.minecraft.commands.CommandSource`\n\n## 1.19 - 1.21.5\n`void sendSystemMessage(net.minecraft.network.chat.Component)`\n- 1.19 - 1.21.1 indirectly through `net.minecraft.commands.CommandSource`\n- 1.21.2 - 1.21.5 implemented directly\n\n# net.minecraft.world.Nameable\n\n## 1.14 - 1.21.5\n- indirectly through `net.minecraft.world.entity.Entity`\n\n# getGameProfile\n\n## 1.14 - 1.21.5\n`com.mojang.authlib.GameProfile getGameProfile()`\n\n# net.minecraft.commands.CommandSource\n\n## 1.14 - 1.21.1\n- indirectly through `net.minecraft.world.entity.Entity`\n\n# getPermissionLevel, hasPermissions\n\n## 1.21.2 - 1.21.5\n`int getPermissionLevel()`\n\n`boolean hasPermissions(int)`\n"
+		}
+	]
+}

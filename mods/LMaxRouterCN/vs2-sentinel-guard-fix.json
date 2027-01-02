@@ -1,0 +1,92 @@
+{
+	"repo": "LMaxRouterCN/vs2-sentinel-guard-fix",
+	"host": "github",
+	"description": "Fixes the Valkyrien Skies 2 sentinel-coordinate leak that freezes servers running synchronous BiomeSource mods (e.g. Terrain Diffusion)",
+	"stars": 0,
+	"archived": false,
+	"license": "MPL-2.0",
+	"created": "2026-10-17T11:38:40Z",
+	"pushed": "2026-10-17T16:46:17Z",
+	"topics": [
+		"bugfix",
+		"forge",
+		"minecraft",
+		"mixin",
+		"performance",
+		"valkyrien-skies"
+	],
+	"releases": [
+		{
+			"tag": "v1.0.1",
+			"published": "2026-10-17T16:46:17Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 651002842,
+					"name": "vs2-sentinel-guard-fix-1.0.1+1.20.1-forge.jar",
+					"url": "https://github.com/LMaxRouterCN/vs2-sentinel-guard-fix/releases/download/v1.0.1/vs2-sentinel-guard-fix-1.0.1%2B1.20.1-forge.jar",
+					"size": 4208,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "cdf97c16f98f3c8a53a4b752f2b51a03fbe08494119527d2921435309dbf6ee1",
+					"mods": [
+						{
+							"loader": "forge",
+							"id": "vs2sentinelguardfix",
+							"version": "1.0.1",
+							"name": "VS2 Sentinel Guard Fix",
+							"description": "Fixes Valkyrien Skies 2 sentinel-coordinate biome queries: occluded ship\nblocks produce an invalid marker BlockPos(0, minY-1, 0) that gets\nship-transformed into a ~24M-block drifting ghost query, stalling\nsynchronous BiomeSource mods (e.g. Terrain Diffusion) every tick. Guards\nthe shared transform funnel CompatUtil.toSameSpaceAs so below-world-floor\npositions are never ship-transformed.",
+							"minecraft": "[1.20.1,1.21)",
+							"environment": "*",
+							"depends": [
+								"forge",
+								"minecraft",
+								"valkyrienskies"
+							],
+							"dependsVersions": {
+								"forge": "[47,)",
+								"minecraft": "[1.20.1,1.21)",
+								"valkyrienskies": "[0,)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 2,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Fixes\n\n- Fixed a fatal bug in the v1.0.0 jar: the mixin config declared package `com.lmaxrouter..mixin` (double dot), so the mixin class could never be resolved - the game crashed at mixin prepare (`ClassNotFoundException`) before the title screen. v1.0.0 was completely unlaunchable. The package is now `com.lmaxrouter.vs2sentinelguardfix.mixin`.\n- The broken v1.0.0 asset has been removed from its release. v1.0.1 is the first usable release.\n\n## Build\n\n- New `verifyMixinConfig` build gate: manifest `MixinConfigs` entries, package sanity, and declared mixin class existence are validated against the produced jar at build time.\n- Artifact filename now follows the contract `{name}-{version}+{mcVersion}-forge.jar` (applied to both the dev jar and the reobfJar production output).\n\n## Compatibility\n\n- Minecraft 1.20.1 / Forge 47.x / Valkyrien Skies 2.x (tested against VS2 2.4.11 + Terrain Diffusion).\n- License: MPL-2.0."
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"docs": [],
+	"contributors": {
+		"commits": 20,
+		"more": 0,
+		"people": [
+			{
+				"login": "LMaxRouterCN",
+				"commits": 20,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

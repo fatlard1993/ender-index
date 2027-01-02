@@ -1,0 +1,54 @@
+{
+	"docs": [
+		{
+			"path": "doc/index.md",
+			"title": "KesseractJS - Feature Index",
+			"text": "# KesseractJS - Feature Index\n\n[Client Side Features](./client.md)\n\n[JS/Native events](./events.md)\n\n[Fixed Bugs](./fixing.md)\n\n[Bindings](./bindings.md)\n\n[Registry: Commands](./registry/command.md)\n\n[Registry: Types](./registry/types.md)\n\n[Registry: Block](./registry/block.md)\n\n[Registry: Fluid](./registry/fluid.md)\n"
+		},
+		{
+			"path": "doc/bindings.md",
+			"title": "Bindings",
+			"text": "## KesseractJS - Bindings\n\n- [TextWrapper#prettyPrintNbt(nbt)](https://github.com/Hellish-Mods/KesseractJS/commit/3a80b928b65feb705c0e30795a5e02fc11af5ed5)\n- [KubeJS math wrapper](https://github.com/Hellish-Mods/KesseractJS/commit/c6044ca0ef987e21116ca83da7925408abbb99db)\n- [more doc for IngredientWrapper & BlockWrapper](https://github.com/Hellish-Mods/KesseractJS/commit/d1d040538ae7bc0534eb72f99f576c76f14c21c0)\n- exposed almost all safe methods in JsonUtilsJS\n- new binding `NativeEvents`\n- new bindings `BlockProperties`, for adding block property in block registry\n"
+		},
+		{
+			"path": "doc/client.md",
+			"title": "Client",
+			"text": "## KesseractJS - Client Features\n\n- Mod Display Name Editing\n\n```js\nPlatform.getInfo('kubejs').name = \"CircleJS\"\n```\n\n![example](https://github.com/Hellish-Mods/KesseractJS/assets/47418975/a987bc68-d9c8-42f6-b3b2-9eba467cd7ad)\n\n- use Item object in painter\n- AtlasSpriteRegistryEventJS\n- Dynamic assets via GenerateClientAssetsEventJS\n- Programmatic lang adding via LangEventJS\n- more performant resource initialization\n- allow adding non-json data, structure NBT for example"
+		},
+		{
+			"path": "doc/events.md",
+			"title": "KesseractJS - Events",
+			"text": "# KesseractJS - Events\n\n## JS Events\n\n- BlockLandEventJS: `block.landing`\n- AtlasSpriteRegistryEventJS: `client.atlas_stitch`\n- GenerateClientAssetsEventJS: `client.generate_asset`\n- LangEventJS: `client.lang`\n- LightningStrikeEventJS: `world.lightning.strike`\n- CommandRegistryEventJS: `command.registry`\n- CreativeTabRegistryEventJS: `tab.registry`\n\n## Native Events\n\n[EventJS](https://www.curseforge.com/minecraft/mc-mods/eventjs) is integrated into KesseractJS\n\nEventJS makes native event listening reloadable and optionally sided. With EventJS, you can:\n\n- refresh your native event listeners without restarting the whole game or store the handler within a `global['someId']`, which is both simpler and more performant.\n- add/remove native event listeners as you like without relaunching, which was impossible in KubeJS for 1.16-1.20\n- prevent your game from crashing if something goes wrong in your native event listener\n- add event listener only in server/client side\n\nold style `onForgeEvent` and new binding `NativeEvents` are both supported. `NativeEvents` is avaliable for all 3 script types"
+		},
+		{
+			"path": "doc/fake_mod.md",
+			"title": "KesseractJS - Fake Mod",
+			"text": "# KesseractJS - Fake Mod\n\n```js\n// In startup_scripts\n\n// register a fake mod\nPlatform.registerFakeMod(\"notarealmodid\").displayName(\"Hello World!\")\n// let's register a item with a matched modid to see its effects\nonEvent('item.registry', event => {\n\tevent.create('notarealmodid:thing')\n})\n```\n"
+		},
+		{
+			"path": "doc/fixing.md",
+			"title": "Fixing",
+			"text": "## KesseractJS - Fixing\n\n- prevent toLowerCase() from breaking ResourceLocation due to unusual locale, related: [notion note](https://www.notion.so/modernmodpacks/KesseractJS-d08c3cc6e49d4221ba6d0b759db2dae5?pvs=4#aad98608f9ef411faaac226ddcf1ceac)\n- fail-safe for ResourceLocation wrapping and recipe id, this should fix recipe builder with invalid id failing silently\n- (from Rhizo) `JSON.stringify()` can only the first element in an array\n- restricted /kubejs stages ... to be singleplayer/op only\n- 'effectOnly' param in spawnLightning(...) not working, [(see GitHub commit)](https://github.com/Hellish-Mods/KesseractJS/commit/8e16bd63f64e63c58c43564e621f289ac6923f75)\n- Text wrapped from Component not having color and font, [(see GitHub commit)](https://github.com/Hellish-Mods/KesseractJS/commit/b269158f0d5440c6278758e8ae563adf0c8c3e81)\n- Data/Assets loading is 4-5x slower than other regular resource loading mods\n"
+		},
+		{
+			"path": "doc/registry/block.md",
+			"title": "Block",
+			"text": "## KesseractJS - Block Registry\n\n- new block material: `crop`, usually used in CropBlockBuilder\n- allow customizing block material color (aka map color)\n- allow customizing block sound type\n- more block builder doc\n- add `.property(some block property)` syntax, so that you can attach any block property to a block instead of only `waterlogged` in original KubeJS\n\n\n### Example\n\n![example1](https://github.com/user-attachments/assets/4f8da455-68ed-4526-86ff-da357e3ae471)"
+		},
+		{
+			"path": "doc/registry/command.md",
+			"title": "KesseractJS - Command Registry",
+			"text": "# KesseractJS - Command Registry\n\nuse `event.getCommands()` or `event.commands` to get the `Commands` object for building you command tree\n\nuse `event.getArguments()` or `event.arguments` for building commands with arguments, where you can get builtin arg types.\n\nAfter getting the arg type, use `.get(event)` for creating arg type used by command tree, use `.getResult(context, result)` for parsing command arg\n\nsimple command:\n```js\nonEvent('command.registry', event => {\n    const Commands = event.getCommands()\n    const Arguments = event.getArguments()\n    \n    event.register(Commands.literal(\"say_wow\")\n        .excutes(context => {\n            const player = context.source.playerOrException.asKJS()\n            player.tell(\"wow\")\n        }))\n})\n```\n\ncommand with arg:\n```js\nonEvent('command.registry', event => {\n    const Commands = event.getCommands()\n    const Arguments = event.getArguments()\n    \n    event.register(\n        Commands.literal(\"arg_test\")\n            .then(Commands.argument('bl', Arguments.BOOLEAN.create(event)))\n            .executes(context => {\n                const got = Arguments.BOOLEAN.getResult(context, 'bl')\n                const player = context.source.playerOrException.asKJS()\n                player.tell(got)\n                return 1;\n            })\n    )\n})\n```"
+		},
+		{
+			"path": "doc/registry/fluid.md",
+			"title": "Fluid",
+			"text": "## KesseractJS - Fluid Registry\n\n- custom render type via `builder.renderType(xxx)`, currently accepts:\n    - cutout\n    - cutout_mipped\n    - translucent\n```js\nonEvent('fluid.registry', event => {\n    event.create('huh')\n        .renderType('translucent')\n})\n```\n- thickTexture/thinTexture and textureThick/textureThin inter-compatibility\n\n```js\nonEvent('fluid.registry', event => {\n    event.create('you_dont_want_to_know')\n        .thickTexture(0xFF0000)\n        .textureThick(0xFF0000) // Both methods work!\n})\n```\n\n- added `.noBucket()` and `.noBlock()` to Fluid Builder\n"
+		},
+		{
+			"path": "doc/registry/types.md",
+			"title": "Types",
+			"text": "## KesseractJS - Registry Types\n\nRegistry system of KesseractJS is rewritten to support many, many more registry types:\n\n- SoundEvent\n- Fluid\n- MobEffect\n- Block\n- Enchantment\n- Item\n- Potion\n- ParticleType\n- Custom stat, in the form of ResourceLocation\n- Attribute\n- VillagerType\n- VillagerProfession\n- PoiType\n\n## Subtype\n\nFor example, in KesseractJS registry system, a sword item, is an item with subtype `sword`, and can be registered with:\n\n```js\nonEvent('item.registry', event => {\n    event.create('insert_your_item_id_here', 'sword')\n})\n```\n\nSupported Subtype of block registry:\n- detector\n- slab\n- stairs\n- fence\n- wall\n- fence_gate\n- stone_pressure_plate\n- stone_button\n- wooden_pressure_plate\n- wooden_button\n- pressure_plate\n- button\n- falling\n- crop\n- cardinal (Note: furnace-like block that is horizontally directional)\n\nSupported subtype if Item\n- sword\n- pickaxe\n- axe\n- shovel\n- shears\n- hoe\n- helmet\n- chestplate\n- leggings\n- boots\n- music_disc\n\n## Example\n\nItem: play some music?\n\n```js\nonEvent('item.registry', event => {\n    event.create('disc_14', 'music_disc')\n        .song('jamiroquai:vitrual_insanity')\n        .analogOutput(15)\n})\n```\n\nBlock: metal pipe\n\n```js\nonEvent('block.registry', event => {\n    event.create('metal_pipe', 'falling')\n        .material('anvil')\n})\n```\n"
+		}
+	]
+}

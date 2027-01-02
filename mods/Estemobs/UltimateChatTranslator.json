@@ -1,0 +1,889 @@
+{
+	"repo": "Estemobs/UltimateChatTranslator",
+	"host": "github",
+	"description": "Automatically translates chat, signs, and in-game menus to the language you choose — live, in Minecraft.",
+	"stars": 1,
+	"archived": false,
+	"license": "MIT",
+	"created": "2026-04-02T17:26:00Z",
+	"pushed": "2027-01-01T19:43:10Z",
+	"topics": [
+		"java",
+		"minecraft",
+		"minecraft-plugin",
+		"plugin",
+		"translator"
+	],
+	"issues": {
+		"open": 1,
+		"pulls": 0
+	},
+	"releases": [
+		{
+			"tag": "v1.3.3-mc1.20.1",
+			"published": "2027-01-01T19:05:35Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 985389076,
+					"name": "chat_language_translate-1.3.3.mc1.20.1.jar",
+					"url": "https://github.com/Estemobs/UltimateChatTranslator/releases/download/v1.3.3-mc1.20.1/chat_language_translate-1.3.3.mc1.20.1.jar",
+					"size": 45626,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "7886c7e22cea7c7d172a90f6f1f4b0f5a79e7fdfcbda8871b38ad5d21a0244ca",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "chat_language_translate",
+							"version": "1.3.3.mc1.20.1",
+							"name": "Ultimate Chat Translator",
+							"description": "Automatically translates chat messages, signs, and in-game menus to the language of your choice.",
+							"minecraft": "1.20.1",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.18.4",
+								"minecraft": "1.20.1"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "40742f332a4304bd32be2c557d8150e247916ebbdfae710a89b9852b1d1ccdd5.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 18,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"duke/e/chat_language_translate/client/TranslationService.class": [
+									"java/net/http/HttpClient.send in translateAllBlocking",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"translate.googleapis.com": [
+								"duke/e/chat_language_translate/client/TranslationService.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\nAll notable changes to Ultimate Chat Translator are documented in this file.\n\n## [Unreleased]\n\n## [1.3.3] - 2027-01-01\n\n### Fixed\n- Chat messages are translated again: Google refused the address used for the chat (HTTP 429), so chat now uses the same one as signs and menus\n\n## [1.3.2] - 2026-12-30\n\n### Fixed\n- The files for Minecraft 1.20.1, 1.21.4 and 1.21.8 start again: they asked for Minecraft 1.21.1, so Fabric Loader refused them\n- Minecraft 1.21.8: opening a chest or the inventory no longer fails\n- Minecraft 1.20.1: the mod runs on Java 17, the version this Minecraft uses\n- Build: Gradle wrapper 9.8 added; CI and `build.sh` fixed (fabric-loom 1.19 needs Gradle ≥ 9.8 and a JDK ≥ 25 to run Gradle — the mod itself still targets Java 21, or Java 17 for Minecraft 1.20.1)\n- `fabric.mod.json` now declares the mod as client-only (`\"environment\": \"client\"`), so it is no longer listed as server-compatible on Modrinth\n- `renovate.json` is no longer packaged inside the jar\n- Translation requests run on a dedicated thread pool instead of the shared ForkJoinPool, and failures are logged instead of silently ignored\n- Signs, menus and tooltips are translated again after a network error or a rate limit, instead of staying in the original language; the lines of a sign or tooltip are sent in one request\n\n### Changed\n- Sources moved to the standard `src/main/java` / `src/main/resources` layout; empty server entrypoint removed\n\n## [1.3.1] - 2026-07-27\n\n### Fixed\n- Your own messages now show the translated text instead of the original in your chat (other players still receive the original)\n- Sign translation no longer flickers on dedicated servers\n- Several Brazilian Portuguese and Chinese translations in the settings GUI\n\n### Changed\n- Translation service now uses a more reliable Google Translate endpoint — no API key required\n- Reduced redundant re-translation calls when switching languages\n\n## [1.3.0] - 2026-07-24\n\n- Rewrites I/O in ModConfig.java with try-with-resources\n- Renames variables in TranslationService.java\n\n## [1.2.0] - 2026-06-28\n\nMulti-version release.\n\n- Ports the mod to Minecraft 1.21.4 and adds multi-version support (1.20.1, 1.21.1, 1.21.4, 1.21.8) with per-version builds.\n- Renames the mod to \"Ultimate Chat Translator\" and updates all references in code and README.\n- Sets Estemobs as the mod author.\n- Points the Mod Menu website/issues buttons to the GitHub repo.\n- Fixes the error message style for missing translations.\n\n## [1.1.0] - 2026-06-28\n\n- Adds sign translation for signs placed in the world.\n- Adds menu and tooltip translation for chest-like menus and item tooltips.\n- Adds a localized settings screen, available in any of the 11 supported languages.\n- Adds speaker-prefix handling so translated messages keep the original sender's name.\n- Adds the MIT license.\n- Renames the mod to \"Universal Chat Translator\".\n- Adds automated tests and a GitHub Actions workflow for build and release.\n\n## [1.0.1] - 2026-04-19\n\n- Adds handling of the sent-message language and improves in-chat message processing.\n\n## [1.0.0] - 2026-04-19\n\nInitial release.\n\n- Live chat translation, incoming and outgoing, via Google Translate's public endpoint.\n- *Auto Translate* and *Button Mode* translation modes.\n- Mod Menu integration for configuring languages in-game.\n- Hardened parsing of sent messages and cleaned-up chat mixin constants.\n\n[1.3.0]: https://github.com/Estemobs/UltimateChatTranslator/releases/tag/v1.3.0"
+		},
+		{
+			"tag": "v1.3.3-mc1.21.4",
+			"published": "2027-01-01T19:01:25Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 985373229,
+					"name": "chat_language_translate-1.3.3.mc1.21.4.jar",
+					"url": "https://github.com/Estemobs/UltimateChatTranslator/releases/download/v1.3.3-mc1.21.4/chat_language_translate-1.3.3.mc1.21.4.jar",
+					"size": 45647,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "acaccfd5df72bac076d6321ac9214bfbce9f7201b092bbcacc35f4413a03c5df",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "chat_language_translate",
+							"version": "1.3.3.mc1.21.4",
+							"name": "Ultimate Chat Translator",
+							"description": "Automatically translates chat messages, signs, and in-game menus to the language of your choice.",
+							"minecraft": "1.21.4",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.18.4",
+								"minecraft": "1.21.4"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "40742f332a4304bd32be2c557d8150e247916ebbdfae710a89b9852b1d1ccdd5.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 18,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"duke/e/chat_language_translate/client/TranslationService.class": [
+									"java/net/http/HttpClient.send in translateAllBlocking",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"translate.googleapis.com": [
+								"duke/e/chat_language_translate/client/TranslationService.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\nAll notable changes to Ultimate Chat Translator are documented in this file.\n\n## [Unreleased]\n\n## [1.3.3] - 2027-01-01\n\n### Fixed\n- Chat messages are translated again: Google refused the address used for the chat (HTTP 429), so chat now uses the same one as signs and menus\n\n## [1.3.2] - 2026-12-30\n\n### Fixed\n- The files for Minecraft 1.20.1, 1.21.4 and 1.21.8 start again: they asked for Minecraft 1.21.1, so Fabric Loader refused them\n- Minecraft 1.21.8: opening a chest or the inventory no longer fails\n- Minecraft 1.20.1: the mod runs on Java 17, the version this Minecraft uses\n- Build: Gradle wrapper 9.8 added; CI and `build.sh` fixed (fabric-loom 1.19 needs Gradle ≥ 9.8 and a JDK ≥ 25 to run Gradle — the mod itself still targets Java 21, or Java 17 for Minecraft 1.20.1)\n- `fabric.mod.json` now declares the mod as client-only (`\"environment\": \"client\"`), so it is no longer listed as server-compatible on Modrinth\n- `renovate.json` is no longer packaged inside the jar\n- Translation requests run on a dedicated thread pool instead of the shared ForkJoinPool, and failures are logged instead of silently ignored\n- Signs, menus and tooltips are translated again after a network error or a rate limit, instead of staying in the original language; the lines of a sign or tooltip are sent in one request\n\n### Changed\n- Sources moved to the standard `src/main/java` / `src/main/resources` layout; empty server entrypoint removed\n\n## [1.3.1] - 2026-07-27\n\n### Fixed\n- Your own messages now show the translated text instead of the original in your chat (other players still receive the original)\n- Sign translation no longer flickers on dedicated servers\n- Several Brazilian Portuguese and Chinese translations in the settings GUI\n\n### Changed\n- Translation service now uses a more reliable Google Translate endpoint — no API key required\n- Reduced redundant re-translation calls when switching languages\n\n## [1.3.0] - 2026-07-24\n\n- Rewrites I/O in ModConfig.java with try-with-resources\n- Renames variables in TranslationService.java\n\n## [1.2.0] - 2026-06-28\n\nMulti-version release.\n\n- Ports the mod to Minecraft 1.21.4 and adds multi-version support (1.20.1, 1.21.1, 1.21.4, 1.21.8) with per-version builds.\n- Renames the mod to \"Ultimate Chat Translator\" and updates all references in code and README.\n- Sets Estemobs as the mod author.\n- Points the Mod Menu website/issues buttons to the GitHub repo.\n- Fixes the error message style for missing translations.\n\n## [1.1.0] - 2026-06-28\n\n- Adds sign translation for signs placed in the world.\n- Adds menu and tooltip translation for chest-like menus and item tooltips.\n- Adds a localized settings screen, available in any of the 11 supported languages.\n- Adds speaker-prefix handling so translated messages keep the original sender's name.\n- Adds the MIT license.\n- Renames the mod to \"Universal Chat Translator\".\n- Adds automated tests and a GitHub Actions workflow for build and release.\n\n## [1.0.1] - 2026-04-19\n\n- Adds handling of the sent-message language and improves in-chat message processing.\n\n## [1.0.0] - 2026-04-19\n\nInitial release.\n\n- Live chat translation, incoming and outgoing, via Google Translate's public endpoint.\n- *Auto Translate* and *Button Mode* translation modes.\n- Mod Menu integration for configuring languages in-game.\n- Hardened parsing of sent messages and cleaned-up chat mixin constants.\n\n[1.3.0]: https://github.com/Estemobs/UltimateChatTranslator/releases/tag/v1.3.0"
+		},
+		{
+			"tag": "v1.3.3-mc1.21.8",
+			"published": "2027-01-01T19:01:24Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 985373217,
+					"name": "chat_language_translate-1.3.3.mc1.21.8.jar",
+					"url": "https://github.com/Estemobs/UltimateChatTranslator/releases/download/v1.3.3-mc1.21.8/chat_language_translate-1.3.3.mc1.21.8.jar",
+					"size": 45595,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "ce3fa328a2772d159f92b05db8f501a3a7e0da916d39ab7427301901b00cb625",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "chat_language_translate",
+							"version": "1.3.3.mc1.21.8",
+							"name": "Ultimate Chat Translator",
+							"description": "Automatically translates chat messages, signs, and in-game menus to the language of your choice.",
+							"minecraft": "1.21.8",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.18.4",
+								"minecraft": "1.21.8"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "40742f332a4304bd32be2c557d8150e247916ebbdfae710a89b9852b1d1ccdd5.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 18,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"duke/e/chat_language_translate/client/TranslationService.class": [
+									"java/net/http/HttpClient.send in translateAllBlocking",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"translate.googleapis.com": [
+								"duke/e/chat_language_translate/client/TranslationService.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\nAll notable changes to Ultimate Chat Translator are documented in this file.\n\n## [Unreleased]\n\n## [1.3.3] - 2027-01-01\n\n### Fixed\n- Chat messages are translated again: Google refused the address used for the chat (HTTP 429), so chat now uses the same one as signs and menus\n\n## [1.3.2] - 2026-12-30\n\n### Fixed\n- The files for Minecraft 1.20.1, 1.21.4 and 1.21.8 start again: they asked for Minecraft 1.21.1, so Fabric Loader refused them\n- Minecraft 1.21.8: opening a chest or the inventory no longer fails\n- Minecraft 1.20.1: the mod runs on Java 17, the version this Minecraft uses\n- Build: Gradle wrapper 9.8 added; CI and `build.sh` fixed (fabric-loom 1.19 needs Gradle ≥ 9.8 and a JDK ≥ 25 to run Gradle — the mod itself still targets Java 21, or Java 17 for Minecraft 1.20.1)\n- `fabric.mod.json` now declares the mod as client-only (`\"environment\": \"client\"`), so it is no longer listed as server-compatible on Modrinth\n- `renovate.json` is no longer packaged inside the jar\n- Translation requests run on a dedicated thread pool instead of the shared ForkJoinPool, and failures are logged instead of silently ignored\n- Signs, menus and tooltips are translated again after a network error or a rate limit, instead of staying in the original language; the lines of a sign or tooltip are sent in one request\n\n### Changed\n- Sources moved to the standard `src/main/java` / `src/main/resources` layout; empty server entrypoint removed\n\n## [1.3.1] - 2026-07-27\n\n### Fixed\n- Your own messages now show the translated text instead of the original in your chat (other players still receive the original)\n- Sign translation no longer flickers on dedicated servers\n- Several Brazilian Portuguese and Chinese translations in the settings GUI\n\n### Changed\n- Translation service now uses a more reliable Google Translate endpoint — no API key required\n- Reduced redundant re-translation calls when switching languages\n\n## [1.3.0] - 2026-07-24\n\n- Rewrites I/O in ModConfig.java with try-with-resources\n- Renames variables in TranslationService.java\n\n## [1.2.0] - 2026-06-28\n\nMulti-version release.\n\n- Ports the mod to Minecraft 1.21.4 and adds multi-version support (1.20.1, 1.21.1, 1.21.4, 1.21.8) with per-version builds.\n- Renames the mod to \"Ultimate Chat Translator\" and updates all references in code and README.\n- Sets Estemobs as the mod author.\n- Points the Mod Menu website/issues buttons to the GitHub repo.\n- Fixes the error message style for missing translations.\n\n## [1.1.0] - 2026-06-28\n\n- Adds sign translation for signs placed in the world.\n- Adds menu and tooltip translation for chest-like menus and item tooltips.\n- Adds a localized settings screen, available in any of the 11 supported languages.\n- Adds speaker-prefix handling so translated messages keep the original sender's name.\n- Adds the MIT license.\n- Renames the mod to \"Universal Chat Translator\".\n- Adds automated tests and a GitHub Actions workflow for build and release.\n\n## [1.0.1] - 2026-04-19\n\n- Adds handling of the sent-message language and improves in-chat message processing.\n\n## [1.0.0] - 2026-04-19\n\nInitial release.\n\n- Live chat translation, incoming and outgoing, via Google Translate's public endpoint.\n- *Auto Translate* and *Button Mode* translation modes.\n- Mod Menu integration for configuring languages in-game.\n- Hardened parsing of sent messages and cleaned-up chat mixin constants.\n\n[1.3.0]: https://github.com/Estemobs/UltimateChatTranslator/releases/tag/v1.3.0"
+		},
+		{
+			"tag": "v1.3.3-mc1.21.1",
+			"published": "2027-01-01T19:01:24Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 985373340,
+					"name": "chat_language_translate-1.3.3.mc1.21.1.jar",
+					"url": "https://github.com/Estemobs/UltimateChatTranslator/releases/download/v1.3.3-mc1.21.1/chat_language_translate-1.3.3.mc1.21.1.jar",
+					"size": 45640,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "02c6600c18ce2c73390761c9581897c7151fc83c539ef74c0321140fd9338a67",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "chat_language_translate",
+							"version": "1.3.3.mc1.21.1",
+							"name": "Ultimate Chat Translator",
+							"description": "Automatically translates chat messages, signs, and in-game menus to the language of your choice.",
+							"minecraft": "1.21.1",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.18.4",
+								"minecraft": "1.21.1"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "40742f332a4304bd32be2c557d8150e247916ebbdfae710a89b9852b1d1ccdd5.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 18,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"duke/e/chat_language_translate/client/TranslationService.class": [
+									"java/net/http/HttpClient.send in translateAllBlocking",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"translate.googleapis.com": [
+								"duke/e/chat_language_translate/client/TranslationService.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\nAll notable changes to Ultimate Chat Translator are documented in this file.\n\n## [Unreleased]\n\n## [1.3.3] - 2027-01-01\n\n### Fixed\n- Chat messages are translated again: Google refused the address used for the chat (HTTP 429), so chat now uses the same one as signs and menus\n\n## [1.3.2] - 2026-12-30\n\n### Fixed\n- The files for Minecraft 1.20.1, 1.21.4 and 1.21.8 start again: they asked for Minecraft 1.21.1, so Fabric Loader refused them\n- Minecraft 1.21.8: opening a chest or the inventory no longer fails\n- Minecraft 1.20.1: the mod runs on Java 17, the version this Minecraft uses\n- Build: Gradle wrapper 9.8 added; CI and `build.sh` fixed (fabric-loom 1.19 needs Gradle ≥ 9.8 and a JDK ≥ 25 to run Gradle — the mod itself still targets Java 21, or Java 17 for Minecraft 1.20.1)\n- `fabric.mod.json` now declares the mod as client-only (`\"environment\": \"client\"`), so it is no longer listed as server-compatible on Modrinth\n- `renovate.json` is no longer packaged inside the jar\n- Translation requests run on a dedicated thread pool instead of the shared ForkJoinPool, and failures are logged instead of silently ignored\n- Signs, menus and tooltips are translated again after a network error or a rate limit, instead of staying in the original language; the lines of a sign or tooltip are sent in one request\n\n### Changed\n- Sources moved to the standard `src/main/java` / `src/main/resources` layout; empty server entrypoint removed\n\n## [1.3.1] - 2026-07-27\n\n### Fixed\n- Your own messages now show the translated text instead of the original in your chat (other players still receive the original)\n- Sign translation no longer flickers on dedicated servers\n- Several Brazilian Portuguese and Chinese translations in the settings GUI\n\n### Changed\n- Translation service now uses a more reliable Google Translate endpoint — no API key required\n- Reduced redundant re-translation calls when switching languages\n\n## [1.3.0] - 2026-07-24\n\n- Rewrites I/O in ModConfig.java with try-with-resources\n- Renames variables in TranslationService.java\n\n## [1.2.0] - 2026-06-28\n\nMulti-version release.\n\n- Ports the mod to Minecraft 1.21.4 and adds multi-version support (1.20.1, 1.21.1, 1.21.4, 1.21.8) with per-version builds.\n- Renames the mod to \"Ultimate Chat Translator\" and updates all references in code and README.\n- Sets Estemobs as the mod author.\n- Points the Mod Menu website/issues buttons to the GitHub repo.\n- Fixes the error message style for missing translations.\n\n## [1.1.0] - 2026-06-28\n\n- Adds sign translation for signs placed in the world.\n- Adds menu and tooltip translation for chest-like menus and item tooltips.\n- Adds a localized settings screen, available in any of the 11 supported languages.\n- Adds speaker-prefix handling so translated messages keep the original sender's name.\n- Adds the MIT license.\n- Renames the mod to \"Universal Chat Translator\".\n- Adds automated tests and a GitHub Actions workflow for build and release.\n\n## [1.0.1] - 2026-04-19\n\n- Adds handling of the sent-message language and improves in-chat message processing.\n\n## [1.0.0] - 2026-04-19\n\nInitial release.\n\n- Live chat translation, incoming and outgoing, via Google Translate's public endpoint.\n- *Auto Translate* and *Button Mode* translation modes.\n- Mod Menu integration for configuring languages in-game.\n- Hardened parsing of sent messages and cleaned-up chat mixin constants.\n\n[1.3.0]: https://github.com/Estemobs/UltimateChatTranslator/releases/tag/v1.3.0"
+		},
+		{
+			"tag": "v1.3.2-mc1.20.1",
+			"published": "2026-12-30T19:03:13Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 973524678,
+					"name": "chat_language_translate-1.3.2.mc1.20.1.jar",
+					"url": "https://github.com/Estemobs/UltimateChatTranslator/releases/download/v1.3.2-mc1.20.1/chat_language_translate-1.3.2.mc1.20.1.jar",
+					"size": 46358,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "9d5577c78ef8d81209d5ae20cca0712611052e7abbc12836b2338a29bbed3f0e",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "chat_language_translate",
+							"version": "1.3.2.mc1.20.1",
+							"name": "Ultimate Chat Translator",
+							"description": "Automatically translates chat messages, signs, and in-game menus to the language of your choice.",
+							"minecraft": "1.20.1",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.18.4",
+								"minecraft": "1.20.1"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "40742f332a4304bd32be2c557d8150e247916ebbdfae710a89b9852b1d1ccdd5.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 18,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"duke/e/chat_language_translate/client/TranslationService.class": [
+									"java/net/http/HttpClient.send in translateAllBlocking, translateBlocking",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"translate.googleapis.com": [
+								"duke/e/chat_language_translate/client/TranslationService.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\nAll notable changes to Ultimate Chat Translator are documented in this file.\n\n## [Unreleased]\n\n## [1.3.2] - 2026-12-30\n\n### Fixed\n- The files for Minecraft 1.20.1, 1.21.4 and 1.21.8 start again: they asked for Minecraft 1.21.1, so Fabric Loader refused them\n- Minecraft 1.21.8: opening a chest or the inventory no longer fails\n- Minecraft 1.20.1: the mod runs on Java 17, the version this Minecraft uses\n- Build: Gradle wrapper 9.8 added; CI and `build.sh` fixed (fabric-loom 1.19 needs Gradle ≥ 9.8 and a JDK ≥ 25 to run Gradle — the mod itself still targets Java 21, or Java 17 for Minecraft 1.20.1)\n- `fabric.mod.json` now declares the mod as client-only (`\"environment\": \"client\"`), so it is no longer listed as server-compatible on Modrinth\n- `renovate.json` is no longer packaged inside the jar\n- Translation requests run on a dedicated thread pool instead of the shared ForkJoinPool, and failures are logged instead of silently ignored\n- Signs, menus and tooltips are translated again after a network error or a rate limit, instead of staying in the original language; the lines of a sign or tooltip are sent in one request\n\n### Changed\n- Sources moved to the standard `src/main/java` / `src/main/resources` layout; empty server entrypoint removed\n\n## [1.3.1] - 2026-07-27\n\n### Fixed\n- Your own messages now show the translated text instead of the original in your chat (other players still receive the original)\n- Sign translation no longer flickers on dedicated servers\n- Several Brazilian Portuguese and Chinese translations in the settings GUI\n\n### Changed\n- Translation service now uses a more reliable Google Translate endpoint — no API key required\n- Reduced redundant re-translation calls when switching languages\n\n## [1.3.0] - 2026-07-24\n\n- Rewrites I/O in ModConfig.java with try-with-resources\n- Renames variables in TranslationService.java\n\n## [1.2.0] - 2026-06-28\n\nMulti-version release.\n\n- Ports the mod to Minecraft 1.21.4 and adds multi-version support (1.20.1, 1.21.1, 1.21.4, 1.21.8) with per-version builds.\n- Renames the mod to \"Ultimate Chat Translator\" and updates all references in code and README.\n- Sets Estemobs as the mod author.\n- Points the Mod Menu website/issues buttons to the GitHub repo.\n- Fixes the error message style for missing translations.\n\n## [1.1.0] - 2026-06-28\n\n- Adds sign translation for signs placed in the world.\n- Adds menu and tooltip translation for chest-like menus and item tooltips.\n- Adds a localized settings screen, available in any of the 11 supported languages.\n- Adds speaker-prefix handling so translated messages keep the original sender's name.\n- Adds the MIT license.\n- Renames the mod to \"Universal Chat Translator\".\n- Adds automated tests and a GitHub Actions workflow for build and release.\n\n## [1.0.1] - 2026-04-19\n\n- Adds handling of the sent-message language and improves in-chat message processing.\n\n## [1.0.0] - 2026-04-19\n\nInitial release.\n\n- Live chat translation, incoming and outgoing, via Google Translate's public endpoint.\n- *Auto Translate* and *Button Mode* translation modes.\n- Mod Menu integration for configuring languages in-game.\n- Hardened parsing of sent messages and cleaned-up chat mixin constants.\n\n[1.3.0]: https://github.com/Estemobs/UltimateChatTranslator/releases/tag/v1.3.0"
+		},
+		{
+			"tag": "v1.3.2-mc1.21.4",
+			"published": "2026-12-30T19:03:13Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 973526104,
+					"name": "chat_language_translate-1.3.2.mc1.21.4.jar",
+					"url": "https://github.com/Estemobs/UltimateChatTranslator/releases/download/v1.3.2-mc1.21.4/chat_language_translate-1.3.2.mc1.21.4.jar",
+					"size": 46379,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "59e16f214ce4f4d7a6c2aaf7e34d7a1781c9f8eed7e5d34b9f96f32b193bf441",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "chat_language_translate",
+							"version": "1.3.2.mc1.21.4",
+							"name": "Ultimate Chat Translator",
+							"description": "Automatically translates chat messages, signs, and in-game menus to the language of your choice.",
+							"minecraft": "1.21.4",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.18.4",
+								"minecraft": "1.21.4"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "40742f332a4304bd32be2c557d8150e247916ebbdfae710a89b9852b1d1ccdd5.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 18,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"duke/e/chat_language_translate/client/TranslationService.class": [
+									"java/net/http/HttpClient.send in translateAllBlocking, translateBlocking",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"translate.googleapis.com": [
+								"duke/e/chat_language_translate/client/TranslationService.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\nAll notable changes to Ultimate Chat Translator are documented in this file.\n\n## [Unreleased]\n\n## [1.3.2] - 2026-12-30\n\n### Fixed\n- The files for Minecraft 1.20.1, 1.21.4 and 1.21.8 start again: they asked for Minecraft 1.21.1, so Fabric Loader refused them\n- Minecraft 1.21.8: opening a chest or the inventory no longer fails\n- Minecraft 1.20.1: the mod runs on Java 17, the version this Minecraft uses\n- Build: Gradle wrapper 9.8 added; CI and `build.sh` fixed (fabric-loom 1.19 needs Gradle ≥ 9.8 and a JDK ≥ 25 to run Gradle — the mod itself still targets Java 21, or Java 17 for Minecraft 1.20.1)\n- `fabric.mod.json` now declares the mod as client-only (`\"environment\": \"client\"`), so it is no longer listed as server-compatible on Modrinth\n- `renovate.json` is no longer packaged inside the jar\n- Translation requests run on a dedicated thread pool instead of the shared ForkJoinPool, and failures are logged instead of silently ignored\n- Signs, menus and tooltips are translated again after a network error or a rate limit, instead of staying in the original language; the lines of a sign or tooltip are sent in one request\n\n### Changed\n- Sources moved to the standard `src/main/java` / `src/main/resources` layout; empty server entrypoint removed\n\n## [1.3.1] - 2026-07-27\n\n### Fixed\n- Your own messages now show the translated text instead of the original in your chat (other players still receive the original)\n- Sign translation no longer flickers on dedicated servers\n- Several Brazilian Portuguese and Chinese translations in the settings GUI\n\n### Changed\n- Translation service now uses a more reliable Google Translate endpoint — no API key required\n- Reduced redundant re-translation calls when switching languages\n\n## [1.3.0] - 2026-07-24\n\n- Rewrites I/O in ModConfig.java with try-with-resources\n- Renames variables in TranslationService.java\n\n## [1.2.0] - 2026-06-28\n\nMulti-version release.\n\n- Ports the mod to Minecraft 1.21.4 and adds multi-version support (1.20.1, 1.21.1, 1.21.4, 1.21.8) with per-version builds.\n- Renames the mod to \"Ultimate Chat Translator\" and updates all references in code and README.\n- Sets Estemobs as the mod author.\n- Points the Mod Menu website/issues buttons to the GitHub repo.\n- Fixes the error message style for missing translations.\n\n## [1.1.0] - 2026-06-28\n\n- Adds sign translation for signs placed in the world.\n- Adds menu and tooltip translation for chest-like menus and item tooltips.\n- Adds a localized settings screen, available in any of the 11 supported languages.\n- Adds speaker-prefix handling so translated messages keep the original sender's name.\n- Adds the MIT license.\n- Renames the mod to \"Universal Chat Translator\".\n- Adds automated tests and a GitHub Actions workflow for build and release.\n\n## [1.0.1] - 2026-04-19\n\n- Adds handling of the sent-message language and improves in-chat message processing.\n\n## [1.0.0] - 2026-04-19\n\nInitial release.\n\n- Live chat translation, incoming and outgoing, via Google Translate's public endpoint.\n- *Auto Translate* and *Button Mode* translation modes.\n- Mod Menu integration for configuring languages in-game.\n- Hardened parsing of sent messages and cleaned-up chat mixin constants.\n\n[1.3.0]: https://github.com/Estemobs/UltimateChatTranslator/releases/tag/v1.3.0"
+		},
+		{
+			"tag": "v1.3.2-mc1.21.8",
+			"published": "2026-12-30T19:01:18Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 973517306,
+					"name": "chat_language_translate-1.3.2.mc1.21.8.jar",
+					"url": "https://github.com/Estemobs/UltimateChatTranslator/releases/download/v1.3.2-mc1.21.8/chat_language_translate-1.3.2.mc1.21.8.jar",
+					"size": 46327,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "6e8ba6bd6055d90ca279779b0edac3c0d837e3d6b6fffa4a7fb9ae18b833c990",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "chat_language_translate",
+							"version": "1.3.2.mc1.21.8",
+							"name": "Ultimate Chat Translator",
+							"description": "Automatically translates chat messages, signs, and in-game menus to the language of your choice.",
+							"minecraft": "1.21.8",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.18.4",
+								"minecraft": "1.21.8"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "40742f332a4304bd32be2c557d8150e247916ebbdfae710a89b9852b1d1ccdd5.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 18,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"duke/e/chat_language_translate/client/TranslationService.class": [
+									"java/net/http/HttpClient.send in translateAllBlocking, translateBlocking",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"translate.googleapis.com": [
+								"duke/e/chat_language_translate/client/TranslationService.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\nAll notable changes to Ultimate Chat Translator are documented in this file.\n\n## [Unreleased]\n\n## [1.3.2] - 2026-12-30\n\n### Fixed\n- The files for Minecraft 1.20.1, 1.21.4 and 1.21.8 start again: they asked for Minecraft 1.21.1, so Fabric Loader refused them\n- Minecraft 1.21.8: opening a chest or the inventory no longer fails\n- Minecraft 1.20.1: the mod runs on Java 17, the version this Minecraft uses\n- Build: Gradle wrapper 9.8 added; CI and `build.sh` fixed (fabric-loom 1.19 needs Gradle ≥ 9.8 and a JDK ≥ 25 to run Gradle — the mod itself still targets Java 21, or Java 17 for Minecraft 1.20.1)\n- `fabric.mod.json` now declares the mod as client-only (`\"environment\": \"client\"`), so it is no longer listed as server-compatible on Modrinth\n- `renovate.json` is no longer packaged inside the jar\n- Translation requests run on a dedicated thread pool instead of the shared ForkJoinPool, and failures are logged instead of silently ignored\n- Signs, menus and tooltips are translated again after a network error or a rate limit, instead of staying in the original language; the lines of a sign or tooltip are sent in one request\n\n### Changed\n- Sources moved to the standard `src/main/java` / `src/main/resources` layout; empty server entrypoint removed\n\n## [1.3.1] - 2026-07-27\n\n### Fixed\n- Your own messages now show the translated text instead of the original in your chat (other players still receive the original)\n- Sign translation no longer flickers on dedicated servers\n- Several Brazilian Portuguese and Chinese translations in the settings GUI\n\n### Changed\n- Translation service now uses a more reliable Google Translate endpoint — no API key required\n- Reduced redundant re-translation calls when switching languages\n\n## [1.3.0] - 2026-07-24\n\n- Rewrites I/O in ModConfig.java with try-with-resources\n- Renames variables in TranslationService.java\n\n## [1.2.0] - 2026-06-28\n\nMulti-version release.\n\n- Ports the mod to Minecraft 1.21.4 and adds multi-version support (1.20.1, 1.21.1, 1.21.4, 1.21.8) with per-version builds.\n- Renames the mod to \"Ultimate Chat Translator\" and updates all references in code and README.\n- Sets Estemobs as the mod author.\n- Points the Mod Menu website/issues buttons to the GitHub repo.\n- Fixes the error message style for missing translations.\n\n## [1.1.0] - 2026-06-28\n\n- Adds sign translation for signs placed in the world.\n- Adds menu and tooltip translation for chest-like menus and item tooltips.\n- Adds a localized settings screen, available in any of the 11 supported languages.\n- Adds speaker-prefix handling so translated messages keep the original sender's name.\n- Adds the MIT license.\n- Renames the mod to \"Universal Chat Translator\".\n- Adds automated tests and a GitHub Actions workflow for build and release.\n\n## [1.0.1] - 2026-04-19\n\n- Adds handling of the sent-message language and improves in-chat message processing.\n\n## [1.0.0] - 2026-04-19\n\nInitial release.\n\n- Live chat translation, incoming and outgoing, via Google Translate's public endpoint.\n- *Auto Translate* and *Button Mode* translation modes.\n- Mod Menu integration for configuring languages in-game.\n- Hardened parsing of sent messages and cleaned-up chat mixin constants.\n\n[1.3.0]: https://github.com/Estemobs/UltimateChatTranslator/releases/tag/v1.3.0"
+		},
+		{
+			"tag": "v1.3.2-mc1.21.1",
+			"published": "2026-12-30T18:08:10Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 973512500,
+					"name": "chat_language_translate-1.3.2.mc1.21.1.jar",
+					"url": "https://github.com/Estemobs/UltimateChatTranslator/releases/download/v1.3.2-mc1.21.1/chat_language_translate-1.3.2.mc1.21.1.jar",
+					"size": 46380,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "c41e34a3ff5e3d0087f5d4403ee632129f250059f5bbf9f186e221e8ad9a3e85",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "chat_language_translate",
+							"version": "1.3.2.mc1.21.1",
+							"name": "Ultimate Chat Translator",
+							"description": "Automatically translates chat messages, signs, and in-game menus to the language of your choice.",
+							"minecraft": "1.21.1",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.18.4",
+								"minecraft": "1.21.1"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "40742f332a4304bd32be2c557d8150e247916ebbdfae710a89b9852b1d1ccdd5.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 18,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"duke/e/chat_language_translate/client/TranslationService.class": [
+									"java/net/http/HttpClient.send in translateAllBlocking, translateBlocking",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"translate.googleapis.com": [
+								"duke/e/chat_language_translate/client/TranslationService.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\nAll notable changes to Ultimate Chat Translator are documented in this file.\n\n## [Unreleased]\n\n## [1.3.2] - 2026-12-30\n\n### Fixed\n- The files for Minecraft 1.20.1, 1.21.4 and 1.21.8 start again: they asked for Minecraft 1.21.1, so Fabric Loader refused them\n- Minecraft 1.21.8: opening a chest or the inventory no longer fails\n- Minecraft 1.20.1: the mod runs on Java 17, the version this Minecraft uses\n- Build: Gradle wrapper 9.8 added; CI and `build.sh` fixed (fabric-loom 1.19 needs Gradle ≥ 9.8 and a JDK ≥ 25 to run Gradle — the mod itself still targets Java 21, or Java 17 for Minecraft 1.20.1)\n- `fabric.mod.json` now declares the mod as client-only (`\"environment\": \"client\"`), so it is no longer listed as server-compatible on Modrinth\n- `renovate.json` is no longer packaged inside the jar\n- Translation requests run on a dedicated thread pool instead of the shared ForkJoinPool, and failures are logged instead of silently ignored\n- Signs, menus and tooltips are translated again after a network error or a rate limit, instead of staying in the original language; the lines of a sign or tooltip are sent in one request\n\n### Changed\n- Sources moved to the standard `src/main/java` / `src/main/resources` layout; empty server entrypoint removed\n\n## [1.3.1] - 2026-07-27\n\n### Fixed\n- Your own messages now show the translated text instead of the original in your chat (other players still receive the original)\n- Sign translation no longer flickers on dedicated servers\n- Several Brazilian Portuguese and Chinese translations in the settings GUI\n\n### Changed\n- Translation service now uses a more reliable Google Translate endpoint — no API key required\n- Reduced redundant re-translation calls when switching languages\n\n## [1.3.0] - 2026-07-24\n\n- Rewrites I/O in ModConfig.java with try-with-resources\n- Renames variables in TranslationService.java\n\n## [1.2.0] - 2026-06-28\n\nMulti-version release.\n\n- Ports the mod to Minecraft 1.21.4 and adds multi-version support (1.20.1, 1.21.1, 1.21.4, 1.21.8) with per-version builds.\n- Renames the mod to \"Ultimate Chat Translator\" and updates all references in code and README.\n- Sets Estemobs as the mod author.\n- Points the Mod Menu website/issues buttons to the GitHub repo.\n- Fixes the error message style for missing translations.\n\n## [1.1.0] - 2026-06-28\n\n- Adds sign translation for signs placed in the world.\n- Adds menu and tooltip translation for chest-like menus and item tooltips.\n- Adds a localized settings screen, available in any of the 11 supported languages.\n- Adds speaker-prefix handling so translated messages keep the original sender's name.\n- Adds the MIT license.\n- Renames the mod to \"Universal Chat Translator\".\n- Adds automated tests and a GitHub Actions workflow for build and release.\n\n## [1.0.1] - 2026-04-19\n\n- Adds handling of the sent-message language and improves in-chat message processing.\n\n## [1.0.0] - 2026-04-19\n\nInitial release.\n\n- Live chat translation, incoming and outgoing, via Google Translate's public endpoint.\n- *Auto Translate* and *Button Mode* translation modes.\n- Mod Menu integration for configuring languages in-game.\n- Hardened parsing of sent messages and cleaned-up chat mixin constants.\n\n[1.3.0]: https://github.com/Estemobs/UltimateChatTranslator/releases/tag/v1.3.0"
+		},
+		{
+			"tag": "v1.3.1-mc1.21.8",
+			"published": "2026-07-24T15:49:47Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 491783916,
+					"name": "chat_language_translate-1.3.1.mc1.21.8.jar",
+					"url": "https://github.com/Estemobs/UltimateChatTranslator/releases/download/v1.3.1-mc1.21.8/chat_language_translate-1.3.1.mc1.21.8.jar",
+					"size": 41795,
+					"downloads": 6,
+					"inspection": 2,
+					"sha256": "6270e9a8a732eb7ac3c2a9c4e603d082fb888beb931925c2e5645dacb6a01b0a",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "chat_language_translate",
+							"version": "1.3.1.mc1.21.8",
+							"name": "Ultimate Chat Translator",
+							"description": "Automatically translates chat messages, signs, and in-game menus to the language of your choice.",
+							"minecraft": "1.21.1",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.18.4",
+								"minecraft": "1.21.1"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "40742f332a4304bd32be2c557d8150e247916ebbdfae710a89b9852b1d1ccdd5.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 17,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"duke/e/chat_language_translate/client/TranslationService.class": [
+									"java/net/http/HttpClient.send in lambda$translate$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"translate.googleapis.com": [
+								"duke/e/chat_language_translate/client/TranslationService.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\nAll notable changes to Ultimate Chat Translator are documented in this file.\n\n## [1.3.0] - 2026-07-24\n\n- Rewrites I/O in ModConfig.java with try-with-resources.\n- Renames variables in TranslationService.java.\n\n## [1.2.0] - 2026-06-28\n\nMulti-version release.\n\n- Ports the mod to Minecraft 1.21.4 and adds multi-version support (1.20.1, 1.21.1, 1.21.4, 1.21.8) with per-version builds.\n- Renames the mod to \"Ultimate Chat Translator\" and updates all references in code and README.\n- Sets Estemobs as the mod author.\n- Points the Mod Menu website/issues buttons to the GitHub repo.\n- Fixes the error message style for missing translations.\n\n## [1.1.0] - 2026-06-28\n\n- Adds sign translation for signs placed in the world.\n- Adds menu and tooltip translation for chest-like menus and item tooltips.\n- Adds a localized settings screen, available in any of the 11 supported languages.\n- Adds speaker-prefix handling so translated messages keep the original sender's name.\n- Adds the MIT license.\n- Renames the mod to \"Universal Chat Translator\".\n- Adds automated tests and a GitHub Actions workflow for build and release.\n\n## [1.0.1] - 2026-04-19\n\n- Adds handling of the sent-message language and improves in-chat message processing.\n\n## [1.0.0] - 2026-04-19\n\nInitial release.\n\n- Live chat translation, incoming and outgoing, via Google Translate's public endpoint.\n- *Auto Translate* and *Button Mode* translation modes.\n- Mod Menu integration for configuring languages in-game.\n- Hardened parsing of sent messages and cleaned-up chat mixin constants.\n\n[1.3.0]: https://github.com/Estemobs/UltimateChatTranslator/releases/tag/v1.3.0"
+		},
+		{
+			"tag": "v1.3.1-mc1.21.4",
+			"published": "2026-07-24T15:49:46Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 491783923,
+					"name": "chat_language_translate-1.3.1.mc1.21.4.jar",
+					"url": "https://github.com/Estemobs/UltimateChatTranslator/releases/download/v1.3.1-mc1.21.4/chat_language_translate-1.3.1.mc1.21.4.jar",
+					"size": 41848,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "5ed1eafe581a015f373f07c39535ac52cfc905f4133139552e71939ea455d291",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "chat_language_translate",
+							"version": "1.3.1.mc1.21.4",
+							"name": "Ultimate Chat Translator",
+							"description": "Automatically translates chat messages, signs, and in-game menus to the language of your choice.",
+							"minecraft": "1.21.1",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.18.4",
+								"minecraft": "1.21.1"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "40742f332a4304bd32be2c557d8150e247916ebbdfae710a89b9852b1d1ccdd5.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 17,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"duke/e/chat_language_translate/client/TranslationService.class": [
+									"java/net/http/HttpClient.send in lambda$translate$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"translate.googleapis.com": [
+								"duke/e/chat_language_translate/client/TranslationService.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\nAll notable changes to Ultimate Chat Translator are documented in this file.\n\n## [1.3.0] - 2026-07-24\n\n- Rewrites I/O in ModConfig.java with try-with-resources.\n- Renames variables in TranslationService.java.\n\n## [1.2.0] - 2026-06-28\n\nMulti-version release.\n\n- Ports the mod to Minecraft 1.21.4 and adds multi-version support (1.20.1, 1.21.1, 1.21.4, 1.21.8) with per-version builds.\n- Renames the mod to \"Ultimate Chat Translator\" and updates all references in code and README.\n- Sets Estemobs as the mod author.\n- Points the Mod Menu website/issues buttons to the GitHub repo.\n- Fixes the error message style for missing translations.\n\n## [1.1.0] - 2026-06-28\n\n- Adds sign translation for signs placed in the world.\n- Adds menu and tooltip translation for chest-like menus and item tooltips.\n- Adds a localized settings screen, available in any of the 11 supported languages.\n- Adds speaker-prefix handling so translated messages keep the original sender's name.\n- Adds the MIT license.\n- Renames the mod to \"Universal Chat Translator\".\n- Adds automated tests and a GitHub Actions workflow for build and release.\n\n## [1.0.1] - 2026-04-19\n\n- Adds handling of the sent-message language and improves in-chat message processing.\n\n## [1.0.0] - 2026-04-19\n\nInitial release.\n\n- Live chat translation, incoming and outgoing, via Google Translate's public endpoint.\n- *Auto Translate* and *Button Mode* translation modes.\n- Mod Menu integration for configuring languages in-game.\n- Hardened parsing of sent messages and cleaned-up chat mixin constants.\n\n[1.3.0]: https://github.com/Estemobs/UltimateChatTranslator/releases/tag/v1.3.0"
+		},
+		{
+			"tag": "v1.3.1-mc1.20.1",
+			"published": "2026-07-24T15:49:45Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 491783309,
+					"name": "chat_language_translate-1.3.1.mc1.20.1.jar",
+					"url": "https://github.com/Estemobs/UltimateChatTranslator/releases/download/v1.3.1-mc1.20.1/chat_language_translate-1.3.1.mc1.20.1.jar",
+					"size": 41821,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "be8e06c8a86fc70e1f9cfd2de310e5932538a3c6b770d64fe9eeb9eb21fe6a77",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "chat_language_translate",
+							"version": "1.3.1.mc1.20.1",
+							"name": "Ultimate Chat Translator",
+							"description": "Automatically translates chat messages, signs, and in-game menus to the language of your choice.",
+							"minecraft": "1.21.1",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.18.4",
+								"minecraft": "1.21.1"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "40742f332a4304bd32be2c557d8150e247916ebbdfae710a89b9852b1d1ccdd5.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 17,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"duke/e/chat_language_translate/client/TranslationService.class": [
+									"java/net/http/HttpClient.send in lambda$translate$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"translate.googleapis.com": [
+								"duke/e/chat_language_translate/client/TranslationService.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\nAll notable changes to Ultimate Chat Translator are documented in this file.\n\n## [1.3.0] - 2026-07-24\n\n- Rewrites I/O in ModConfig.java with try-with-resources.\n- Renames variables in TranslationService.java.\n\n## [1.2.0] - 2026-06-28\n\nMulti-version release.\n\n- Ports the mod to Minecraft 1.21.4 and adds multi-version support (1.20.1, 1.21.1, 1.21.4, 1.21.8) with per-version builds.\n- Renames the mod to \"Ultimate Chat Translator\" and updates all references in code and README.\n- Sets Estemobs as the mod author.\n- Points the Mod Menu website/issues buttons to the GitHub repo.\n- Fixes the error message style for missing translations.\n\n## [1.1.0] - 2026-06-28\n\n- Adds sign translation for signs placed in the world.\n- Adds menu and tooltip translation for chest-like menus and item tooltips.\n- Adds a localized settings screen, available in any of the 11 supported languages.\n- Adds speaker-prefix handling so translated messages keep the original sender's name.\n- Adds the MIT license.\n- Renames the mod to \"Universal Chat Translator\".\n- Adds automated tests and a GitHub Actions workflow for build and release.\n\n## [1.0.1] - 2026-04-19\n\n- Adds handling of the sent-message language and improves in-chat message processing.\n\n## [1.0.0] - 2026-04-19\n\nInitial release.\n\n- Live chat translation, incoming and outgoing, via Google Translate's public endpoint.\n- *Auto Translate* and *Button Mode* translation modes.\n- Mod Menu integration for configuring languages in-game.\n- Hardened parsing of sent messages and cleaned-up chat mixin constants.\n\n[1.3.0]: https://github.com/Estemobs/UltimateChatTranslator/releases/tag/v1.3.0"
+		},
+		{
+			"tag": "v1.3.1-mc1.21.1",
+			"published": "2026-07-24T15:49:45Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 491783415,
+					"name": "chat_language_translate-1.3.1.mc1.21.1.jar",
+					"url": "https://github.com/Estemobs/UltimateChatTranslator/releases/download/v1.3.1-mc1.21.1/chat_language_translate-1.3.1.mc1.21.1.jar",
+					"size": 41808,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "f227ccfde66405e3113c7a49e58c37f0818a7bccf787bb0ffdfd8ad718270a17",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "chat_language_translate",
+							"version": "1.3.1.mc1.21.1",
+							"name": "Ultimate Chat Translator",
+							"description": "Automatically translates chat messages, signs, and in-game menus to the language of your choice.",
+							"minecraft": "1.21.1",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.18.4",
+								"minecraft": "1.21.1"
+							},
+							"provides": [],
+							"suggests": [
+								"modmenu"
+							]
+						}
+					],
+					"icon": "40742f332a4304bd32be2c557d8150e247916ebbdfae710a89b9852b1d1ccdd5.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 17,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"duke/e/chat_language_translate/client/TranslationService.class": [
+									"java/net/http/HttpClient.send in lambda$translate$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"translate.googleapis.com": [
+								"duke/e/chat_language_translate/client/TranslationService.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Changelog\n\nAll notable changes to Ultimate Chat Translator are documented in this file.\n\n## [1.3.0] - 2026-07-24\n\n- Rewrites I/O in ModConfig.java with try-with-resources.\n- Renames variables in TranslationService.java.\n\n## [1.2.0] - 2026-06-28\n\nMulti-version release.\n\n- Ports the mod to Minecraft 1.21.4 and adds multi-version support (1.20.1, 1.21.1, 1.21.4, 1.21.8) with per-version builds.\n- Renames the mod to \"Ultimate Chat Translator\" and updates all references in code and README.\n- Sets Estemobs as the mod author.\n- Points the Mod Menu website/issues buttons to the GitHub repo.\n- Fixes the error message style for missing translations.\n\n## [1.1.0] - 2026-06-28\n\n- Adds sign translation for signs placed in the world.\n- Adds menu and tooltip translation for chest-like menus and item tooltips.\n- Adds a localized settings screen, available in any of the 11 supported languages.\n- Adds speaker-prefix handling so translated messages keep the original sender's name.\n- Adds the MIT license.\n- Renames the mod to \"Universal Chat Translator\".\n- Adds automated tests and a GitHub Actions workflow for build and release.\n\n## [1.0.1] - 2026-04-19\n\n- Adds handling of the sent-message language and improves in-chat message processing.\n\n## [1.0.0] - 2026-04-19\n\nInitial release.\n\n- Live chat translation, incoming and outgoing, via Google Translate's public endpoint.\n- *Auto Translate* and *Button Mode* translation modes.\n- Mod Menu integration for configuring languages in-game.\n- Hardened parsing of sent messages and cleaned-up chat mixin constants.\n\n[1.3.0]: https://github.com/Estemobs/UltimateChatTranslator/releases/tag/v1.3.0"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"docs": [
+		{
+			"path": "CHANGELOG.md",
+			"title": "Changelog"
+		},
+		{
+			"path": "SECURITY.md",
+			"title": "Security"
+		}
+	],
+	"contributors": {
+		"commits": 97,
+		"more": 0,
+		"people": [
+			{
+				"login": "Estemobs",
+				"commits": 97,
+				"name": "estemobs",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

@@ -1,0 +1,159 @@
+{
+	"repo": "Timyr1543/PulseOpt",
+	"host": "github",
+	"description": "134 unique, zero-overlap engine-level FPS & TPS optimizations for Minecraft 26.2 (Fabric) — audited against 66 mods (Sodium, Iris, Lithium, Lomka, ZakoOpt, ApexBoost & more).",
+	"stars": 0,
+	"archived": false,
+	"license": "MIT",
+	"created": "2026-12-31T11:27:41Z",
+	"pushed": "2026-12-31T11:27:57Z",
+	"topics": [
+		"fabric",
+		"fabric-mod",
+		"fps",
+		"java",
+		"minecraft",
+		"minecraft-mod",
+		"optimization",
+		"performance",
+		"minecraft-26-2",
+		"tps"
+	],
+	"releases": [
+		{
+			"tag": "v0.1.1-alpha",
+			"published": "2027-01-02T12:51:16Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 989660672,
+					"name": "pulseopt-0.1.1-alpha+mc26.2.jar",
+					"url": "https://github.com/Timyr1543/PulseOpt/releases/download/v0.1.1-alpha/pulseopt-0.1.1-alpha%2Bmc26.2.jar",
+					"size": 403036,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "93b445c751fbfa19345309205d6963c6a50f5cc2f029f780f39327f9649d9e4b",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "pulseopt",
+							"version": "0.1.1-alpha+mc26.2",
+							"name": "PulseOpt",
+							"description": "Engine-level FPS & TPS optimizer for MC 26.2 Fabric — higher & smoother FPS, lower CPU/GPU load, clean visuals.\nДвижковый оптимизатор FPS/TPS для MC 26.2 Fabric — высокий и стабильный FPS, меньше нагрузки на ПК без потери качества картинки.",
+							"minecraft": "~26.2",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.2",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "9c612eec9c81c4e92171ad6b9878991e9b80ee1e0552d9d0bbecea9866025952.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 183,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## ⚡ PulseOpt `0.1.1-alpha` — Zero-Overlap Compatibility & Engine Polish (MC 26.2 Fabric)\n\n> ⚠️ **Early Alpha (`0.1.1-alpha`)** — Tested on Minecraft `26.2` with Fabric Loader `0.20.1+`, Fabric API, and Java `25+`. Please report any bugs or conflicts on [Issues](https://github.com/Timyr1543/PulseOpt/issues)!\n\n---\n\n### 🇬🇧 What's Changed since `0.1.0-alpha`\n\n#### 🧹 Full 66-Mod Bytecode Deduplication (`148 → 134` 100%-Unique Mixins)\nAudited every single mixin at the method level against **66 popular Fabric 26.2 mods** (including `lomka-1.1.0-fabric+26.2.jar`, `Sodium 0.9.2`, `Iris 1.11.4`, `Sodium Extra 0.9.4`, `Lithium 0.25.3`, `ImmediatelyFast 1.16.5`, `EntityCulling 1.11.3`, `MoreCulling 1.8.1`, `BetterBlockEntities`, `AsyncParticles`, `ZakoOpt 2.1.13`, `ApexBoost 0.18.0`, `Polytone 6.7.0`, `EMF/ETF`, `C2ME`, `ModernFix`, `Dynamic FPS`, `StutterFix`) so PulseOpt never duplicates work or conflicts with companion optimization mods.\n\n**14 overlapping mixins completely removed:**\n- **Lomka 1.1.0:** `ItemTransformFastMixin` *(+ unused `ItemTransformCache`)*\n- **Lithium:** `LivingEntityEquipmentDiffMixin`\n- **Sodium:** `BakedSheetGlyphFastMixin`, `ShadowFeatureRendererMixin`\n- **ImmediatelyFast:** `RenderTypeFeatureRendererGroupMixin`\n- **Iris:** `GlyphRenderTypesFastMixin` *(conflicted with Iris `@WrapMethod select`)*\n- **ZakoOpt:** `ModelFeatureRendererFastMixin`, `ItemFeatureRendererMixin`, `ItemClusterRenderStateMixin`, `AvatarRendererMixin`\n- **ZakoOpt / ApexBoost / EntityCulling / BetterBlockEntities:** `BlockEntityRenderDispatcherMixin` *(+ unused `BlockEntityStateCache`)*\n- **ApexBoost / Polytone:** `ExperienceOrbRendererFastMixin` *(+ unused `XpOrbQuadPool`)*\n- **Sodium Extra:** `BeaconRendererMixin`, `EnchantTableRendererMixin`\n- Also removed dead `EntityShadowCache` helper class.\n\n**7 mixins surgically trimmed (unique hooks preserved, overlapping hooks removed):**\n- `SoundEngineMixin` — removed `skipEmptyQueuedSoundStream` *(Lomka 1.1.0 overlap)*; kept unique OpenAL polling/stream optimizations.\n- `StyleFastMixin` — removed `hashCode` hook *(Lomka 1.1.0 overlap)*; kept unique zero-alloc Style fast paths.\n- `HolderSetDirectFastMixin` — removed `contains` hook *(Lomka 1.1.0 overlap)*; kept unique fast paths.\n- `ClientLevelMixin` — removed `animateTick`, `doAnimateTick`, `addDestroyBlockEffect`, `addBreakingBlockEffect` *(AsyncParticles / Lithium / Sodium Extra)*; kept unique 1.5 ms `pollLightUpdates` queue pacing, distant entity tick throttling, and particle budgeting.\n- `EntityClientEngineMixin` — removed `isInWall` *(Lithium)*; kept unique client-side `applyEffectsFromBlocks`, `updateFluidInteraction`, `spawnSprintParticle`, `doWaterSplashEffect`, and `updateSwimming`.\n- `EntityRendererMixin` — removed `getPackedLightCoords` *(ZakoOpt)* and `getShadowRadius` / `extractShadow` *(ApexBoost / ZakoOpt / EMF)*; kept unique nametag & distant fire optimizations.\n- `ArmorStandRendererMixin` — removed `submit` *(ApexBoost)*; kept unique empty invisible ArmorStand zero-pixel pre-cull (`extractRenderState`).\n\n#### 🛡️ Shader & Mod Compatibility Fixes\n- **Iris Shaders Safety:** Added `FrameThresholds.irisShadersActive` guard to `CustomFeatureRendererFastMixin` and `FlameFeatureRendererMixin` so custom shader pipelines remain untouched when shaders are active.\n- **MoreCulling & ApexBoost Weather Compatibility:** Made `WeatherEffectRendererMixin.extractRenderState` non-cancellable while preserving the 2048-slot rain/snow column cache (`3× @WrapOperation`).\n\n#### 🎨 Dashboard (`F9`) & Cleanup\n- Removed all obsolete toggles/sliders from the `F9` dashboard (`PulseOptScreen`) that previously controlled retired mixins — every option in the menu now corresponds to a live, unique optimization.\n- Removed dead cache invalidation calls across `LevelExtractorMixin`, `FontManagerMixin`, `AdaptiveFpsGovernor`, `PulseOptClient`, and `PulseOptMixinPlugin`.\n\n..."
+		},
+		{
+			"tag": "v0.1.0-alpha",
+			"published": "2026-12-31T11:27:58Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 977665498,
+					"name": "pulseopt-0.1.0-alpha+mc26.2.jar",
+					"url": "https://github.com/Timyr1543/PulseOpt/releases/download/v0.1.0-alpha/pulseopt-0.1.0-alpha%2Bmc26.2.jar",
+					"size": 452571,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "e51e9e478be469d1156c5b76c0dafc55bec20d59af661c1c1adef46d1788a180",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "pulseopt",
+							"version": "0.1.0-alpha+mc26.2",
+							"name": "PulseOpt",
+							"description": "Engine-level FPS & TPS optimizer for MC 26.2 Fabric — higher & smoother FPS, lower CPU/GPU load, clean visuals.\nДвижковый оптимизатор FPS/TPS для MC 26.2 Fabric — высокий и стабильный FPS, меньше нагрузки на ПК без потери качества картинки.",
+							"minecraft": "~26.2",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.2",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "9c612eec9c81c4e92171ad6b9878991e9b80ee1e0552d9d0bbecea9866025952.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 202,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## ⚡ PulseOpt 0.1.0-alpha (Minecraft 26.2 Fabric)\n\nInitial public alpha release of **PulseOpt**!\n\n### Highlights\n- **148 unique engine-level mixins** (32 common + 116 client) with **0 overlaps** against Sodium, Iris, Lithium, C2ME, ModernFix, ImmediatelyFast, EntityCulling, MoreCulling, BetterBlockEntities, AsyncParticles, Dynamic FPS, and StutterFix.\n- **Noticeable FPS & 1% / 0.1% Low boost** both standalone and stacked with large optimization modpacks — without downgrading vanilla graphics settings.\n- **Built-in Dashboard (F9 or ModMenu):** 5 presets (ENGINE → HYPER), 9 UI themes, zero-cost on-demand telemetry, and automated A/B FPS benchmark (/pulseopt compare).\n\n### Requirements\n- Minecraft 26.2\n- Fabric Loader \u0000.20.1+ & **Fabric API**\n- Java 25+ *(ModMenu optional)*\n\n> ⚠️ Early alpha build — bug reports, crash logs, and mod compatibility feedback are very welcome in [Issues](https://github.com/Timyr1543/PulseOpt/issues)!"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [
+		"pulseopt-avatar.png"
+	],
+	"docs": [],
+	"contributors": {
+		"commits": 2,
+		"more": 0,
+		"people": [
+			{
+				"login": "Timyr1543",
+				"commits": 2,
+				"name": "Timyr12",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

@@ -1,0 +1,138 @@
+{
+	"repo": "bht1346/Meteor-Text-Fix",
+	"host": "github",
+	"description": "Meteor 汉化文字显示修复补丁（独立插件，不含任何功能，与各版本汉化插件共存）",
+	"stars": 0,
+	"archived": false,
+	"license": "GPL-3.0",
+	"created": "2026-12-28T12:32:55Z",
+	"pushed": "2026-12-31T09:10:22Z",
+	"releases": [
+		{
+			"tag": "v1.21.1",
+			"published": "2026-12-31T08:54:04Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 977052226,
+					"name": "WurstI18n-1.21.1.jar",
+					"url": "https://github.com/bht1346/Meteor-Text-Fix/releases/download/v1.21.1/WurstI18n-1.21.1.jar",
+					"size": 23965,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "03670d2484dc2ce1cf706a8cafb5af942ed66ced91939dd0fa30a822f76f8000",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "wurst-i18n",
+							"version": "1.21.1",
+							"name": "Wurst I18n Patch",
+							"description": "独立汉化文本补丁，与 Wurst Client 本体共存",
+							"minecraft": "1.21.1",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"wurst"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.15.10",
+								"minecraft": "1.21.1",
+								"java": ">=21"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 2,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### 中文\n\n#### 修复\n\n1. **启动崩溃 `IllegalAccessError: Update to non-static final field net.wurstclient.settings.Setting.name`**：原实现在 `Setting` 构造函数 RETURN 后的独立 handler 方法中给 `final` 字段 `name`、`description` 赋值，JVM 禁止从 `<init>` 之外更新 final 实例字段，导致 Wurst 初始化时直接崩溃。改为在构造入口 `Objects.requireNonNull` 调用处通过 `@ModifyArg` 替换参数，由 `<init>` 自身把中文写入 final 字段，既消除崩溃，也保证 `getName()` 作为设置文件键名与命令名时与界面显示一致。\n2. **Mixin 注入失败 `InvalidInjectionException: Specified index 0 for @ModifyArg is invalid for args (Ljava/lang/Object;), expected Ljava/lang/String;`**：`Objects.requireNonNull` 的泛型擦除后参数类型为 `Object`，`@ModifyArg` 的 handler 入参与返回类型必须与其一致；已将 `wursti18n$localizeName` / `wursti18n$localizeDescription` 的签名改为 `Object`，并在方法内部做类型判断与转换。\n\n3. **启动崩溃 `NullPointerException: Cannot invoke \"net.wurstclient.WurstTranslator.getWurstsCurrentLanguage()\" because \"translator\" is null`**：`Setting` 构造发生在 `WurstTranslator` 初始化之前，对 `WText.translated(...)` 类型的描述直接调用 `toString()` 会提前触发翻译器查询导致空指针。改为只提取纯字面量 `WText`（`WLiteralTextContent`）做映射，包含翻译键的 `WText` 原样交给 Wurst 官方语言文件处理，不再提前调用翻译器。\n\n#### 新增\n\n1. Wurst Client 1.21.1 独立汉化文本补丁：补全 `assets/wurst/translations/zh_cn.json` 至与官方英文版 321 条逐条对齐，官方已有 197 条译文原样保留，补齐缺失的 124 条描述；\n2. 覆盖展开设置项与实体过滤器中的硬编码英文文本：以 `net.wurstclient.settings.Setting` 为唯一注入点，按英文原文映射为中文，包含 Killaura 等模块展开后的「选择攻击哪些生物」过滤器名称与描述、全部 303 条设置项名称及 29 条过滤器描述；\n3. 独立安装、与 Wurst 本体共存，不修改本体、不包含任何功能；只改文本字段，不触碰渲染、网络或实体逻辑，可与 Sodium、Iris 及附属优化 mod 共存；Java 21 字节码，对应 Wurst 7.51.2 MC1.21.1。\n\n安装后需在 Wurst Options -> Translations 中关闭 Force English 以启用语言文件。"
+		},
+		{
+			"tag": "v26.x",
+			"published": "2026-12-28T13:14:42Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 958577928,
+					"name": "MeteorTextFix-26.x.jar",
+					"url": "https://github.com/bht1346/Meteor-Text-Fix/releases/download/v26.x/MeteorTextFix-26.x.jar",
+					"size": 36456,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "6b0267e04d7f1c64bd56474ad75fefdfbc9f3bcb2853569e3b73a057a39d9d98",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "textfix",
+							"version": "1.21.11",
+							"name": "Meteor 文字显示通用补丁",
+							"description": "全版本通用的 Meteor 汉化文字显示修复补丁：重建精简 CJK 字体图集，修复名称截断、只剩句号、距离/模式/血量不显示等问题。可与各版本汉化插件共存。",
+							"minecraft": "*",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"meteor-client"
+							],
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 2,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### 中文\n\n#### 修复\n\n1. **26.2+ 汉化插件字体图集打包失败导致名称截断、只剩句号、距离/模式/血量不显示**：26.2+ 版 Meteor-I18n-Support-plugin 的 `FontMixin` 把 `0x4E00` 起 20976 个连续 CJK 码点一次性打进 8192² 图集；在大字号（如名牌使用的 81）下 `stbtt_PackFontRanges` 打包失败并将全部字形矩形清零，仅拉丁标点可用，表现为玩家/模块名称只剩前三两字或单个英文句号、距离与模式及血量数字全部消失。本补丁在 `Font` 构造函数返回后接管，用 7167 个精选码点（中文标点与符号优先 + GB2312 常用汉字 + 语言文件字符）重新打包并重建 `charMap`、重新上传图集纹理；不改动原构造的常量、`cdata` 与 `packRange.flip()`，与原插件的 Font Mixin 零冲突；图集较小时按 7167 → 6000 → 4500 → … 自动降档重试，最差保留原状不崩溃。已逐版本核验 26.2 / 26.3 / 26.4 字体结构一致，单 jar 互通。"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"docs": [],
+	"contributors": {
+		"commits": 9,
+		"more": 0,
+		"people": [
+			{
+				"login": "bht1346",
+				"commits": 9,
+				"name": "bwt1346",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

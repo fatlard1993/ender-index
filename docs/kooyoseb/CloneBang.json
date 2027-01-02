@@ -1,0 +1,9 @@
+{
+	"docs": [
+		{
+			"path": "docs/plugin-bridge.md",
+			"title": "CloneBang Paper Plugin Bridge",
+			"text": "# CloneBang Paper Plugin Bridge\n\nThis document describes the compatibility layer reserved for the future Paper plugin.\n\nThe mod does not require the plugin. If no plugin is detected, CloneBang keeps using its local/client-side fallback behavior.\n\n## Protocol\n\n- Protocol version: `1`\n- Client to server channel: `clonebang:plugin_hello`\n- Server to client channel: `clonebang:plugin_status`\n\n## Client Hello Payload\n\nSent by the mod after joining a server, only when the server advertises the channel as sendable.\n\nBinary fields:\n\n1. VarInt `protocolVersion`\n2. UTF string `modVersion` max 64 chars\n\n## Plugin Status Payload\n\nSent by the future Paper plugin to announce support and feature flags.\n\nBinary fields:\n\n1. VarInt `protocolVersion`\n2. UTF string `pluginVersion` max 64 chars\n3. Boolean `safeMode`\n4. Boolean `optimizedCloneCommands`\n5. Boolean `structureStorageApi`\n\n## Intended Use\n\nThe Paper plugin should stay an optimization and safety API, not a full replacement for the mod.\n\nPlanned responsibilities:\n\n- validate clone/placement requests server-side\n- expose safer server storage hooks\n- reduce crash risk from unsupported server behavior\n- provide feature flags so the mod can choose safer flows\n\nThe mod settings screen already displays whether the server API plugin is connected, missing, waiting, or incompatible.\n"
+		}
+	]
+}

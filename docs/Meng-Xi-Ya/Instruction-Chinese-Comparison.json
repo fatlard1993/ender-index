@@ -1,0 +1,24 @@
+{
+	"docs": [
+		{
+			"path": "docs/ARCHITECTURE.md",
+			"title": "客户端架构",
+			"text": "# 客户端架构\n\n[Java 源码](../src/main/java/local/zhcommandhints)与[资源](../src/main/resources)分别参与编译和打包。Fabric 通过 Mixin 配置加载聊天界面扩展，通过可选 Mod Menu 入口打开设置。\n\n## 从输入到显示\n\n`CommandListMixin` 读取当前解析结果，`CommandScope` 定位跳转到根节点的 `run`。`CommandLabels` 优先检查完整自定义路径，再查子命令、内置词表和参数。`RowRanges` 为每个弹窗保存候选替换起点，`CandidateLayout` 负责双列测量与裁切。`ChatUsageMixin` 处理参数用法提示。补全仍交给原版 `Suggestion.apply`。\n\n## 编辑与存储\n\n`CommandCatalog` 提取可见路径。`CommandSources` 识别来源，`CommandTree` 组织分组，`RowPages` 计算页码。`CommandRows` 处理控件绘制、鼠标与键盘，`CustomLabelsScreen` 管理筛选和编辑。`CustomLabels` 校验 UTF-8 TSV，先写临时文件再替换。`HintSettings` 管理显示偏好。\n\n## 版本差异\n\n`build.py` 在临时目录适配旧版绘制返回值、不同输入接口及 26.x 命名类。原始资源中的版本字段是模板值，安装包的实际约束由构建目标决定。\n"
+		},
+		{
+			"path": "docs/PRIVACY.md",
+			"title": "隐私与问题反馈",
+			"text": "# 隐私与问题反馈\n\n模组在客户端读取可见指令树和候选上下文，使用本地词表生成提示。当前版本无需向外部翻译服务发送输入。多人游戏中的正常命令补全和发送由游戏处理。\n\n自定义路径可能含玩家名、坐标或服务器专用指令。导出 TSV 会包含已保存的自定义对照，分享前请逐行检查。导入会合并同名路径，建议先导出备份。\n\n反馈时请使用模拟账号名和示例坐标，裁去聊天、服务器地址、令牌及本机用户名。只提交与问题有关的日志片段。构建缓存、游戏客户端和私人配置请保留在本地。\n"
+		},
+		{
+			"path": "docs/CODING-STANDARDS.md",
+			"title": "编码与兼容规范",
+			"text": "# 编码与兼容规范\n\n- Java 和 Python 使用 UTF-8、四空格缩进。新增 Java 类型放到对应包路径。纯逻辑与游戏接口分开，便于离线测试。\n- Mixin 改动需核对注入描述符、映射和可见性。保留 `CommandRows` 中构建脚本识别的输入标记。避免在逐帧绘制中读文件或联网。\n- 翻译只改变展示。保持大小写、原始替换区间及 `//` 路径。无法判断的候选保留原文。新增词条用完整上下文限定，检查同名命令和自定义覆盖。\n- 测试使用临时目录，覆盖成功、取消、无效输入和恢复。报告具体的 Java、游戏及 Loader 版本。\n"
+		},
+		{
+			"path": "docs/RELEASE.md",
+			"title": "发行检查",
+			"text": "# 发行检查\n\n1. 对照[兼容矩阵](DEVELOPMENT.md)核对 `build.py` 的版本和四组目标。运行完整测试并检查 CI。\n2. 每组单独编译，检查包内 `fabric.mod.json`、Mixin、图标与词表。排除测试类、游戏文件和个人配置。\n3. 在隔离客户端检查中英文排列、Tab、双列裁切、自动行数、嵌套指令、列表键鼠、筛选、翻页和 TSV 往返。分别记录游戏版本与 Loader，标明未测组合。\n4. 发布前更新 README、更新记录和发行说明。列出各组游戏版本、最低 Loader、Java 和下载文件。经授权后才创建标签和发行版，逐一核对下载文件 SHA-256。\n5. 回退时关闭游戏，备份自定义配置并换回原版本对应的单个 JAR。保留历史发行记录。\n"
+		}
+	]
+}

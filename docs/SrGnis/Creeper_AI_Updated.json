@@ -1,0 +1,19 @@
+{
+	"docs": [
+		{
+			"path": "docs/index.md",
+			"title": "Creeper AI Updated developer guide (Fabric)",
+			"text": "# Creeper AI Updated developer guide (Fabric)\nWelcome to the Creeper AI Updated developper guide.\n\nHere you will find information on what this project does and how it does it.\n\nWith the help of this guide you can understand and collaborate in this project more easily.\n\n## Overview\n\nThis mod modifies and adds different Creeper goals in order for them to be able to detect players through walls and destroy these walls to breach the player defenses.\n\nOther modifications that this mods adds are:\n\n- Creeper explosions create fire.\n- Adjustable viewing distance.\n- Creepers leap at targets like spiders do.\n- Adds probability of creepers spawning powered.\n\n## Project architecture\n\nAll the modifications are done using mixins and new goals, the main class is only used to load the user configuration.\n\nThere are two important mixins which do all the work, the rest are just Acessors wich grant acces to protected values/metods.\n\n### WorldMixin\n\nChecks if the creeper explosion should create fire.\n\nIt just changes the createfire bool in the method createExplosion of World if the entity which created the explosion is a creeper and if the config states that.\n\n### MobEntityMixin\n\nDetects when a mob spawns, checks if is a creeper and applies the modifications to it. More info [here](MobEntityMixin.md).\n\n### XrayFollowTargetGoal\n\nResponsible of allowing creepers to see trough walls.\n\nIt just creates a FollowTargetGoal and add the .ignoreVisibility() predicate to it to allow the mob to see trough walls.\n\n### BreachCreeperIgniteGoal\n\nHas all the logic that allows creepers breach walls. More info [here](BreachCreeperIgniteGoal.md).\n"
+		},
+		{
+			"path": "docs/BreachCreeperIgniteGoal.md",
+			"title": "BreachCreeperIgniteGoal",
+			"text": "# BreachCreeperIgniteGoal\n\nThis new goal is wich allow creepers to brach walls.\n\nA creeper can execute the goal if it:\n\n1. Is not exploding already:\n\n> `this.creeper.getFuseSpeed() > 0`\n\n2. Has a target:\n\n> `livingEntity != null`\n\n3. Is exploding the the normal way:\n\n> `normalExpl = this.creeper.squaredDistanceTo(livingEntity) < 9.0D`\n\n4. or should breach a wall:\n\n> `creeper.age > 60 && !creeper.isNavigating() && creeper.squaredDistanceTo(livingEntity) < CreeperAIUpdated.config.breachingRadius`\n\nWith the last conditions some times when a creeper sees a player starts to explode though there is a path to the player.\n\nThis happens because sometimes when the creeper gets a target and executes the goal it has not yet calculated the path to the target.\n\nThis is solved on the method `preBreakWall` where a path from the creeper to the target is calculated and if the path is not ended, forces the creeper to follow it.\n\nThe creeper only would stop exploding if:\n\n1. Losses his target\n\n> `this.target == null`\n\n2. Was exploding the normal way and the target gets away\n\n> `this.normalExpl && this.creeper.squaredDistanceTo(this.target) > 49.0D`\n\n"
+		},
+		{
+			"path": "docs/MobEntityMixin.md",
+			"title": "MobEntityMixin",
+			"text": "# MobEntityMixin\n\nThis mixin is where almost all the creeper modications are applied.\n\nIt injects code into the initialize method of LivingEntity detecting when a creeper spwawns and appling modifications to it.\n\nHere follows a explanation of what it does:\n\n## Spawning powered\n\nThe probability of spawning powered is only aplied to creepers that spawn naturally, NBT tags are used to apply the powered state to the creeper.\n\n## Goal manipulation\n\nWe need to add and remove goals from the creepers, there is not a straight forward way to remove a especific goal so we use the order in which these goals are declared on the CreeperEntity class to get a hint of the position of these in the array.(A generic method to remove goals is needed)\n"
+		}
+	]
+}

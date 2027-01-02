@@ -1,0 +1,9 @@
+{
+	"docs": [
+		{
+			"path": "docs/adding-loads.md",
+			"title": "Adding loads",
+			"text": "# Adding loads\n\nWhat a load does is a file in `data/<your namespace>/cannon_effect/`. A mod or a data pack can ship as many as it likes, and `/reload` reads them again. A whole block with no file of its own hits by how hard it is and stands where it lands.\n\n```json\n{\n\t\"loads\": [\"minecraft:bookshelf\", \"#minecraft:planks\"],\n\t\"damage\": 3,\n\t\"shove\": 1.2,\n\t\"burst\": {\n\t\t\"radius\": 4,\n\t\t\"effects\": [{ \"id\": \"minecraft:slow_falling\", \"seconds\": 5 }]\n\t}\n}\n```\n\nOnly `loads` is needed.\n\n| Field | What it says | Left out |\n|-------|--------------|----------|\n| `loads` | Item ids, or item and block tags with a `#` | |\n| `priority` | The higher wins where two files name one load the same way. An id always beats a tag | 0 |\n| `speed` | How fast it flies beside other loads, 0.1 to 2 | 1 |\n| `damage` | A direct hit at a middling charge. One gunpowder halves it, eight add half again | By how hard the block is |\n| `shove` | How hard whoever it hits is pushed, 0 to 5 | 0.5 |\n| `bounces` | How many times it bounces before it lands, to 10 | 0 |\n| `spray` | Bursts from the barrel over what is close in front, and does not fly | false |\n| `wear` | Goes on the head it hits, if that head is bare. Never on an armor stand | false |\n| `blast` | An explosion: `radius`, `per_powder` added for each gunpowder, `fire`, `breaks`, `hurts` | None |\n| `burst` | Everyone near where it lands: `radius`, `freeze` and `burn` in seconds, `douse`, `cure`, and `effects` | None |\n| `lands` | `placed`, `dropped` or `spent` | `placed` |\n\nTNT is a `blast` with a `radius` of 4.\n\nTo let in a block that is not quite whole, add it to the item tag `block-cannon-justfatlard:also_loads`. To keep one out, add it to `block-cannon-justfatlard:never_loads`.\n"
+		}
+	]
+}

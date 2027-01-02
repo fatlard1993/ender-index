@@ -1,0 +1,14 @@
+{
+	"docs": [
+		{
+			"path": "docs/update-firework-restriction-prompt.md",
+			"title": "Prompt: Update firework restriction callbacks for other MC versions",
+			"text": "# Prompt: Update firework restriction callbacks for other MC versions\n\nUse this prompt when porting `DisableFireworkRocket.java` to another Minecraft version.\n\n```text\nWe're porting @src/client/java/com/xurify/elytraassistant/DisableFireworkRocket.java to Minecraft [VERSION].\n\nPreserve this behavior:\n\n1. Inspect the held item in both hands through the item-use and block-use callbacks.\n2. If it is a firework rocket and the configured restriction applies, return the callback's blocking result.\n3. Do not whitelist interactive blocks. A restricted rocket must not launch when aimed at a bell, chest, door, workstation, entity, or any other target.\n4. Allow rockets while the player is actually fall-flying so Elytra boosts still work.\n5. Keep the OFF, WHILE_WEARING_ELYTRA, and FLIGHT_ONLY modes unchanged.\n6. Use the target version's callback and result types, then run the full Gradle check.\n\nDo not reintroduce a block-class whitelist. Returning PASS for an interactive block allows vanilla to continue and can cause the rocket to launch.\n```\n\n## Validation checklist\n\n- Restricted rocket aimed at air: blocked.\n- Restricted rocket aimed at a generic block: blocked.\n- Restricted rocket aimed at an interactive block: blocked.\n- Restricted rocket used on an entity: blocked if vanilla falls back to item use.\n- Rocket while fall-flying: allowed.\n- OFF mode: allowed.\n- Both hands tested.\n"
+		},
+		{
+			"path": "docs/plans/2026-07-27-rocket-restriction-design.md",
+			"title": "Rocket Restriction Design",
+			"text": "# Rocket Restriction Design\n\n## Goal\n\nReplace two overlapping rocket toggles with one explicit mode.\n\n## Modes\n\n- `Off`: allow rockets normally.\n- `While wearing Elytra`: block rockets while an Elytra is equipped unless the player is fall-flying.\n- `Flight only`: block rockets unless the player is fall-flying.\n\n## Compatibility\n\nKeep the existing boolean fields as hidden legacy config fields. On first load of an older config, map the two values to the equivalent mode, mark the migration complete, and save the result. Existing behavior maps as follows:\n\n| Existing values | New mode |\n| --- | --- |\n| both off | Off |\n| wearing-Elytra on only | While wearing Elytra |\n| global restriction on | Flight only |\n\n## Runtime behavior\n\nUse the selected mode in item-in-air, block-use, and entity-use callbacks. A player who is fall-flying may always use a rocket for an Elytra boost.\n\n## Validation\n\nBuild the default 26.2 target and the 26.1.x target. Manually test each new mode on the existing MultiMC instances.\n"
+		}
+	]
+}

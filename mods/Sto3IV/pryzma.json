@@ -1,0 +1,874 @@
+{
+	"repo": "Sto3IV/pryzma",
+	"host": "github",
+	"description": "Native OptiFine and McPatcher support for NeoForge. Because converting your resource packs to 10+ different mod formats is unacceptable.",
+	"stars": 2,
+	"archived": false,
+	"license": "NOASSERTION",
+	"created": "2026-09-11T09:21:10Z",
+	"pushed": "2026-12-31T02:44:47Z",
+	"releases": [
+		{
+			"tag": "v2.6.1-beta.9",
+			"published": "2026-12-31T00:29:51Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 974969586,
+					"name": "pryzma-2.6.1-beta.9.jar",
+					"url": "https://github.com/Sto3IV/pryzma/releases/download/v2.6.1-beta.9/pryzma-2.6.1-beta.9.jar",
+					"size": 5447287,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "c37eafbe04284392a0f6935a48e19fee73d4d3453736c330361c76630ec8d50f",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "pryzma",
+							"version": "2.6.1-beta.9",
+							"name": "Pryzma",
+							"description": "Pryzma is a Minecraft optimization mod. It allows Minecraft to run faster and look better with full support for shaders, HD textures and many configuration options.",
+							"minecraft": "[26.4.1]",
+							"environment": "client",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[26.4.1,)",
+								"minecraft": "[26.4.1]"
+							},
+							"suggests": [
+								"distanthorizons"
+							],
+							"breaks": [
+								"sodium",
+								"embeddium",
+								"rubidium",
+								"iris",
+								"oculus",
+								"aetherium",
+								"vulkanmod",
+								"optifinecapes",
+								"capes",
+								"cape-provider",
+								"justzoom",
+								"zoomify"
+							],
+							"breaksVersions": {
+								"sodium": "[0,)",
+								"embeddium": "[0,)",
+								"rubidium": "[0,)",
+								"iris": "[0,)",
+								"oculus": "[0,)",
+								"aetherium": "[0,)",
+								"vulkanmod": "[0,)",
+								"optifinecapes": "[0,)",
+								"capes": "[0,)",
+								"cape-provider": "[0,)",
+								"justzoom": "[0,)",
+								"zoomify": "[0,)"
+							}
+						}
+					],
+					"icon": "925d185dcb28b5f2c69cf0ee2ca9d881c14686bd81b29196743c84e7f7db2773.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 4,
+						"classes": 2073,
+						"jars": [
+							"META-INF/jarjar/antlr4-runtime-4.13.1.jar",
+							"META-INF/jarjar/glsl-transformer-3.0.0-pre3.jar",
+							"META-INF/jarjar/jcpp-1.4.14.jar"
+						],
+						"capabilities": {
+							"network": {
+								"net/pryzma/player/CapeUtils.class": [
+									"java/net/http/HttpClient.send in lambda$downloadCape$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"META-INF/jarjar/jcpp-1.4.14.jar!org/anarres/cpp/BuildMetadata.class": [
+									"java/net/URL.openStream in <init>"
+								]
+							},
+							"unsafe": {
+								"net/pryzma/shader/vertices/MemoryAccess.class": [
+									"sun/misc/Unsafe.getInt in getInt",
+									"sun/misc/Unsafe.getFloat in getFloat",
+									"sun/misc/Unsafe.getLong in getLong",
+									"sun/misc/Unsafe.getShort in getShort",
+									"sun/misc/Unsafe.getByte in getByte",
+									"sun/misc/Unsafe.putInt in setInt",
+									"sun/misc/Unsafe.putFloat in setFloat",
+									"sun/misc/Unsafe.putLong in setLong",
+									"sun/misc/Unsafe.putShort in setShort",
+									"sun/misc/Unsafe.putByte in setByte",
+									"sun/misc/Unsafe.copyMemory in copy"
+								],
+								"net/pryzma/farlands/gen/LevelStub.class": [
+									"\"sun.misc.Unsafe\" by name"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"net/pryzma/gui/PrCapeScreen.class": [
+									"net/minecraft/client/User.getAccessToken"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"optifine.net": [
+								"net/pryzma/gui/PrCapeScreen.class"
+							],
+							"s.optifine.net": [
+								"net/pryzma/player/CapeUtils.class"
+							],
+							"modrinth.com": [
+								"net/pryzma/shader/gui/element/ShaderPackSelectionList.class"
+							],
+							"www.anarres.org": [
+								"META-INF/jarjar/jcpp-1.4.14.jar!org/anarres/cpp/Main.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Happy New Year\n\n## Highlights (`Pryzma v2.6.1-beta.9` — Minecraft `26.4.1` / NeoForge `26.4.1.7-beta`)\n\n### Unified Custom Item Textures (`CIT`) Pipeline\n* **Classic & Modern Pack Path Conventions:** Folded `optifine/`, `mcpatcher/`, and `citresewn/` roots onto a single logical resource tree with full `./` and `../` relative path normalization, ordered conjunctive (`AND`) matching across repeated `nbt.*` and `components.*` lines, `enchantment_levels` range aliases, legacy `nbt.Enchantments.*` / `StoredEnchantments.*` / `ChargedProjectiles.*` component translation, lenient JSON model parsing, and automatic discovery of custom pack-namespaced parent models omitted by vanilla `26.4` `ModelDiscovery`.\n* **2D Handheld Transforms, Multi-Atlas 3D Weapons & Emissive (`_e`) Overlays:** Inherited per-item `item/handheld` display transforms on 2D CIT weapon and tool sprites, applied `.properties` texture overrides onto template models, partitioned mixed-atlas 3D item geometry cleanly across `blocks.png` and `items.png`, and baked zero-extra-pass full-bright `_e.png` item quad overlays gated live by `Emissive Textures` (with centralized `emissive.properties` suffix lookup and single-glint protection).\n* **Custom Enchantment Glints & Non-Atlas Armor / Elytra Animations:** Rendered custom `type=enchantment` glint layers on items, worn armor, and `type=elytra` wings via `POSITION_TEX_COLOR` equal-depth pipelines (supporting `blend=glint`, `r`/`g`/`b`/`a` channel multipliers, selector-driven rules without `enchantmentIDs`, rotated/scrolled UV transforms, and `useGlint=false` vanilla foil suppression), and added a non-atlas texture strip animation ticker supporting both `anim/*.properties` sheets and direct `.png.mcmeta` vertical strips on custom armor, elytra, and their emissive layers.\n\n### Vulkan Upload Alignment, UI Tooltips & Search Polish\n* **Vulkan Staging Buffer Alignment (`NeoForge 26.4.1.7-beta`):** Updated the loader target to `NeoForge 26.4.1.7-beta` and aligned `VulkanCommandEncoder.writeToTexture` staging buffer allocations to `lcm(4, texelBlockSize)` so odd-sized `R8` glyph uploads cannot misalign subsequent `RGBA8` `VkBufferImageCopy` offsets on strict Vulkan drivers.\n* **Tooltip & Search Refinements:** Cleared re-applied vanilla `TooltipHolder` instances on `OptionInstance` sliders and cycle buttons inside `Pryzma` settings screens, unified the `Japanese Glyph Variants` hover card in `Font Settings`, folded Cyrillic `ё` -> `е` in the settings search index, and refined Russian `Farlands` localization labels."
+		},
+		{
+			"tag": "v2.6.1-beta.8",
+			"published": "2026-12-27T07:26:45Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 950929920,
+					"name": "pryzma-2.6.1-beta.8.jar",
+					"url": "https://github.com/Sto3IV/pryzma/releases/download/v2.6.1-beta.8/pryzma-2.6.1-beta.8.jar",
+					"size": 5396889,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "b7157712075186781fd864eaa1833c39d0a365e79fa59a4bfcc5d202fe71e4e2",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "pryzma",
+							"version": "2.6.1-beta.8",
+							"name": "Pryzma",
+							"description": "Pryzma is a Minecraft optimization mod. It allows Minecraft to run faster and look better with full support for shaders, HD textures and many configuration options.",
+							"minecraft": "[26.4.1]",
+							"environment": "client",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[26.4.1,)",
+								"minecraft": "[26.4.1]"
+							},
+							"suggests": [
+								"distanthorizons"
+							],
+							"breaks": [
+								"sodium",
+								"embeddium",
+								"rubidium",
+								"iris",
+								"oculus",
+								"aetherium",
+								"vulkanmod",
+								"optifinecapes",
+								"capes",
+								"cape-provider",
+								"justzoom",
+								"zoomify"
+							],
+							"breaksVersions": {
+								"sodium": "[0,)",
+								"embeddium": "[0,)",
+								"rubidium": "[0,)",
+								"iris": "[0,)",
+								"oculus": "[0,)",
+								"aetherium": "[0,)",
+								"vulkanmod": "[0,)",
+								"optifinecapes": "[0,)",
+								"capes": "[0,)",
+								"cape-provider": "[0,)",
+								"justzoom": "[0,)",
+								"zoomify": "[0,)"
+							}
+						}
+					],
+					"icon": "925d185dcb28b5f2c69cf0ee2ca9d881c14686bd81b29196743c84e7f7db2773.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 4,
+						"classes": 2057,
+						"jars": [
+							"META-INF/jarjar/antlr4-runtime-4.13.1.jar",
+							"META-INF/jarjar/glsl-transformer-3.0.0-pre3.jar",
+							"META-INF/jarjar/jcpp-1.4.14.jar"
+						],
+						"capabilities": {
+							"network": {
+								"net/pryzma/player/CapeUtils.class": [
+									"java/net/http/HttpClient.send in lambda$downloadCape$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"META-INF/jarjar/jcpp-1.4.14.jar!org/anarres/cpp/BuildMetadata.class": [
+									"java/net/URL.openStream in <init>"
+								]
+							},
+							"unsafe": {
+								"net/pryzma/shader/vertices/MemoryAccess.class": [
+									"sun/misc/Unsafe.getInt in getInt",
+									"sun/misc/Unsafe.getFloat in getFloat",
+									"sun/misc/Unsafe.getLong in getLong",
+									"sun/misc/Unsafe.getShort in getShort",
+									"sun/misc/Unsafe.getByte in getByte",
+									"sun/misc/Unsafe.putInt in setInt",
+									"sun/misc/Unsafe.putFloat in setFloat",
+									"sun/misc/Unsafe.putLong in setLong",
+									"sun/misc/Unsafe.putShort in setShort",
+									"sun/misc/Unsafe.putByte in setByte",
+									"sun/misc/Unsafe.copyMemory in copy"
+								],
+								"net/pryzma/farlands/gen/LevelStub.class": [
+									"\"sun.misc.Unsafe\" by name"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"net/pryzma/gui/PrCapeScreen.class": [
+									"net/minecraft/client/User.getAccessToken"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"optifine.net": [
+								"net/pryzma/gui/PrCapeScreen.class"
+							],
+							"s.optifine.net": [
+								"net/pryzma/player/CapeUtils.class"
+							],
+							"modrinth.com": [
+								"net/pryzma/shader/gui/element/ShaderPackSelectionList.class"
+							],
+							"www.anarres.org": [
+								"META-INF/jarjar/jcpp-1.4.14.jar!org/anarres/cpp/Main.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Highlights (`Pryzma v2.6.1-beta.8` — Minecraft `26.4.1` / NeoForge `26.4.1.5-beta`)\n\n### `Other Settings` Cleanup & Tooltip Accuracy\n* **Streamlined `Other...` Grid (`6 × 2`):** Removed four non-functional placeholder toggles (`Screenshot Size`, `Show GL Errors`, `Lagometer`, and `Debug Profiler`) from `Video Settings -> Other...`, global settings search, and all 45 language files, leaving a clean symmetrical 12-option layout. Legacy keys in existing `optionspr.txt` files are safely ignored on load.\n* **Accurate `Advanced Tooltips` Description:** Removed the outdated shader-option ID claim from the `Advanced Tooltips` hover card across all 45 locales (`F3 + H` item inspection behavior is described accurately), and included `advancedItemTooltips = false` in `Reset Video Settings...`.\n\n### `Window Type` Geometry & SDL3 Fullscreen Transitions\n* **Preserved Windowed Bounds Across Fullscreen Modes:** Fixed a Windows SDL3 transition bug where cycling `Borderless -> Fullscreen -> Bordered` overwrote the saved windowed dimensions with the full desktop monitor size during the intermediate `leaveBorderlessFullscreenWindow()` resize callback (`WindowFullscreenMixin`).\n* **Full 45-Locale Labels, Live `F11` Sync & Right-Click Cycling:** Localized `Window Type` mode labels (`Bordered`, `Borderless`, `Fullscreen`) across all 45 languages, synchronized the button and `Fullscreen Mode` slider state immediately when toggling `F11`, released bound SDL exclusive display modes cleanly on return to windowed mode, and enabled right-click backward cycling on option buttons.\n\n### Strictly Singleplayer-Only `Time` & `Weather` Controls\n* **Dynamic `Allow Commands` Support:** Fixed `Time` (and aligned `Weather`) in worlds originally created in Survival mode where `Allow Commands` is enabled later via `Pause -> World Options` — both controls now respond immediately on the next server tick whenever Creative mode or `Allow Commands` is active, while Survival worlds without commands enabled keep natural server weather and daylight rules intact.\n* **Zero Multiplayer / LAN Footprint (`SINGLEPLAYER ONLY`):** `Time` and `Weather` operate exclusively on an unpublished local `IntegratedServer` and never dispatch network commands or packets — remote multiplayer servers and open-to-LAN sessions remain completely unaffected even if the player holds operator/admin permissions. Added explicit `SINGLEPLAYER ONLY` warnings to both tooltips across all 45 locales."
+		},
+		{
+			"tag": "v2.5.9",
+			"published": "2026-12-27T07:26:34Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 950929301,
+					"name": "pryzma-2.5.9.jar",
+					"url": "https://github.com/Sto3IV/pryzma/releases/download/v2.5.9/pryzma-2.5.9.jar",
+					"size": 5120342,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "c60b5f6e512179f522da0e483f00b4b49e5fc120200a01fbe17da9a8d56afede",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "pryzma",
+							"version": "2.5.9",
+							"name": "Pryzma",
+							"description": "Pryzma is a Minecraft optimization mod. It allows Minecraft to run faster and look better with full support for shaders, HD textures and many configuration options.",
+							"minecraft": "[26.3]",
+							"environment": "client",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[26.3,)",
+								"minecraft": "[26.3]"
+							},
+							"suggests": [
+								"distanthorizons"
+							],
+							"breaks": [
+								"sodium",
+								"embeddium",
+								"rubidium",
+								"iris",
+								"oculus",
+								"aetherium",
+								"vulkanmod",
+								"optifinecapes",
+								"capes",
+								"cape-provider",
+								"justzoom",
+								"zoomify"
+							],
+							"breaksVersions": {
+								"sodium": "[0,)",
+								"embeddium": "[0,)",
+								"rubidium": "[0,)",
+								"iris": "[0,)",
+								"oculus": "[0,)",
+								"aetherium": "[0,)",
+								"vulkanmod": "[0,)",
+								"optifinecapes": "[0,)",
+								"capes": "[0,)",
+								"cape-provider": "[0,)",
+								"justzoom": "[0,)",
+								"zoomify": "[0,)"
+							}
+						}
+					],
+					"icon": "925d185dcb28b5f2c69cf0ee2ca9d881c14686bd81b29196743c84e7f7db2773.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 4,
+						"classes": 1990,
+						"jars": [
+							"META-INF/jarjar/antlr4-runtime-4.13.1.jar",
+							"META-INF/jarjar/glsl-transformer-3.0.0-pre3.jar",
+							"META-INF/jarjar/jcpp-1.4.14.jar"
+						],
+						"capabilities": {
+							"network": {
+								"net/pryzma/player/CapeUtils.class": [
+									"java/net/http/HttpClient.send in lambda$downloadCape$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"META-INF/jarjar/jcpp-1.4.14.jar!org/anarres/cpp/BuildMetadata.class": [
+									"java/net/URL.openStream in <init>"
+								]
+							},
+							"unsafe": {
+								"net/pryzma/shader/vertices/MemoryAccess.class": [
+									"sun/misc/Unsafe.getInt in getInt",
+									"sun/misc/Unsafe.getFloat in getFloat",
+									"sun/misc/Unsafe.getLong in getLong",
+									"sun/misc/Unsafe.getShort in getShort",
+									"sun/misc/Unsafe.getByte in getByte",
+									"sun/misc/Unsafe.putInt in setInt",
+									"sun/misc/Unsafe.putFloat in setFloat",
+									"sun/misc/Unsafe.putLong in setLong",
+									"sun/misc/Unsafe.putShort in setShort",
+									"sun/misc/Unsafe.putByte in setByte",
+									"sun/misc/Unsafe.copyMemory in copy"
+								],
+								"net/pryzma/farlands/gen/LevelStub.class": [
+									"\"sun.misc.Unsafe\" by name"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"net/pryzma/gui/PrCapeScreen.class": [
+									"net/minecraft/client/User.getAccessToken"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"optifine.net": [
+								"net/pryzma/gui/PrCapeScreen.class"
+							],
+							"s.optifine.net": [
+								"net/pryzma/player/CapeUtils.class"
+							],
+							"modrinth.com": [
+								"net/pryzma/shader/gui/element/ShaderPackSelectionList.class"
+							],
+							"www.anarres.org": [
+								"META-INF/jarjar/jcpp-1.4.14.jar!org/anarres/cpp/Main.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Highlights (`Pryzma v2.5.9` — Minecraft `26.3` / NeoForge `26.3.0.101`)\n\n### `Other Settings` Cleanup & Tooltip Accuracy\n* **Streamlined `Other...` Grid (`6 × 2`):** Removed four non-functional placeholder toggles (`Screenshot Size`, `Show GL Errors`, `Lagometer`, and `Debug Profiler`) from `Video Settings -> Other...`, global settings search, and all 45 language files, leaving a clean symmetrical 12-option layout. Legacy keys in existing `optionspr.txt` files are safely ignored on load.\n* **Accurate `Advanced Tooltips` Description:** Removed the outdated shader-option ID claim from the `Advanced Tooltips` hover card across all 45 locales (`F3 + H` item inspection behavior is described accurately), and included `advancedItemTooltips = false` in `Reset Video Settings...`.\n\n### `Window Type` Geometry & SDL3 Fullscreen Transitions\n* **Preserved Windowed Bounds Across Fullscreen Modes:** Fixed a Windows SDL3 transition bug where cycling `Borderless -> Fullscreen -> Bordered` overwrote the saved windowed dimensions with the full desktop monitor size during the intermediate `leaveBorderlessFullscreenWindow()` resize callback (`WindowFullscreenMixin`).\n* **Full 45-Locale Labels, Live `F11` Sync & Right-Click Cycling:** Localized `Window Type` mode labels (`Bordered`, `Borderless`, `Fullscreen`) across all 45 languages, synchronized the button and `Fullscreen Mode` slider state immediately when toggling `F11`, released bound SDL exclusive display modes cleanly on return to windowed mode, and enabled right-click backward cycling on option buttons.\n\n### Strictly Singleplayer-Only `Time` & `Weather` Controls\n* **Dynamic `Allow Commands` Support:** Fixed `Time` (and aligned `Weather`) in worlds originally created in Survival mode where `Allow Commands` is enabled later via `Pause -> World Options` — both controls now respond immediately on the next server tick whenever Creative mode or `Allow Commands` is active, while Survival worlds without commands enabled keep natural server weather and daylight rules intact.\n* **Zero Multiplayer / LAN Footprint (`SINGLEPLAYER ONLY`):** `Time` and `Weather` operate exclusively on an unpublished local `IntegratedServer` and never dispatch network commands or packets — remote multiplayer servers and open-to-LAN sessions remain completely unaffected even if the player holds operator/admin permissions. Added explicit `SINGLEPLAYER ONLY` warnings to both tooltips across all 45 locales."
+		},
+		{
+			"tag": "v2.6.1-beta.7",
+			"published": "2026-12-26T12:19:33Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 946299951,
+					"name": "pryzma-2.6.1-beta.7.jar",
+					"url": "https://github.com/Sto3IV/pryzma/releases/download/v2.6.1-beta.7/pryzma-2.6.1-beta.7.jar",
+					"size": 5422746,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "fcc10e4c7d4b0bababa2d29fdd32ee8fa9d96fcc15e3c35651e60ec7d106da89",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "pryzma",
+							"version": "2.6.1-beta.7",
+							"name": "Pryzma",
+							"description": "Pryzma is a Minecraft optimization mod. It allows Minecraft to run faster and look better with full support for shaders, HD textures and many configuration options.",
+							"minecraft": "[26.4.1]",
+							"environment": "client",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[26.4.1,)",
+								"minecraft": "[26.4.1]"
+							},
+							"suggests": [
+								"distanthorizons"
+							],
+							"breaks": [
+								"sodium",
+								"embeddium",
+								"rubidium",
+								"iris",
+								"oculus",
+								"aetherium",
+								"vulkanmod",
+								"optifinecapes",
+								"capes",
+								"cape-provider",
+								"justzoom",
+								"zoomify"
+							],
+							"breaksVersions": {
+								"sodium": "[0,)",
+								"embeddium": "[0,)",
+								"rubidium": "[0,)",
+								"iris": "[0,)",
+								"oculus": "[0,)",
+								"aetherium": "[0,)",
+								"vulkanmod": "[0,)",
+								"optifinecapes": "[0,)",
+								"capes": "[0,)",
+								"cape-provider": "[0,)",
+								"justzoom": "[0,)",
+								"zoomify": "[0,)"
+							}
+						}
+					],
+					"icon": "925d185dcb28b5f2c69cf0ee2ca9d881c14686bd81b29196743c84e7f7db2773.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 4,
+						"classes": 2056,
+						"jars": [
+							"META-INF/jarjar/antlr4-runtime-4.13.1.jar",
+							"META-INF/jarjar/glsl-transformer-3.0.0-pre3.jar",
+							"META-INF/jarjar/jcpp-1.4.14.jar"
+						],
+						"capabilities": {
+							"network": {
+								"net/pryzma/player/CapeUtils.class": [
+									"java/net/http/HttpClient.send in lambda$downloadCape$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"META-INF/jarjar/jcpp-1.4.14.jar!org/anarres/cpp/BuildMetadata.class": [
+									"java/net/URL.openStream in <init>"
+								]
+							},
+							"unsafe": {
+								"net/pryzma/shader/vertices/MemoryAccess.class": [
+									"sun/misc/Unsafe.getInt in getInt",
+									"sun/misc/Unsafe.getFloat in getFloat",
+									"sun/misc/Unsafe.getLong in getLong",
+									"sun/misc/Unsafe.getShort in getShort",
+									"sun/misc/Unsafe.getByte in getByte",
+									"sun/misc/Unsafe.putInt in setInt",
+									"sun/misc/Unsafe.putFloat in setFloat",
+									"sun/misc/Unsafe.putLong in setLong",
+									"sun/misc/Unsafe.putShort in setShort",
+									"sun/misc/Unsafe.putByte in setByte",
+									"sun/misc/Unsafe.copyMemory in copy"
+								],
+								"net/pryzma/farlands/gen/LevelStub.class": [
+									"\"sun.misc.Unsafe\" by name"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"net/pryzma/gui/PrCapeScreen.class": [
+									"net/minecraft/client/User.getAccessToken"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"optifine.net": [
+								"net/pryzma/gui/PrCapeScreen.class"
+							],
+							"s.optifine.net": [
+								"net/pryzma/player/CapeUtils.class"
+							],
+							"modrinth.com": [
+								"net/pryzma/shader/gui/element/ShaderPackSelectionList.class"
+							],
+							"www.anarres.org": [
+								"META-INF/jarjar/jcpp-1.4.14.jar!org/anarres/cpp/Main.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Pryzma v2.6.1-beta.7 — Minecraft 26.4.1 (NeoForge 26.4.1.5-beta)\n\n### UI, Controls & Tooltip Polish\n- **Zero-Jump Slider Grab & Live Step Snapping:** Clicking anywhere on an `8px` slider handle now grabs it in place instead of snapping the handle center to the cursor across vanilla option sliders, `Video Settings`, and shaderpack option sliders. Stepped sliders quantize handle movement immediately while dragging rather than sitting off-grid until mouse release.\n- **Unified Raised `Done` Footer Alignment:** Raised the `Options` screen `Done` button clear of the in-game HUD hotbar so it aligns pixel-for-pixel with `Video Settings` and all Pryzma sub-screens across GUI scales and compact window sizes.\n- **Opaque Sapphire Tooltips & Clean Corner Borders:** Upgraded option tooltip cards to an opaque `0xFF080B10` backdrop so underlying widget text never bleeds through, eliminated double-blended corner alpha pixels on the `1px` border, and added automatic footer/version-label clearance.\n- **Ergonomic `Zoom` (`C`) & Duplicate-Mod Conflict Guards:** Kept smooth camera `Zoom` bound to `C` by default for comfortable `Ctrl + WASD` sprint ergonomics, and added clear startup incompatibility notices in `neoforge.mods.toml` for `Just Zoom` (`justzoom`) and `Zoomify` (`zoomify`) to avoid conflicting FOV and mouse-sensitivity hooks.\n\n### Performance, Modpack Integration & Commands\n- **CPU Thread Budget & Cooperative Farlands Yield:** Capped manual Farlands LOD worker threads to half the logical CPU count (up to `12` threads, matching physical core count on SMT processors), scaled `Threads (CPU)` presets proportionally on `< 24`-thread systems, and added lock-free cooperative yielding in the Farlands worker pool during near-chunk meshing bursts.\n- **Native `Default Options` Modpack Integration:** Added an optional `ServiceLoader` `DefaultOptionsPlugin` (`EARLY_INIT` stage with `Options.load()` reload synchronization) so modpacks shipping `defaultoptions/optionspr.txt` apply defaults cleanly on first launch and export via `/defaultoptions save`, with zero extra runtime dependencies when `Default Options` is not installed.\n- **Retired Legacy `/pryzma pregen` Command:** Removed the standalone pregeneration command, superseded by Farlands procedural `NoiseTerrain` LOD synthesis and NeoForge's built-in `/neoforge generate` command.\n\n### Defaults & 45-Language Localization Updates\n- **Fresh Config & Reset Defaults:** Updated fresh-install `optionspr.txt` generation and `Reset Video Settings` defaults so `Detail Distance` defaults to `256m` and Farlands `Grass Distance` defaults to `Hidden` (`-1`), with matching `(default)` tooltip markers across all 45 locales.\n- **Clearer Farlands Terminology:** Disambiguated English Farlands flora options into `Trees & Structures` and `Grass Distance` (`en_us`, `en_gb`, `en_ud`) with matching global search aliases, and unified Russian Farlands headers and labels under pure Cyrillic `Дальние земли` (`ru_ru`).\n- **NeoForge Update:** Updated target loader version to **NeoForge `26.4.1.5-beta`**."
+		},
+		{
+			"tag": "v2.5.8",
+			"published": "2026-12-26T12:19:27Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 946299489,
+					"name": "pryzma-2.5.8.jar",
+					"url": "https://github.com/Sto3IV/pryzma/releases/download/v2.5.8/pryzma-2.5.8.jar",
+					"size": 5146201,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "a6f1166e44855e89cda82a1eec4e63dbe0fdb0b9c2bab8e98f256d8c567d26bd",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "pryzma",
+							"version": "2.5.8",
+							"name": "Pryzma",
+							"description": "Pryzma is a Minecraft optimization mod. It allows Minecraft to run faster and look better with full support for shaders, HD textures and many configuration options.",
+							"minecraft": "[26.3]",
+							"environment": "client",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[26.3,)",
+								"minecraft": "[26.3]"
+							},
+							"suggests": [
+								"distanthorizons"
+							],
+							"breaks": [
+								"sodium",
+								"embeddium",
+								"rubidium",
+								"iris",
+								"oculus",
+								"aetherium",
+								"vulkanmod",
+								"optifinecapes",
+								"capes",
+								"cape-provider",
+								"justzoom",
+								"zoomify"
+							],
+							"breaksVersions": {
+								"sodium": "[0,)",
+								"embeddium": "[0,)",
+								"rubidium": "[0,)",
+								"iris": "[0,)",
+								"oculus": "[0,)",
+								"aetherium": "[0,)",
+								"vulkanmod": "[0,)",
+								"optifinecapes": "[0,)",
+								"capes": "[0,)",
+								"cape-provider": "[0,)",
+								"justzoom": "[0,)",
+								"zoomify": "[0,)"
+							}
+						}
+					],
+					"icon": "925d185dcb28b5f2c69cf0ee2ca9d881c14686bd81b29196743c84e7f7db2773.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 4,
+						"classes": 1989,
+						"jars": [
+							"META-INF/jarjar/antlr4-runtime-4.13.1.jar",
+							"META-INF/jarjar/glsl-transformer-3.0.0-pre3.jar",
+							"META-INF/jarjar/jcpp-1.4.14.jar"
+						],
+						"capabilities": {
+							"network": {
+								"net/pryzma/player/CapeUtils.class": [
+									"java/net/http/HttpClient.send in lambda$downloadCape$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"META-INF/jarjar/jcpp-1.4.14.jar!org/anarres/cpp/BuildMetadata.class": [
+									"java/net/URL.openStream in <init>"
+								]
+							},
+							"unsafe": {
+								"net/pryzma/shader/vertices/MemoryAccess.class": [
+									"sun/misc/Unsafe.getInt in getInt",
+									"sun/misc/Unsafe.getFloat in getFloat",
+									"sun/misc/Unsafe.getLong in getLong",
+									"sun/misc/Unsafe.getShort in getShort",
+									"sun/misc/Unsafe.getByte in getByte",
+									"sun/misc/Unsafe.putInt in setInt",
+									"sun/misc/Unsafe.putFloat in setFloat",
+									"sun/misc/Unsafe.putLong in setLong",
+									"sun/misc/Unsafe.putShort in setShort",
+									"sun/misc/Unsafe.putByte in setByte",
+									"sun/misc/Unsafe.copyMemory in copy"
+								],
+								"net/pryzma/farlands/gen/LevelStub.class": [
+									"\"sun.misc.Unsafe\" by name"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"net/pryzma/gui/PrCapeScreen.class": [
+									"net/minecraft/client/User.getAccessToken"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"optifine.net": [
+								"net/pryzma/gui/PrCapeScreen.class"
+							],
+							"s.optifine.net": [
+								"net/pryzma/player/CapeUtils.class"
+							],
+							"modrinth.com": [
+								"net/pryzma/shader/gui/element/ShaderPackSelectionList.class"
+							],
+							"www.anarres.org": [
+								"META-INF/jarjar/jcpp-1.4.14.jar!org/anarres/cpp/Main.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Pryzma v2.5.8 — Minecraft 26.3 (NeoForge 26.3.0.101)\n\n### UI, Controls & Tooltip Polish\n- **Zero-Jump Slider Grab & Live Step Snapping:** Clicking anywhere on an `8px` slider handle now grabs it in place instead of snapping the handle center to the cursor across vanilla option sliders, `Video Settings`, and shaderpack option sliders. Stepped sliders quantize handle movement immediately while dragging rather than sitting off-grid until mouse release.\n- **Unified Raised `Done` Footer Alignment:** Raised the `Options` screen `Done` button clear of the in-game HUD hotbar so it aligns pixel-for-pixel with `Video Settings` and all Pryzma sub-screens across GUI scales and compact window sizes.\n- **Opaque Sapphire Tooltips & Clean Corner Borders:** Upgraded option tooltip cards to an opaque `0xFF080B10` backdrop so underlying widget text never bleeds through, eliminated double-blended corner alpha pixels on the `1px` border, and added automatic footer/version-label clearance.\n- **Ergonomic `Zoom` (`C`) & Duplicate-Mod Conflict Guards:** Kept smooth camera `Zoom` bound to `C` by default for comfortable `Ctrl + WASD` sprint ergonomics, and added clear startup incompatibility notices in `neoforge.mods.toml` for `Just Zoom` (`justzoom`) and `Zoomify` (`zoomify`) to avoid conflicting FOV and mouse-sensitivity hooks.\n\n### Performance, Modpack Integration & Commands\n- **CPU Thread Budget & Cooperative Farlands Yield:** Capped manual Farlands LOD worker threads to half the logical CPU count (up to `12` threads, matching physical core count on SMT processors), scaled `Threads (CPU)` presets proportionally on `< 24`-thread systems, and added lock-free cooperative yielding in the Farlands worker pool during near-chunk meshing bursts.\n- **Native `Default Options` Modpack Integration:** Added an optional `ServiceLoader` `DefaultOptionsPlugin` (`EARLY_INIT` stage with `Options.load()` reload synchronization) so modpacks shipping `defaultoptions/optionspr.txt` apply defaults cleanly on first launch and export via `/defaultoptions save`, with zero extra runtime dependencies when `Default Options` is not installed.\n- **Retired Legacy `/pryzma pregen` Command:** Removed the standalone pregeneration command, superseded by Farlands procedural `NoiseTerrain` LOD synthesis and NeoForge's built-in `/neoforge generate` command.\n\n### Defaults & 45-Language Localization Updates\n- **Fresh Config & Reset Defaults:** Updated fresh-install `optionspr.txt` generation and `Reset Video Settings` defaults so `Detail Distance` defaults to `256m` and Farlands `Grass Distance` defaults to `Hidden` (`-1`), with matching `(default)` tooltip markers across all 45 locales.\n- **Clearer Farlands Terminology:** Disambiguated English Farlands flora options into `Trees & Structures` and `Grass Distance` (`en_us`, `en_gb`, `en_ud`) with matching global search aliases, and unified Russian Farlands headers and labels under pure Cyrillic `Дальние земли` (`ru_ru`)."
+		},
+		{
+			"tag": "v2.6.1-beta.6",
+			"published": "2026-12-26T08:19:38Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 945293672,
+					"name": "pryzma-2.6.1-beta.6.jar",
+					"url": "https://github.com/Sto3IV/pryzma/releases/download/v2.6.1-beta.6/pryzma-2.6.1-beta.6.jar",
+					"size": 5452020,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "0294f1b9760d140d490e39fdb488de050b86eb40aef175603ecca1ec5e29f04d",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "pryzma",
+							"version": "2.6.1-beta.6",
+							"name": "Pryzma",
+							"description": "Pryzma is a Minecraft optimization mod. It allows Minecraft to run faster and look better with full support for shaders, HD textures and many configuration options.",
+							"minecraft": "[26.4.1]",
+							"environment": "client",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[26.4.1,)",
+								"minecraft": "[26.4.1]"
+							},
+							"suggests": [
+								"distanthorizons"
+							],
+							"breaks": [
+								"sodium",
+								"embeddium",
+								"rubidium",
+								"iris",
+								"oculus",
+								"aetherium",
+								"vulkanmod",
+								"optifinecapes",
+								"capes",
+								"cape-provider"
+							],
+							"breaksVersions": {
+								"sodium": "[0,)",
+								"embeddium": "[0,)",
+								"rubidium": "[0,)",
+								"iris": "[0,)",
+								"oculus": "[0,)",
+								"aetherium": "[0,)",
+								"vulkanmod": "[0,)",
+								"optifinecapes": "[0,)",
+								"capes": "[0,)",
+								"cape-provider": "[0,)"
+							}
+						}
+					],
+					"icon": "925d185dcb28b5f2c69cf0ee2ca9d881c14686bd81b29196743c84e7f7db2773.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 4,
+						"classes": 2053,
+						"jars": [
+							"META-INF/jarjar/antlr4-runtime-4.13.1.jar",
+							"META-INF/jarjar/glsl-transformer-3.0.0-pre3.jar",
+							"META-INF/jarjar/jcpp-1.4.14.jar"
+						],
+						"capabilities": {
+							"network": {
+								"net/pryzma/player/CapeUtils.class": [
+									"java/net/http/HttpClient.send in lambda$downloadCape$0",
+									"java/net/http/HttpClient.newBuilder in <clinit>"
+								],
+								"META-INF/jarjar/jcpp-1.4.14.jar!org/anarres/cpp/BuildMetadata.class": [
+									"java/net/URL.openStream in <init>"
+								]
+							},
+							"unsafe": {
+								"net/pryzma/shader/vertices/MemoryAccess.class": [
+									"sun/misc/Unsafe.getInt in getInt",
+									"sun/misc/Unsafe.getFloat in getFloat",
+									"sun/misc/Unsafe.getLong in getLong",
+									"sun/misc/Unsafe.getShort in getShort",
+									"sun/misc/Unsafe.getByte in getByte",
+									"sun/misc/Unsafe.putInt in setInt",
+									"sun/misc/Unsafe.putFloat in setFloat",
+									"sun/misc/Unsafe.putLong in setLong",
+									"sun/misc/Unsafe.putShort in setShort",
+									"sun/misc/Unsafe.putByte in setByte",
+									"sun/misc/Unsafe.copyMemory in copy"
+								],
+								"net/pryzma/farlands/gen/LevelStub.class": [
+									"\"sun.misc.Unsafe\" by name"
+								]
+							}
+						},
+						"signals": {
+							"session": {
+								"net/pryzma/gui/PrCapeScreen.class": [
+									"net/minecraft/client/User.getAccessToken"
+								]
+							}
+						},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"optifine.net": [
+								"net/pryzma/gui/PrCapeScreen.class"
+							],
+							"s.optifine.net": [
+								"net/pryzma/player/CapeUtils.class"
+							],
+							"modrinth.com": [
+								"net/pryzma/shader/gui/element/ShaderPackSelectionList.class"
+							],
+							"www.anarres.org": [
+								"META-INF/jarjar/jcpp-1.4.14.jar!org/anarres/cpp/Main.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### Highlights (Minecraft `26.4.1` / NeoForge `26.4.1` — Native Vulkan & OpenGL)\n\n- **Unified `Better Grass` & `Better Snow` Across Near Chunks and `Farlands` LODs**\n  - Restored full vanilla and modded foliage detection on Minecraft `26.4.1` (including modded grasses, flowers, and custom turf blocks such as `Biomes O' Plenty`) with per-quad model caching and snowy grass rims even when `Better Grass` is `OFF`.\n  - Extended `Better Grass` (`OFF` / `Fast` / `Fancy`) and `Better Snow` directly into `Farlands` distant LOD terrain and procedural `NoiseTerrain` border rings, eliminating `64x64` tile seams across ungenerated mountain and snow slopes.\n- **`Farlands` Canopy Skylight Attenuation & Grounded Flora Shading**\n  - Added vertical skylight attenuation beneath tree canopies and stone overhangs, grounded corner and root ambient occlusion for `flat` and `cross` ground flora, and strict `1x1m` scale plant emission so forest undergrowth and flowers shade naturally day and night across both **Vulkan** and **OpenGL**.\n- **Unified Small-Flora Sliders (`Detail Distance` & `Farlands -> Plant Distance`) Across 45 Languages**\n  - Unified `Details... -> Detail Distance` (`Hidden` -> `48m..256m` -> `All`) and added `Farlands... -> Plant Distance` (`Hidden` -> `64m..512m` -> `All`, defaulting to `All`) with instant zero-remesh GPU distance cutoff, VRAM plant quad stripping at `Hidden`, and pixel-fitted labels across all 45 built-in localizations.\n- **`Pryzma` Keybind Category, Cross-Backend `3D Mesh View` & Bordered Tooltip Cards**\n  - Added a dedicated `Pryzma` section directly below `Movement` in `Options -> Controls -> Key Binds` with unified `pr.key.*` IDs: `Zoom` (`C`), plus optional unbound `Toggle Shaders` and singleplayer `3D Mesh View` wireframe inspection across both Vulkan and OpenGL with automatic `TAA` history clearing.\n  - Unified all video-setting, search-result, font-screen, shader-screen, and keybind tooltips onto high-contrast dark cards with a crisp border."
+		}
+	],
+	"readme": "README.md",
+	"funding": [
+		{
+			"platform": "github",
+			"url": "https://github.com/sponsors/Sto3IV"
+		},
+		{
+			"platform": "custom",
+			"url": "https://boosty.to/sto3iv"
+		},
+		{
+			"platform": "custom",
+			"url": "https://ko-fi.com/sto3iv"
+		}
+	],
+	"pictures": [
+		"badges/01_shaders_support_included.png",
+		"badges/02_native_shaders_support.png",
+		"badges/03_iris_incompatible.png",
+		"badges/04_sodium_embeddium_incompatible.png",
+		"badges/05_pryzma_required.png",
+		"badges/06_optifine_packs_supported.png",
+		"badges/07_mcpatcher_format_supported.png",
+		"badges/08_no_iris_pryzma_shaders.png",
+		"badges/09_no_sodium_pryzma_more.png",
+		"badges/10_available_for_neoforge.png",
+		"badges/11_iris_shaderpacks_supported.png"
+	],
+	"docs": [],
+	"contributors": {
+		"commits": 198,
+		"more": 0,
+		"people": [
+			{
+				"login": "Sto3IV",
+				"commits": 198,
+				"funding": [
+					{
+						"platform": "custom",
+						"url": "https://boosty.to/sto3iv"
+					},
+					{
+						"platform": "ko_fi",
+						"url": "https://ko-fi.com/sto3iv"
+					}
+				]
+			}
+		]
+	},
+	"history": 1
+}

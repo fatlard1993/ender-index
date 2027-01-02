@@ -1,0 +1,9 @@
+{
+	"docs": [
+		{
+			"path": "docs/amecs.md",
+			"title": "Building the bundled Amecs modules",
+			"text": "# Building the bundled Amecs modules\n\nThe Minecraft 26.3 Amecs port is built from upstream commit\n[`0fa9a8c05fdc45c229872214024bb5ae69c1506c`](https://github.com/Siphalor/amecs/tree/0fa9a8c05fdc45c229872214024bb5ae69c1506c).\nIts sources remain ignored under `third_party/`. Both GitHub workflows fetch\nthat exact commit and run `scripts/prepare-amecs.ps1` before building this mod.\nThe shared module build configuration is tracked at `gradle/amecs.gradle`.\n\nFor a fresh local checkout, use Java 25, Gradle 9.6.1, Git, and PowerShell 7:\n\n```powershell\ngit clone --no-checkout https://github.com/Siphalor/amecs.git .gradle/amecs-upstream\ngit -C .gradle/amecs-upstream checkout --detach 0fa9a8c05fdc45c229872214024bb5ae69c1506c\npwsh -File scripts/prepare-amecs.ps1\ngradle build\n```\n\nIf Gradle is not on PATH, pass `-GradleCommand /path/to/gradle` (or the Windows\n`gradle.bat` path) to the preparation script.\n\nPreparation verifies the upstream commit, pins Loom to 1.17.21 for Gradle 9.6.1,\nand runs upstream's build/preprocessor. It copies the three required modules'\nJava sources and processed resources, retaining copyright headers, the\nApache-2.0 license, and Lombok configuration. It removes inactive preprocessor\ncomments and corrects the legacy dummy metadata version to `0.0.0`. Each bundled\nmodule JAR contains the upstream license.\n"
+		}
+	]
+}

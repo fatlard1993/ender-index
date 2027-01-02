@@ -1,0 +1,9 @@
+{
+	"docs": [
+		{
+			"path": "docs/item-tape.md",
+			"title": "Measuring Tape Item - Disabled",
+			"text": "# Measuring Tape Item - Disabled\n\nThe Measuring Tape item is currently **disabled** pending implementation of the keystone feature.\n\n## How to Re-enable\n\nTo re-enable the Measuring Tape, uncomment the following sections:\n\n### 1. Item Registration (`src/main/java/.../registry/ModItems.java`)\n\n```java\n// Uncomment this:\npublic static final Item MEASURING_TAPE = register(\"measuring_tape\",\n        MeasuringTapeItem::new,\n        new Item.Properties().stacksTo(1));\n\n// Remove this line:\n// public static final Item MEASURING_TAPE = null;\n```\n\n### 2. Give Command (`src/main/java/.../command/StrutturaCommand.java`)\n\nIn `executeGive()` method, uncomment:\n```java\nItemStack tapeStack = new ItemStack(ModItems.MEASURING_TAPE);\nboolean tapeAdded = player.getInventory().add(tapeStack);\n```\n\nAnd restore the original success/partial logic.\n\n### 3. Attack Handler (`src/main/java/.../Architect.java`)\n\nUncomment:\n```java\nTapeAttackHandler.getInstance().register();\n```\n\n## Current Implementation Status\n\nThe Tape has the following logic already implemented:\n\n- **Right-click on block**: Checks if block is in construction (base only, not rooms)\n- **Left-click on block**: Same validation as right-click\n- **Right/Left-click on entity**: Shows \"no action yet\" message if entity is in construction\n- **Error messages**:\n  - Not in editing mode\n  - Editing a room (must be in base construction)\n  - Block/entity not part of construction\n\n## TODO\n\n- Implement keystone block marking/unmarking\n- Implement keystone GUI\n- Define what keystone blocks do (spawn anchor points?)\n"
+		}
+	]
+}

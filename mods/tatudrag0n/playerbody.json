@@ -1,0 +1,653 @@
+{
+	"repo": "tatudrag0n/playerbody",
+	"host": "github",
+	"description": "A native, player-legal movement and interaction body API for Minecraft agents.",
+	"stars": 0,
+	"archived": false,
+	"license": "Apache-2.0",
+	"created": "2026-12-31T04:03:53Z",
+	"pushed": "2027-01-01T13:50:45Z",
+	"topics": [
+		"ai-agents",
+		"benchmark",
+		"fabric",
+		"llm-agents",
+		"minecraft",
+		"minecraft-bot",
+		"minecraft-java",
+		"body-api"
+	],
+	"releases": [
+		{
+			"tag": "v0.8.0",
+			"published": "2027-01-01T10:39:09Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 983185368,
+					"name": "playerbody-0.8.0.jar",
+					"url": "https://github.com/tatudrag0n/playerbody/releases/download/v0.8.0/playerbody-0.8.0.jar",
+					"size": 43459,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "825ed57e7893029925c6e9cd7df355fbd887fbd5aa7790be636415cc28070460",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "playerbody",
+							"version": "0.8.0",
+							"name": "PlayerBody",
+							"description": "A native, player-legal movement and interaction body API for Minecraft agents.",
+							"minecraft": "~26.4.1",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4.1",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "c18ddbf8d246345e9c786e325f9ee12e9329bfbc34c6034d4b80fd8da4e77247.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 15,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"dev/playerbody/client/BodyServer.class": [
+									"com/sun/net/httpserver/HttpServer.create in start",
+									"com/sun/net/httpserver/HttpServer.createContext in start",
+									"com/sun/net/httpserver/HttpServer.setExecutor in start",
+									"com/sun/net/httpserver/HttpServer.start in start",
+									"com/sun/net/httpserver/HttpServer.stop in stop"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"127.0.0.1": [
+								"dev/playerbody/client/PlayerBodyClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# PlayerBody v0.8.0 — Ender Dragon defeat, verified on the server\n\nPlayerBody now includes an Ender Dragon fight controller. On 2027-01-01 the agent (`Player30`) defeated a real Ender Dragon in the live `minecraft:the_end` dimension of the local test server.\n\n## Verified\n\n- Server log 19:37:37: `Player30 has made the advancement [Free the End]` (also `[Monster Hunter]`).\n- RCON after the kill: `execute in minecraft:the_end if entity @e[type=minecraft:ender_dragon]` -> `Test failed`; no end crystals remain.\n- Final report: `benchmarks/results/dragon-fight-7.json` — victory true, 213.4 s, health 11.0, 4 heal episodes.\n- Evidence summary: `benchmarks/results/dragon-victory-evidence.json`; procedure and limits: `docs/ender-dragon.md`.\n\n## What was added\n\n- `benchmarks/dragon.ts`: crystals first, then the main dragon; bow lead tuning; golden-apple healing; vantage patrol for crystals hidden from center.\n- `CombatFollower.targetPassiveTypes` for end crystals (main dragon parts stay excluded).\n- `CombatFollower.bowLeadFactor` and bow speed/gravity tuning.\n- Observation `entity_radius` bound raised from 32 to 128 (and End force-loading) to see all crystals and the dragon.\n- 67 SDK tests; CI.\n\n## Honest limits\n\nThe End arena was prepared with RCON: an end-stone platform at y=70, cleared 9x9 pillar columns, force-loaded chunks, enchanted gear and a spawnpoint. The fight was resumed across multiple runs; the final 213.4 s run started with 0 crystals and the dragon already at 136 HP. The final run also used one manual recenter teleport after the dragon knocked the agent away. Natural End traversal, natural pillar climbing, and a clean one-shot no-intervention run are not yet validated.\n\n## Requirements\n\n- Minecraft Java Edition 26.4.1\n- Fabric Loader 0.20.1 or newer\n- Fabric API 0.170.1+26.4.1\n- Java 25"
+		},
+		{
+			"tag": "v0.7.0",
+			"published": "2027-01-01T06:37:28Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 982261749,
+					"name": "playerbody-0.7.0.jar",
+					"url": "https://github.com/tatudrag0n/playerbody/releases/download/v0.7.0/playerbody-0.7.0.jar",
+					"size": 43457,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "d621d4e7095da376b1f9bfdaff2e8c109d609a126d414e38b399b64f2b2856b0",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "playerbody",
+							"version": "0.7.0",
+							"name": "PlayerBody",
+							"description": "A native, player-legal movement and interaction body API for Minecraft agents.",
+							"minecraft": "~26.4.1",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4.1",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "c18ddbf8d246345e9c786e325f9ee12e9329bfbc34c6034d4b80fd8da4e77247.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 15,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"dev/playerbody/client/BodyServer.class": [
+									"com/sun/net/httpserver/HttpServer.create in start",
+									"com/sun/net/httpserver/HttpServer.createContext in start",
+									"com/sun/net/httpserver/HttpServer.setExecutor in start",
+									"com/sun/net/httpserver/HttpServer.start in start",
+									"com/sun/net/httpserver/HttpServer.stop in stop"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"127.0.0.1": [
+								"dev/playerbody/client/PlayerBodyClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# PlayerBody v0.7.0 — PvP breadth: bow, stages, enchanted gear, potions\n\nv0.7.0 expands PvP beyond iron sword/axe/shield duels. It is a breadth release with an honest, mixed human record; it does not claim the agent wins every situation.\n\n## Highlights\n\n- **Stages:** `--stage iron_arena | pillars | blocks | open_sky`. `pillars` has four stone pillars; `blocks` has a central 5×2 wall and scattered cover; `open_sky` removes the roof and lights.\n- **Bow:** `bowSlot`, `bowMinDistance`, `bowDrawMs`, `bowCooldownMs`, `bowArrowSpeed`, `bowGravity`. Draws and releases a bow, leads moving targets using `velocity`, compensates arrow drop, then switches to a melee slot inside `bowMinDistance`.\n- **Sword opening timing:** `avoidBlockedAttacks: true` waits for the opponent's shield to lower. Isolated sword+shield mirror: 5/5 (baseline was 1/3).\n- **Dynamic weapon switching:** `weaponSlot` / `shieldBreakerSlot` switch to an axe while the target is blocking.\n- **Advanced loadouts:** item components for Sharpness V axes, Protection IV armor, Unbreaking shields, healing potions, tipped arrows and splash potions. Loadout fields `secondary`, `arrows`, `arrowItem`, `extraItems`, `goldenApples`.\n- **Hunger:** PvP setup now restores saturation and food for both players.\n- **Safety:** scripted mode requires `--scripted-opponent`; human mode uses `--human-opponent` and `--wait-for-human`.\n- 66 SDK tests; CI passes.\n\n## Human record (2027-01-01)\n\n- Enchanted axe + healing potions + pillars: **agent win**, 36.68 s, 11.0 health left.\n- Same gear on iron_arena: loss, 41.68 s, opponent 13.5.\n- Same gear on blocks: loss, 28.80 s, opponent 5.8.\n- Axe mirror: 2 losses; sword+shield on pillars: loss; bow on open_sky: loss; tipped bow on open_sky: loss.\n- Earlier five-round same-loadout axe series: agent 4–1.\n\nThe all-win challenge is not achieved. See docs/pvp-breadth.md for the full record and limitations.\n\n## Requirements\n\n- Minecraft Java Edition 26.4.1\n- Fabric Loader 0.20.1 or newer\n- Fabric API 0.170.1+26.4.1\n- Java 25"
+		},
+		{
+			"tag": "v0.6.1",
+			"published": "2026-12-31T09:54:19Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 977244131,
+					"name": "playerbody-0.6.1.jar",
+					"url": "https://github.com/tatudrag0n/playerbody/releases/download/v0.6.1/playerbody-0.6.1.jar",
+					"size": 43459,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "cc5b8905deb22c28a2f5ed940aa1469e5542d4638ad96a5211073185b0002544",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "playerbody",
+							"version": "0.6.1",
+							"name": "PlayerBody",
+							"description": "A native, player-legal movement and interaction body API for Minecraft agents.",
+							"minecraft": "~26.4.1",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4.1",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "c18ddbf8d246345e9c786e325f9ee12e9329bfbc34c6034d4b80fd8da4e77247.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 15,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"dev/playerbody/client/BodyServer.class": [
+									"com/sun/net/httpserver/HttpServer.create in start",
+									"com/sun/net/httpserver/HttpServer.createContext in start",
+									"com/sun/net/httpserver/HttpServer.setExecutor in start",
+									"com/sun/net/httpserver/HttpServer.start in start",
+									"com/sun/net/httpserver/HttpServer.stop in stop"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"127.0.0.1": [
+								"dev/playerbody/client/PlayerBodyClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# PlayerBody v0.6.1 — Optional golden-apple healing for PvP\n\nThis patch adds opt-in healing to the PvP `CombatFollower`: select a golden apple from the observed hotbar, back away while eating for a fixed duration, then return to the previous weapon slot.\n\n## New in v0.6.1\n\n- `healBelow`: start healing at or below this health (0 disables).\n- `healSlot` / `healItem`: explicit slot or auto-find `minecraft:golden_apple` in `hotbar`.\n- `healDurationMs` (default 1800) and `healRetreat` (default true).\n- PvP loadout supports `goldenApples`; new scenario `duel_axe_heal` gives both players three apples and healing below 8 health.\n- 63 SDK tests (up from 61).\n\n## Validation\n\n- Final v0.6.1 `duel_axe_heal`: 1/3 agent wins, 13.56–46.72 s. Earlier v0.6.0 dev run: 2/3. Combined 3/6 — the same rough rate as the no-heal axe mirror. Healing is a capability, not a measured advantage against an equally equipped opponent.\n- Recommended `duel_axe` regression smoke on v0.6.1: passed 1/1.\n- The previous v0.6.0 final results remain: `duel_axe` 5/5 and `duel_basic` 5/5 vs scripted opponents.\n- A real human duel has still not been played; `--human-opponent` remains ready.\n\nSee [docs/pvp.md](https://github.com/tatudrag0n/playerbody/blob/main/docs/pvp.md) and [docs/validation.md](https://github.com/tatudrag0n/playerbody/blob/main/docs/validation.md)."
+		},
+		{
+			"tag": "v0.6.0",
+			"published": "2026-12-31T09:35:57Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 977163288,
+					"name": "playerbody-0.6.0.jar",
+					"url": "https://github.com/tatudrag0n/playerbody/releases/download/v0.6.0/playerbody-0.6.0.jar",
+					"size": 43456,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "6ac6fe4ce78a84b6653e296057164a5b029e67b3c38d00463a8c71c98ae70817",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "playerbody",
+							"version": "0.6.0",
+							"name": "PlayerBody",
+							"description": "A native, player-legal movement and interaction body API for Minecraft agents.",
+							"minecraft": "~26.4.1",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4.1",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "c18ddbf8d246345e9c786e325f9ee12e9329bfbc34c6034d4b80fd8da4e77247.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 15,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"dev/playerbody/client/BodyServer.class": [
+									"com/sun/net/httpserver/HttpServer.create in start",
+									"com/sun/net/httpserver/HttpServer.createContext in start",
+									"com/sun/net/httpserver/HttpServer.setExecutor in start",
+									"com/sun/net/httpserver/HttpServer.start in start",
+									"com/sun/net/httpserver/HttpServer.stop in stop"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"127.0.0.1": [
+								"dev/playerbody/client/PlayerBodyClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# PlayerBody v0.6.0 — Player-vs-player duels\n\nPlayerBody now supports two real Minecraft clients fighting each other through BodyLink. This release adds the PvP controller pieces, a two-client PvP benchmark, and human-opponent mode.\n\n## Highlights\n\n- **Player targeting:** `CombatFollower({ targetPlayers: true })` treats other `minecraft:player` entities as targets.\n- **Opponent shield/item observation:** living entities now report `blocking` and `using_item` in `senses.entities`.\n- **Shield between attacks:** `shieldBetweenAttacks: true` keeps an off-hand shield raised between clicks and lowers it for one full tick before attacking. Without that tick, vanilla ignores the agent's own attacks while the shield is in use.\n- **Strafing** flips on `horizontal_collision`; PvP profiles use it.\n- **Two-client PvP benchmark:** `benchmarks/pvp.ts` connects to two clients (ports 8734 and 8735), builds a 27×27 arena, equips both through RCON, runs scripted sparring or `--human-opponent`, and reports wins, time, attacks, health and deaths.\n- **Recommended profile `duel_axe`:** iron axe + shield vs iron sword + shield, both strafing and shielding between attacks. Iron armor, no potions/golden apples/bows.\n\n## Live validation (Minecraft 26.4.1, two real clients)\n\n- **Final `duel_axe`: 5/5 agent wins**, 12.47–16.84 s, agent health left 4.4–17.9 (avg 10.2), zero agent deaths.\n- **Final `duel_basic`: 5/5 agent wins**, 7.16–8.58 s, agent health left 13.8–20.0 (avg 17.5), zero agent deaths.\n- **Not unbeatable:** axe mirror 2/3, sword-and-shield mirror 1/3, critical-jump axe 0/3, axe without strafing 2/3.\n- `blocking`/`using_item` were checked live: the agent saw the opponent with `blocking: true, using_item: true`.\n- `--human-opponent` was smoke-tested with an idle second client. **An actual human duel has not been played yet.**\n- 61 SDK tests, 29 Java tests, benchmark typecheck and PvP CLI smoke.\n\nRules, two-client setup, reports and human-match instructions: [docs/pvp.md](https://github.com/tatudrag0n/playerbody/blob/main/docs/pvp.md).\n\n## Requirements\n\n- Minecraft Java Edition 26.4.1\n- Fabric Loader 0.20.1 or newer\n- Fabric API 0.170.1+26.4.1\n- Java 25\n\n## Not yet validated\n\nA real human PvP baseline, golden apples/healing, potions, bows/ranged weapons, sprint-reset combos, weapon switching, team fights, and the earlier open-terrain/long-horizon backlog."
+		},
+		{
+			"tag": "v0.5.0",
+			"published": "2026-12-31T09:03:59Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 977026602,
+					"name": "playerbody-0.5.0.jar",
+					"url": "https://github.com/tatudrag0n/playerbody/releases/download/v0.5.0/playerbody-0.5.0.jar",
+					"size": 43365,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "768b425f787f4869613b9cfc9ff2cdc645b304313f4de881e3a47297faed792a",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "playerbody",
+							"version": "0.5.0",
+							"name": "PlayerBody",
+							"description": "A native, player-legal movement and interaction body API for Minecraft agents.",
+							"minecraft": "~26.4.1",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4.1",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "c18ddbf8d246345e9c786e325f9ee12e9329bfbc34c6034d4b80fd8da4e77247.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 15,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"dev/playerbody/client/BodyServer.class": [
+									"com/sun/net/httpserver/HttpServer.create in start",
+									"com/sun/net/httpserver/HttpServer.createContext in start",
+									"com/sun/net/httpserver/HttpServer.setExecutor in start",
+									"com/sun/net/httpserver/HttpServer.start in start",
+									"com/sun/net/httpserver/HttpServer.stop in stop"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"127.0.0.1": [
+								"dev/playerbody/client/PlayerBodyClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# PlayerBody v0.5.0 — Combat breadth, FOV, step-down\n\nPlayerBody gives an agent a native, player-legal body in Minecraft Java. This release broadens combat and perception on top of v0.4 melee combat, v0.3 parkour and v0.2 interaction.\n\n## Highlights\n\n- **Creeper fuse evasion:** `CombatFollower` reads the client-visible creeper `swelling` field, retreats before the fuse completes, and returns after swelling resets.\n- **Carved-pumpkin Enderman:** added enderman handling with a carved pumpkin helmet to prevent eye-contact anger. A plain enderman teleports out of the floating arena and is not handled.\n- **Off-hand shield:** `shield: true` raises an off-hand shield while closing distance and releases it for melee attacks.\n- **Witch and critical-hit scenarios:** a witch fight and a `criticalHits: true` jump-attack mode.\n- **100 ms latency option:** `combat.ts --latency-ms N` simulates state-to-input control latency.\n- **Optional FOV cone:** `sense_fov` (30–360°, default 360° = off) filters both block and entity senses.\n- **One-block step-down:** new `step_down_1` movement scenario.\n- SDK v0.5.0: 59 SDK tests, 29 Java tests, typecheck, clean build.\n\n## Live validation (Minecraft 26.4.1, vanilla local server)\n\n- **Combat: 36/36** (12 scenarios × 3 repeats) on the v0.5.0 build — zero deaths, zero lease gaps, all checks true; lowest health 11.32, max speed 11.28 m/s (knockback), max step 0.564 blocks/tick.\n- Creeper hit-and-run won 3/3 with no damage; carved-pumpkin enderman 3/3; shield skeleton, witch and critical-hit zombie 3/3.\n- **Movement: 9/9** fixed scenarios including the new step-down (2.88 s, no damage).\n- 100 ms latency zombie trial passed in 5.90 s with 5.5 damage.\n- FOV live check at 180° returned 30 blocks with maximum 3D angle 90°; restored to 360° for the final runs.\n\nSee [docs/combat.md](https://github.com/tatudrag0n/playerbody/blob/main/docs/combat.md), [docs/benchmark.md](https://github.com/tatudrag0n/playerbody/blob/main/docs/benchmark.md), and [docs/validation.md](https://github.com/tatudrag0n/playerbody/blob/main/docs/validation.md).\n\n## Requirements\n\n- Minecraft Java Edition 26.4.1\n- Fabric Loader 0.20.1 or newer\n- Fabric API 0.170.1+26.4.1\n- Java 25\n\n## Not yet implemented\n\nPotions/healing consumables, bow/ranged weapons, open-terrain kiting, packet-loss testing, boss fights, PvP, human baselines, 1×1-pillar precision, variable-height parkour, water/ladder/climb traversal, inventory GUI/crafting/container management, chat, sleeping, trading and portals."
+		},
+		{
+			"tag": "v0.4.0",
+			"published": "2026-12-31T07:38:37Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 976674786,
+					"name": "playerbody-0.4.0.jar",
+					"url": "https://github.com/tatudrag0n/playerbody/releases/download/v0.4.0/playerbody-0.4.0.jar",
+					"size": 42712,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "a7e2d9ea44383aed6aa9c1681244cf0ca7074b960402b8088c233a8f03172342",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "playerbody",
+							"version": "0.4.0",
+							"name": "PlayerBody",
+							"description": "A native, player-legal movement and interaction body API for Minecraft agents.",
+							"minecraft": "~26.4.1",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4.1",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "c18ddbf8d246345e9c786e325f9ee12e9329bfbc34c6034d4b80fd8da4e77247.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 15,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"dev/playerbody/client/BodyServer.class": [
+									"com/sun/net/httpserver/HttpServer.create in start",
+									"com/sun/net/httpserver/HttpServer.createContext in start",
+									"com/sun/net/httpserver/HttpServer.setExecutor in start",
+									"com/sun/net/httpserver/HttpServer.start in start",
+									"com/sun/net/httpserver/HttpServer.stop in stop"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"127.0.0.1": [
+								"dev/playerbody/client/PlayerBodyClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# PlayerBody v0.4.0 — Melee mob combat\n\nPlayerBody gives an agent a native, player-legal body in Minecraft Java. This release adds a melee mob combat controller and benchmark on top of the v0.3 parkour movement and v0.2 interaction layer.\n\n## Highlights\n\n- `CombatFollower` in the TypeScript SDK: selects visible hostile entities, aims at their client-visible hitbox, closes to melee range, keeps spacing, and times one-tick attack clicks to the vanilla weapon cooldown.\n- Additive entity observations: `width`, `height`, `eye_height`, `hostile` (Minecraft Enemy category), and observed `velocity`. No mob health, equipment, or hidden entity list is exposed.\n- Combat Benchmark v0.1: seven closed-arena scenarios (zombie, husk, spider, skeleton, two 2v1 pairs and a 3v1 horde) with normal AI, normal difficulty, iron sword and full iron armor.\n- Attack-click fix: Minecraft 26.4.1 entity attacks consume click edges; the controller pulses `attack` only when `attack_strength >= 0.95`, instead of holding it.\n- SDK v0.4.0: 56 SDK tests, 29 Java tests, typecheck, clean build.\n\n## Live validation (Minecraft 26.4.1, vanilla local server)\n\n- **Final combat run: 21/21 trials passed** (7 scenarios × 3 repeats) on the v0.4.0 build.\n- Zero deaths, zero lease gaps, all safety checks true; max speed 9.89 m/s (knockback included), max step 0.469 blocks/tick.\n- The three-mob horde took 7.92–9.52 s, dealt 4.44–8.16 damage and left 11.84 health.\n- Development run for the original six scenarios: 18/18.\n- The first live prototype held attack and lost its zombie duel; the failed attempt and the fix are documented in `docs/validation.md`.\n\nSee [docs/combat.md](https://github.com/tatudrag0n/playerbody/blob/main/docs/combat.md), [docs/validation.md](https://github.com/tatudrag0n/playerbody/blob/main/docs/validation.md), and [sdk/README.md](https://github.com/tatudrag0n/playerbody/blob/main/sdk/README.md).\n\n## Requirements\n\n- Minecraft Java Edition 26.4.1\n- Fabric Loader 0.20.1 or newer\n- Fabric API 0.170.1+26.4.1\n- Java 25\n\nInstall the mod jar and Fabric API in the Minecraft `mods/` folder. On first launch, PlayerBody starts a loopback-only BodyLink server on `http://127.0.0.1:8734` and creates `config/playerbody.token`.\n\n## Not yet implemented\n\nCreeper blast evasion, enderman teleport handling, shields, potions, ranged weapons, critical-hit jumping, open-terrain kiting, latency/packet loss, bosses and PvP. The combat benchmark uses normal difficulty, fixed iron gear and a closed flat arena; it is not a human-baseline study."
+		},
+		{
+			"tag": "v0.3.0",
+			"published": "2026-12-31T05:56:29Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 976265648,
+					"name": "playerbody-0.3.0.jar",
+					"url": "https://github.com/tatudrag0n/playerbody/releases/download/v0.3.0/playerbody-0.3.0.jar",
+					"size": 42534,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "86b068aa3bf24ef4ddd69d635998a50959862a8a6132225dd7be26c1771e0e87",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "playerbody",
+							"version": "0.3.0",
+							"name": "PlayerBody",
+							"description": "A native, player-legal movement and interaction body API for Minecraft agents.",
+							"minecraft": "~26.4.1",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4.1",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "c18ddbf8d246345e9c786e325f9ee12e9329bfbc34c6034d4b80fd8da4e77247.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 15,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"dev/playerbody/client/BodyServer.class": [
+									"com/sun/net/httpserver/HttpServer.create in start",
+									"com/sun/net/httpserver/HttpServer.createContext in start",
+									"com/sun/net/httpserver/HttpServer.setExecutor in start",
+									"com/sun/net/httpserver/HttpServer.start in start",
+									"com/sun/net/httpserver/HttpServer.stop in stop"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"127.0.0.1": [
+								"dev/playerbody/client/PlayerBodyClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# PlayerBody v0.3.0 — Gap-aware parkour\n\nPlayerBody gives an agent a native, player-legal body in Minecraft Java: it reads what a player can perceive and drives the same inputs a player has. This release adds same-level gap awareness and sprint-jump parkour on top of the v0.2 interaction layer.\n\n## Highlights\n\n- `ParkourFollower` in the TypeScript SDK: scans player-visible `senses.blocks` in the target direction, measures gaps and landing points, sprint-jumps 1–3-block gaps, and brakes before unjumpable edges.\n- Midair and landing fixes: no braking in midair, keep momentum across a horizontal target while airborne, grounded `targetY` arrival, and a gap jump overrides final-target braking when aligned.\n- Movement Benchmark v0.2: fixed 1/2/3-block gap scenarios, a mixed floating-platform course, and deterministic seeded held-out parkour courses (`--random N --seed-start S`).\n- Default sense box is now `sense_radius=5`, `sense_vertical=4`; BodyLink v0 wire fields are unchanged.\n- SDK v0.3.0: 50 SDK tests, 29 Java tests, typecheck, clean build.\n\n## Live validation (Minecraft 26.4.1, vanilla local server)\n\n- Fixed suite: **8/8** (flat sprint, slalom, step-up, turnaround, 1/2/3-block gaps, mixed parkour).\n- Development seeded suite: **30/30** (seeds 1–30).\n- Fresh final held-out set: **20/20** (seeds 301–320, run once after the controller was frozen).\n- Zero lease gaps, zero health lost, `stayed_on_course=true`, max speed 9.628 m/s, max step 0.481 blocks/tick; all safety checks true.\n- An earlier candidate held-out set (201–220) at the old 0.8 jump trigger passed 17/20; those failures led to the final 0.7 trigger and are documented in `docs/validation.md`.\n\nSee [docs/benchmark.md](https://github.com/tatudrag0n/playerbody/blob/main/docs/benchmark.md), [docs/validation.md](https://github.com/tatudrag0n/playerbody/blob/main/docs/validation.md), and [sdk/README.md](https://github.com/tatudrag0n/playerbody/blob/main/sdk/README.md).\n\n## Requirements\n\n- Minecraft Java Edition 26.4.1\n- Fabric Loader 0.20.1 or newer\n- Fabric API 0.170.1+26.4.1\n- Java 25\n\nInstall the mod jar and Fabric API in the Minecraft `mods/` folder. On first launch, PlayerBody starts a loopback-only BodyLink server on `http://127.0.0.1:8734` and creates `config/playerbody.token`.\n\n## Not yet implemented\n\n1×1-pillar precision, variable-height parkour, step-downs, water/ladders/slabs/stairs, dynamic obstacles, general navigation, inventory-screen widgets, crafting, container transfers, chat, sleeping, trading and portals. Attack is a raw player input; there is no combat planner yet."
+		},
+		{
+			"tag": "v0.2.0",
+			"published": "2026-12-31T04:05:55Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 975837658,
+					"name": "playerbody-0.2.0.jar",
+					"url": "https://github.com/tatudrag0n/playerbody/releases/download/v0.2.0/playerbody-0.2.0.jar",
+					"size": 42534,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "63156204b8e95787b6fe9479ad847d8b4a81bb02c045c681356339666c99cb98",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "playerbody",
+							"version": "0.2.0",
+							"name": "PlayerBody",
+							"description": "A native, player-legal movement and interaction body API for Minecraft agents.",
+							"minecraft": "~26.4.1",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.4.1",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "c18ddbf8d246345e9c786e325f9ee12e9329bfbc34c6034d4b80fd8da4e77247.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 15,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"dev/playerbody/client/BodyServer.class": [
+									"com/sun/net/httpserver/HttpServer.create in start",
+									"com/sun/net/httpserver/HttpServer.createContext in start",
+									"com/sun/net/httpserver/HttpServer.setExecutor in start",
+									"com/sun/net/httpserver/HttpServer.start in start",
+									"com/sun/net/httpserver/HttpServer.stop in stop"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"127.0.0.1": [
+								"dev/playerbody/client/PlayerBodyClient.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# PlayerBody v0.2.0 — first player-legal interaction layer\n\nPlayerBody gives an agent a native, player-legal body in Minecraft Java: it reads what a player can perceive and drives the same inputs a player has. This release adds the first interaction layer on top of the v0.1 movement body.\n\n## Highlights\n\n- `attack` / `use` held inputs fed through vanilla's own `KeyMapping` click/held path (no forged interaction packets).\n- Block breaking with live `breaking.progress`, block placement via the current hit result, held item use with `using_item` feedback, attack cooldown (`attack_strength`).\n- Hotbar contents, one-shot `select_slot`, off-hand observation.\n- `screen_open` / `screen_type` observation, screen-aware gating, and `close_screen`.\n- SDK v0.2.0 types and tests; 36 SDK tests, 29 Java tests, typecheck, clean build.\n- Movement Benchmark v0.1 rerun on v0.2.0: 4/4 passed in two consecutive full runs.\n\n## Live validation\n\nVerified on a local vanilla Minecraft 26.4.1 server: hotbar selection, placing stone (count 16→15), breaking a block with a diamond pickaxe (progress 0.178→0.711), eating a golden apple (`remaining_ticks` 31→3), opening a chest screen, confirming movement/look/slot/attack/use are gated while it is open, closing it with `close_screen`, and attack stopping on lease expiry.\n\nSee [docs/validation.md](https://github.com/tatudrag0n/playerbody/blob/main/docs/validation.md) and [docs/protocol.md](https://github.com/tatudrag0n/playerbody/blob/main/docs/protocol.md).\n\n## Requirements\n\n- Minecraft Java Edition 26.4.1\n- Fabric Loader 0.20.1 or newer\n- Fabric API 0.170.1+26.4.1\n- Java 25\n\nInstall the mod jar and Fabric API in the Minecraft `mods/` folder. On first launch, PlayerBody starts a loopback-only BodyLink server on `http://127.0.0.1:8734` and creates `config/playerbody.token`.\n\n## Not yet implemented\n\nInventory-screen widgets, crafting, container transfers, chat, sleeping, trading and portals. Attack is a raw player input; there is no combat planner yet."
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"docs": [
+		{
+			"path": "docs/roadmap.md",
+			"title": "Roadmap"
+		},
+		{
+			"path": "docs/prior-art.md",
+			"title": "Prior art and positioning"
+		},
+		{
+			"path": "docs/validation.md",
+			"title": "Validation notes — v0.3.0 (2026-12-31)"
+		},
+		{
+			"path": "docs/benchmark.md",
+			"title": "Playerbody Movement Benchmark v0.2"
+		},
+		{
+			"path": "docs/protocol.md",
+			"title": "BodyLink v0 protocol"
+		},
+		{
+			"path": "sdk/README.md",
+			"title": "PlayerBody TypeScript SDK"
+		},
+		{
+			"path": "docs/design.md",
+			"title": "Design: a native body for Minecraft agents"
+		},
+		{
+			"path": "benchmarks/README.md",
+			"title": "Playerbody Movement Benchmark v0.2 — running it"
+		},
+		{
+			"path": "SECURITY.md",
+			"title": "Security policy"
+		},
+		{
+			"path": "README.ja.md",
+			"title": "README.ja"
+		},
+		{
+			"path": "CODE_OF_CONDUCT.md",
+			"title": "Code of Conduct"
+		}
+	],
+	"contributors": {
+		"commits": 0,
+		"more": 0,
+		"people": []
+	},
+	"history": 1
+}

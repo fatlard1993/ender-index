@@ -1,0 +1,88 @@
+{
+	"repo": "chronicboy/fly-ce",
+	"host": "github",
+	"description": "Survival flight toggle for Better Than Wolves CE 3.0.0+ (Minecraft 1.6.4)",
+	"stars": 0,
+	"archived": false,
+	"license": "CC0-1.0",
+	"created": "2026-10-11T21:41:11Z",
+	"pushed": "2026-10-21T18:56:59Z",
+	"releases": [
+		{
+			"tag": "v1.0.0",
+			"published": "2026-10-11T21:44:01Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 663489989,
+					"name": "fly-ce-1.0.0.jar",
+					"url": "https://github.com/chronicboy/fly-ce/releases/download/v1.0.0/fly-ce-1.0.0.jar",
+					"size": 16729,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "fe10ec40fcdd3e99dc90a4444f0868bae80925fb0d2d71c1574fe97880cba74b",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "fly-ce",
+							"version": "1.0.0",
+							"name": "Fly CE",
+							"description": "Survival Flight utility for Better Than Wolves CE",
+							"minecraft": "1.6.4",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.14.19",
+								"minecraft": "1.6.4"
+							},
+							"provides": []
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 7,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## 1.0.0\n\n### Features\n* Survival flight toggle — press `F` (customizable in Controls) to enable/disable creative-style flight in survival mode.\n* Server-side authorization protection — uses `FLY|ACK` custom payload handshake; automatically authorized in Singleplayer, prevents cheating on unauthorized multiplayer servers.\n* Customizable keybind registered in Minecraft's built-in Controls menu.\n* Color-coded chat feedback: green \"Enabled\" / red \"Disabled\" messages.\n* Clean flight transitions with zero float kicks on authorized servers.\n\n### Bug Fixes\n* Fixed survival fall damage bug: disabling flight mode previously left `allowFlying` enabled on the server player entity, causing the player to never take fall damage again in survival.\n* Fixed fall damage bypass when walking/falling off ledges in survival without actively flying.\n* Fixed `F` key triggering while typing in chat, signs, or inventory screens.\n* Fixed keybind not being rebindable or saved in `options.txt`.\n\n### Technical\n* `GameSettingsMixin`: Injects into `GameSettings.<init>` to register `flyKey` into `keyBindings`.\n* `NetClientHandlerMixin`: Handles `FLY|ACK` packet payload to authorize client flight and clears authorization on disconnect.\n* `NetServerHandlerMixin`: Sends `FLY|ACK` to joining clients, updates abilities on server, and prevents floating kicks during active flight.\n* `EntityPlayerMixin`: Updates player abilities per tick, resets `fallDistance` while actively flying, and restores fall damage in `fall()` when not flying.\n* Split mixins into common and client-only in `fly-ce.mixins.json` with `JAVA_17` compatibility."
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"docs": [
+		{
+			"path": "CHANGELOG.md",
+			"title": "Changelog"
+		}
+	],
+	"contributors": {
+		"commits": 1,
+		"more": 0,
+		"people": [
+			{
+				"login": "chronicboy",
+				"commits": 1,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

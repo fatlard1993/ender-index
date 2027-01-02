@@ -1,0 +1,9 @@
+{
+	"docs": [
+		{
+			"path": "docs/shulker-policy.md",
+			"title": "Shulker Exclusion Policy (V3.1.2)",
+			"text": "# Shulker Exclusion Policy (V3.1.2)\n\n## Current Policy\n`DonutsAuctions` excludes all listings where `item_id` contains `shulker_box` (including all color variants).\n\n## Why Shulkers Are Excluded\nShulker listings contain opaque container payloads. Without a full and reliable parser for contained NBT/items, one listing cannot be attributed to the real contained item values. This distorts:\n\n- search relevance (example: searching for `iron` but listing is only visible as `shulker_box`)\n- per-item analytics (min/avg/median become misleading)\n- deal scoring and watchlist quality\n\n## Data Handling Behavior\n- Startup migration removes existing shulker rows from `ah_listings`.\n- After removal, orphaned snapshots are pruned.\n- Capture pipeline skips shulker listings so they are not inserted again.\n\n## Future Re-enable Criteria\nShulkers can be re-enabled only after:\n\n1. reliable contained-item extraction from NBT/components,\n2. consistent attribution model (container price -> contained item valuation),\n3. dedicated tests for parsing accuracy and analytics impact.\n"
+		}
+	]
+}

@@ -1,0 +1,911 @@
+{
+	"repo": "Yunitrish006006/DeadRecall",
+	"host": "github",
+	"description": "DISCONTINUED (2026-08-25): No longer maintained. Existing releases remain available; use standalone Totem modules.",
+	"stars": 0,
+	"archived": false,
+	"license": "Apache-2.0",
+	"created": "2026-02-15T04:59:43Z",
+	"pushed": "2026-09-02T15:34:20Z",
+	"topics": [
+		"deprecated",
+		"discontinued",
+		"unmaintained"
+	],
+	"releases": [
+		{
+			"tag": "v2.4.22",
+			"published": "2026-09-02T15:34:20Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 541378830,
+					"name": "deadrecall-2.4.22-bundled.jar",
+					"url": "https://github.com/Yunitrish006006/DeadRecall/releases/download/v2.4.22/deadrecall-2.4.22-bundled.jar",
+					"size": 1628796,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "f09348abb0e968ff77d163829d8ec6a4b6805400c59ef63ed12ed533bef62167",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "deadrecall",
+							"version": "2.4.22",
+							"name": "DeadRecall",
+							"description": "Final Totem compatibility transition bundle. TotemCore owns retained DeadRecall item aliases; Villagers is no longer bundled or required.",
+							"minecraft": "26.2",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft",
+								"totem-core",
+								"totem-remnant",
+								"totem-discord-bridge",
+								"totem-automata",
+								"totem-alchemy",
+								"totem-enchanting",
+								"totem-excavation",
+								"totem-locksmith",
+								"totem-vanilla-tweaks",
+								"totem-nexus"
+							],
+							"provides": [
+								"totem-core",
+								"totem-remnant",
+								"totem-discord-bridge",
+								"totem-automata",
+								"totem-alchemy",
+								"totem-enchanting",
+								"totem-excavation",
+								"totem-locksmith",
+								"totem-vanilla-tweaks",
+								"totem-nexus"
+							]
+						}
+					],
+					"icon": "831a7b81fa23690f7b1cba6bce242874a61f993a449d8759894c14a9213a698c.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 745,
+						"jars": [
+							"META-INF/jars/totem-core-0.7.2.jar",
+							"META-INF/jars/totem-remnant-0.2.13.jar",
+							"META-INF/jars/totem-discord-bridge-0.1.8.jar",
+							"META-INF/jars/totem-automata-0.1.15.jar",
+							"META-INF/jars/totem-alchemy-0.1.26.jar",
+							"META-INF/jars/totem-enchanting-0.1.8.jar",
+							"META-INF/jars/totem-excavation-0.1.5.jar",
+							"META-INF/jars/totem-locksmith-0.1.4.jar",
+							"META-INF/jars/totem-vanilla-tweaks-0.1.10.jar",
+							"META-INF/jars/totem-nexus-0.3.0.jar"
+						],
+						"capabilities": {
+							"network": {
+								"META-INF/jars/totem-discord-bridge-0.1.8.jar!dev/totem/discord/domain/MojangVanillaLanguageDownloader$HttpFetcher.class": [
+									"java/net/http/HttpClient.newBuilder",
+									"java/net/http/HttpClient.send"
+								],
+								"META-INF/jars/totem-discord-bridge-0.1.8.jar!dev/totem/discord/transport/DiscordTransportService.class": [
+									"java/net/URL.openConnection"
+								],
+								"META-INF/jars/totem-automata-0.1.15.jar!dev/totem/automata/copper/LlmChatClient.class": [
+									"java/net/URL.openConnection"
+								]
+							}
+						},
+						"hosts": {
+							"your-worker.workers.dev": [
+								"META-INF/jars/totem-discord-bridge-0.1.8.jar!dev/totem/discord/client/DiscordConfigScreen.class"
+							],
+							"piston-meta.mojang.com": [
+								"META-INF/jars/totem-discord-bridge-0.1.8.jar!dev/totem/discord/domain/MojangVanillaLanguageDownloader.class"
+							],
+							"resources.download.minecraft.net": [
+								"META-INF/jars/totem-discord-bridge-0.1.8.jar!dev/totem/discord/domain/MojangVanillaLanguageDownloader.class"
+							],
+							"api.openai.com": [
+								"META-INF/jars/totem-automata-0.1.15.jar!dev/totem/automata/client/CopperGolemMenuScreen.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# DeadRecall 2.4.22\n\nDeadRecall 2.4.22 is the final compatibility-transition bundle for moving an existing DeadRecall world to standalone Totem modules.\n\n## Migration safety\n\n- TotemCore 0.7.2 permanently owns the 14 retained `deadrecall:*` item aliases and seeds them as a Core registry invariant, independent of Fabric entrypoint ordering.\n- Old stacks therefore remain decode-safe after the DeadRecall host is removed, including stacks hidden in offline player data or unloaded containers.\n- Canonical conversion remains lazy and preserves the complete Data Component patch and item count.\n- If the owning feature module is temporarily absent, the legacy placeholder remains intact instead of being discarded; it can migrate once the feature module is installed again.\n\n## Bundle graph\n\nThis transition bundle contains 10 modules:\n\n- TotemCore 0.7.2\n- TotemRemnant 0.2.13\n- TotemDiscordBridge 0.1.8\n- TotemAutomata 0.1.15\n- TotemAlchemy 0.1.26\n- TotemEnchanting 0.1.8\n- TotemExcavation 0.1.5\n- TotemLocksmith 0.1.4\n- TotemVanillaTweaks 0.1.10\n- TotemNexus 0.3.0\n\n**TotemVillagers is intentionally not bundled and is no longer a DeadRecall dependency.** New worlds, or worlds that intentionally retire the Villagers systems, may omit it. Existing 2.4.21 worlds that used TotemVillagers should install standalone TotemVillagers 0.1.32 before the first 2.4.22 transition boot so its SavedData and runtime state continue to be owned by the same module during the checkpoint.\n\n## Recommended server transition\n\n1. Back up the world.\n2. Replace DeadRecall 2.4.21 with DeadRecall 2.4.22.\n3. If the world previously used TotemVillagers, also install standalone TotemVillagers 0.1.32 **before the first 2.4.22 boot**. Omit it only when you intentionally want to retire Villagers functionality.\n4. Start the server successfully once.\n5. Confirm the startup log reports that all 14 TotemCore-owned legacy aliases were verified.\n6. Stop the server normally.\n7. Remove the DeadRecall host when desired and install the selected standalone Totem modules. Keep TotemCore 0.7.2 or newer.\n8. Keep standalone TotemVillagers installed if you want the existing Villagers systems to continue; remove it only as an explicit feature-retirement decision.\n\nThe one-time 2.4.22 boot is a compatibility checkpoint, not a destructive whole-world rewrite. The important item-safety change is that TotemCore itself now retains the old identifiers, so unvisited legacy stacks remain readable. TotemVillagers SavedData is a separate feature-data boundary and should not be implicitly retired by the transition bundle."
+		},
+		{
+			"tag": "v2.4.5",
+			"published": "2026-07-30T23:03:10Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 495966068,
+					"name": "deadrecall-2.4.5-bundled.jar",
+					"url": "https://github.com/Yunitrish006006/DeadRecall/releases/download/v2.4.5/deadrecall-2.4.5-bundled.jar",
+					"size": 1948477,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "e840c68a714c83b71242c039eb35710721dea4a8783a43d356ad831c3eab1c8e",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "deadrecall",
+							"version": "2.4.5",
+							"name": "DeadRecall",
+							"description": "",
+							"minecraft": "26.2",
+							"environment": "*",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"provides": [
+								"totem-core",
+								"totem-remnant",
+								"totem-discord-bridge",
+								"totem-automata",
+								"totem-alchemy",
+								"totem-enchanting",
+								"totem-vanilla-tweaks",
+								"totem-nexus"
+							],
+							"suggests": [
+								"trinkets_updated"
+							]
+						}
+					],
+					"icon": "69ed076908e68fb9f1668d52ddaec4002cf2d9c107ad2764dc6aa2ddbcde513f.png",
+					"funding": [],
+					"content": {
+						"names": {
+							"group": [
+								"DeadRecall"
+							],
+							"item": [
+								"Advanced Backpack",
+								"Basic Backpack",
+								"Bowl of Cocoa Powder",
+								"Cherry Brew",
+								"Copper Wrench",
+								"Death Backpack",
+								"Hot Cocoa",
+								"Netherite Backpack",
+								"Pig Manure",
+								"Saltpeter",
+								"Standard Backpack",
+								"Stone Bowl",
+								"Sulfur Bowl",
+								"Wood Ash"
+							],
+							"effect": [
+								"Cherry Bloom",
+								"Stinky"
+							],
+							"block": [
+								"Alchemy Cauldron",
+								"Manure Coarse Dirt",
+								"Manure Dirt",
+								"Manure Grass Block",
+								"Manure Mud",
+								"Manure Mycelium",
+								"Manure Podzol",
+								"Manure Rooted Dirt"
+							]
+						},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 873,
+						"jars": [
+							"META-INF/jars/totem-core-0.2.0.jar",
+							"META-INF/jars/totem-remnant-0.1.5.jar",
+							"META-INF/jars/totem-discord-bridge-0.1.2.jar",
+							"META-INF/jars/totem-automata-0.1.7.jar",
+							"META-INF/jars/totem-alchemy-0.1.5.jar",
+							"META-INF/jars/totem-enchanting-0.1.1.jar",
+							"META-INF/jars/totem-vanilla-tweaks-0.1.3.jar",
+							"META-INF/jars/totem-nexus-0.2.0.jar"
+						],
+						"capabilities": {
+							"network": {
+								"com/adaptor/deadrecall/DiscordBridge.class": [
+									"java/net/URL.openConnection"
+								],
+								"com/adaptor/deadrecall/discord/DiscordTransientBridge.class": [
+									"java/net/URL.openConnection"
+								],
+								"com/adaptor/deadrecall/item/copper/CopperGolemLlmClient.class": [
+									"java/net/URL.openConnection"
+								],
+								"META-INF/jars/totem-discord-bridge-0.1.2.jar!dev/totem/discord/domain/DiscordTransientBridge.class": [
+									"java/net/URL.openConnection"
+								],
+								"META-INF/jars/totem-discord-bridge-0.1.2.jar!dev/totem/discord/transport/DiscordTransportService.class": [
+									"java/net/URL.openConnection"
+								],
+								"META-INF/jars/totem-automata-0.1.7.jar!dev/totem/automata/copper/LlmChatClient.class": [
+									"java/net/URL.openConnection"
+								]
+							}
+						},
+						"hosts": {
+							"api.openai.com": [
+								"com/adaptor/deadrecall/client/CopperWrenchBindingsScreen.class",
+								"META-INF/jars/totem-automata-0.1.7.jar!dev/totem/automata/client/CopperGolemMenuScreen.class"
+							],
+							"your-worker.workers.dev": [
+								"com/adaptor/deadrecall/client/DiscordConfigScreen.class",
+								"META-INF/jars/totem-discord-bridge-0.1.2.jar!dev/totem/discord/client/DiscordConfigScreen.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "DeadRecall 2.4.5\n\n- Adds dyeing, mixing and water-cauldron washing for all four normal backpack tiers.\n- Introduces reversible canonical item IDs for Remnant backpacks, the Automata copper wrench and all Alchemy items.\n- Preserves the existing `deadrecall:*` IDs for old worlds and migrates items lazily without discarding Data Components.\n- Bundles the exact SHA-512-pinned eight-module graph:\n  - TotemCore 0.2.0\n  - TotemRemnant 0.1.5\n  - TotemDiscordBridge 0.1.2\n  - TotemAutomata 0.1.7\n  - TotemAlchemy 0.1.5\n  - TotemEnchanting 0.1.1\n  - TotemVanillaTweaks 0.1.3\n  - TotemNexus 0.2.0\n\nInstall only the bundled DeadRecall JAR and Fabric API. Do not install the nested Totem modules again as separate JARs.\n\nValidation includes module GameTests, Java 25 production builds, nested-JAR SHA-512 verification and isolated Dedicated Server startup."
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [
+		".github/staging/modrinth-gallery/alchemy-creative-showcase.png",
+		".github/staging/modrinth-gallery/backpack-capacity-4-modules.png",
+		".github/staging/modrinth-gallery/backpack-upgrade-bay.png",
+		".github/staging/modrinth-gallery/deadrecall-integration-overview.png",
+		".github/staging/modrinth-gallery/inventory-backpack-side-panel.png",
+		".github/staging/modrinth-gallery/mangrove-village-aerial.png",
+		".github/staging/modrinth-gallery/nexus-material-diagnostics.png",
+		".github/staging/modrinth-gallery/totem-alchemy-feature-overview.png",
+		".github/staging/modrinth-gallery/totem-automata-feature-overview.png",
+		".github/staging/modrinth-gallery/totem-core-feature-overview.png",
+		".github/staging/modrinth-gallery/totem-discord-bridge-feature-overview.png",
+		".github/staging/modrinth-gallery/totem-enchanting-feature-overview.png",
+		".github/staging/modrinth-gallery/totem-excavation-feature-overview.png",
+		".github/staging/modrinth-gallery/totem-locksmith-feature-overview.png",
+		".github/staging/modrinth-gallery/totem-nexus-feature-overview.png",
+		".github/staging/modrinth-gallery/totem-remnant-feature-overview.png",
+		".github/staging/modrinth-gallery/totem-vanilla-tweaks-feature-overview.png",
+		".github/staging/modrinth-gallery/totem-villagers-feature-overview.png",
+		".github/staging/modrinth-standalone/icons/totem-alchemy.png",
+		".github/staging/modrinth-standalone/icons/totem-automata.png",
+		".github/staging/modrinth-standalone/icons/totem-core.png",
+		".github/staging/modrinth-standalone/icons/totem-discord-bridge.png",
+		".github/staging/modrinth-standalone/icons/totem-enchanting.png",
+		".github/staging/modrinth-standalone/icons/totem-excavation.png",
+		".github/staging/modrinth-standalone/icons/totem-locksmith.png",
+		".github/staging/modrinth-standalone/icons/totem-nexus.png",
+		".github/staging/modrinth-standalone/icons/totem-remnant.png",
+		".github/staging/modrinth-standalone/icons/totem-vanilla-tweaks.png",
+		".github/staging/modrinth-standalone/icons/totem-villagers.png"
+	],
+	"docs": [
+		{
+			"path": "docs/releases/2.4.22.md",
+			"title": "DeadRecall 2.4.22"
+		},
+		{
+			"path": "docs/releases/README.md",
+			"title": "Release Notes"
+		},
+		{
+			"path": "openspec/README.md",
+			"title": "TOTEM 圖靈騰系統 OpenSpec"
+		},
+		{
+			"path": "docs/README.md",
+			"title": "DeadRecall 文件"
+		},
+		{
+			"path": "docs/alchemy.md",
+			"title": "Alchemy"
+		},
+		{
+			"path": "docs/backpacks.md",
+			"title": "Backpacks"
+		},
+		{
+			"path": "docs/branch-audit-2026-08-17.md",
+			"title": "Totem 模組分支審核（2026-08-17）"
+		},
+		{
+			"path": "docs/commands.md",
+			"title": "指令"
+		},
+		{
+			"path": "docs/death-and-recovery.md",
+			"title": "Death and recovery"
+		},
+		{
+			"path": "docs/discord-bridge-setup.md",
+			"title": "Discord bridge setup"
+		},
+		{
+			"path": "docs/gameplay-qol.md",
+			"title": "Gameplay Quality of Life"
+		},
+		{
+			"path": "docs/overview.md",
+			"title": "模組概覽"
+		},
+		{
+			"path": "docs/alchemy/README.md",
+			"title": "煉金系統"
+		},
+		{
+			"path": "docs/alchemy/materials.md",
+			"title": "煉金材料"
+		},
+		{
+			"path": "docs/alchemy/recipes.md",
+			"title": "煉金配方"
+		},
+		{
+			"path": "docs/backpacks/README.md",
+			"title": "背包系統"
+		},
+		{
+			"path": "docs/backpacks/container-safety.md",
+			"title": "可攜式容器安全規則"
+		},
+		{
+			"path": "docs/backpacks/death-backpack.md",
+			"title": "死亡背包與靈魂綁定傳送物品"
+		},
+		{
+			"path": "docs/backpacks/sorting.md",
+			"title": "背包整理"
+		},
+		{
+			"path": "docs/backpacks/tiers.md",
+			"title": "背包等級與防護"
+		},
+		{
+			"path": "docs/copper-golem/README.md",
+			"title": "銅魁儡使用指南"
+		},
+		{
+			"path": "docs/copper-golem/classify-mode.md",
+			"title": "銅魁儡分類模式"
+		},
+		{
+			"path": "docs/copper-golem/gather-mode.md",
+			"title": "銅魁儡採集模式"
+		},
+		{
+			"path": "docs/copper-golem/gui.md",
+			"title": "銅魁儡管理 GUI"
+		},
+		{
+			"path": "docs/copper-golem/llm.md",
+			"title": "銅魁儡 LLM 設定"
+		},
+		{
+			"path": "docs/copper-golem/migration.md",
+			"title": "銅魁儡資料遷移"
+		},
+		{
+			"path": "docs/copper-golem/troubleshooting.md",
+			"title": "銅魁儡故障排除"
+		},
+		{
+			"path": "docs/developer/README.md",
+			"title": "開發者文件"
+		},
+		{
+			"path": "docs/developer/copper-golem-client-input-testing.md",
+			"title": "銅魔像管理介面 Client 輸入驗收"
+		},
+		{
+			"path": "docs/developer/copper-golem-llm-testing.md",
+			"title": "Copper Golem LLM asynchronous regression"
+		},
+		{
+			"path": "docs/developer/copper-golem-persistence-testing.md",
+			"title": "Copper Golem persistence testing"
+		},
+		{
+			"path": "docs/developer/copper-golem-sorting-testing.md",
+			"title": "Copper Golem sorting regression"
+		},
+		{
+			"path": "docs/developer/data-components.md",
+			"title": "Data Components 與背包資料"
+		},
+		{
+			"path": "docs/developer/death-backpack-addon-inventory-api.md",
+			"title": "Death Backpack Addon Inventory API"
+		},
+		{
+			"path": "docs/developer/direct-friend-player-teleport-testing.md",
+			"title": "好友玩家直接傳送測試"
+		},
+		{
+			"path": "docs/developer/lectern-recipe-testing.md",
+			"title": "講台替代配方遊戲內驗證"
+		},
+		{
+			"path": "docs/developer/mixins.md",
+			"title": "Mixin 參考"
+		},
+		{
+			"path": "docs/developer/networking.md",
+			"title": "網路與執行緒"
+		},
+		{
+			"path": "docs/developer/project-structure.md",
+			"title": "專案結構"
+		},
+		{
+			"path": "docs/developer/rendering.md",
+			"title": "Client Rendering"
+		},
+		{
+			"path": "docs/developer/testing.md",
+			"title": "測試與回歸驗證"
+		},
+		{
+			"path": "docs/discord/README.md",
+			"title": "Discord Bridge"
+		},
+		{
+			"path": "docs/discord/localization.md",
+			"title": "Discord 事件繁體中文顯示"
+		},
+		{
+			"path": "docs/discord/server-setup.md",
+			"title": "Discord Bridge 伺服器設定"
+		},
+		{
+			"path": "docs/discord/troubleshooting.md",
+			"title": "Discord Bridge 故障排除"
+		},
+		{
+			"path": "docs/discord/worker.md",
+			"title": "Cloudflare Worker 部署"
+		},
+		{
+			"path": "docs/enchanting/README.md",
+			"title": "附魔台與雕紋書櫃"
+		},
+		{
+			"path": "docs/nexus/README.md",
+			"title": "圖靈騰樞紐（Totem Nexus）／Space Unit"
+		},
+		{
+			"path": "docs/nexus/death-node-admin.md",
+			"title": "死亡節點管理介面"
+		},
+		{
+			"path": "docs/nexus/map.md",
+			"title": "Space Unit 地圖"
+		},
+		{
+			"path": "docs/nexus/space-units.md",
+			"title": "磁石註冊、探索與羅盤操作"
+		},
+		{
+			"path": "docs/nexus/status.md",
+			"title": "圖靈騰樞紐（Totem Nexus）實作狀態"
+		},
+		{
+			"path": "docs/nexus/teleportation.md",
+			"title": "Space Unit 傳送"
+		},
+		{
+			"path": "docs/releases/2.3.0.md",
+			"title": "DeadRecall 2.3.0 變更清單"
+		},
+		{
+			"path": "docs/releases/2.4.1.md",
+			"title": "DeadRecall 2.4.1 變更清單"
+		},
+		{
+			"path": "docs/releases/2.4.2.md",
+			"title": "DeadRecall 2.4.2 變更清單"
+		},
+		{
+			"path": "docs/releases/2.4.3.md",
+			"title": "DeadRecall 2.4.3 變更清單"
+		},
+		{
+			"path": "docs/releases/2.4.4.md",
+			"title": "DeadRecall 2.4.4 變更清單"
+		},
+		{
+			"path": "docs/releases/2.4.5.md",
+			"title": "DeadRecall 2.4.5 變更清單"
+		},
+		{
+			"path": "docs/releases/2.4.6.md",
+			"title": "DeadRecall 2.4.6 變更清單"
+		},
+		{
+			"path": "docs/releases/2.4.7.md",
+			"title": "DeadRecall 2.4.7 變更清單"
+		},
+		{
+			"path": "docs/releases/2.4.10.md",
+			"title": "DeadRecall 2.4.10"
+		},
+		{
+			"path": "docs/releases/2.4.11.md",
+			"title": "DeadRecall 2.4.11"
+		},
+		{
+			"path": "docs/releases/2.4.12.md",
+			"title": "DeadRecall 2.4.12"
+		},
+		{
+			"path": "docs/releases/2.4.13.md",
+			"title": "DeadRecall 2.4.13"
+		},
+		{
+			"path": "docs/releases/2.4.15.md",
+			"title": "DeadRecall 2.4.15"
+		},
+		{
+			"path": "docs/releases/2.4.16.md",
+			"title": "DeadRecall 2.4.16"
+		},
+		{
+			"path": "docs/releases/2.4.17.md",
+			"title": "DeadRecall 2.4.17"
+		},
+		{
+			"path": "docs/releases/2.4.18.md",
+			"title": "DeadRecall 2.4.18"
+		},
+		{
+			"path": "docs/releases/2.4.19.md",
+			"title": "DeadRecall 2.4.19"
+		},
+		{
+			"path": "docs/releases/2.4.20.md",
+			"title": "DeadRecall 2.4.20"
+		},
+		{
+			"path": "docs/releases/2.4.21.md",
+			"title": "DeadRecall 2.4.21"
+		},
+		{
+			"path": "MODRINTH.md",
+			"title": "Modrinth"
+		},
+		{
+			"path": "OPENSPEC_INDEX.md",
+			"title": "DeadRecall / TOTEM 圖靈騰系統 OpenSpec 索引"
+		},
+		{
+			"path": "TOTEM_MODULARIZATION_HANDOFF.md",
+			"title": "TOTEM 圖靈騰系統：拆分作業交接備忘錄"
+		},
+		{
+			"path": "openspec/architecture.md",
+			"title": "TOTEM 圖靈騰系統架構"
+		},
+		{
+			"path": "openspec/roadmap.md",
+			"title": "TOTEM 圖靈騰系統開發狀態與 Roadmap"
+		},
+		{
+			"path": "openspec/validation-policy.md",
+			"title": "Validation Policy"
+		},
+		{
+			"path": "openspec/changes/add-interactive-backpack-inventory-panel/design.md",
+			"title": "Design"
+		},
+		{
+			"path": "openspec/changes/add-interactive-backpack-inventory-panel/proposal.md",
+			"title": "Proposal"
+		},
+		{
+			"path": "openspec/changes/add-interactive-backpack-inventory-panel/tasks.md",
+			"title": "Tasks"
+		},
+		{
+			"path": "openspec/changes/add-interactive-backpack-inventory-panel/specs/interactive-backpack-inventory-panel/spec.md",
+			"title": "Spec"
+		},
+		{
+			"path": "openspec/changes/add-totem-locksmith-chest-locking/design.md",
+			"title": "Design: TotemLocksmith"
+		},
+		{
+			"path": "openspec/changes/add-totem-locksmith-chest-locking/discord-alert-contract.md",
+			"title": "Discord Alert Contract"
+		},
+		{
+			"path": "openspec/changes/add-totem-locksmith-chest-locking/proposal.md",
+			"title": "Proposal: TotemLocksmith"
+		},
+		{
+			"path": "openspec/changes/add-totem-locksmith-chest-locking/tasks.md",
+			"title": "Tasks: TotemLocksmith"
+		},
+		{
+			"path": "openspec/changes/add-totem-locksmith-chest-locking/test-matrix.md",
+			"title": "Test Matrix"
+		},
+		{
+			"path": "openspec/changes/add-totem-locksmith-chest-locking/specs/discord-bridge/spec.md",
+			"title": "Delta Spec: Locked Container Alerts"
+		},
+		{
+			"path": "openspec/changes/add-totem-locksmith-chest-locking/specs/totem-core-events/spec.md",
+			"title": "Delta Spec: Locksmith Events"
+		},
+		{
+			"path": "openspec/changes/admin-death-node-manager/design.md",
+			"title": "Design: Admin Death Node Manager"
+		},
+		{
+			"path": "openspec/changes/admin-death-node-manager/proposal.md",
+			"title": "Proposal: Admin Death Node Manager"
+		},
+		{
+			"path": "openspec/changes/admin-death-node-manager/tasks.md",
+			"title": "Tasks: Admin Death Node Manager"
+		},
+		{
+			"path": "openspec/changes/admin-death-node-manager/specs/death-node-administration/spec.md",
+			"title": "Death Node Administration Specification"
+		},
+		{
+			"path": "openspec/changes/amethyst-catalyst-teleport-discount/design.md",
+			"title": "Design: Amethyst Catalyst Teleport Discount"
+		},
+		{
+			"path": "openspec/changes/amethyst-catalyst-teleport-discount/proposal.md",
+			"title": "Change: Amethyst Catalyst Teleport Discount"
+		},
+		{
+			"path": "openspec/changes/amethyst-catalyst-teleport-discount/tasks.md",
+			"title": "Tasks: Amethyst Catalyst Teleport Discount"
+		},
+		{
+			"path": "openspec/changes/amethyst-catalyst-teleport-discount/specs/space-unit-lodestone/spec.md",
+			"title": "Spec"
+		},
+		{
+			"path": "openspec/changes/automata-alchemy-item-id-migration/design.md",
+			"title": "Design: Automata and Alchemy Item ID Migration"
+		},
+		{
+			"path": "openspec/changes/automata-alchemy-item-id-migration/proposal.md",
+			"title": "Proposal: Automata and Alchemy Item ID Migration"
+		},
+		{
+			"path": "openspec/changes/automata-alchemy-item-id-migration/tasks.md",
+			"title": "Tasks: Automata and Alchemy Item ID Migration"
+		},
+		{
+			"path": "openspec/changes/automata-alchemy-item-id-migration/specs/module-item-id-migration/spec.md",
+			"title": "Module Item ID Migration Specification"
+		},
+		{
+			"path": "openspec/changes/backpack-dyeing/design.md",
+			"title": "Design: Backpack Dyeing"
+		},
+		{
+			"path": "openspec/changes/backpack-dyeing/proposal.md",
+			"title": "Proposal: Backpack Dyeing"
+		},
+		{
+			"path": "openspec/changes/backpack-dyeing/tasks.md",
+			"title": "Tasks: Backpack Dyeing"
+		},
+		{
+			"path": "openspec/changes/backpack-dyeing/specs/backpack-dyeing/spec.md",
+			"title": "Backpack Dyeing Specification"
+		},
+		{
+			"path": "openspec/changes/concrete-powder-item-hardening/design.md",
+			"title": "Design: Concrete Powder Item Hardening"
+		},
+		{
+			"path": "openspec/changes/concrete-powder-item-hardening/proposal.md",
+			"title": "Change: Concrete Powder Item Hardening"
+		},
+		{
+			"path": "openspec/changes/concrete-powder-item-hardening/tasks.md",
+			"title": "Tasks: Concrete Powder Item Hardening"
+		},
+		{
+			"path": "openspec/changes/concrete-powder-item-hardening/specs/item-entity-transformations/spec.md",
+			"title": "Item Entity Transformations Delta Specification"
+		},
+		{
+			"path": "openspec/changes/container-nesting-restrictions/design.md",
+			"title": "Design: Container Nesting Restrictions"
+		},
+		{
+			"path": "openspec/changes/container-nesting-restrictions/proposal.md",
+			"title": "Proposal: Container Nesting Restrictions"
+		},
+		{
+			"path": "openspec/changes/container-nesting-restrictions/tasks.md",
+			"title": "Tasks: Container Nesting Restrictions"
+		},
+		{
+			"path": "openspec/changes/container-nesting-restrictions/specs/container-safety/spec.md",
+			"title": "Container Safety Specification"
+		},
+		{
+			"path": "openspec/changes/copper-golem-client-text-input-shortcuts/design.md",
+			"title": "Design: Copper Golem Client Text Input Shortcuts"
+		},
+		{
+			"path": "openspec/changes/copper-golem-client-text-input-shortcuts/proposal.md",
+			"title": "Change: Copper Golem Client Text Input Shortcuts"
+		},
+		{
+			"path": "openspec/changes/copper-golem-client-text-input-shortcuts/tasks.md",
+			"title": "Tasks: Copper Golem Client Text Input Shortcuts"
+		},
+		{
+			"path": "openspec/changes/copper-golem-client-text-input-shortcuts/specs/copper-golem/spec.md",
+			"title": "Spec"
+		},
+		{
+			"path": "openspec/changes/copper-golem-operation-modes/13.7-persistence-evidence.md",
+			"title": "OpenSpec 13.7 persistence evidence"
+		},
+		{
+			"path": "openspec/changes/copper-golem-operation-modes/design.md",
+			"title": "Design: Copper Golem Operation Modes"
+		},
+		{
+			"path": "openspec/changes/copper-golem-operation-modes/proposal.md",
+			"title": "Change: Copper Golem Operation Modes"
+		},
+		{
+			"path": "openspec/changes/copper-golem-operation-modes/tasks.md",
+			"title": "Tasks: Copper Golem Operation Modes"
+		},
+		{
+			"path": "openspec/changes/copper-golem-operation-modes/specs/copper-golem/spec.md",
+			"title": "Spec"
+		},
+		{
+			"path": "openspec/changes/deadrecall-migration-host/design.md",
+			"title": "Design: Final Compatibility Transition"
+		},
+		{
+			"path": "openspec/changes/deadrecall-migration-host/proposal.md",
+			"title": "Proposal: DeadRecall Migration-Only Host"
+		},
+		{
+			"path": "openspec/changes/deadrecall-migration-host/tasks.md",
+			"title": "Tasks"
+		},
+		{
+			"path": "openspec/changes/deadrecall-migration-host/specs/legacy-item-migration/spec.md",
+			"title": "Legacy Item Migration"
+		},
+		{
+			"path": "openspec/changes/death-backpack-pre-drop-capture/design.md",
+			"title": "Design: Death Backpack Pre-Drop Capture"
+		},
+		{
+			"path": "openspec/changes/death-backpack-pre-drop-capture/proposal.md",
+			"title": "Proposal: Death Backpack Pre-Drop Capture"
+		},
+		{
+			"path": "openspec/changes/death-backpack-pre-drop-capture/tasks.md",
+			"title": "Tasks: Death Backpack Pre-Drop Capture"
+		},
+		{
+			"path": "openspec/changes/death-backpack-pre-drop-capture/specs/death-backpack/spec.md",
+			"title": "Death Backpack Delta Specification"
+		},
+		{
+			"path": "openspec/changes/direct-friend-player-teleport/design.md",
+			"title": "Design: Direct Friend Player Teleport"
+		},
+		{
+			"path": "openspec/changes/direct-friend-player-teleport/proposal.md",
+			"title": "Change: Direct Friend Player Teleport"
+		},
+		{
+			"path": "openspec/changes/direct-friend-player-teleport/tasks.md",
+			"title": "Tasks: Direct Friend Player Teleport"
+		},
+		{
+			"path": "openspec/changes/direct-friend-player-teleport/specs/space-unit-lodestone/spec.md",
+			"title": "Spec"
+		},
+		{
+			"path": "openspec/changes/discord-transient-notifications/design.md",
+			"title": "Design: Discord Transient Notifications"
+		},
+		{
+			"path": "openspec/changes/discord-transient-notifications/proposal.md",
+			"title": "Proposal: Discord Transient Notifications"
+		},
+		{
+			"path": "openspec/changes/discord-transient-notifications/tasks.md",
+			"title": "Tasks: Discord Transient Notifications"
+		},
+		{
+			"path": "openspec/changes/discord-transient-notifications/specs/discord-bridge/spec.md",
+			"title": "Delta Spec: Discord Bridge Transient Notifications"
+		},
+		{
+			"path": "openspec/changes/discord-zh-tw-event-localization/design.md",
+			"title": "Design: Discord zh-TW Event Localization"
+		},
+		{
+			"path": "openspec/changes/discord-zh-tw-event-localization/proposal.md",
+			"title": "Change: Discord zh-TW Event Localization"
+		},
+		{
+			"path": "openspec/changes/discord-zh-tw-event-localization/tasks.md",
+			"title": "Tasks: Discord zh-TW Event Localization"
+		},
+		{
+			"path": "openspec/changes/discord-zh-tw-event-localization/specs/discord-bridge/spec.md",
+			"title": "Discord Bridge Delta Specification"
+		},
+		{
+			"path": "openspec/changes/lectern-recipe-override/design.md",
+			"title": "Design: Lectern Recipe Override"
+		},
+		{
+			"path": "openspec/changes/lectern-recipe-override/proposal.md",
+			"title": "Change: Lectern Recipe Override"
+		},
+		{
+			"path": "openspec/changes/lectern-recipe-override/tasks.md",
+			"title": "Tasks: Lectern Recipe Override"
+		},
+		{
+			"path": "openspec/changes/lectern-recipe-override/specs/gameplay-recipes/spec.md",
+			"title": "Gameplay Recipes Delta Specification"
+		},
+		{
+			"path": "openspec/changes/modrinth-auto-publish/design.md",
+			"title": "Design: Modrinth Auto Publish"
+		},
+		{
+			"path": "openspec/changes/modrinth-auto-publish/proposal.md",
+			"title": "Proposal: Modrinth Auto Publish"
+		},
+		{
+			"path": "openspec/changes/modrinth-auto-publish/tasks.md",
+			"title": "Tasks: Modrinth Auto Publish"
+		},
+		{
+			"path": "openspec/changes/modrinth-auto-publish/specs/release-automation/spec.md",
+			"title": "Delta Spec: Release Automation"
+		}
+	],
+	"docsMore": 33,
+	"contributors": {
+		"commits": 708,
+		"more": 0,
+		"people": [
+			{
+				"login": "Yunitrish006006",
+				"commits": 603,
+				"name": "阿昀",
+				"funding": []
+			},
+			{
+				"login": "chinper",
+				"commits": 105,
+				"name": "Chinper Lin",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

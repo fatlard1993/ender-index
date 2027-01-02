@@ -1,0 +1,972 @@
+{
+	"repo": "VelowGaw/VelowClient",
+	"host": "github",
+	"description": "VelowClient 1.6: opt-in rendering controls, streamlined menus, frame-time monitoring and player badges. One Fabric JAR for Minecraft Java 1.20.1/1.21.1/1.21.4/26.3 on PC/laptop and compatible Android Java launchers.",
+	"stars": 1,
+	"archived": false,
+	"created": "2026-12-28T19:32:13Z",
+	"pushed": "2027-01-02T03:01:30Z",
+	"topics": [
+		"client-side",
+		"fabricmc",
+		"minecraft",
+		"minecraft-mod",
+		"performance"
+	],
+	"releases": [
+		{
+			"tag": "v1.6",
+			"published": "2026-12-29T19:27:52Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 967034603,
+					"name": "VelowClient-1.6.jar",
+					"url": "https://github.com/VelowGaw/VelowClient/releases/download/v1.6/VelowClient-1.6.jar",
+					"size": 838613,
+					"downloads": 127,
+					"inspection": 2,
+					"sha256": "6d756dffed901a73b30a583e41142fe5ac8d4a2086e1da73d62514aef048248a",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "velowclient",
+							"version": "1.6",
+							"name": "VelowClient",
+							"description": "Opt-in terrain, crowd, particle and frame-rate controls for Minecraft Java.",
+							"minecraft": "1.20.1 || 1.21.1 || 1.21.4 || 26.3",
+							"environment": "*",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabric-api",
+								"fabricloader",
+								"velowclient_engine"
+							],
+							"dependsVersions": {
+								"minecraft": "1.20.1 || 1.21.1 || 1.21.4 || 26.3",
+								"java": ">=17",
+								"fabricloader": ">=0.20.1"
+							},
+							"provides": [
+								"velowclient_engine"
+							],
+							"bundled": {
+								"velowclient_engine": "1.6-mc.26.3"
+							}
+						}
+					],
+					"icon": "706588d14914f7c214f16f7392e05def175250517525e0160a1e7f242dace9cf.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 218,
+						"jars": [
+							"META-INF/jars/VelowClient-1.6+mc1.20.1.jar",
+							"META-INF/jars/VelowClient-1.6+mc1.21.1.jar",
+							"META-INF/jars/VelowClient-1.6+mc1.21.4.jar",
+							"META-INF/jars/VelowClient-1.6+mc26.3.jar"
+						],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# VelowClient 1.6 — menu ringan dan diagnostik frame-time\n\n**Rilis 1.6 — 30 Desember 2026.** [Run produksi 52593967097](https://github.com/VelowGaw/VelowClient/actions/runs/52593967097) lolos seluruh engine dan gate release-candidate. JAR, checksum, bukti dan screenshot dipakai persis dari kandidat yang diuji, bukan build ulang. Rilis 1.5 beserta tag/asetnya tetap dipertahankan.\n\nSatu JAR Fabric untuk **Minecraft Java 1.20.1 · 1.21.1 · 1.21.4 · 26.3**. Ini mod Minecraft Java, **bukan APK**. Bedrock dan iOS tidak didukung.\n\n## Yang berubah dari 1.5\n\n- **Batching menu pada 1.20.1/1.21.1:** gambar kotak dan teks dikumpulkan, bukan langsung dikirim satu per satu. Batas flush sebelum tekstur menjaga logo/ikon tidak tertutup kotak yang masih antre; tes piksel memeriksanya. Engine 1.21.4/26.3 tetap memakai jalur render tertunda bawaannya. Kotak memakai persegi sederhana, bukan sembilan bagian sudut membulat.\n- **Cache teks terbatas:** label, lebar, pemotongan teks, terjemahan dan pembungkusan tooltip tidak dihitung ulang setiap frame. Cache tidak tumbuh tanpa batas karena perubahan FPS/pencarian dan disegarkan saat inisialisasi atau bahasa/resource dimuat ulang. Oversampling font turun dari 4× ke 2×; hasil pada layar HP tetap memerlukan penilaian langsung.\n- **VFX dekoratif dihapus.** Tidak ada glow, garis gradien atau titik suasana menu. Delapan tema, font offline berlisensi OFL dan skala UI mandiri tetap tersedia. Kontrol **Menu animations / Animasi menu** mengaktifkan transisi ringan; pilihan reduced motion lama tetap dihormati.\n- **Animasi buka dimulai pada frame pertama yang terlihat**, bukan saat menu/font masih disiapkan. Posisi klik baris diperbarui langsung setelah menggulir.\n- **Respons adaptif lebih awal** untuk pekerjaan visual yang sudah diaktifkan. Target adaptif bukan batas FPS dan tidak menyalakan filter yang dimatikan; perubahan batas/target tidak memakai tekanan lama.\n- **Monitor p50/p95 gameplay:** jendela 120 interval frame terakhir, tetap direkam saat target adaptif off. p95 memperlihatkan frame lambat yang tertutup FPS rata-rata. Sampel parsial disimpan saat Monitor dibuka; data kosong ditulis `--`. Jeda gameplay nyata di atas 500 ms tidak dibuang, sedangkan menu/loading/jeda/background dipisahkan melalui status game.\n\n**Tidak ada janji FPS naik atau drop 4 FPS vivo Y21 sudah teratasi.** Pengujian otomatis menggunakan Linux software rendering, bukan GPU Android. Angka FPS yang muncul dalam screenshot adalah pembacaan game saat capture, bukan janji performa.\n\n**Arti angka Monitor:** p50 adalah median interval frame, sedangkan p95 adalah persentil ke-95, bukan frame paling lambat. Satu lonjakan yang sangat jarang bisa tidak mengubah p95. Untuk menyelidiki drop sesekali, gunakan rekaman interval mentah, interval maksimum dan jumlah stall selama sesi penuh pada kedua versi dengan alat eksternal yang sama.\n\n## Cara memasang / upgrade\n\n1. Siapkan **Fabric Loader 0.20.1+** dan **Fabric API yang sesuai versi Minecraft**.\n2. Unduh **`VelowClient-1.6.jar`** dari Assets rilis v1.6, bukan source code, engine individual atau mod pengujian. Hapus JAR VelowClient lama dari folder `mods`, lalu masukkan JAR baru.\n3. Gunakan runtime berikut:\n\n   | Minecraft Java | Java |\n   | --- | --- |\n   | 1.20.1 | 17 |\n   | 1.21.1 / 1.21.4 | 21 |\n   | 26.3 | 25 |\n\n4. **PC/laptop:** tekan Right Shift atau klik VelowClient di layar judul/pause. **Android:** gunakan launcher Minecraft Java yang mendukung Fabric, runtime dan renderer versi game tersebut; ketuk tombol VelowClient untuk membuka, × untuk kembali. Native 26.3 juga memerlukan dukungan SDL/Java 25 dari launcher. Tidak semua launcher mendukungnya.\n5. Atur fitur satu per satu atau pilih profil. **Mobile** tetap pilihan manual: gameplay 45 FPS, menu 30, background 10. Mengurangi batas FPS bukan bukti peningkatan throughput.\n\n## Pengaturan lama tetap dibaca\n\n\n..."
+		},
+		{
+			"tag": "v1.5",
+			"published": "2026-12-29T15:46:02Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 966508922,
+					"name": "VelowClient-1.5.jar",
+					"url": "https://github.com/VelowGaw/VelowClient/releases/download/v1.5/VelowClient-1.5.jar",
+					"size": 824938,
+					"downloads": 29,
+					"inspection": 2,
+					"sha256": "92647b52b5bdb677931a79781e9a29bf48f2c36e2ddd8365bac3123527e1eecc",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "velowclient",
+							"version": "1.5",
+							"name": "VelowClient",
+							"description": "Opt-in terrain, crowd, particle and frame-rate controls for Minecraft Java.",
+							"minecraft": "1.20.1 || 1.21.1 || 1.21.4 || 26.3",
+							"environment": "*",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabric-api",
+								"fabricloader",
+								"velowclient_engine"
+							],
+							"dependsVersions": {
+								"minecraft": "1.20.1 || 1.21.1 || 1.21.4 || 26.3",
+								"java": ">=17",
+								"fabricloader": ">=0.20.1"
+							},
+							"provides": [
+								"velowclient_engine"
+							],
+							"bundled": {
+								"velowclient_engine": "1.5-mc.26.3"
+							}
+						}
+					],
+					"icon": "706588d14914f7c214f16f7392e05def175250517525e0160a1e7f242dace9cf.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 210,
+						"jars": [
+							"META-INF/jars/VelowClient-1.5+mc1.20.1.jar",
+							"META-INF/jars/VelowClient-1.5+mc1.21.1.jar",
+							"META-INF/jars/VelowClient-1.5+mc1.21.4.jar",
+							"META-INF/jars/VelowClient-1.5+mc26.3.jar"
+						],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# VelowClient 1.5 — UI lebih rapi, skala mandiri, dan Minecraft 26.3\n\n**Satu JAR Fabric untuk Minecraft Java 1.20.1, 1.21.1, 1.21.4 dan 26.3.** Versi 26.3 kini berada di JAR universal yang sama, bukan unduhan development terpisah. Fabric Loader memilih engine yang sesuai versi game.\n\n**Pembaruan UI pada rilis yang sama:** font diganti, panel awal lebih kecil dan skala menu sekarang mandiri. Tetap **1.5**, bukan 1.6. Jika sudah memakai 1.5 sebelumnya, unduh ulang `VelowClient-1.5.jar` dan ganti JAR lama; nama file tetap sama, checksum berubah.\n\n## Unduhan dan persyaratan\n\nUnduh **`VelowClient-1.5.jar`** pada bagian Assets. Gunakan **Fabric Loader 0.20.1+**, **Fabric API yang sesuai versi Minecraft**, dan runtime berikut:\n\n| Minecraft Java | Runtime |\n| --- | --- |\n| 1.20.1 | Java 17 |\n| 1.21.1 / 1.21.4 | Java 21 |\n| 26.3 | Java 25 |\n\n**PC/laptop:** Minecraft Java dengan Fabric. **HP Android:** launcher Minecraft Java yang mendukung Fabric, runtime dan renderer versi tersebut; 26.3 secara khusus memerlukan dukungan SDL/Java 25. Ini **bukan APK mandiri**; **Bedrock dan iOS tidak didukung**. Dukungan perangkat fisik tidak boleh disimpulkan dari screenshot CI.\n\n## Perubahan UI\n\n| Elemen | Spesifikasi |\n| --- | --- |\n| Background | `#121417` |\n| Sidebar dan kartu | `#181B20` |\n| Border/divider 1px | `#262B33` |\n| Judul | `#F1F5F9` |\n| Deskripsi | `#94A3B8` |\n| Aksen biru kalem | `#5E81AC` |\n| Judul menu/nama fitur | IBM Plex Sans Medium 500 |\n| Deskripsi | IBM Plex Sans Regular 400 |\n| FPS, persentase ukuran dan versi | Geist Mono Medium 500 |\n\n- Search settings di kiri badge **FPS aktual**; angka tidak dipaksa menjadi 55 FPS. Pada panel sempit, search/FPS pindah ke baris di bawah judul agar tidak bertumpuk.\n- Pencarian mencakup nama dan deskripsi fitur lintas halaman, mengikuti bahasa Inggris/Indonesia game. Semua kata harus cocok, tanpa membedakan huruf besar/kecil. Backspace menghapus, Escape membersihkan, Enter keluar dari fokus pencarian.\n- Sidebar berlabel PERFORMANCE/SYSTEM, serta kotak versi Minecraft dan profil aktif dengan indikator hijau. Tampilan ringkas memakai dua baris status.\n- Panel awal lebih ringkas, teks sejajar dan kartu lebih rapat; ikon berulang, nomor urut serta kotak status ganda dihilangkan. Teks status toggle mengikuti bahasa game. Kontrol native yang belum tersedia tetap ditandai N/A.\n- **− / persentase / +** di sidebar mengatur ukuran UI **60–160% per 10%**. Ketuk persentase untuk kembali ke **100%**. Ukuran tersimpan sebagai `UI_SCALE` pada `config/velowclient-ui.properties`, terpisah dari GUI scale Minecraft dan profil performa. Mengubah ukuran panel tidak mengubah ukuran HUD/inventaris; pada jendela sangat kecil panel menyesuaikan batas agar kontrol tetap terjangkau.\n- Footer menambahkan **Reset Defaults** sejajar status penyimpanan lokal. Reset memulihkan performa Vanilla, tampilan Slate dan ukuran UI 100%, **tanpa mengaktifkan kembali berbagi badge** atau mengubah posisi logo.\n- Sidebar ringkas dilebarkan agar label tidak melewati divider. Tooltip memiliki jeda singkat agar tidak langsung menutupi kontrol.\n- Delapan tema, menu effects, reduced motion dan pilihan tersimpan dipertahankan. Font dibundel untuk offline dengan lisensi OFL; tidak ada pengunduhan font atau shader menu tambahan.\n\n## Pratinjau UI terbaru\n\nScreenshot asli dari JAR yang diuji, bukan mockup. Font IBM Plex Sans, panel ringkas dan kontrol ukuran **− / 100% / +** terlihat di bawah.\n\n![Optimizer VelowClient 1.5 dengan font dan skala mandiri terbaru](https://raw.githubusercontent.com/VelowGaw/VelowClient/main/docs/1.5/optimizer.png)\n\n[Galeri terbaru dan perbandingan GUI scale 1/3](https://github.com/VelowGaw/VelowClient/blob/main/docs/1.5/README.md). Pengujian memakai Linux software rendering, bukan bukti uji perangkat Android fisik.\n\n## Instalasi / upgrade dan kontrol\n\n1. Pasang Fabric Loader dan Fabric API untuk versi Minecraft yang didukung.\n\n..."
+		},
+		{
+			"tag": "v1.4",
+			"published": "2026-12-29T14:06:05Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 965443118,
+					"name": "VelowClient-1.4.jar",
+					"url": "https://github.com/VelowGaw/VelowClient/releases/download/v1.4/VelowClient-1.4.jar",
+					"size": 520240,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "ae4eecc7afd22281a3053254cee0274af655e6850b4c2c5456651b28a6a95a8e",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "velowclient",
+							"version": "1.4",
+							"name": "VelowClient",
+							"description": "Opt-in terrain, crowd, particle and frame-rate controls for Minecraft Java.",
+							"minecraft": "1.20.1 || 1.21.1 || 1.21.4",
+							"environment": "*",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabric-api",
+								"fabricloader",
+								"velowclient_engine"
+							],
+							"dependsVersions": {
+								"minecraft": "1.20.1 || 1.21.1 || 1.21.4",
+								"java": ">=17",
+								"fabricloader": ">=0.20.1"
+							},
+							"provides": [
+								"velowclient_engine"
+							],
+							"bundled": {
+								"velowclient_engine": "1.4-mc.1.21.4"
+							}
+						}
+					],
+					"icon": "706588d14914f7c214f16f7392e05def175250517525e0160a1e7f242dace9cf.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 156,
+						"jars": [
+							"META-INF/jars/VelowClient-1.4+mc1.20.1.jar",
+							"META-INF/jars/VelowClient-1.4+mc1.21.1.jar",
+							"META-INF/jars/VelowClient-1.4+mc1.21.4.jar"
+						],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## What's new\n\n- A slate workspace with eight themes, IBM Plex Sans typography and an original ribbon logo.\n- Optional menu effects, an effects-off mode and reduced motion. Appearance is saved separately from performance profiles.\n- Improved compact-page scrolling and tooltip hit testing; English and Indonesian labels retained.\n- Terrain, crowd, particle, entity, sound, frame-limit and player-badge controls. Saved settings, badge opt-outs and independent TAB/nametag positions carry over.\n- Hardened GitHub Actions packaging and a release gate that verifies the exact tested JAR and its evidence.\n\n**Defaults:** only badges start enabled. All optimizations and FPS limits start off.\n\n## Install\n\nDownload **`VelowClient-1.4.jar`**, remove the previous VelowClient JAR, and put it with the matching **Fabric API** in your Fabric instance's `mods` folder. Fabric Loader **0.20.1+** is required. Press **Right Shift** to open the panel.\n\n| Minecraft Java | Java runtime |\n| --- | --- |\n| 1.20.1 | 17 |\n| 1.21.1 / 1.21.4 | 21 |\n\n**26.3 is a separate development port and is not included in this release.** For the additional older game versions, [VelowClient 1.3 remains available](https://github.com/VelowGaw/VelowClient/releases/tag/v1.3).\n\n## Verified build\n\n[All 10 Actions jobs passed](https://github.com/VelowGaw/VelowClient/actions/runs/52535674674) at commit `4e580301a97350aa648f04bd02267d79fb8e8a8b`. The release engines passed **102 JUnit tests**, **45 screenshot checks**, two independent clients per game version, five paired frame-time scenes per version, ordered uploads and eight terrain crossings. The separate development-port job also passed, without making it a supported release engine.\n\nThe attached `jar.sha256` and `release-evidence.json` identify this exact tested JAR. SHA-256:\n\n```text\nae4eecc7afd22281a3053254cee0274af655e6850b4c2c5456651b28a6a95a8e  VelowClient-1.4.jar\n```\n\nTests use Linux software rendering. Physical GPUs, Windows, macOS and Android remain unverified; no universal FPS-gain claim is made. Badge markers are observable and are not proof of identity.\n\n[Feature guide and screenshots](https://github.com/VelowGaw/VelowClient#readme) · [Detailed release notes](https://github.com/VelowGaw/VelowClient/blob/main/docs/RELEASE-1.4.md)"
+		},
+		{
+			"tag": "v1.3",
+			"published": "2026-12-28T22:07:43Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 961319033,
+					"name": "VelowClient-1.3.jar",
+					"url": "https://github.com/VelowGaw/VelowClient/releases/download/v1.3/VelowClient-1.3.jar",
+					"size": 974138,
+					"downloads": 7,
+					"inspection": 2,
+					"sha256": "5cfa0eedbfbf87234a8a1dd382a00699208f7073512e3b2c65ad56ffd0f8ee4a",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "velowclient",
+							"version": "1.3",
+							"name": "VelowClient",
+							"description": "Opt-in terrain, crowd, particle and frame-rate controls for Minecraft Java.",
+							"minecraft": "1.20.1 || 1.20.2 || 1.20.3 || 1.20.4 || 1.20.5 || 1.20.6 || 1.21 || 1.21.1 || 1.21.2 || 1.21.3 || 1.21.4",
+							"environment": "*",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabric-api",
+								"fabricloader",
+								"velowclient_engine"
+							],
+							"dependsVersions": {
+								"minecraft": "1.20.1 || 1.20.2 || 1.20.3 || 1.20.4 || 1.20.5 || 1.20.6 || 1.21 || 1.21.1 || 1.21.2 || 1.21.3 || 1.21.4",
+								"java": ">=17",
+								"fabricloader": ">=0.20.1"
+							},
+							"provides": [
+								"velowclient_engine"
+							],
+							"bundled": {
+								"velowclient_engine": "1.3-mc.1.21.4"
+							}
+						}
+					],
+					"icon": "353b97e5e21774e8bfd0e6e6e733692b805679717efc7d982ab2d78ba7afcd2d.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 539,
+						"jars": [
+							"META-INF/jars/VelowClient-1.3+mc1.20.1.jar",
+							"META-INF/jars/VelowClient-1.3+mc1.20.2.jar",
+							"META-INF/jars/VelowClient-1.3+mc1.20.3.jar",
+							"META-INF/jars/VelowClient-1.3+mc1.20.4.jar",
+							"META-INF/jars/VelowClient-1.3+mc1.20.5.jar",
+							"META-INF/jars/VelowClient-1.3+mc1.20.6.jar",
+							"META-INF/jars/VelowClient-1.3+mc1.21.jar",
+							"META-INF/jars/VelowClient-1.3+mc1.21.1.jar",
+							"META-INF/jars/VelowClient-1.3+mc1.21.2.jar",
+							"META-INF/jars/VelowClient-1.3+mc1.21.3.jar",
+							"META-INF/jars/VelowClient-1.3+mc1.21.4.jar"
+						],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## VelowClient 1.3 · Automatic player tags\n\n**[Download VelowClient-1.3.jar](https://github.com/VelowGaw/VelowClient/releases/download/v1.3/VelowClient-1.3.jar)** · Minecraft Java 1.20.1–1.21.4 · Fabric Loader 0.20.1+ · Fabric API\n\n**Same version, updated JAR.** This file replaces the original 1.3 download. Its SHA-256 starts with `5cfa0eedbfbf`. On first launch, only player tags are on. Optimizations and FPS limits start off. A saved **Off** setting for tags stays off.\n\n### TAB and nametags\n\n- **No server plugin required for nearby players.** Both players need the updated 1.3 JAR and tags enabled. Once they come within tracking range, the clients can recognize each other through Minecraft’s skin-layer data. Discovery refreshes about every 20 seconds. A logo can remain in TAB for about 50 seconds after the last signal.\n- **Choose each side separately.** The TAB logo stays on the same line as the name. Place it and the overhead logo on the left or right in the [Players panel](https://github.com/VelowGaw/VelowClient/blob/main/docs/players.png). Both default to the right.\n- **One switch for display and sharing.** Turn off **Players → VelowClient badges** to hide tags locally and stop sharing. Profiles preserve your choices. The optional Fabric relay also supports distant TAB entries.\n\nServers and nearby clients can see the marker. Some servers filter or reject it. Other mods can use the same bit, so a logo cannot verify identity. No external badge service is involved.\n\n### Performance and compatibility\n\n**Right Shift** opens the animated panel. Tune chunk pacing, crowd detail, rendering filters and separate FPS limits for gameplay, menus and background use. **×** returns to the previous screen.\n\nOne JAR covers PCs, laptops and Fabric-capable Android Java launchers. Java 17 covers 1.20.1–1.20.4 and Java 21 covers 1.20.5–1.21.4. Fabric API follows the game version.\n\n**[All 11 versions passed](https://github.com/VelowGaw/VelowClient/actions/runs/52400064964).** Two Minecraft clients recognized each other on a local integrated server with the relay disabled. Tests used Linux software rendering. Public server networks, physical GPUs and Android launchers remain unverified.\n\n[Frame times and test coverage](https://github.com/VelowGaw/VelowClient/blob/main/docs/TESTING.md) · [Measurements (CSV)](https://github.com/VelowGaw/VelowClient/releases/download/v1.3/scene.csv) · [SHA-256 checksums](https://github.com/VelowGaw/VelowClient/releases/download/v1.3/SHA256SUMS.txt)"
+		},
+		{
+			"tag": "v0.2.0",
+			"published": "2026-12-28T20:28:23Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 960718252,
+					"name": "VelowClient-0.2.0+mc1.20.1.jar",
+					"url": "https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.20.1.jar",
+					"size": 100007,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "56b2edd001b8887142154c4655e9aed96202a4005a9372e2b2bc8f824c008f11",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "velowclient",
+							"version": "0.2.0+mc1.20.1",
+							"name": "VelowClient",
+							"description": "Adaptive rendering budgets and frame limits for Minecraft Java.",
+							"minecraft": "1.20.1",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "1.20.1",
+								"java": ">=17",
+								"fabricloader": ">=0.20.1"
+							},
+							"provides": []
+						}
+					],
+					"icon": "353b97e5e21774e8bfd0e6e6e733692b805679717efc7d982ab2d78ba7afcd2d.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 28,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 960718256,
+					"name": "VelowClient-0.2.0+mc1.20.2.jar",
+					"url": "https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.20.2.jar",
+					"size": 100007,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "48e2aba0749a3de57993d22907f3a011e93a959b1dbce6462580743c860f0731",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "velowclient",
+							"version": "0.2.0+mc1.20.2",
+							"name": "VelowClient",
+							"description": "Adaptive rendering budgets and frame limits for Minecraft Java.",
+							"minecraft": "1.20.2",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "1.20.2",
+								"java": ">=17",
+								"fabricloader": ">=0.20.1"
+							},
+							"provides": []
+						}
+					],
+					"icon": "353b97e5e21774e8bfd0e6e6e733692b805679717efc7d982ab2d78ba7afcd2d.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 28,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 960718253,
+					"name": "VelowClient-0.2.0+mc1.20.3.jar",
+					"url": "https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.20.3.jar",
+					"size": 100007,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "8537fdb3f7ba637c54c24d9b6e8c39eeadfbfd3728a26ccb901e55a0b9ed4326",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "velowclient",
+							"version": "0.2.0+mc1.20.3",
+							"name": "VelowClient",
+							"description": "Adaptive rendering budgets and frame limits for Minecraft Java.",
+							"minecraft": "1.20.3",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "1.20.3",
+								"java": ">=17",
+								"fabricloader": ">=0.20.1"
+							},
+							"provides": []
+						}
+					],
+					"icon": "353b97e5e21774e8bfd0e6e6e733692b805679717efc7d982ab2d78ba7afcd2d.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 28,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 960718260,
+					"name": "VelowClient-0.2.0+mc1.20.4.jar",
+					"url": "https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.20.4.jar",
+					"size": 100008,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "7925f812017504517355250c8166bd070adc008177aa0e5fd75bec8576c165df",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "velowclient",
+							"version": "0.2.0+mc1.20.4",
+							"name": "VelowClient",
+							"description": "Adaptive rendering budgets and frame limits for Minecraft Java.",
+							"minecraft": "1.20.4",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "1.20.4",
+								"java": ">=17",
+								"fabricloader": ">=0.20.1"
+							},
+							"provides": []
+						}
+					],
+					"icon": "353b97e5e21774e8bfd0e6e6e733692b805679717efc7d982ab2d78ba7afcd2d.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 28,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 960718241,
+					"name": "VelowClient-0.2.0+mc1.20.5.jar",
+					"url": "https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.20.5.jar",
+					"size": 100013,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "2bf9f8217ccb89bf686185353da7ab094ebe1a87f45333c9af4e93f5574532cf",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "velowclient",
+							"version": "0.2.0+mc1.20.5",
+							"name": "VelowClient",
+							"description": "Adaptive rendering budgets and frame limits for Minecraft Java.",
+							"minecraft": "1.20.5",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "1.20.5",
+								"java": ">=21",
+								"fabricloader": ">=0.20.1"
+							},
+							"provides": []
+						}
+					],
+					"icon": "353b97e5e21774e8bfd0e6e6e733692b805679717efc7d982ab2d78ba7afcd2d.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 28,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 960718329,
+					"name": "VelowClient-0.2.0+mc1.20.6.jar",
+					"url": "https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.20.6.jar",
+					"size": 100014,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "02e7a6ea72a7cdbe7104414b3fcf8a8237ab59565c335cffe5270ab8d6aa1527",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "velowclient",
+							"version": "0.2.0+mc1.20.6",
+							"name": "VelowClient",
+							"description": "Adaptive rendering budgets and frame limits for Minecraft Java.",
+							"minecraft": "1.20.6",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "1.20.6",
+								"java": ">=21",
+								"fabricloader": ">=0.20.1"
+							},
+							"provides": []
+						}
+					],
+					"icon": "353b97e5e21774e8bfd0e6e6e733692b805679717efc7d982ab2d78ba7afcd2d.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 28,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 960718340,
+					"name": "VelowClient-0.2.0+mc1.21.1.jar",
+					"url": "https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.21.1.jar",
+					"size": 100015,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "7b2caba05edad3341afba6d338b34b18ffc40906b63d8263fd7b90e707b2b022",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "velowclient",
+							"version": "0.2.0+mc1.21.1",
+							"name": "VelowClient",
+							"description": "Adaptive rendering budgets and frame limits for Minecraft Java.",
+							"minecraft": "1.21.1",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "1.21.1",
+								"java": ">=21",
+								"fabricloader": ">=0.20.1"
+							},
+							"provides": []
+						}
+					],
+					"icon": "353b97e5e21774e8bfd0e6e6e733692b805679717efc7d982ab2d78ba7afcd2d.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 28,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 960718342,
+					"name": "VelowClient-0.2.0+mc1.21.2.jar",
+					"url": "https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.21.2.jar",
+					"size": 100174,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "af3f4c902ecf1d3245cc16f3530b19c62badaf92af06f5c6b3f6bbc5740260b3",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "velowclient",
+							"version": "0.2.0+mc1.21.2",
+							"name": "VelowClient",
+							"description": "Adaptive rendering budgets and frame limits for Minecraft Java.",
+							"minecraft": "1.21.2",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "1.21.2",
+								"java": ">=21",
+								"fabricloader": ">=0.20.1"
+							},
+							"provides": []
+						}
+					],
+					"icon": "353b97e5e21774e8bfd0e6e6e733692b805679717efc7d982ab2d78ba7afcd2d.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 28,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 960718345,
+					"name": "VelowClient-0.2.0+mc1.21.3.jar",
+					"url": "https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.21.3.jar",
+					"size": 100174,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "1c75f9bafa71a203f9183671bbecfa0b95e33901bf8acee874f1f6462ae6a129",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "velowclient",
+							"version": "0.2.0+mc1.21.3",
+							"name": "VelowClient",
+							"description": "Adaptive rendering budgets and frame limits for Minecraft Java.",
+							"minecraft": "1.21.3",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "1.21.3",
+								"java": ">=21",
+								"fabricloader": ">=0.20.1"
+							},
+							"provides": []
+						}
+					],
+					"icon": "353b97e5e21774e8bfd0e6e6e733692b805679717efc7d982ab2d78ba7afcd2d.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 28,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 960718403,
+					"name": "VelowClient-0.2.0+mc1.21.4.jar",
+					"url": "https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.21.4.jar",
+					"size": 100178,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "53834a24fd935541175d03b131f7b0eb98bfd42616d3ee115ec26a2e203718eb",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "velowclient",
+							"version": "0.2.0+mc1.21.4",
+							"name": "VelowClient",
+							"description": "Adaptive rendering budgets and frame limits for Minecraft Java.",
+							"minecraft": "1.21.4",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "1.21.4",
+								"java": ">=21",
+								"fabricloader": ">=0.20.1"
+							},
+							"provides": []
+						}
+					],
+					"icon": "353b97e5e21774e8bfd0e6e6e733692b805679717efc7d982ab2d78ba7afcd2d.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 28,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				},
+				{
+					"id": 960718412,
+					"name": "VelowClient-0.2.0+mc1.21.jar",
+					"url": "https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.21.jar",
+					"size": 100014,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "3b7b1ee99b20e4b05783f2b171f7b1005261923cf3b300de6a00b79c7cc927da",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "velowclient",
+							"version": "0.2.0+mc1.21",
+							"name": "VelowClient",
+							"description": "Adaptive rendering budgets and frame limits for Minecraft Java.",
+							"minecraft": "1.21",
+							"environment": "client",
+							"depends": [
+								"minecraft",
+								"java",
+								"fabricloader",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"minecraft": "1.21",
+								"java": ">=21",
+								"fabricloader": ">=0.20.1"
+							},
+							"provides": []
+						}
+					],
+					"icon": "353b97e5e21774e8bfd0e6e6e733692b805679717efc7d982ab2d78ba7afcd2d.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 28,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## VelowClient 0.2.0 · Fabric\n\nMinecraft Java 1.20.1–1.21.4 · Fabric Loader 0.20.1+ · Fabric API\n\n### Download by Minecraft version\n\n| Java runtime | Fabric JARs |\n| --- | --- |\n| Java 17 | [1.20.1](https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.20.1.jar) · [1.20.2](https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.20.2.jar) · [1.20.3](https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.20.3.jar) · [1.20.4](https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.20.4.jar) |\n| Java 21 | [1.20.5](https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.20.5.jar) · [1.20.6](https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.20.6.jar) |\n| Java 21 | [1.21](https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.21.jar) · [1.21.1](https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.21.1.jar) · [1.21.2](https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.21.2.jar) · [1.21.3](https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.21.3.jar) · [1.21.4](https://github.com/VelowGaw/VelowClient/releases/download/v0.2.0/VelowClient-0.2.0%2Bmc1.21.4.jar) |\n\n### Highlights\n\n**Right Shift** toggles the panel. **×** closes it. Android launchers need a Right Shift control.\n\n- Groups overlapping entities and filters repeated environmental sounds.\n- Adjusts particle, weather, shadow, and decoration detail as frame rates change.\n- Adds a Mobile profile with 45/30/10 FPS limits for gameplay, menus, and background use.\n- Tracks recent FPS and skipped effects in the Monitor panel.\n\n**Test coverage:** Minecraft Java on Linux with software rendering. Physical desktop GPUs and Android devices remain unverified. [Test details](https://github.com/VelowGaw/VelowClient/blob/main/docs/TESTING.md)."
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [
+		"docs/1.4/both-left.png",
+		"docs/1.4/nametag-left.png",
+		"docs/1.4/optimizer.png",
+		"docs/1.4/players-compact.png",
+		"docs/1.4/players.png",
+		"docs/1.4/tab-left.png",
+		"docs/1.4/theme-clay.png",
+		"docs/1.4/theme-graphite.png",
+		"docs/1.4/theme-iris.png",
+		"docs/1.4/theme-mist.png",
+		"docs/1.4/theme-ocean.png",
+		"docs/1.4/theme-rose.png",
+		"docs/1.4/theme-sage.png",
+		"docs/1.4/theme-slate.png",
+		"docs/1.5/optimizer-26.3.png",
+		"docs/1.5/optimizer.png",
+		"docs/1.5/players-compact.png",
+		"docs/1.5/search.png",
+		"docs/1.5/ui-gui-1.png",
+		"docs/1.5/ui-gui-3.png",
+		"docs/1.6/monitor-empty.png",
+		"docs/1.6/nametag-left.png",
+		"docs/1.6/optimizer-26.3.png",
+		"docs/1.6/optimizer.png",
+		"docs/1.6/players-compact.png",
+		"docs/1.6/players.png",
+		"docs/1.6/search.png",
+		"docs/1.6/tab-left.png",
+		"docs/1.6/theme-clay.png",
+		"docs/1.6/theme-graphite.png",
+		"docs/1.6/theme-iris.png",
+		"docs/1.6/theme-mist.png",
+		"docs/1.6/theme-ocean.png",
+		"docs/1.6/theme-rose.png",
+		"docs/1.6/theme-sage.png",
+		"docs/1.6/theme-slate.png",
+		"docs/1.6/ui-gui-1.png",
+		"docs/1.6/ui-gui-3.png",
+		"docs/nametag-left.png",
+		"docs/optimizer.png"
+	],
+	"docs": [
+		{
+			"path": "docs/RELEASE-1.6.md",
+			"title": "VelowClient 1.6 — menu ringan dan diagnostik frame-time"
+		},
+		{
+			"path": "CHANGELOG.md",
+			"title": "Changelog"
+		},
+		{
+			"path": "README.id.md",
+			"title": "VelowClient 1.6"
+		},
+		{
+			"path": "docs/PERFORMANCE-1.6.md",
+			"title": "VelowClient 1.6 — performance method and limits"
+		},
+		{
+			"path": "docs/1.6/README.md",
+			"title": "VelowClient 1.6 · In-game workspace and evidence"
+		},
+		{
+			"path": "docs/1.5/README.md",
+			"title": "VelowClient 1.5 · In-game workspace"
+		},
+		{
+			"path": "docs/TESTING.md",
+			"title": "Performance tests"
+		},
+		{
+			"path": "docs/DEVELOPMENT-1.4.md",
+			"title": "VelowClient 1.4 · Release and port notes"
+		},
+		{
+			"path": "docs/FRAME-TIMES-1.3.md",
+			"title": "VelowClient 1.3 · Frame times by version"
+		},
+		{
+			"path": "docs/RELEASE-0.2.0.md",
+			"title": "RELEASE 0.2.0"
+		},
+		{
+			"path": "docs/RELEASE-1.3.md",
+			"title": "RELEASE 1.3"
+		},
+		{
+			"path": "docs/RELEASE-1.4.md",
+			"title": "VelowClient 1.4"
+		},
+		{
+			"path": "docs/RELEASE-1.5.md",
+			"title": "VelowClient 1.5 — UI lebih rapi, skala mandiri, dan Minecraft 26.3"
+		},
+		{
+			"path": "docs/1.4/README.md",
+			"title": "VelowClient 1.4 screenshots"
+		}
+	],
+	"contributors": {
+		"commits": 51,
+		"more": 0,
+		"people": [
+			{
+				"login": "VelowGaw",
+				"commits": 51,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

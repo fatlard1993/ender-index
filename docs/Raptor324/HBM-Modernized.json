@@ -1,0 +1,9 @@
+{
+	"docs": [
+		{
+			"path": "docs/fluid-pipe-parity-test-matrix.md",
+			"title": "Fluid Pipe Parity Test Matrix",
+			"text": "# Fluid Pipe Parity Test Matrix\n\n## 1. Линейная труба (базовый flow)\n- [ ] Provider → 1 труба → Receiver: передача каждый тик\n- [ ] Provider > capacity: Receiver заполняется, излишек у provider\n- [ ] Provider EMPTY: ничего не передаётся\n- [ ] Receiver FULL: provider сохраняет fluid\n\n## 2. Ветвление сети\n- [ ] 1→2 равный приоритет: 50/50 пропорционально demand\n- [ ] HIGH+NORMAL: HIGH первый, NORMAL — остаток\n- [ ] 2→1: списание пропорционально доступному объёму\n- [ ] Кольцо: одна сеть без дублирования\n\n## 3. Давление\n- [ ] pressure=0+0: передача работает\n- [ ] pressure=1+0: НЕ передаётся\n- [ ] Forge machine: только pressure=0\n\n## 4. Клапан\n- [ ] Открыт: работает как труба\n- [ ] Закрыт (ред.камень): граф разорван\n- [ ] Открыть в живой сети: граф восстановлен через тик\n\n## 5. Насос\n- [ ] Без ред.камня: вход→выход\n- [ ] С ред.камнем: только вход\n- [ ] Буфер полный: getDemand()=0\n- [ ] priority=HIGH: получает раньше NORMAL\n\n## 6. Выхлоп\n- [ ] SMOKE → exhaust: canConnect=true\n- [ ] WATER → exhaust: canConnect=false\n- [ ] 3 типа дыма: 3 отдельных FluidNode\n\n## 7. Fluid identifier\n- [ ] Shift+use: BFS-покраска сети\n- [ ] Смена типа: узел пересоздаётся\n- [ ] NONE: очищает тип, узел удаляется\n\n## 8. Persistence\n- [ ] Чанк reload: FluidType из NBT, узел из onLoad()\n- [ ] Server restart: UniNodespace перестраивается\n- [ ] Насос буфер: сохранён в NBT\n\n## 9. Edge cases\n- [ ] 512 труб: < 1 мс/тик\n- [ ] Timeout 3000 мс: подписка удаляется\n- [ ] Forge machine без IFluidHandler: адаптер не создаётся\n\n## Намеренные отклонения от 1.7.10\n- Forge-машины: только pressure=0 (IFluidHandler API)\n- Duct не экспонирует IFluidHandler (MK2-мост через ForgeFluidHandlerAdapter)\n- Phase.END (1.20.1) вместо Phase.START (1.7.10)\n- null вместо UNKNOWN для Direction\n"
+		}
+	]
+}

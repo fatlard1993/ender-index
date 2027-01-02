@@ -1,0 +1,89 @@
+{
+	"docs": [
+		{
+			"path": "docs/05-litematica-paster.md",
+			"title": "05 投影粘贴机",
+			"text": "# 05 投影粘贴机\n\n## 用途\n\n按当前 Litematica 投影收集材料、粘贴投影并返还材料。\n\n需要客户端安装 Litematica；在专用服务器上使用 `/paster` 时，服务端也需要安装 CWA。\n\n## 规则\n\n```text\n/carpet LitematicaPaster true\n```\n\n## 命令\n\n| 命令 | 说明 |\n| --- | --- |\n| `/paster collect self` | 从玩家背包收集材料 |\n| `/paster collect <起点> <终点>` | 从选区内的容器收集材料 |\n| `/paster collect list [页码]` | 查看需求、已收和缺失材料 |\n| `/paster paste` | 粘贴当前投影 |\n| `/paster discard in <容器 ID> <物品 ID>` | 忽略投影中指定容器内的指定物品 |\n| `/paster return self` | 将暂存材料返还到玩家背包 |\n| `/paster return <起点> <终点>` | 将暂存材料返还到选区内的容器 |\n\n## 说明\n\n- 只收集当前缺少的材料。\n- 粘贴成功后才扣除材料，失败或中止不会扣除。\n- 每次粘贴前会校验投影文件；修改投影后需要重新收集材料。\n- 有暂存材料时，不能卸载对应投影。\n"
+		},
+		{
+			"path": "docs/06-furnace-cleaner.md",
+			"title": "06 熔炉清理",
+			"text": "# 06 熔炉清理\n\n## 用途\n\n清理熔炉、高炉和烟熏炉中无法烧炼或不能作为燃料的物品。\n\n## 规则\n\n```text\n/carpet FurnacesCleaner true\n```\n\n## 用法\n\n```text\n/furnace <起点> <终点> self\n/furnace <起点> <终点> discard\n/furnace <起点> <终点> to <起点> <终点>\n```\n\n- 坐标支持 `~` 等相对坐标。\n- 清理输入槽和燃料槽；输出槽不清理。\n- `self` 放入玩家背包，`discard` 丢弃，`to` 放入选区内的容器。\n- 接收容器不包括熔炉；放不下的物品留在原槽位。\n"
+		},
+		{
+			"path": "docs/07-container-cleaner.md",
+			"title": "07 容器清理",
+			"text": "# 07 容器清理\n\n## 用途\n\n清理指定容器中的指定物品。\n\n## 规则\n\n```text\n/carpet ContainerCleaner true\n```\n\n## 用法\n\n```text\n/cc <起点> <终点> <容器方块> <物品> self\n/cc <起点> <终点> <容器方块> <物品> discard\n/cc <起点> <终点> <容器方块> <物品> to <起点> <终点>\n```\n\n- 坐标支持 `~` 等相对坐标。\n- 容器方块和物品 ID 支持短名称和带命名空间的写法。\n- `self` 放入玩家背包，`discard` 丢弃，`to` 放入选区内的容器。\n- 接收容器不包括正在清理的容器和熔炉类容器；放不下的物品留在原槽位。\n"
+		},
+		{
+			"path": "docs/08-stack-anything.md",
+			"title": "08 物品堆叠上限",
+			"text": "# 08 物品堆叠上限\n\n## 用途\n\n修改指定物品的堆叠上限。\n\n## 规则\n\n```text\n/carpet StackAnything true\n/carpet MaxStackAnythingSize <最大堆叠数>\n```\n\n## 用法\n\n```text\n/stack <物品 ID> <数量>\n```\n\n`MaxStackAnythingSize` 控制 `/stack` 的上限，最高 1000000000。物品 ID 支持短名称和带命名空间的写法。\n"
+		},
+		{
+			"path": "docs/16-nearby-crafting.md",
+			"title": "16 就近合成",
+			"text": "# 16 就近合成\n\n## 用途\n\n在工作台使用配方书放置配方时，自动从附近的容器中取用材料。\n\n## 规则\n\n```text\n/carpet NearbyCrafting true\n/carpet NearbyCraftingSearchSize 8\n```\n\n- `NearbyCraftingSearchSize` 是工作台向各方向搜索的格数，默认 8。\n- 超过当前模拟距离可加载的范围时，首次使用会自动限制到上限。\n\n## 说明\n\n- 只搜索箱子、木桶和潜影盒，不搜索漏斗、末影箱等其它容器。\n- 取用后剩余的材料会放回原容器。\n"
+		},
+		{
+			"path": "docs/index.md",
+			"title": "功能文档",
+			"text": "# 功能文档\n\n| 编号 | 功能 |\n| --- | --- |\n| [01](01-permissions.md) | 权限控制器 |\n| [02](02-no-update.md) | 禁止区域内方块更新 |\n| [03](03-never-full.md) | 吃不停 |\n| [04](04-piston-harvest-amethyst.md) | 活塞采集紫水晶簇 |\n| [05](05-litematica-paster.md) | 投影粘贴机 |\n| [06](06-furnace-cleaner.md) | 熔炉清理 |\n| [07](07-container-cleaner.md) | 容器清理 |\n| [08](08-stack-anything.md) | 物品堆叠上限 |\n| [09](09-mob-equipment.md) | 怪物装备 |\n| [10](10-obsidian-to-lava.md) | 黑曜石与岩浆 |\n| [11](11-quick-ice-to-water.md) | 快捷冰化水 |\n| [12](12-quick-place-obsidian.md) | 快捷放置黑曜石 |\n| [13](13-hot-tnt.md) | 高温 TNT |\n| [14](14-waterproof-blocks.md) | 防水方块 |\n| [15](15-explosion-proof-tinted-glass.md) | 防爆遮光玻璃 |\n| [16](16-nearby-crafting.md) | 就近合成 |\n"
+		},
+		{
+			"path": "docs/01-permissions.md",
+			"title": "01 权限控制器",
+			"text": "# 01 权限控制器\n\n## 用途\n\n让主机把指定命令放行给客机。\n\n仅单人存档或作为局域网主机时可用。\n\n## 规则\n\n```text\n/carpet AllowSharePermission true\n```\n\n开启后，客机也能使用主机通过 `/allow` 放行的命令。\n\n## 用法\n\n```text\n/allow\n/allow <命令>\n/allow <命令> false\n```\n\n- `/allow`：列出已放行的命令。\n- `/allow <命令>`：放行命令。\n- `/allow <命令> false`：取消放行。\n- 命令不需要带 `/`，例如 `/allow gamemode`。\n"
+		},
+		{
+			"path": "docs/02-no-update.md",
+			"title": "02 禁止区域内方块更新",
+			"text": "# 02 禁止区域内方块更新\n\n## 用途\n\n按维度保存选区，阻止目标方块接收邻接更新和形状更新。\n\n## 用法\n\n```text\n/carpet NoUpdate range <起点> <终点> [别名]\n/carpet NoUpdate list\n/carpet NoUpdate enable <编号|别名>\n/carpet NoUpdate disable <编号|别名>\n/carpet NoUpdate remove <编号|别名>\n```\n\n- 坐标支持 `~` 等相对坐标。\n- `[别名]` 可选，不能是 `-`、纯数字或已有别名。\n- 新选区默认禁用，用 `enable` 开启。\n- 同一维度内不能创建重叠选区；`list` 只显示当前维度。\n- 只抑制邻接更新和形状更新，不取消计划刻、流体更新和实体更新。\n"
+		},
+		{
+			"path": "docs/03-never-full.md",
+			"title": "03 吃不停",
+			"text": "# 03 吃不停\n\n## 用途\n\n饥饿值已满时仍然可以进食。\n\n## 用法\n\n```text\n/carpet NeverFull true\n```\n"
+		},
+		{
+			"path": "docs/04-piston-harvest-amethyst.md",
+			"title": "04 活塞采集紫水晶簇",
+			"text": "# 04 活塞采集紫水晶簇\n\n## 用途\n\n活塞破坏紫水晶簇时，掉落紫水晶簇物品，而不是紫水晶碎片。\n\n## 用法\n\n```text\n/carpet PistonHarvestAmethyst true\n```\n"
+		},
+		{
+			"path": "docs/09-mob-equipment.md",
+			"title": "09 怪物装备",
+			"text": "# 09 怪物装备\n\n## 用途\n\n控制怪物自然生成的装备和长矛。\n\n## 规则\n\n```text\n/carpet MobsNoEquipmentDrop true\n/carpet MobsNoSpear true\n```\n\n- `MobsNoEquipmentDrop`：怪物自然生成的装备不再掉落。\n- `MobsNoSpear`：新生成的怪物不会持有长矛。\n"
+		},
+		{
+			"path": "docs/10-obsidian-to-lava.md",
+			"title": "10 黑曜石与岩浆",
+			"text": "# 10 黑曜石与岩浆\n\n## 用途\n\n把黑曜石转换成岩浆。\n\n## 规则\n\n```text\n/carpet BucketTansOsidianToLava true\n/carpet ObsidianToLavaRecipe true\n```\n\n- `BucketTansOsidianToLava`：手持空桶右键黑曜石获得岩浆桶。\n- `ObsidianToLavaRecipe`：工作台无序配方，空桶 + 黑曜石 -> 岩浆桶。\n\n> 规则名中的 `Osidian` 是现有拼写。\n"
+		},
+		{
+			"path": "docs/11-quick-ice-to-water.md",
+			"title": "11 快捷冰化水",
+			"text": "# 11 快捷冰化水\n\n## 用途\n\n一只手拿镐子、另一只手拿冰块时，右键直接放置水。\n\n## 规则\n\n```text\n/carpet QuickIceToWater true\n/carpet QuickITWCheck true\n```\n\n- 精准采集的镐子不会触发。\n- `QuickITWCheck` 开启后，只有名称包含 `_water` 的镐子才能触发。\n"
+		},
+		{
+			"path": "docs/12-quick-place-obsidian.md",
+			"title": "12 快捷放置黑曜石",
+			"text": "# 12 快捷放置黑曜石\n\n## 用途\n\n主手拿岩浆桶、副手拿水桶时，右键直接放置黑曜石。\n\n## 规则\n\n```text\n/carpet QuickPlaceObsidian true\n```\n\n## 用法\n\n主手岩浆桶，副手水桶，右键可放置方块的位置。水桶不消耗。\n"
+		},
+		{
+			"path": "docs/13-hot-tnt.md",
+			"title": "13 高温 TNT",
+			"text": "# 13 高温 TNT\n\n## 用途\n\nTNT 爆炸破坏方块后，掉落物会变成熔炉烧炼产物。\n\n## 规则\n\n```text\n/carpet HotTNT true\n```\n\n## 说明\n\n- 例如圆石 -> 石头。\n- 兼容 Carpet-TIS 的 `tooledTNT`。\n"
+		},
+		{
+			"path": "docs/14-waterproof-blocks.md",
+			"title": "14 防水方块",
+			"text": "# 14 防水方块\n\n## 用途\n\n防止水流冲掉红石元件和地毯。\n\n## 规则\n\n```text\n/carpet WaterproofRedstoneComponents true\n/carpet WaterproofCarpet true\n```\n\n- `WaterproofRedstoneComponents`：拉杆、按钮、绊线钩、红石火把、红石粉、中继器和比较器不会被水流冲掉。\n- `WaterproofCarpet`：地毯不会被水流冲掉。\n\n只影响水流。\n"
+		},
+		{
+			"path": "docs/15-explosion-proof-tinted-glass.md",
+			"title": "15 防爆遮光玻璃",
+			"text": "# 15 防爆遮光玻璃\n\n## 用途\n\n使遮光玻璃的防爆系数与黑曜石一致，不会被爆炸摧毁。\n\n## 规则\n\n```text\n/carpet ExplosionProofTintedGlass true\n```\n"
+		}
+	]
+}

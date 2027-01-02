@@ -1,0 +1,194 @@
+{
+	"docs": [
+		{
+			"path": "wiki/README.md",
+			"title": "Wiki generator",
+			"text": "# Wiki generator\n\nBuilds the wiki from the mod's own files. Python 3, no dependencies. Renders read Minecraft's block models from the client jar in the Gradle cache, so the mod needs to have been built once.\n\n```sh\npython3 wiki/generator/extract.py                  # mod files -> build/data.json\npython3 wiki/generator/render_github.py --local    # preview: open build/github/Home.md in your editor\npython3 wiki/generator/render_github.py            # links in GitHub Wiki format, for publishing\n```\n\n## How it fits together\n\n- `generator/extract.py` reads the mod's files into `build/data.json`.\n- `generator/sections/*.py` each build one part of the wiki (biomes, structures, blocks, items, mobs, recipes, changelog). A section returns pages with a `parent`, and `render_github.py` builds the hierarchy, sidebar, breadcrumbs and link check from that.\n- `content/` holds everything handwritten or curated: biome and mob descriptions, the home page, block page configs (`content/groups/`), and which structures to render and which side is the front (`content/structures.json`).\n- The build also writes `build/viewer/`, the interactive 3D mob viewer (variant pickers, piranha size slider). A GitHub wiki can't run JavaScript, so this is published separately: its contents are the `gh-pages` branch, served by GitHub Pages, and the mob pages link to it.\n- `build/` is generated and gitignored. Structure renders are cached in `build/structure-cache/` and mob and boat renders (drawn from Java model classes, see `generator/mob_models.py`) in `build/mob-cache/`; the first build takes a while, later ones are quick. Set `WIKI_SKIP_STRUCTURES=1` to skip both.\n\n## Notes\n\n- Features that generate from code are rendered from examples in `content/examples/`, grown by the game itself on small test plots (`TreeExampleGameTests` and `FeatureExampleScenes`). After changing how one generates, regrow them (about a minute), from `ExtraBiomes - Java/`: `EXTRABIOMES_EXAMPLES_OUT=\"$PWD/../wiki/content/examples\" ./gradlew :fabric:runGameTestServer`\n\n- Beta content is marked automatically: anything not named in `en_us.json` at the newest `Java-vX.Y.Z` tag. Needs git tags to be fetched.\n- Spawns come from the biome JSON plus `ModBiomeModifiers.java` (NeoForge) and `MobSpawnWeightTuning.java`.\n- To support another target (wiki.gg, GitHub Pages), add another `render_<target>.py`.\n"
+		},
+		{
+			"path": "wiki/content/home.md",
+			"title": "Home",
+			"text": "> **Work in progress.** Pages are generated from the mod's files. Anything marked `Beta` isn't in a full release yet.\n\nExtraBiomes is a world generation mod for Minecraft, available for Java and Bedrock Edition. It adds new biomes to the Overworld, along with the mobs, blocks and structures to fill them. This wiki covers **Java Edition**.\n\n## Explore\n\n- [Biomes](Biomes): where to go and what lives there\n- [Structures](Structures): windmills, desert temples and Sky City\n- [Features](Features): trees, boulders, volcanoes, lakes and everything else that generates\n- [Blocks](Blocks): wood types, mushrooms, sandstone, clouds and more\n- [Items](Items): food, tools, boats and more\n- [Mobs](Mobs): what they do, where they spawn and what they drop\n- [Recipes](Recipes): every crafting, smelting and stonecutting recipe\n- [Versions](Versions): Java vs Bedrock, and what differs between Minecraft versions\n- [Changelog](Changelog): what changed in each version\n\n## Getting started\n\nDownload the mod from [Modrinth](https://modrinth.com/mod/extrabiome), [CurseForge](https://www.curseforge.com/minecraft/mc-mods/extrabiomes) or [GitHub Releases](https://github.com/finleyaubin/ExtraBiomes/releases).\n\nThe Java version is in beta and needs these mods installed alongside it:\n\n- [Architectury API](https://github.com/architectury/architectury-api)\n- [TerraBlender](https://modrinth.com/mod/terrablender)\n- [GeckoLib](https://modrinth.com/mod/geckolib)\n\nSupported Minecraft versions are listed in the [README](https://github.com/finleyaubin/ExtraBiomes#readme). Mod compatibility is tracked in the [compatibility grid](https://github.com/finleyaubin/ExtraBiomes/tree/compat-grid).\n\nFound a bug? [Open an issue](https://github.com/finleyaubin/ExtraBiomes/issues).\n"
+		},
+		{
+			"path": "wiki/content/biomes/charred_forest.md",
+			"title": "Charred forest",
+			"text": "![Charred Forest](https://github.com/user-attachments/assets/a37e2d0c-5bab-48b9-95af-b511298f8f83)\n\nThe Charred Forest is a biome found in warm climates where it was so hot that all of the vegetation was burnt to a smouldering pile of basalt. Very little has survived here, and there are still remnants of fire and smoke throughout the biome\n"
+		},
+		{
+			"path": "wiki/content/biomes/cold_mesa_bryce.md",
+			"title": "Cold mesa bryce",
+			"text": "![Cold Mesa Bryce](https://github.com/user-attachments/assets/d7de1b26-4cbe-40e6-a53c-8a4ea95d73f6)\n\nAlso like the frozen mesa plateau, this is a variant of the frozen mesa, but instead of being a big flat hill, this is essentially the regular frozen mesa, but with the Bryce pillars.\n"
+		},
+		{
+			"path": "wiki/content/biomes/cold_mesa_plateau.md",
+			"title": "Cold mesa plateau",
+			"text": "![Cold Mesa Plateau](https://github.com/user-attachments/assets/54740b3e-ef1a-4e1a-b849-f28b3caa433e)\n\nThese frozen mountain biomes were once mesa plateau's but as glacial erosion wore them down they became stunning peaks.\n"
+		},
+		{
+			"path": "wiki/content/biomes/cold_mesa.md",
+			"title": "Cold mesa",
+			"text": "![Cold Mesa](https://github.com/user-attachments/assets/820681b2-b5dc-42e1-8dd9-91ee2cee4210)\n\nEver wondered what would happen to a [mesa biome](https://minecraft.wiki/w/Badlands) over the winter? well, this is it, the frozen mesa, and it is just that, in most ways, it is very similar to the regular mesa, just in a cooler climate, and also the underground mesa generates here.\n"
+		},
+		{
+			"path": "wiki/content/biomes/deep_dark_forest.md",
+			"title": "Deep dark forest",
+			"text": "![Deep Dark Forest](https://github.com/user-attachments/assets/9baed5de-de75-4b0d-82d6-04d4913b24a1)\n\nThe deep dark forest is a once beautiful forest biome, now corrupted by sculk.\n"
+		},
+		{
+			"path": "wiki/content/biomes/deep_dark_green.md",
+			"title": "Deep dark green",
+			"text": "![Deep Dark Green](https://github.com/user-attachments/assets/5f077190-24fb-4633-93ae-b8a29d4f5fe0)\n\nThis is a sub-biome to the [deep dark](https://minecraft.wiki/w/Deep_Dark), where the deep dark is competing with the underground jungle.\n"
+		},
+		{
+			"path": "wiki/content/biomes/desert_bryce.md",
+			"title": "Desert bryce",
+			"text": "![Desert Bryce](https://github.com/user-attachments/assets/ffd4c843-aa69-4fab-b176-daa3614c24d1)\n\nA [desert](https://minecraft.wiki/w/Desert) biome with towering Bryce pillars\n"
+		},
+		{
+			"path": "wiki/content/biomes/floating_jungle.md",
+			"title": "Floating jungle",
+			"text": "![Floating Jungle](https://github.com/user-attachments/assets/511beffc-2fac-4ef4-863e-f3364cf06411)\n\nthe floating jungle is a [jungle](https://minecraft.wiki/w/Jungle) biome found at the tallest peaks of the world, and above those peaks the jungle floats: sky islands of grass and stone hang in the air with vines, roots and waterfalls trailing from their undersides, wisps of cloud drifting beneath them. Some islands are joined by giant log canopy bridges, and on the rarest archipelagos an overgrown ruin holds a chest of loot\n"
+		},
+		{
+			"path": "wiki/content/biomes/fungle_jungle.md",
+			"title": "Fungle jungle",
+			"text": "![Fungle Jungle](https://github.com/user-attachments/assets/0b5c0ed2-c45b-4252-b914-2a62bace8f64)\n\nthe fungal jungle emerges when a [jungle](https://minecraft.wiki/w/Jungle) meets a [Mushroom Island](https://minecraft.wiki/w/Mushroom_Fields), with patches of mycelium spread across the ground letting hoppleshrooms and mushrooms live here, and the dense jungle around their clearings contains large numbers of new mushrooms\n"
+		},
+		{
+			"path": "wiki/content/biomes/future_desert.md",
+			"title": "Future desert",
+			"text": "![Future Desert](https://github.com/user-attachments/assets/d9f4b5ce-053e-4932-a324-9dc07f16891b)\n\nThe futuristic desert is a very rare custom [desert](https://minecraft.wiki/w/Desert) biome with white concrete being used as sand with little futuristic trees, This biome was the first biome added before I was even planning to make it into what ExtraBiomes is today.\n\n<img width=\"100%\" alt=\"The circuit board design on the floor of the Future Desert\" src=\"https://github.com/user-attachments/assets/11223dd3-8997-4a0b-8913-a66fb9fa315e\">\n"
+		},
+		{
+			"path": "wiki/content/biomes/glacier.md",
+			"title": "Glacier",
+			"text": "![Glacier](https://github.com/user-attachments/assets/00ea95fb-e94e-4706-946e-1d13ae3be8b2)\n\nThe glacier is an extremely deep block of ice stretching from the top of the glacier which is the height of your average hill all the way down to bedrock, with the lower layers containing Ice Caves where Lapis has a higher chance of spawning.\n\n## On the surface\n\n<img width=\"100%\" alt=\"The surface of a Glacier with a geyser in the corner\" src=\"https://github.com/user-attachments/assets/1986539a-8b58-496c-b756-6c219d265fae\">\n\n## Underground\n\n<img width=\"100%\" alt=\"A meltwater waterfall inside a Glacier\" src=\"https://github.com/user-attachments/assets/7f8355f3-beba-4f78-9150-6da530f54578\">\n\n<img width=\"100%\" alt=\"Glacial caves at lava level\" src=\"https://github.com/user-attachments/assets/1db2ae89-0cd4-4393-9578-3dab3a70295e\">\n"
+		},
+		{
+			"path": "wiki/content/biomes/grand_oasis.md",
+			"title": "Grand oasis",
+			"text": "![Grand Oasis](https://github.com/user-attachments/assets/bc939897-99bf-45ba-a4a5-6fca7aeca888)\n\nThe Grand Oasis is a [desert](https://minecraft.wiki/w/Desert) variant, with streaks of red sand running through, lots of palm trees, hidden treasure, and the bones of giants.\n"
+		},
+		{
+			"path": "wiki/content/biomes/jellyfish_fields.md",
+			"title": "Jellyfish fields",
+			"text": "![Jellyfish Fields](https://github.com/user-attachments/assets/24e1ca1e-77e0-4456-818b-085445e2c0a8)\n\nThe Jellyfish Fields is a reference to the jellyfish fields in the cartoon SpongeBob. The jellyfish mob spawns here, the floor is covered with moss and there are custom corral structures and sea pickles covering the floor.\n"
+		},
+		{
+			"path": "wiki/content/biomes/jungle_marsh.md",
+			"title": "Jungle marsh",
+			"text": "![Jungle Marsh](https://github.com/user-attachments/assets/0ae25be8-3c0b-4d26-862c-161f072a22a5)\n\nthe jungle marsh is a swamp-like biome found inside [jungles](https://minecraft.wiki/w/Jungle), Mushrooms, and swamp trees will spawn here, as well as tiny jungle trees in shallow areas, tree stumps below the water level and lots of piranhas spawn here, so watch out in the water!\n"
+		},
+		{
+			"path": "wiki/content/biomes/jungle_pillars.md",
+			"title": "Jungle pillars",
+			"text": "![Jungle Pillars](https://github.com/user-attachments/assets/2dfcdfb4-b3ab-4067-a173-7663a088f583)\n\nThis biome is a [jungle](https://minecraft.wiki/w/Jungle) with gigantic pillars of stone shooting up through the skyline\n"
+		},
+		{
+			"path": "wiki/content/biomes/larch_forest.md",
+			"title": "Larch forest",
+			"text": "<img width=\"100%\" alt=\"Larch Forest\" src=\"https://github.com/user-attachments/assets/4f81362d-56f7-42a0-a5ca-6d918fa20420\">\n\nLarch Forest is a cool forest of larch trees that generates on some of the mountain slopes where vanilla Minecraft would place a [Grove](https://minecraft.wiki/w/Grove).\n"
+		},
+		{
+			"path": "wiki/content/biomes/lush_mesa_bryce.md",
+			"title": "Lush mesa bryce",
+			"text": "![Lush Mesa Bryce](https://github.com/user-attachments/assets/36c129c0-9503-4045-8f8e-93c690c0bbf5)\n\nthe lush mesa Bryce is one of my favourite biome so far in Extrabiomes, it is very similar to the regular lush mesa, however, this has the Bryce pillars from mesa Bryce biomes, as well as lots of little lakes throughout the biome, which look really nice!\n"
+		},
+		{
+			"path": "wiki/content/biomes/lush_mesa.md",
+			"title": "Lush mesa",
+			"text": "![Lush Mesa](https://github.com/user-attachments/assets/e69bc456-c199-4618-b1a4-d91b3f5596fc)\n\nWhen a [mesa](https://minecraft.wiki/w/Badlands) becomes humid enough to support a [jungle](https://minecraft.wiki/w/Jungle) biome, a jungle can start to spread over the mesa to form a lush mesa, In this biome, there is a lower section where a jungle spawns, however at higher levels, it is still too dry for a jungle to spread.\n"
+		},
+		{
+			"path": "wiki/content/biomes/moorlands.md",
+			"title": "Moorlands",
+			"text": "![Moorlands](https://github.com/user-attachments/assets/47cf6939-09be-45c2-8a35-47614b1d7ca5)\n\nthe moorlands biome is a hilly lowlands biome, covered in long grass, and podzol, with lots of lakes dotted around the land, Lots of animals will spawn here as it is a perfect environment for a lot of wildlife.\n"
+		},
+		{
+			"path": "wiki/content/biomes/mystic_forest.md",
+			"title": "Mystic forest",
+			"text": "![Mystic Forest](https://github.com/user-attachments/assets/2671bb52-9708-4bf4-be85-c76f6f331285)\n\nThe Mystic Forest is a fantasy-style [swamp](https://minecraft.wiki/w/Swamp) biome, with a mystic tree which spawns there which is a custom wood type with a purple hue, and the leaves glow, there is also a purple fog in the biome, and there is a glowing purple goo on the floor.\n"
+		},
+		{
+			"path": "wiki/content/biomes/shattered_swamp.md",
+			"title": "Shattered swamp",
+			"text": "![Shattered Swamp](https://github.com/user-attachments/assets/9b6aeb36-cfe6-4a0e-83f6-fb07a229e3ac)\n\nThe shattered swamp is a variant of the [swamp](https://minecraft.wiki/w/Swamp), with terrain generation similar to that of a It once had generation similar to that of the [shattered savanna](https://minecraft.wiki/w/Windswept_Savanna) biome, however now has stone and tuff pillars towering through, there are patches of moss on the ground and bamboo throughout, and the new mushrooms.\n"
+		},
+		{
+			"path": "wiki/content/biomes/shattered_taiga_spikes.md",
+			"title": "Shattered taiga spikes",
+			"text": "![Shattered Taiga Spikes](https://github.com/user-attachments/assets/6c07a708-dbfd-4c12-8370-87f25b3df6b0)\n\nThis biomes is the Ice Spikes biome but with Tiaga trees, taller pillars and tuff and stone pillars.\n"
+		},
+		{
+			"path": "wiki/content/biomes/taiga_spikes.md",
+			"title": "Taiga spikes",
+			"text": "![Taiga Spikes](https://github.com/user-attachments/assets/b08e14ef-1040-46e4-b62d-3ad507ac3b64)\n\nThe taiga spikes biome is a variation of the [ice spikes](https://minecraft.wiki/w/Ice_Spikes) biome that contains everything you would find in a [snowy taiga](https://minecraft.wiki/w/Snowy_Taiga) biome, in my opinion, this is a massive upgrade to the vanilla ice spikes biome, giving it so much more life than the vanilla ice spikes.\n"
+		},
+		{
+			"path": "wiki/content/biomes/the_netherlands_mutated.md",
+			"title": "The netherlands mutated",
+			"text": "![The Netherlands Mutated](https://github.com/user-attachments/assets/a2460a47-17e6-4c56-ad25-89808be76d00)\n\nLike the Netherlands but with wheat fields instead of tulips.\n"
+		},
+		{
+			"path": "wiki/content/biomes/the_netherlands.md",
+			"title": "The netherlands",
+			"text": "![The Netherlands](https://github.com/user-attachments/assets/8e7191b1-aed9-4c4b-9487-70b068475db9)\n\nThe Netherlands is based on the real-life Netherlands on the surface, full of tulip fields, windmills and wheat fields, but underground is a mini nether in the overworld. on java edition, if the create mod is installed, the windmill will also have moving parts.\n"
+		},
+		{
+			"path": "wiki/content/biomes/tropical_island.md",
+			"title": "Tropical island",
+			"text": "![Tropical Island](https://github.com/user-attachments/assets/0adcf10e-aff7-4e7e-b168-02d5f6839b96)\n\nThe tropical island biomes can be found in [warm oceans](https://minecraft.wiki/w/Warm_Ocean). They are sandy islands covered with grass and vegetation like moss carpets and melons, as well as palm trees which are a custom tree type that can be found here and they are surrounded by coral.\n"
+		},
+		{
+			"path": "wiki/content/biomes/volcanic_moss_tundra.md",
+			"title": "Volcanic moss tundra",
+			"text": "![Volcanic Moss Tundra](https://github.com/user-attachments/assets/a73b9cf4-dfc8-49ef-8f75-a94f43913b95)\n\nThe volcanic moss tundra is a biome inspred by the landscapes found in iceland. They feature black sand and black sandstone floors, with blackstone rocks scattering the landscape. moss grows more the higher up you go in the biome. and maga flows with bassalt walls can be found here.\n"
+		},
+		{
+			"path": "wiki/content/mobs/giant_tortoise.md",
+			"title": "Giant tortoise",
+			"text": "<img src=\"https://github.com/user-attachments/assets/e34a1293-ae86-485e-900b-a15aaeed3ab7\" width=\"100%\" alt=\"Giant Tortoise\">\n\nThe giant tortoise is a very tough mob to encounter, especially in the early game, so be careful when in the [jungles](https://minecraft.wiki/w/Jungle). It attacks by charging into you, using its sharp shell to do damage.\n\n## Behaviour\n\n- Attacks players, iron golems, snow golems and wardens on sight.\n- Charges at twice its normal speed, hits, backs off and charges again.\n- Amphibious: it swims, breathes underwater and isn't pushed by flowing water.\n- Lightning damage against it is multiplied by 2,000.\n"
+		},
+		{
+			"path": "wiki/content/mobs/harpy.md",
+			"title": "Harpy",
+			"text": "<img src=\"https://github.com/user-attachments/assets/5958faac-e056-458a-8a1a-0d38fe74f170\" width=\"100%\" alt=\"Harpy\">\n\nThe harpy is a flying mob that attacks by throwing razor feathers at you. Razor feathers are a throwing-knife-like weapon which deals a moderate amount of damage when they hit. Harpies can drop razor feathers, which are thrown on use like a snowball, can be picked up where they land, and can be upgraded to diamond and netherite versions.\n\n## Behaviour\n\n- Throws a Razor Feather (4 damage) about every 2 seconds, from up to 15 blocks away.\n- Attacks players, iron golems, snow golems and phantoms. Phantoms attack harpies back.\n- Takes no fall damage.\n- **Spawning:** only at Y 192 or higher, in any light level. Besides normal biome spawning, the mod makes its own spawn attempts on high terrain near players, keeping harpies at least 64 blocks apart.\n- **Sky City:** the Sky City's tower contains harpy spawners. See [Structures](Structures).\n"
+		},
+		{
+			"path": "wiki/content/mobs/hoppleshroom.md",
+			"title": "Hoppleshroom",
+			"text": "<img src=\"https://github.com/user-attachments/assets/8242721b-5baa-4bcb-9cca-3728b71540b8\" width=\"100%\" alt=\"Hoppleshroom\">\n\nHoppleshrooms are little mushrooms that come in 12 different colours. They hop around mushroom and fungus biomes making a squeaky sound and spreading a dusting of spores behind them, and these spores have a chance to grow a mushroom.\n\n## Behaviour\n\n- Each landing has a 1 in 40 chance to plant a mushroom or fungus matching the hoppleshroom's colour, if there is room: black, blue, brown, cyan, green, orange, purple, red, white or yellow mushroom, or crimson or warped fungus.\n- Fall damage is reduced by 12 points.\n- On Java Edition they currently can't be bred.\n"
+		},
+		{
+			"path": "wiki/content/mobs/jellyfish.md",
+			"title": "Jellyfish",
+			"text": "<img src=\"https://github.com/user-attachments/assets/e95fa1db-a385-4aa9-8685-3cbee10705ab\" width=\"100%\" alt=\"Jellyfish\">\n\nJellyfish spawn in Jellyfish Fields, and less commonly wash up on [beaches](https://minecraft.wiki/w/Beach). They come in 2 colours, pink and purple. Getting near one can cause it to sting you, and you can catch it in a Jellyfishing Net, or click it with a glass bottle to get a bottle of jellyfish jam.\n\n## Behaviour\n\n- **Sting:** every half second, players and hostile mobs touching a jellyfish take 2 damage and get Poison for 10 seconds.\n- **Jam:** using a glass bottle on a jellyfish gives a Bottle Of Jellyfish Jam. That jellyfish can't be milked again for 30 seconds.\n- **Catching:** using an empty Jellyfishing Net on a jellyfish picks it up.\n- **On land:** a jellyfish out of water slowly flattens and turns grey. It doesn't suffocate.\n- **Beach spawns:** only between Y 62 and 64, with water within 5 blocks, and only 2% of otherwise valid attempts succeed.\n- Jellyfish can't be leashed.\n"
+		},
+		{
+			"path": "wiki/content/mobs/piranha.md",
+			"title": "Piranha",
+			"text": "<img src=\"https://github.com/user-attachments/assets/d75d684a-3e81-46ef-97a0-71ec1a060946\" width=\"100%\" alt=\"Piranha\">\n\nThe piranha is a dangerous hostile mob that spawns in [jungle](https://minecraft.wiki/w/Jungle) and [swamp](https://minecraft.wiki/w/Swamp) water. An individual piranha will barely hurt you, however, these mobs will spawn in very large groups, and that can lead to you being eaten up very quickly if you fall into piranha-infested waters. Try to avoid falling in, and if you do, make sure you have some bait with you: bait can be crafted from worms, and once thrown, piranhas will prefer to eat it over eating you, so you will be able to swim to safety.\n\n## Behaviour\n\n- Attacks players and animals, but not water animals or tamed pets.\n- Goes for thrown Bait within 25 blocks before anything else.\n- **Sizes:** each piranha rolls a size between 0.5× and 1.5×. Bigger ones have more health and hit harder.\n- **Spawn limit:** no new piranhas spawn once 30 are already nearby.\n- **Config:** the \"weaker piranhas\" option multiplies their damage by 0.4, lets only 40% of spawn attempts through and caps them at 12 in the world.\n"
+		},
+		{
+			"path": "wiki/content/mobs/puckoo.md",
+			"title": "Puckoo",
+			"text": "<img src=\"https://github.com/user-attachments/assets/10488ce4-9c84-419a-b18c-ef23c84210bd\" width=\"100%\" alt=\"Saddled Puckoos\">\n\nThe Puckoo is a chicken, koi and duck hybrid that likes eating the moss off pebbles. Its concept was submitted by a friend of the mod's author, in the concept art below. They can be tamed, saddled and ridden like a horse. They are fast but have a hard time jumping.\n\n## Behaviour\n\n- **Taming:** feed it Mossy Pebbles, or keep riding it until it stops bucking you off.\n- **Grazing:** walks to nearby Mossy Pebble Piles and eats them down one stage at a time, dropping a Pebble each time.\n- **Fall damage:** immune, including while ridden.\n- **Variants:** each Puckoo has a random base colour and koi marking.\n\n## Concept art\n\n<img src=\"https://github.com/user-attachments/assets/6de7ce15-268c-418e-a579-2eb0b09f34f8\" width=\"100%\" alt=\"Puckoo concept art\">\n"
+		},
+		{
+			"path": "wiki/content/mobs/treefrog.md",
+			"title": "Treefrog",
+			"text": "<img src=\"https://github.com/user-attachments/assets/07f860e3-f1e0-49bb-95de-63aee756d5ef\" width=\"100%\" alt=\"Tree Frog\">\n\nTreefrogs can be found in [jungle](https://minecraft.wiki/w/Jungle) biomes and their variants, as well as in [swamps](https://minecraft.wiki/w/Swamp) and [mangrove swamps](https://minecraft.wiki/w/Mangrove_Swamp). These mobs are different to normal frogs: they can jump higher, and they drop frog's legs when killed, which can either be cooked or be used to make a frog hat which can be worn by both you and your dog.\n\n## Behaviour\n\n- Gets around by hopping and swims with a breaststroke.\n- Fall damage is reduced by 12 points, so hopping is safe but a long drop isn't.\n"
+		},
+		{
+			"path": "wiki/content/mobs/worm.md",
+			"title": "Worm",
+			"text": "<a href=\"https://www.youtube.com/watch?v=T6y0DBW_iJ4\"><img src=\"https://img.youtube.com/vi/T6y0DBW_iJ4/0.jpg\" width=\"100%\" alt=\"Worm video\"></a>\n\nThe worm can be found throughout the overworld, but most commonly in the rain or thunderstorms. Worms can be crafted into bait, a throwable item that lures piranhas away from you so you don't get eaten when crossing jungle waters.\n\n## Behaviour\n\n- **Weather:** otherwise valid spawn attempts succeed 15% of the time in clear weather, 75% in rain and 100% in a thunderstorm.\n- **Picking up:** sneak and right-click a worm to put it in your inventory. A name tag name is kept.\n- **Breeding:** put two adult worms in a composter that has some compost in it. They use up one level of compost and a new worm comes out, provided there is open space below or beside the composter. Both parents then have a 5 minute cooldown.\n\n<img src=\"https://github.com/user-attachments/assets/85f679bc-4291-4e40-ae0d-84da57de3a6a\" width=\"100%\" alt=\"A worm breeding machine built around composters\">\n\n## Easter egg\n\n<details>\n<summary>Spoilers: what happens when Archie and Ciaran breed</summary>\n\nRename one worm **Archie** (with a capital A and the rest in lower case) and another **Ciaran** (capital letters don't matter), using name tags.\n\n- **Looks:** Archie grows a very long, thin extra tail, about 7 blocks of it, many times the length of the worm itself. Ciaran loses its rear segment, so it is half as long.\n\n<table>\n<tr><td align=\"center\"><img src=\"images/mobs/worm-named-archie-close-up.png\" width=\"180\" alt=\"Worm named Archie, close-up\"><br><sub>Archie (the thin tail carries on for about 7 blocks)</sub></td><td align=\"center\"><img src=\"images/mobs/worm-named-ciaran.png\" width=\"180\" alt=\"Worm named Ciaran\"><br><sub>Ciaran</sub></td></tr>\n</table>\n\n- **Breeding them:** put both in a composter with compost in it, the same as for normal breeding. The composter still uses up one level of compost and both worms get their 5 minute cooldown, but no baby worm comes out.\n- **What happens instead (Java):** a ring of lightning bolts starts to strike 50 blocks out from the composter's exit, two opposite bolts every fifth of a second, working their way round the full circle in about 6 seconds. When the ring closes, a horse named **Peter** appears at the exit with a random colour and stats. Every player within 100 blocks sees the title \"Peter the horse is here\" with the subtitle \"Run.\" in red.\n- **On Bedrock:** the same pair simply produces a baby worm named **Pete**, and the names are matched without caring about capital letters.\n\n</details>\n"
+		},
+		{
+			"path": "wiki/content/vanilla/README.md",
+			"title": "Vanilla",
+			"text": "Vanilla Minecraft textures used for recipe icons, copied from\nhttps://github.com/YozakuraStudios/MCBVanillaResourcePack at commit d3107c994d7acb0a26d32f09d163356ae7fe3a45\nand renamed to their Java ids. They belong to Mojang and aren't covered by this repo's licence.\n\nIf a new recipe uses a vanilla item that isn't here, the build will say which; add its texture as `<java_id>.png`.\n\n`blocks/` holds the faces used to draw structures, as square `<java_id>_top.png` and `<java_id>_side.png`.\nFrom the same pack; some are converted from TGA, cropped to their first animation frame, or assembled\n(beds from the entity texture, potted plants from the flower and `flower_pot`). Leaves and `grass_block_top`\nstay greyscale: `structures.py` tints them.\n\n`chest_item.png` is the inventory icon from https://minecraft.wiki/w/Chest (the pack's chest.png is the entity texture).\n"
+		}
+	]
+}

@@ -1,0 +1,9 @@
+{
+	"docs": [
+		{
+			"path": "docs/VERIFICATION.md",
+			"title": "Verification record",
+			"text": "# Verification record\n\nCommand: `./gradlew build`\n\nMinecraft 26.3, Fabric Loader 0.19.5, Loom 1.17.21, Java 26.0.2; Java 25 bytecode target.\nFabric API was removed from dependencies and was absent from the runtime probe.\n\n```text\nVANILLA short-path regular stream: 15 stationary ticks / 30\nFIXED short-path regular stream: 0 stationary ticks / 30\nACTUAL TRANSFORMED HANDLER PASS\nTRANSFORMED MIXIN SELF-TEST PASS: 1730 assertions\nBUILD SUCCESSFUL in 8s\n```\n\nThe runtime probe loaded the handler and private-data Mixins through Fabric/Knot, instantiated\nits real constructor, checked its duration, and exercised its public `interpolateTo/interpolate`\nmethods. Additional assertions cover fractional clock factors, overlapping paths, 10/20/40 TPS,\narrival gaps, completion after updates stop, restart, preserved path positions, and local-authority\nbypass including restoration of the original duration.\n\nIndividual experiments are in `probeVanilla` and summarized in README.md. The full final build\noutput is saved at `build/verification.log` (removed by the next `clean`).\n\nArtifact: `build/libs/player-stutter-fix-1.0.0.jar`\n\nSHA-256:\n\n```text\n4eaebb7377a22f6a274bb2855d19a7f9d4f158ee50d55da5ac887b558be5444f\n```\n\nArchive inspection confirmed that only production classes, client-only metadata/Mixin config and\nthe license are packaged; the test entrypoint and test fixtures are excluded.\n\nThe tests run before game-window creation. No live vanilla/Paper connection or rendered multiplayer\nplaytest was performed. Server compatibility is based on leaving the vanilla protocol unchanged.\n"
+		}
+	]
+}

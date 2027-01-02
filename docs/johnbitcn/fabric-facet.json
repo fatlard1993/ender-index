@@ -1,0 +1,14 @@
+{
+	"docs": [
+		{
+			"path": "docs/testing-baked-outlines.md",
+			"title": "烘焙轮廓：游戏内 A/B 验证",
+			"text": "# 烘焙轮廓：游戏内 A/B 验证\n\n使用同一测试 JAR、加载器、游戏版本、世界、视角、渲染距离、mipmap 设置和资源包。禁用垂直同步和 FPS 上限。预热并等待首批区块构建后，对固定视角和同一条移动／区块加载路线分别测量：\n\n1. 关闭轮廓。\n2. 开启轮廓，在 JVM 参数中设置 `-Dfacet.bakedOutlines=false`。\n3. 开启轮廓，使用默认宽度和默认烘焙设置。改 JVM 参数后重启客户端。\n\n记录 FPS 中位数、P95/P99 帧时间、CPU/GPU 帧时间、区块构建时间和显存。`-Dfacet.outlineStats=true` 只提供 Fabric 区块构建的工作量计数，不是性能实测。烘焙轮廓与几何轮廓不要求逐像素一致；重点看近景、远景、AO 和面剔除。\n\n检查普通完整方块、加权变体、下界岩、特殊标记、染色及非完整方块、涂鸦、悬停轮廓和放置预览。切换轮廓及宽度；分别使用原版和高分辨率／透明／动画资源包，用 `F3+T` 重载。只报告实际检查的游戏版本、加载器、渲染器和资源包。\n"
+		},
+		{
+			"path": "docs/version-maintenance.md",
+			"title": "Version Maintenance",
+			"text": "# Version Maintenance\n\nThe primary behavior reference is Minecraft 26.3. Preview support is optional.\nPort features to older targets only when the result is useful and the maintenance\ncost is acceptable. Moving a line to fixes only, retiring it, or promoting a new\nprimary line requires a maintainer decision.\n\nUse a target adapter when a shared implementation cannot preserve behavior.\nIf an independent maintenance line is needed, preserve a known-good baseline\nbefore merging the incompatible change. Record intentional behavior differences\nand skipped ports in the PR.\n\nRaise a runtime minimum only when Facet uses behavior the old dependency lacks.\nCheck the newest-built JAR on the proposed minimum; a downgrade build alone is\nnot evidence. Report startup, in-world, and resource-reload checks separately.\n\nA release must select affected targets, not every target sharing its version\nnumber. Never replace a published tag to undo a change. Validate the exact\ncandidate with all destinations disabled before enabling a new publishing path.\n"
+		}
+	]
+}

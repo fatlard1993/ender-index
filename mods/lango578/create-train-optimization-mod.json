@@ -1,0 +1,268 @@
+{
+	"repo": "lango578/create-train-optimization-mod",
+	"host": "github",
+	"description": "Create Train Neo 整合包专属性能优化模组 (NeoForge 1.21.1) - 性能 HUD / 异步区块 IO / 实体并发 Tick / Sable 防爆锁",
+	"stars": 1,
+	"archived": false,
+	"license": "MIT",
+	"created": "2026-08-29T08:43:30Z",
+	"pushed": "2027-01-02T03:46:44Z",
+	"releases": [
+		{
+			"tag": "v2.4.2",
+			"published": "2027-01-02T03:46:48Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 987465538,
+					"name": "createtrain_optimization-2.4.2-1.21.1.jar",
+					"url": "https://github.com/lango578/create-train-optimization-mod/releases/download/v2.4.2/createtrain_optimization-2.4.2-1.21.1.jar",
+					"size": 74363,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "4e94cabb8184387f63c31445270a083533c62cf119cc7484b1f4377690afe742",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "createtrain_optimization",
+							"version": "2.4.2-1.21.1",
+							"name": "Create Train Optimization Engine",
+							"description": "Dedicated NeoForge 1.21.1 stability & performance optimization mod for Create Train Neo.\nv2.4.2:\n- Fixes /ctopt status Throttle readout to display both switch and handler state (Throttle=en:<bool>,mixin:<bool>), matching BE=en/mixin semantics.\nv2.4.1:\n- Audit polish on v2.4.0: fixes /ctopt reload missing BlockEntityThrottleHandler refresh, separates goal AI vs push entity skip counters and exports goal/push/BE telemetry & mixin-loaded flags in /ctopt bench JSON, and fixes mount exemption to check both isPassenger() and isVehicle().\nv2.4.0:\n- Opt-2b: far-mob goal-selector & push throttling inside Opt-1 pass ticks (Mob/LivingEntity mixins, phase skip default 3 coprime with 4; movement/travel untouched; Boss/Warden/mount/named/glowing/blacklist/nearby exempt). Status line now reports BE=en/mixin separately (game-verified doc fix).\nv2.3.0:\n- Opt-3 (EXPERIMENTAL, default OFF): far visual-only block-entity tick throttle (SmartBlockEntityTicker gate, exact-class whitelist of relay/gauge kinetic BEs). Headless measurement showed decorative kinetic BE ticks cost ~0.27us each (104 ms/120 s for 153 spinning shafts); heavy BE ticks belong to processing blocks this mod never throttles. Opt-in for very large factories.\nv2.2.0:\n- Opt-2: far fluid-state refresh interval throttle (Entity mixin, default 1/3 ticks coprime with skipFactor=4, server-side only) and far item-entity tick throttle. Exempts players, projectiles, bosses, boats, minecarts, mounts, named/glowing entities, and blacklisted mod namespaces (including create/railways/sable/aeronautics/touhou_little_maid/cataclysm/etc.).\nv2.1.1:\n- Fixes entity throttle phase inversion: only 1/N of ticks are now run for far passive mobs (N-1 of N cancelled), instead of cancelling only 1/N.\nv2.0.0 Features:\n- Fixes Struts (StrutBlockEntity.tick) ConcurrentModificationException server crash.\n- Distance-aware adaptive particle burst limiter (preserves close-range combat & factory particles).\n- Configurable far entity blob-shadow culling (zero gameplay loss).\n- Zero-stutter off-thread hardware, JVM Heap/GC, and active-adapter VRAM monitor.\n- Zero-allocation FPS / 1% Low / 0.1% Low / MSPT frame-time tracker & benchmark exporter.",
+							"minecraft": "[1.21.1,1.22)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.0,)",
+								"minecraft": "[1.21.1,1.22)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 24,
+						"jars": [],
+						"capabilities": {
+							"native": {
+								"com/createtrain/optimization/monitor/AsyncHardwareMonitor$Pdh.class": [
+									"com/sun/jna/Native.load in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Create Train Optimization Engine v2.4.2 (NeoForge 1.21.1 / Java 21)\n\n### 本版修复（v2.4.2）\n- **修正 `/ctopt status` 摘要中 `Throttle=` 显示语义**：改为 `Throttle=en:<开关>,mixin:<状态>`，与 `BE=en:<开关>,mixin:<注入>` 保持一致，避免执行 `/ctopt throttle off` 后总览行仍显示 `Throttle=true` 造成误读（实际底层节流逻辑一直正常生效，本版修复状态摘要展示）。\n\n### 完整包含 v2.4.x 特性\n- **远距生物 AI 决策与碰撞推挤二级降频（Opt-2b，默认开启）**：在远距实体放行刻内按 `goal_throttle_skip = 3` 降频 `serverAiStep` 与 `pushEntities`，不影响正常移动，支持 `/ctopt goal`。\n- **Create 纯视觉方块实体节流（Opt-3，实验特性，默认关闭）**：5 类纯视觉传动/仪表精确白名单，按需通过 `/ctopt be on` 启用，`/ctopt reload` 同步热重载。\n- **坐骑与载具豁免补全**：同时豁免乘客与正被骑乘的坐骑（`isPassenger() || isVehicle()`）。\n- **遥测与命令完善**：拆分 AI 决策与推挤计数、补全 `/ctopt bench` JSON 字段及 `/ctopt set` 全配置命令化。\n\n### 附件与校验（SHA-256）\n- `createtrain_optimization-2.4.2-1.21.1.jar`：`4e94cabb8184387f63c31445270a083533c62cf119cc7484b1f4377690afe742`\n- `createtrain_optimization-2.4.2-1.21.1-sources.jar`：`2c4a041ae8dbb8056f13fbbd82cf5a5f7014b01926f1716a258bfd4dc352426e`\n- `SHA256SUMS.txt`"
+		},
+		{
+			"tag": "v2.4.1",
+			"published": "2027-01-01T09:10:54Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 982837368,
+					"name": "createtrain_optimization-2.4.1-1.21.1.jar",
+					"url": "https://github.com/lango578/create-train-optimization-mod/releases/download/v2.4.1/createtrain_optimization-2.4.1-1.21.1.jar",
+					"size": 74291,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "fe8f9a97902d5bcfef9b7c35d0b3431130f673ede79d2f59c2dee0f3071f8833",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "createtrain_optimization",
+							"version": "2.4.1-1.21.1",
+							"name": "Create Train Optimization Engine",
+							"description": "Dedicated NeoForge 1.21.1 stability & performance optimization mod for Create Train Neo.\nv2.4.1:\n- Audit polish on v2.4.0: fixes /ctopt reload missing BlockEntityThrottleHandler refresh, separates goal AI vs push entity skip counters and exports goal/push/BE telemetry & mixin-loaded flags in /ctopt bench JSON, and fixes mount exemption to check both isPassenger() and isVehicle().\nv2.4.0:\n- Opt-2b: far-mob goal-selector & push throttling inside Opt-1 pass ticks (Mob/LivingEntity mixins, phase skip default 3 coprime with 4; movement/travel untouched; Boss/Warden/mount/named/glowing/blacklist/nearby exempt). Status line now reports BE=en/mixin separately (game-verified doc fix).\nv2.3.0:\n- Opt-3 (EXPERIMENTAL, default OFF): far visual-only block-entity tick throttle (SmartBlockEntityTicker gate, exact-class whitelist of relay/gauge kinetic BEs). Headless measurement showed decorative kinetic BE ticks cost ~0.27us each (104 ms/120 s for 153 spinning shafts); heavy BE ticks belong to processing blocks this mod never throttles. Opt-in for very large factories.\nv2.2.0:\n- Opt-2: far fluid-state refresh interval throttle (Entity mixin, default 1/3 ticks coprime with skipFactor=4, server-side only) and far item-entity tick throttle. Exempts players, projectiles, bosses, boats, minecarts, mounts, named/glowing entities, and blacklisted mod namespaces (including create/railways/sable/aeronautics/touhou_little_maid/cataclysm/etc.).\nv2.1.1:\n- Fixes entity throttle phase inversion: only 1/N of ticks are now run for far passive mobs (N-1 of N cancelled), instead of cancelling only 1/N.\nv2.0.0 Features:\n- Fixes Struts (StrutBlockEntity.tick) ConcurrentModificationException server crash.\n- Distance-aware adaptive particle burst limiter (preserves close-range combat & factory particles).\n- Configurable far entity blob-shadow culling (zero gameplay loss).\n- Zero-stutter off-thread hardware, JVM Heap/GC, and active-adapter VRAM monitor.\n- Zero-allocation FPS / 1% Low / 0.1% Low / MSPT frame-time tracker & benchmark exporter.",
+							"minecraft": "[1.21.1,1.22)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.0,)",
+								"minecraft": "[1.21.1,1.22)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 24,
+						"jars": [],
+						"capabilities": {
+							"native": {
+								"com/createtrain/optimization/monitor/AsyncHardwareMonitor$Pdh.class": [
+									"com/sun/jna/Native.load in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Create Train Optimization Engine v2.4.1 (NeoForge 1.21.1 / Java 21)\n\n基于 `feat/v2.4.0`（含 v2.3.0 实验性 BE 节流与 v2.4.0 Opt-2b 决策/推挤二级降频）合入 `main`，并完成 3 项审查修复与遥测补全。\n\n### 本版修复与完善（v2.4.1）\n1. **修复 `/ctopt reload` 漏刷 `BlockEntityThrottleHandler`**：手改 `createtrain_optimization.toml` 中 `be_throttle_*` 配置后重载即时生效。\n2. **拆分 Opt-2b AI 决策与推挤跳过计数并补全压测 JSON**：\n   - `OptimizationStats` 新增独立 `pushStepsSkipped`、`goalMixinLoaded`、`pushMixinLoaded`，消除同刻跳过 `serverAiStep` 与 `pushEntities` 时的重复计数；HUD 与 `/ctopt status` 分别显示 AI / 推挤跳过数。\n   - `/ctopt bench` 导出 JSON 补齐 `goal_steps_skipped`、`push_steps_skipped`、`be_ticks_skipped` 与 `mixins_loaded.goal_throttle / push_throttle / be_throttle`。\n3. **补全坐骑被骑乘豁免**：`EntityThrottleHandler` 三处门卫统一使用 `e.isPassenger() || e.isVehicle()`，同时保护乘客与正被骑乘的坐骑。\n\n### 同步合入内容（v2.3.0 + v2.4.0）\n- **Opt-2b 远距 Mob 决策 & 推挤二级降频**（`MobGoalThrottleMixin` + `LivingEntityPushThrottleMixin`，默认开启）：在 Opt-1 放行刻内按 `goal_throttle_skip = 3`（与 `4` 互素）降频 `serverAiStep` / `pushEntities`，不干扰 `travel()` 移动物理，共享 Opt-1 的距离（>48 格）与 Boss/Warden/命名/发光/黑名单模组豁免；新增 `/ctopt goal status|on|off|skip`。\n- **Opt-3 纯视觉 Create 方块实体节流**（`SmartBlockEntityTickerThrottleMixin`，**实验特性，默认关闭**）：精确 5 类纯视觉传动/仪表 BE 白名单（永不触碰加工件），供超大型工厂按需通过 `/ctopt be on` 启用。\n- **全功能命令化与文档完善**：`/ctopt set` 新增 `particleCullDistance`、`memoryWarn`、`memoryPercent`；`/ctopt status` 拆分显示 `BE=en:...,mixin:...`；新增 `docs/指令速查表.md`。\n\n### 附件与校验（SHA-256）\n- `createtrain_optimization-2.4.1-1.21.1.jar`：`fe8f9a97902d5bcfef9b7c35d0b3431130f673ede79d2f59c2dee0f3071f8833`\n- `createtrain_optimization-2.4.1-1.21.1-sources.jar`：`c80d2f2a9acfa09b360ff541689ea5a8f325f1e4b0cce5ee152fabfb1f31efb0`\n- `SHA256SUMS.txt`"
+		},
+		{
+			"tag": "v2.2.0",
+			"published": "2026-12-27T11:35:58Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 951915461,
+					"name": "createtrain_optimization-2.2.0-1.21.1.jar",
+					"url": "https://github.com/lango578/create-train-optimization-mod/releases/download/v2.2.0/createtrain_optimization-2.2.0-1.21.1.jar",
+					"size": 64812,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "9db31b91ddee760e077a1f2bc3747f7d4ad339c9538c7cdcd6021fd0035804bb",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "createtrain_optimization",
+							"version": "2.2.0-1.21.1",
+							"name": "Create Train Optimization Engine",
+							"description": "Dedicated NeoForge 1.21.1 stability & performance optimization mod for Create Train Neo.\nv2.2.0:\n- Opt-2: far fluid-state refresh interval throttle (Entity mixin, default 1/3 ticks coprime with skipFactor=4, server-side only) and far item-entity tick throttle. Exempts players, projectiles, bosses, boats, minecarts, mounts, named/glowing entities, and blacklisted mod namespaces (including create/railways/sable/aeronautics/touhou_little_maid/cataclysm/etc.).\nv2.1.1:\n- Fixes entity throttle phase inversion: only 1/N of ticks are now run for far passive mobs (N-1 of N cancelled), instead of cancelling only 1/N.\nv2.0.0 Features:\n- Fixes Struts (StrutBlockEntity.tick) ConcurrentModificationException server crash.\n- Distance-aware adaptive particle burst limiter (preserves close-range combat & factory particles).\n- Configurable far entity blob-shadow culling (zero gameplay loss).\n- Zero-stutter off-thread hardware, JVM Heap/GC, and active-adapter VRAM monitor.\n- Zero-allocation FPS / 1% Low / 0.1% Low / MSPT frame-time tracker & benchmark exporter.",
+							"minecraft": "[1.21.1,1.22)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.0,)",
+								"minecraft": "[1.21.1,1.22)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 20,
+						"jars": [],
+						"capabilities": {
+							"native": {
+								"com/createtrain/optimization/monitor/AsyncHardwareMonitor$Pdh.class": [
+									"com/sun/jna/Native.load in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Create Train Optimization Engine v2.2.0 (NeoForge 1.21.1 / Java 21)\n\n### 核心新增优化\n\n1. **Opt-1 远距被动实体 AI 节流**（`EntityThrottleHandler`，纯 `EntityTickEvent.Pre` 事件，零物理钩子冲突）：\n   - 仅对距最近玩家超过 `48` 格的普通被动/非关键生物按固定相位每 `4` 刻放行 `1` 刻，与 Sable / Lithium / C2ME 完全正交。\n   - 默认完整豁免：玩家、投射物、Boss（`c:bosses` 与 Warden）、骑乘/载具、命名/发光实体，以及 `create`、`railways`、`sable`、`aeronautics`、`tacz`、`touhou_little_maid`、`ars_nouveau`、`alexscaves`、`alexsmobs`、`cataclysm`、`dmr`、`supplementaries`、`waystones`、`computercraft`、`superbwarfare`、`immersive_aircraft`、`swem` 等大型模组命名空间。\n2. **Opt-2 远距流体状态更新降频 + 物品实体节流**（`EntityFluidThrottleMixin` + `throttle_items_enabled`）：\n   - 对超过 `32` 格的服务端非豁免实体将 `Entity.updateInWaterStateAndDoFluidPushing()` 降频至每 `3` 刻执行一次（与 `skip_factor = 4` 互素，避免相位同余），跳过刻返回 `isInWater()` 保持状态语义；额外硬编码豁免玩家、投射物、Boss、船与矿车。\n   - 远距掉落物纳入事件节流，显著降低 `ItemEntity.tick` 重复流体/碰撞检测开销（近距 48 格内保持 100% 原速，拾取与合并无任何延迟）。\n3. **配置、命令与 GUI 完善**：\n   - 新增指令：`/ctopt throttle status|on|off|skip|distance|blacklist`、`/ctopt items on|off`、`/ctopt fluid status|on|off|interval|distance`。\n   - O 键设置界面新增「远距实体节流」「远距物品节流」「远距流体降频」独立实时开关；HUD 与 `/ctopt bench` JSON 同步展示真实 `ticks_throttled` / `fluid_updates_throttled` 计数。\n   - 配置文件支持逐行容错、布尔多格式解析与临时文件原子写盘替换；内置 `LICENSE`（MIT）与中英按键本地化。\n\n### 代码审计与稳定性加固\n\n- 修复 `/ctopt throttle` 命令树误嵌套在 `set` 下的问题，恢复为一级子命令。\n- 修复 `entity_throttle_distance = 0` / `fluid_throttle_distance = 0` 逻辑反转问题（`0` 正确表示不限距离）。\n- 修复 `fluid_throttle_interval` 默认值（`2 → 3`）解决与 `skip_factor = 4` 相位同余空转问题。\n- 修复默认黑名单中 `touhou_little_maid` 拼写错误，并补全 Boss / 船 / 矿车及常见大型内容模组豁免。\n- `OptimizationStats` 节流计数统一改为 `AtomicLong`，热路径移除玩家列表迭代器分配并前置客户端/类型快筛。\n- 仓库移除历史根目录二进制 JAR 跟踪，统一通过 GitHub Releases 分发构建产物。\n\n### 实机 A-B-A 对照验证（NeoForge 1.21.1 / 290 模组 / 8 GB 内存 / 光影 + 远景）\n\n- **稳定性**：零崩溃、零 Mixin 错误、0 次 Full GC，10 项命令与 4 项运行时 Mixin 全部确认激活。\n- **服务端 MSPT（200+ 远距生物与掉落物 + 水流 + 机械动力场景）**：\n  - 关闭（基线 A）：平均 **12.80 ms**（中位 12.1 ms）\n  - 开启（v2.2.0 B）：平均 **8.44 ms**（中位 8.4 ms，**−34.1%**），窗口内拦截 `65,892` 次远距实体 tick 与 `24,255` 次远距流体更新\n  - 关闭复核（反转 A2）：立即回弹至平均 **11.53 ms**（中位 11.9 ms）\n- **帧率表现（2000×1000）**：平均帧率 **61.0 → 67.8–77 FPS**，1% Low **24.2 → 32.9 FPS（+35.9%）**。\n\n### 附件与校验（SHA-256）\n\n- `createtrain_optimization-2.2.0-1.21.1.jar`：`9db31b91ddee760e077a1f2bc3747f7d4ad339c9538c7cdcd6021fd0035804bb`\n- `createtrain_optimization-2.2.0-1.21.1-sources.jar`：`4c26dcf3384fda642b06964c03c9100f0196fc7c82551588abe5ce53062c4335`\n- `SHA256SUMS.txt`"
+		},
+		{
+			"tag": "v2.0.0",
+			"published": "2026-12-26T17:04:47Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 947597096,
+					"name": "createtrain_optimization-2.0.0-1.21.1.jar",
+					"url": "https://github.com/lango578/create-train-optimization-mod/releases/download/v2.0.0/createtrain_optimization-2.0.0-1.21.1.jar",
+					"size": 52894,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "0ee0895489484928e0992e25a643fa1eca6a850ffd88d52a9728561d99606ee3",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "createtrain_optimization",
+							"version": "2.0.0-1.21.1",
+							"name": "Create Train Optimization Engine",
+							"description": "Dedicated NeoForge 1.21.1 stability & performance optimization mod for Create Train Neo.\nv2.0.0 Features:\n- Fixes Struts (StrutBlockEntity.tick) ConcurrentModificationException server crash.\n- Distance-aware adaptive particle burst limiter (preserves close-range combat & factory particles).\n- Configurable far entity blob-shadow culling (zero gameplay loss).\n- Zero-stutter off-thread hardware, JVM Heap/GC, and active-adapter VRAM monitor.\n- Zero-allocation FPS / 1% Low / 0.1% Low / MSPT frame-time tracker & benchmark exporter.",
+							"minecraft": "[1.21.1,1.22)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.0,)",
+								"minecraft": "[1.21.1,1.22)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 18,
+						"jars": [],
+						"capabilities": {
+							"native": {
+								"com/createtrain/optimization/monitor/AsyncHardwareMonitor$Pdh.class": [
+									"com/sun/jna/Native.load in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "## Create Train Optimization Engine v2.0.0 (NeoForge 1.21.1 / Java 21)\n\n专用于 Create Train Neo 整合包的稳定性修复、帧时间保护与零阻塞异步性能监控模组。\n\n### 修复 v1.x 关键问题\n- **修复 Mixin 从未加载**：在 `META-INF/neoforge.mods.toml` 中补全缺失的 `[[mixins]]` 注册，并拆分通用与仅客户端 Mixin。\n- **清除无效占位与线程浪费**：移除 3 个空壳 Mixin（`ChunkIOAsyncSaverMixin` / `ConcurrentChunkLoaderMixin` / `MultithreadedEntityTickerMixin`）、目标类不存在且存在锁泄漏的 `SablePhysicsThreadSafetyMixin`，以及在多核 CPU 上空转大量线程的假线程池 `SafeThreadPoolManager`。\n- **彻底消除 1 Hz 渲染线程卡顿与日志膨胀**：移除渲染线程每秒同步执行 Windows PDH/JNA 查询及追加写入 `createtrain_debug.log` 的逻辑，改为单最低优先级守护线程异步采样；修复双显卡笔记本显存读取硬编码注册表 `0000` 键导致的适配器错配，并排除 ZGC/Shenandoah 并发周期 Bean 以准确统计真实 STW 停顿。\n- **HUD 排版优化**：默认 `0.70x` 紧凑缩放，新增 JVM 堆内存压力预警、平均 FPS / 1% Low / MSPT 与实时优化项计数，不再遮挡左上角模型立绘。\n\n### 新增稳定性修复与无损性能优化\n- **Struts CME 崩溃修复**（`StrutBlockEntityCmeFixMixin`）：通过快照迭代修复 `struts` 模组 `StrutBlockEntity.tick()` 边遍历 `HashSet` 边移除连接触发的服务端 `ConcurrentModificationException` 崩溃。\n- **Create/Registrate 并发启动竞态防护**（`ClientExtensionsDuplicateGuardMixin`）：拦截 NeoForge 并发加载时偶发的同类 `IClientBlockExtensions` 重复注册崩溃（如 `create:belt` 的 `BeltBlock$RenderProperties`），同时保留跨模组真实冲突报错。\n- **距离感知自适应粒子突发限流**（`ParticleBurstGuardMixin`）：粒子数低于软上限时完全不干预，爆发时优先裁剪远距粒子，近处战斗、魔法与机械动力粒子完整保留。\n- **远距实体平面阴影剔除**（`FarEntityShadowCullMixin`）：跳过超过可配置距离（默认 32 格）的亚像素级原版平面阴影绘制，永不裁剪玩家阴影。\n- **零分配遥测与指令**：300 帧环形缓冲区统计平均 FPS / 1% Low / 0.1% Low / p95 / p99 / MSPT，提供 `/ctopt status|bench|hud|set|reload` 与 `-Dcreatetrain.bench.out=<path>` 自动 JSON 导出，按 `O` 键打开游戏内配置界面。\n\n### 发行附件\n- `createtrain_optimization-2.0.0-1.21.1.jar`：直接放入 `mods/` 目录即可使用的 NeoForge 1.21.1 模组构建物\n- `createtrain_optimization-2.0.0-1.21.1-sources.jar`：打包源码包（同时 GitHub 自动附带完整仓库源码 `Source code (zip/tar.gz)`）\n- `SHA256SUMS.txt`：构建物与源码包 SHA-256 校验值"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"docs": [],
+	"contributors": {
+		"commits": 3,
+		"more": 0,
+		"people": [
+			{
+				"login": "HadesScience",
+				"commits": 3,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

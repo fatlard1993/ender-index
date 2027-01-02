@@ -1,0 +1,19 @@
+{
+	"docs": [
+		{
+			"path": "docs/FOR_DEVELOPER.md",
+			"title": "FOR DEVELOPER",
+			"text": "# FOR DEVELOPER\n\nKLS `3.7.0` bundles Scala `3.9.0` only. Compile with that version and do not ship another Scala runtime.\n\n```groovy\nplugins {\n\tid 'scala'\n}\n\nrepositories {\n\tmaven { url \"https://api.modrinth.com/maven\" }\n\tmavenCentral()\n}\n\ndependencies {\n\tmodImplementation(\"maven.modrinth:krysztal-language-scala:3.7.0\")\n\timplementation(\"org.scala-lang:scala3-library_3:3.9.0\")\n\timplementation(\"org.scala-lang:scala-library:3.9.0\")\n}\n```\n\n```json\n{\n  \"depends\": {\n    \"krysztal-language-scala\": \">=3.7.0\"\n  }\n}\n```\n\nRequires Minecraft `>=1.18` and Java `>=17`.\n"
+		},
+		{
+			"path": "docs/FOR_USER.md",
+			"title": "FOR USER",
+			"text": "# FOR USER\n\nInstall the latest KLS from [Modrinth](https://modrinth.com/mod/Ptd0Ha1s). One file covers Minecraft `1.18+` and bundles Scala `3.9.0`.\n\nRequires Java `17+`. If your Minecraft version or modpack needs a newer Java, use that.\n"
+		},
+		{
+			"path": "docs/README_zhcn.md",
+			"title": "Krysztal 的 fabric-language-scala Fork",
+			"text": "# Krysztal 的 fabric-language-scala Fork\n\n[![Modrinth 版本](https://img.shields.io/modrinth/v/Ptd0Ha1s?style=flat&logo=modrinth&labelColor=green)](https://modrinth.com/mod/Ptd0Ha1s)\n\n面向 Scala 3 的 Fabric 语言适配器。当前发布：KLS `3.7.0`，仅支持 Scala `3.9.0`。\n\n- 开发者：[FOR_DEVELOPER](./FOR_DEVELOPER.md)（英文）\n- 玩家：[FOR_USER](./FOR_USER.md)（英文）\n\n## 依赖\n\n```groovy\nplugins {\n\tid 'scala'\n}\n\nrepositories {\n\tmaven { url \"https://api.modrinth.com/maven\" }\n\tmavenCentral()\n}\n\ndependencies {\n\tmodImplementation(\"maven.modrinth:krysztal-language-scala:${property(\"kls_version\")}\")\n\timplementation(\"org.scala-lang:scala3-library_3:${property(\"scala_version\")}\")\n\timplementation(\"org.scala-lang:scala-library:${property(\"scala_version\")}\")\n}\n```\n\n设置 `kls_version=3.7.0` 与 `scala_version=3.9.0`，并在 `fabric.mod.json` 中声明 `\"krysztal-language-scala\": \">=3.7.0\"`。\n\n## 用法\n\n### `class`\n\n```scala\nimport net.fabricmc.api.ModInitializer\n\nclass ExampleEntry extends ModInitializer:\n  override def onInitialize(): Unit =\n    println(\"Hi\")\n```\n\n```json\n\"entrypoints\": {\n  \"main\": [\"dev.example.ExampleEntry\"]\n}\n```\n\n### `object`\n\n```scala\nimport net.fabricmc.api.ModInitializer\n\nobject ExampleEntry extends ModInitializer:\n  override def onInitialize(): Unit =\n    println(\"Hi\")\n```\n\n```json\n\"entrypoints\": {\n  \"main\": [\n    {\n      \"adapter\": \"scala\",\n      \"value\": \"dev.example.ExampleEntry\"\n    }\n  ]\n}\n```\n\n## 已知问题\n\n`unknown invokedynamic bsm: scala/runtime*` 来自 Scala 类加载机制，可忽略。\n"
+		}
+	]
+}

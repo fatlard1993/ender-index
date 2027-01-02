@@ -1,0 +1,253 @@
+{
+	"repo": "Eaielectronic/android-optimizer",
+	"host": "github",
+	"stars": 2,
+	"archived": false,
+	"created": "2026-05-23T16:49:25Z",
+	"pushed": "2026-12-24T14:19:06Z",
+	"releases": [
+		{
+			"tag": "v1.2.0",
+			"published": "2026-12-14T20:51:38Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 934872860,
+					"name": "androidopt-1.2.0.jar",
+					"url": "https://github.com/Eaielectronic/android-optimizer/releases/download/v1.2.0/androidopt-1.2.0.jar",
+					"size": 270493,
+					"downloads": 5,
+					"inspection": 2,
+					"sha256": "01e77113b7aedeb141ddf1c5a053988797a7a270c10d6554df9f5a627d992305",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "androidopt",
+							"version": "1.2.0",
+							"name": "Android Optimizer",
+							"description": "Optimizes Minecraft for Android ARM64 (Amethyst / PojavLauncher).\nLighter rendering, adaptive frame budget, memory and heat guard.\nInactive on PC unless forced.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1,)",
+								"minecraft": "[1.21.1]"
+							}
+						}
+					],
+					"icon": "2a85d1842fa9ec90d427c279d7d110d7782f9c7c61068db7130ad0c4dbc4fb4c.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 78,
+						"jars": [],
+						"capabilities": {
+							"unsafe": {
+								"fr/eaielectronic/androidopt/client/Internals.class": [
+									"sun/misc/Unsafe.objectFieldOffset in get, set, references",
+									"sun/misc/Unsafe.getObjectVolatile in get",
+									"sun/misc/Unsafe.putObjectVolatile in set",
+									"sun/misc/Unsafe.staticFieldBase in getStatic, <clinit>",
+									"sun/misc/Unsafe.staticFieldOffset in getStatic, <clinit>",
+									"sun/misc/Unsafe.getObject in getStatic, references, <clinit>"
+								],
+								"fr/eaielectronic/androidopt/client/SleepingIndex.class": [
+									"sun/misc/Unsafe.allocateInstance in copy",
+									"sun/misc/Unsafe.objectFieldOffset in copy",
+									"sun/misc/Unsafe.getObject in copy",
+									"sun/misc/Unsafe.putObject in copy",
+									"sun/misc/Unsafe.getBoolean in copy",
+									"sun/misc/Unsafe.putBoolean in copy",
+									"sun/misc/Unsafe.getLong in copy",
+									"sun/misc/Unsafe.putLong in copy",
+									"sun/misc/Unsafe.getInt in copy",
+									"sun/misc/Unsafe.putInt in copy"
+								],
+								"fr/eaielectronic/androidopt/early/ClassHook.class": [
+									"sun/misc/Unsafe.allocateInstance in install",
+									"sun/misc/Unsafe.objectFieldOffset in install",
+									"sun/misc/Unsafe.getObject in install",
+									"sun/misc/Unsafe.putObject in install"
+								]
+							},
+							"native": {
+								"fr/eaielectronic/androidopt/client/NativePurge.class": [
+									"org/lwjgl/system/Library.loadNative in run"
+								]
+							},
+							"exec": {
+								"fr/eaielectronic/androidopt/client/ThreadAffinity.class": [
+									"java/lang/ProcessBuilder.<init> in taskset",
+									"java/lang/ProcessBuilder.redirectErrorStream in taskset",
+									"java/lang/ProcessBuilder.start in taskset"
+								],
+								"fr/eaielectronic/androidopt/device/Device.class": [
+									"java/lang/ProcessBuilder.<init> in prop",
+									"java/lang/ProcessBuilder.redirectErrorStream in prop",
+									"java/lang/ProcessBuilder.start in prop"
+								]
+							},
+							"network": {
+								"fr/eaielectronic/androidopt/client/UpdateChecker.class": [
+									"java/net/http/HttpClient.newBuilder in fetch",
+									"java/net/http/HttpClient.send in fetch"
+								]
+							},
+							"classloading": {
+								"fr/eaielectronic/androidopt/early/ClassHook.class": [
+									"java/lang/invoke/MethodHandles$Lookup.defineClass in install"
+								],
+								"fr/eaielectronic/androidopt/early/SharedLambdas.class": [
+									"java/lang/invoke/MethodHandles$Lookup.defineHiddenClass in spin"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"raw.githubusercontent.com": [
+								"fr/eaielectronic/androidopt/client/UpdateChecker.class"
+							],
+							"modrinth.com": [
+								"fr/eaielectronic/androidopt/client/UpdateChecker.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "- Big modpacks fit in less RAM: tested with 70 mods in multiplayer at 1.2 GB heap (0.94 GB live, about 2.9 GB total).\n- Drops duplicate copies of jars nested in other mods (about 140 MB).\n- Frees NeoForge mod scan data after loading (about 75 MB).\n- Freezes textures: pixels are compressed in RAM after upload and thawed on access (about 75 MB).\n- Cobblemon: models and animations load on first use (about 500 MB). Athena: load cache freed.\n- JEI builds its item search faster (tooltip search turned off).\n- Animated texture blending and ambient block effects run less often (less CPU on the render thread).\n- HUD: discreet style, frame time, corner and offset options, F7 to show or hide. Mod info on the right side of F3.\n- Freeze counter measures the whole frame, in game only, over the last 60 seconds.\n- Less RAM: tens of thousands of tiny classes created by mods are grouped by type. New option \"Share small classes\".\n- Less RAM: the file list of a mod that is not being read is dropped and reloaded when needed. New option \"Sleeping jar index\".\n- Less RAM: the data mods use to change the game is compressed once it is applied. New option \"Compress mixin data\".\n- Less RAM: mod classes are loaded without debug names. New option \"Lighter classes\".\n- Less RAM: recipes with the same ingredient use one item list. New option \"Share recipe ingredients\".\n- Less RAM: resource files share their folder names. New option \"Share file names\".\n- Less graphics memory: buffers for screen effects are created only when used. New option \"Screen effects on demand\".\n- Less CPU: the Xaero minimap radar updates 4 times per second instead of 20. New option \"Minimap radar interval\".\n- No blur behind menus, which is slow on phones. New option \"No menu blur\".\n- Less CPU: events in mods that use Architectury are called directly. New option \"Faster mod events\".\n- Less RAM: libraries packed inside mods are read from disk instead of being kept in memory (about 190 MB of copies with 68 mods, for 63 MB of storage). New option \"Nested jars on disk\".\n- Less RAM: smaller file list for open mods. New option \"Compact jar index\".\n- Unused native memory is given back after loading and when leaving a world. New option \"Release unused memory\".\n- Your own video settings are kept: the mod applies its own only once, or when you change them in its screen.\n- Turning off the JEI option restores your old JEI setting.\n- Removed the goggle overlay options, which were not useful.\n- New option \"Force memory cleanup\" (off by default), only for games that crash from lack of memory.\n- Tip: with big modpacks, give the game enough heap (about 2 GB for 70 mods). A heap that is too tight causes full GC pauses.\n- Fixed: Sable physics tweak removed (it never applied).\n- Fixed: chunks loaded much slower than without the mod. The limit is now a time per frame, not a number of chunks.\n- Fixed: the title screen background stayed in graphics memory while playing.\n- Fixed: animated textures such as flowing lava could break with half-size textures.\n- Fixed: a crash when reloading resources on PC with frozen textures.\n- Fixed: the heat limit was too low and read the wrong sensors, so quality could drop for no reason. It now uses the processor temperature (85 and 95 °C).\n- Fixed: blocks on Sable ships could be hidden even when close.\n- Fixed: on some phones the simulation distance was raised instead of lowered.\n- Fixed: the option that hides Create particles did nothing.\n- Fixed stutters: the memory watchdog no longer forces full GC by default. Each forced GC could freeze the game for seconds."
+		},
+		{
+			"tag": "v1.1.0",
+			"published": "2026-12-13T21:50:46Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 880839076,
+					"name": "androidopt-1.1.0.jar",
+					"url": "https://github.com/Eaielectronic/android-optimizer/releases/download/v1.1.0/androidopt-1.1.0.jar",
+					"size": 171430,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "b2f43997aa2dc646f112057c1e42e4293d52c545ae004b6e642e67b25ce973d5",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "androidopt",
+							"version": "1.1.0",
+							"name": "Android Optimizer",
+							"description": "Optimizes Minecraft for Android ARM64 (Amethyst / PojavLauncher).\nLighter rendering, adaptive frame budget, memory and heat guard.\nInactive on PC unless forced.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1,)",
+								"minecraft": "[1.21.1]"
+							}
+						}
+					],
+					"icon": "2a85d1842fa9ec90d427c279d7d110d7782f9c7c61068db7130ad0c4dbc4fb4c.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 37,
+						"jars": [],
+						"capabilities": {
+							"exec": {
+								"fr/eaielectronic/androidopt/client/ThreadAffinity.class": [
+									"java/lang/ProcessBuilder.<init> in taskset",
+									"java/lang/ProcessBuilder.redirectErrorStream in taskset",
+									"java/lang/ProcessBuilder.start in taskset"
+								],
+								"fr/eaielectronic/androidopt/device/Device.class": [
+									"java/lang/ProcessBuilder.<init> in prop",
+									"java/lang/ProcessBuilder.redirectErrorStream in prop",
+									"java/lang/ProcessBuilder.start in prop"
+								]
+							},
+							"network": {
+								"fr/eaielectronic/androidopt/client/UpdateChecker.class": [
+									"java/net/http/HttpClient.newBuilder in fetch",
+									"java/net/http/HttpClient.send in fetch"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"raw.githubusercontent.com": [
+								"fr/eaielectronic/androidopt/client/UpdateChecker.class"
+							],
+							"modrinth.com": [
+								"fr/eaielectronic/androidopt/client/UpdateChecker.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "- Full rewrite: smaller code base, clear files, mobile settings screen.\n- Update alert on the title screen (reads latest.json, opens Modrinth).\n- Removed the NativeGL engine and all options that did nothing.\n- Texture halving for block and item sprites, chunk upload throttle, block entity culling.\n- Create and Sable tweaks, all options can be turned off.\n- Jars are published on GitHub Releases and Modrinth."
+		}
+	],
+	"readme": "README.md",
+	"readmeSummary": "Boost Minecraft Java on Android.",
+	"funding": [
+		{
+			"platform": "github",
+			"url": "https://github.com/sponsors/rustdesk",
+			"from": "owner-repositories"
+		},
+		{
+			"platform": "ko_fi",
+			"url": "https://ko-fi.com/rustdesk",
+			"from": "owner-repositories"
+		}
+	],
+	"pictures": [],
+	"docs": [
+		{
+			"path": "CHANGELOG.md",
+			"title": "Changelog"
+		},
+		{
+			"path": "MODRINTH.md",
+			"title": "Modrinth"
+		},
+		{
+			"path": "src/main/java/fr/eaielectronic/androidopt/mixin/README.md",
+			"title": "Mixins"
+		}
+	],
+	"contributors": {
+		"commits": 96,
+		"more": 0,
+		"people": [
+			{
+				"login": "Eaielectronic",
+				"commits": 96,
+				"name": "Ma",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

@@ -1,0 +1,9 @@
+{
+	"docs": [
+		{
+			"path": "docs/README.md",
+			"title": "docs/",
+			"text": "# docs/\n\nMedia and assets used by the project's `README.md` and the Modrinth/CurseForge pages.\n\n| Path | What it is |\n| --- | --- |\n| `icon.png` | Project icon used in the README header and on mod listing pages. |\n| `demo.gif` | Short, optimized clip of the panel in action (embedded in the README). |\n| `screenshots/` | Static screenshots (`chest.png`, `inv.png`) shown in the README. |\n| `icons/` | Stable copies of the in-game UI icons (sort, lock, deposit/withdraw, …), exported by `tools/gen_icons.py` for the Modrinth page. |\n\n## Updating the demo\n\n`demo.gif` is a compressed export of a raw screen recording. The full-resolution\nsource is intentionally **not** committed (it is hundreds of MB). To regenerate\nfrom a new capture with `ffmpeg`:\n\n```sh\n# Two-pass palette keeps the file small without banding.\nffmpeg -i capture.mp4 -vf \"fps=15,scale=720:-1:flags=lanczos,palettegen=stats_mode=diff\" /tmp/pal.png\nffmpeg -i capture.mp4 -i /tmp/pal.png \\\n  -lavfi \"fps=15,scale=720:-1:flags=lanczos[x];[x][1:v]paletteuse=dither=bayer:bayer_scale=4\" \\\n  docs/demo.gif\n```\n\nAim for a few MB so it loads quickly in the README.\n"
+		}
+	]
+}

@@ -1,0 +1,29 @@
+{
+	"docs": [
+		{
+			"path": "docs/index.md",
+			"title": "Home",
+			"text": "---\ntitle: Home\nlayout: home\n---\n\nTODO"
+		},
+		{
+			"path": "docs/info/animation_info.md",
+			"title": "Animation Info",
+			"text": "---\ntitle: Animation Info\n---\n\n# Animation Info\n\n## What is this?\n\nThis is information for an animation to read and apply to the player while its running.\n\nIt can be passed into the constructor of an AnimationHolder\n\n## Modifiers\n\nCurrently, this info modifies 4 parts:\n\n### RenderType\n- Defines which parts of the player should be rendered.\n\n### Perspective\n- The camera perspective the player should be forced into, eg third person front\n\n### Movement\n- Whether the player is allowed to move while this animation runs\n\n### Transform\n- Whether to reset the entire model or just the targeted parts\n\n**Any of these modifiers can be null if they are not needed.**"
+		},
+		{
+			"path": "docs/info/tracker.md",
+			"title": "Animation Tracker",
+			"text": "---\ntitle: Animation Tracker\n---\n\n# Animation Tracker\n\n## What is this?\nThe animation tracker is used to track and update animations associated with a player.\n\n## Usage\nTo create a custom AnimationTracker, simply extend the AnimationTracker class and pass in your custom AnimationHolder to the type.\n\nEnsure the AnimationTracker is registered in the TrackerRegistry by calling `.register()` on the tracker.\n\n## Examples\nThis mod by default comes with a PlayerAnimationTracker, and in most circumstances this is all you will need.\n\nFor further examples, view [Timeless Heroes](https://github.com/Duzos/superhero/blob/master/src/main/java/mc/duzo/timeless/suit/client/animation/SuitAnimationTracker.java) implementation with custom superhero suits.\n\n"
+		},
+		{
+			"path": "docs/registry/animation_registry.md",
+			"title": "Animation Registry",
+			"text": "---\ntitle: Animation Registry\n---\n\n# Animation Registry\n\n## What is this?\nThis is where all animations are stored.\n\nThey are registered with an identifier and a supplier which will create a new instance of the AnimatonHolder.\n\n## Examples\nSee [Timeless Heroes](https://github.com/Duzos/superhero/blob/master/src/main/java/mc/duzo/timeless/client/TimelessClient.java#L42)"
+		},
+		{
+			"path": "docs/tutorial/player.md",
+			"title": "Playing animations on a Player",
+			"text": "---\ntitle: Player Animations\n---\n\n# Playing animations on a Player\n\n## Blockbench\nYou will need to create a custom animation on [this player model](https://github.com/Duzos/animation-mc/blob/master/src/main/java/mc/duzo/animation/player/PlayerModel.bbmodel) and export it to yarn mappings\n\n![exporting from blockbench](img/export.png)\n\nStore this exported animation in a class, for example `ModPlayerAnimations`\n\n## Registering\n\nIn your `ModPlayerAnimations` class create a `public static void` method called `init` and leave its body empty.\n\nCall this `init` method in the client initializer (onInitializeClient)\n\nNow, create a static variable similar to this one \n\n```\npublic static final Supplier<PlayerAnimationHolder> MY_ANIMATION = AnimationRegistry.instance().register(() -> new PlayerAnimationHolder(new Identifier(MyMod.MOD_ID, \"my_animation\"), ModPlayerAnimations.MY_ANIMATION_KEYFRAMES));\n```\n\nThis registers the animation to the mod and it can now be used.\n\nAnimationInfo can be passed into the constructor to modify the animation.\n\n## Using the animation\n\nNow that the animation has been registered we can use it.\n\nWhen you want the animation to play, call:\n\n```\nDuzoAnimationMod.play(player, TrackerRegistry.PLAYER, MY_ANIMATION.get());\n```\n\nand it should play!"
+		}
+	]
+}

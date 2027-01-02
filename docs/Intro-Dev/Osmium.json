@@ -1,0 +1,44 @@
+{
+	"docs": [
+		{
+			"path": "docs/commands.md",
+			"title": "Commands",
+			"text": "## Option commands\n\n### set\nThis command sets an option to be overridden by a server. \nThe 3 variations of the command are\n\n- Double {identifier} {double}\n- Boolean {identifier} {boolean}\n- Enum {identifier} {enum_type} {enum_value}\n\nA list of option identifiers and types can be found in docs/options.md\n\n### reset\n\nThis command deletes all previously set options\n\n### refresh\n\nThis command refreshes any changes made to options\n\nNote: After any changes the refresh command must be called to update currently connected players\n\n### remove\n\nThis command removes a command from the database of set commands"
+		},
+		{
+			"path": "docs/options.md",
+			"title": "Options",
+			"text": "This file contains a list of all options with their accompanying identifiers and types\n\nBoolean Options\n\n| Name                    | Identifier              |\n|-------------------------|-------------------------|\n| ToggleSprintEnabled     | ToggleSprintEnabled     |\n| FullbrightEnabled       | FullBrightEnabled       |\n| HurtbobbingEnabled      | HurtBobbingEnabled      |\n| NoRainEnabled           | NoRainEnabled           |\n| FpsEnabled              | FpsEnabled              |\n| NoFireEnabled           | NoFireEnabled           |\n| ToggleSneakEnabled      | ToggleSneakEnabled      |\n| FireworksDisabled       | FireworksDisabled       |\n| FlyBoostEnabled         | FlyBoostEnabled         |\n| DecreaseNetherParticles | DecreaseNetherParticles |\n\nEnum Options\n\n| Name                    | Identifier              | EnumType                                                |\n|-------------------------|-------------------------|---------------------------------------------------------|\n| SneakMode               | SneakMode               | SneakMode               |\n| CustomCapeMode          | CustomCapeMode          | com.intro.common.config.CapeRenderingMode               |\n| BlockOutlineMode        | CustomBlockOutline      | BlockOutlineMode        |\n| StatusEffectDisplayMode | StatusEffectDisplayMode | StatusEffectDisplayMode |\n\nOther Options\n\n| Name                        | Identifier                  | Type          |\n|-----------------------------|-----------------------------|---------------|\n| ToggleSprintPosition        | ToggleSprintPosition        | Vector2Option |\n| FpsDisplayPosition          | FpsDisplayPosition          | Vector2Option |\n| FlyBoostAmount              | FlyBoostAmount              | DoubleOption  |\n| BlockOutlineColor           | BlockOutlineColor           | ColorOption   |\n| StatusEffectDisplayPosition | StatusEffectDisplayPosition | Vector2Option |"
+		},
+		{
+			"path": "docs/api/cape-data-get.md",
+			"title": "Cape data get",
+			"text": "## Cape texture get\n\n### Endpoint\nGET https://lobstershack.dev/osmium/v2/static/cape/get/data/\n\n### Headers\nNo required headers\n\n### Parameters\nuuid: The uuid of the player to get the data for. Formatted as specified in the formatting page\\\ntoken: The authentication token obtained from the login endpoint\n\n### Returns\nIf the data was found, returns the cape data raw with response code 200\\\nIf the data was not found, returns code 404\\\nIf any other error occurred, returns an error code and message"
+		},
+		{
+			"path": "docs/api/cape-texture-get.md",
+			"title": "Cape texture get",
+			"text": "## Cape texture get\n\n### Endpoint\nGET https://lobstershack.dev/osmium/v2/static/cape/get/texture/\n\n### Headers\nNo required headers\n\n### Parameters\nuuid: The uuid of the player to get the data for. Formatted as specified in the formatting page\\\ntoken: The authentication token obtained from the login endpoint\n\n### Returns\nIf the texture was found, returns the texture data raw with response code 200\\\nIf the texture was not found, returns code 404\\\nIf any other error occurred, returns an error code and message"
+		},
+		{
+			"path": "docs/api/cape-upload.md",
+			"title": "Cape upload",
+			"text": "## Cape texture get\n\n### Endpoint\nPOST https://lobstershack.dev/osmium/v2/direct/cape/upload\n\n### Headers\nNo required headers\n\n### Parameters\nuuid: The uuid of the currently logged-in user\\\ntoken: The authentication token obtained from the login endpoint\n\n### Payload\nRequires a valid multipart upload with a text section called data that contains the capes json data, and a binary section with the name file0 that contains the capes png data\n\n### Returns\nIf the upload was successful returns code 200\nIf there was any kind of error returns the respective status code with an error message"
+		},
+		{
+			"path": "docs/api/formatting.md",
+			"title": "Formatting",
+			"text": "## Formatting\n\nThis is formatting specifications for various things in the api\n\n### UUID\nUUIDs should be all lowercase, without any \"-\"s separating the sections. Example: 9bffa87309b44159a2fef9def55d88cc"
+		},
+		{
+			"path": "docs/api/login.md",
+			"title": "Login",
+			"text": "## Cape texture get\n\n### Endpoint\nGET https://lobstershack.dev/osmium/v2/direct/login\n\n### Initial stage\n\n#### Parameters\nuuid: The uuid of the authenticating user. Formatted as specified in the formatting page\\\nstage: initial\n\n#### Headers\nNo headers\n\n#### Returns\nReturns code 200 along with the skin data to be uploaded\nIf an error occurred, returns an error code along with an error message\n\n### In between\n\nThe skin data received from the initial stage is uploaded to mojang servers. This must be completed before the confirmation stage\n\n### Confirmation stage\n\n#### Parameters\nuuid: The uuid of the authenticating user. Formatted as specified in the formatting page\\\nstage: confirm\n\n#### Headers\nNo headers\n\n#### Returns\nReturns code 200 if the login was successful, along with the authorization token\n\n### Note\nAlthough not strictly necessary, it is recommended to revert the users skin back to its original state"
+		},
+		{
+			"path": "docs/api/send-keep-alive.md",
+			"title": "Send keep alive",
+			"text": "## Cape texture get\n\n### Endpoint\nGET https://lobstershack.dev/osmium/v2/direct/keep-alive\n\n### Headers\nNo required headers\n\n### Parameters\nuuid: The uuid of the currently logged-in user\\\ntoken: The authentication token obtained from the login endpoint\n\n### Returns\nIf the keep alive was successful returns 204 no content\nIf not successful returns the respective error code"
+		}
+	]
+}

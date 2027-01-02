@@ -1,0 +1,158 @@
+{
+	"repo": "RubenArtz/Hypixel-Presents-Tracker",
+	"host": "github",
+	"stars": 1,
+	"archived": false,
+	"license": "NOASSERTION",
+	"created": "2026-12-22T07:21:39Z",
+	"pushed": "2026-12-26T22:23:35Z",
+	"releases": [
+		{
+			"tag": "2026.1.0",
+			"published": "2026-12-26T22:23:35Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 948921002,
+					"name": "hypixel_gift-2026.1.0.jar",
+					"url": "https://github.com/RubenArtz/Hypixel-Presents-Tracker/releases/download/2026.1.0/hypixel_gift-2026.1.0.jar",
+					"size": 128772,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "8f315a9836fbd935f4c844eb395c6908ee93fb4273d8ebf66b71e48894effcdc",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "hypixel_gift",
+							"version": "2026.1.0",
+							"name": "Hypixel Presents Tracker",
+							"description": "Tracks and marks heads and skulls (including Hypixel event heads) with 3D boxes, HUD, JSON persistence and gift presets.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.3",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "53be3e0863d9a3f362cff5baacfaf3927519f6dd4d675d7d3793c1d95bfe1e18.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 49,
+						"jars": [],
+						"capabilities": {
+							"network": {
+								"artzstudio/dev/hypixel_gift/app/VersionNotifier.class": [
+									"java/net/http/HttpClient.newBuilder in <init>",
+									"java/net/http/HttpClient.sendAsync in checkForUpdates"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"raw.githubusercontent.com": [
+								"artzstudio/dev/hypixel_gift/app/VersionNotifier.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "Highlights\n- Added automatic GitHub update notifications with a localized chat message.\n- The update notice waits 10 seconds after entering any server or world.\n- Project version is now managed from version.txt and set to 2026.1.0.\n- Build scripts migrated to Gradle Kotlin DSL with a centralized version catalog.\n- Added CurseForge listing assets and documentation.\n- Test suite expanded to 84 tests.\n\nAdded\n\nGitHub update notifications\n- Added VersionNotifier, which reads the bundled version.txt resource at startup.\n- Asynchronously fetches the published version from:\nhttps://raw.githubusercontent.com/RubenArtz/Hypixel-Presents-Tracker/main/version.txt\n- Uses HTTP/1.1 with a 5-second connection timeout, 10-second request timeout and normal redirect handling.\n- Version normalization accepts whitespace, optional UTF-8 BOM and an optional leading v or V.\n- Compares dotted numeric versions component by component; missing trailing components count as zero.\n- Only reports a notification when the published version is strictly newer than the installed version.\n- Same, older, malformed, HTTP-error and offline responses are ignored without affecting gameplay.\n- The notification includes the available version, installed version, GitHub link and CurseForge link.\n- Localized in English (en_us) and all Spanish variants: es_es, es_mx, es_ar, es_cl, es_ec, es_uy and es_ve.\n\nDelayed notification delivery\n- Added UpdateNotificationGate to control when the update message is released.\n- The notice appears 10 seconds after entering any server, singleplayer world or dimension.\n- Leaving before the delay cancels the pending message.\n- Entering a server again restarts the 10-second delay.\n- The update notification is shown at most once per game session.\n- The gate is thread-safe and uses an injectable clock for deterministic tests.\n\nConsole diagnostics\n- Logs the update check comparison:\nPresents Tracker update check: installed <version>, published <version> (update available|up to date)\n- Logs when an update is available.\n- Logs HTTP error statuses, invalid remote versions and network failures to make troubleshooting easier.\n\nVersion management\n- Added version.txt as the single source of truth for the mod version.\n- build.gradle.kts validates that version.txt contains a dotted numeric version.\n- The Gradle project version, fabric.mod.json, JAR name and runtime update check all use the same value.\n- version.txt is bundled into the JAR for runtime comparison.\n- Bumped the project version to 2026.1.0.\n\nCurseForge and documentation\n- Added images/curseforge.png.\n- Added the CurseForge listing link to the README.\n- Documented the update notification behavior, delay, publishing workflow and artifact naming.\n- Updated installation instructions for hypixel_gift-2026.1.0.jar.\n- Expanded README sections about version management, update checks and tests.\n\nTests\n- Added VersionNotifierTest covering:\n- numeric version comparison and missing components;\n- v prefixes, whitespace, BOM and invalid version strings;\n- bundled version.txt matching the project version file;\n- update checks against a local HTTP server for newer, same, invalid and missing responses.\n- Added UpdateNotificationGateTest covering:\n- the 10-second delay after entering a server;\n- cancelling and restarting the delay after leaving and rejoining;\n- updates discovered while already in a server;\n- updates discovered after the delay has already elapsed;\n- single delivery per game session.\n\nChanged\n\nBuild system\n- Migrated build.gradle and settings.gradle to build.gradle.kts and settings.gradle.kts.\n- Added gradle/libs.versions.toml version catalog containing Minecraft, Fabric Loader, Fabric API, Loom, Lombok and JUnit versions and coordinates.\n- Removed duplicated version properties from gradle.properties.\n- Updated resource processing to expand the version into fabric.mod.json and bundle version.txt.\n\n..."
+		},
+		{
+			"tag": "v1.0.0",
+			"published": "2026-12-22T08:33:46Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 920476904,
+					"name": "hypixel_gift-1.0.0.jar",
+					"url": "https://github.com/RubenArtz/Hypixel-Presents-Tracker/releases/download/v1.0.0/hypixel_gift-1.0.0.jar",
+					"size": 110444,
+					"downloads": 8,
+					"inspection": 2,
+					"sha256": "bbcbf0efb71ca8991128bb2169cacf230264ff0e16596745a96607436afea20d",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "hypixel_gift",
+							"version": "1.0.0",
+							"name": "Hypixel Presents Tracker",
+							"description": "Tracks and marks heads and skulls (including Hypixel event heads) with 3D boxes, HUD, JSON persistence and gift presets.",
+							"minecraft": "~26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java",
+								"fabric-api"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "~26.3",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "53be3e0863d9a3f362cff5baacfaf3927519f6dd4d675d7d3793c1d95bfe1e18.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 42,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Hypixel Presents Tracker 1.0.0\n\nA client-side Fabric mod for Minecraft 26.3 that detects Hypixel present heads by their skin\ntexture, numbers every confirmed gift and guides you to the nearest one with 3D boxes, a block\nGPS arrow and a HUD.\n\n## Features\n\n- Detects player heads and skulls and matches the two Hypixel present textures.\n- Only real gifts are tracked: normal heads are not registered just for being detected.\n- Collector HUD: confirmed, collected, left to collect, progress, global goal (N / 95) and the\n  nearest target.\n- Stable numbering: collecting a gift never renumbers the others.\n- 3D numbered boxes; the nearest gift uses a thicker gold box and a bigger number.\n- Animated block GPS arrow pointing at the nearest pending gift.\n- Left click collects a gift; right click discards or restores a tracked head.\n- `/hypixelgift reset` + `/hypixelgift reset confirm` archives `presents.json` and starts fresh\n  (useful when switching accounts).\n- Records separated per map, atomic saves, rotating backups and crash recovery.\n- English and every Spanish variant (`es_es`, `es_mx`, `es_ar`, `es_cl`, `es_ec`, `es_uy`,\n  `es_ve`).\n\n## Requirements\n\n- Minecraft Java 26.3\n- Fabric Loader 0.20.1\n- Fabric API 0.170.0+26.3\n- Java 25\n\n## Installation\n\n### Fabric\n\n1. Install Fabric Loader 0.20.1 for Minecraft 26.3.\n2. Download Fabric API 0.170.0+26.3.\n3. Put `hypixel_gift-1.0.0.jar` and the Fabric API jar in `.minecraft/mods`.\n4. Launch the Fabric 26.3 profile.\n\n### Lunar Client\n\n1. Copy `hypixel_gift-1.0.0.jar` to\n   `%USERPROFILE%\\.lunarclient\\profiles\\26\\mods\\fabric-26.3\\`.\n2. Launch profile 26 (Fabric), not `vanilla-26`.\n\n## Usage\n\n- `H`: show or hide the HUD.\n- **Left click** a gift: mark it as collected.\n- **Right click** a tracked head: discard it (right click again restores it).\n- `/hypixelgift reset` then `/hypixelgift reset confirm`: archive and reset all tracking.\n\n## Notes\n\n- Client-side only: nothing is installed on the server.\n- Data is stored in `%APPDATA%\\.minecraft\\config\\presents-tracker\\`.\n- Gift texture patterns live in `gift-textures.json`.\n\n## SHA-256\n\n`BBCBF0EFB71CA8991128BB2169CACF230264FF0E16596745A96607436AFEA20D`"
+		}
+	],
+	"readme": "README.md",
+	"readmeSummary": "A Fabric client mod for Minecraft Java 26.3 that detects heads and skulls, recognizes Hypixel presents by their skin texture and guides you to collect them.",
+	"funding": [],
+	"pictures": [
+		"images/curseforge.png",
+		"images/tracker.png"
+	],
+	"docs": [],
+	"contributors": {
+		"commits": 7,
+		"more": 0,
+		"people": [
+			{
+				"login": "RubenArtz",
+				"commits": 7,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

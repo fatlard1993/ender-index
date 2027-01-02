@@ -1,0 +1,24 @@
+{
+	"docs": [
+		{
+			"path": "docs/FABRIC_MC_1_21_8.md",
+			"title": "Fabric v2 / Minecraft 1.21.8 正式版",
+			"text": "# Fabric v2 / Minecraft 1.21.8 正式版\n\n`v2-fabric-mc1.21.8` 是奥术卷轴计算器的推荐 Fabric 正式版，嵌入模组版本为 `2.0.0-fabric`。正式版以玩家实机确认无 bug 和功能性问题的 RC1 功能代码为唯一来源，仅更新版本元数据、产物名和发布文档。\n\n## 安装与入口\n\n1. 使用 Minecraft 1.21.8、Java 21、Fabric Loader 0.17.3 或更高版本，以及 Fabric API 0.136.1+1.21.8 或兼容版本。\n2. 下载 `aoshu-scroll-calculator-v2-fabric-mc1.21.8.jar`，放入客户端 `.minecraft/mods` 文件夹；服务端无需安装。\n3. 进入世界后按 `O` 打开计算器。按键可在 Minecraft“控制”页面改绑、清除或重置，备用命令为 `/aoshuscroll`。\n\n正式 JAR：<https://github.com/MurphyPotato/simmc-arcane-scroll-calculator/releases/download/v2-fabric-mc1.21.8/aoshu-scroll-calculator-v2-fabric-mc1.21.8.jar>\n\nSHA-256：`70378279dc8c2b513e2e04646b8f627f078a555ae25a032b5c4f868dfcd52144`\n\n## 功能与兼容\n\n- 保持 RC1 的卷轴规则、材料排除、多个候选配方、目标总材料、元素余量、杂质和轮换建议。\n- 求解在单个后台执行器中运行，输入变化会取消或丢弃过期结果，界面最多保留 10 个方案。\n- 配置继续保存在 `.minecraft/config/simmc-arcane-scroll-calculator/settings-v1.1.1-fabric.json`，升级后无需迁移。\n- Windows 与 Android v1.1.0 继续作为兼容下载，既有资产和哈希不变。\n\n## 隐私与第三方声明\n\nMurphyPotato 制作的非官方玩家工具；与 simMC、Mojang Studios 或 Microsoft 无官方关联。\n\n模组仅在客户端运行，不注册自定义网络包，不主动连接本地或非本地服务器，不包含 HTTP/HTTPS 请求、遥测、更新检查、WebView 或浏览器运行时。运行时不收集、上传或向作者传输个人信息、配方选择、玩家名、UUID、服务器地址、聊天、物品栏、NBT 或设备标识。只有玩家主动点击“问题反馈”时才交给系统打开 GitHub Issues。源码构建可能联网下载公开依赖。\n\n原始代码使用 MIT License；Fabric、Gson、构建工具、Minecraft 名称与玩法数据的说明见 [`THIRD_PARTY_NOTICES.md`](../THIRD_PARTY_NOTICES.md)。\n\n## 验证边界\n\n- 共享 JSON fixture 同时由 Vitest 与 Fabric JUnit 校验。\n- Fabric Loader 0.17.3 与 0.19.3 分别执行 `clean test build auditJar`。\n- JAR 审计确认版本为 `2.0.0-fabric`、仅客户端入口、零 Mixin，并扫描网络与遥测运行时标记。\n- RC1 已由玩家完成 Minecraft/simMC 实机验证，未发现 bug 或功能性问题。\n\n问题反馈：<https://github.com/MurphyPotato/simmc-arcane-scroll-calculator/issues>\n"
+		},
+		{
+			"path": "docs/FABRIC_MC_1_21_8_RC1.md",
+			"title": "Fabric Minecraft 1.21.8 RC1（历史记录）",
+			"text": "# Fabric Minecraft 1.21.8 RC1（历史记录）\n\n`v1.1.1-fabric-mc1.21.8-rc1` 是奥术卷轴计算器的首个原生 Fabric 候选版。玩家已完成实机验证并确认无 bug 和功能性问题；其功能代码随后仅更新正式版本元数据，发布为 `v2-fabric-mc1.21.8`。本页保留 RC1 当时的范围和测量结果。\n\n## 范围\n\n- 仅客户端入口，不要求 simMC 服务端安装。\n- 原生 Minecraft Screen，不包含 WebView、React、Capacitor 或浏览器运行时。\n- 不注册自定义网络包，不调用 HTTP/HTTPS，不包含遥测、更新检查或启动时浏览器行为。\n- Java 求解器按当前 TypeScript 实现等价移植；共享 JSON fixture 同时由 Vitest 与 JUnit 校验。\n- 支持卷轴搜索、数量、主材料计入开关、材料排除、多候选方案、元素供给/溢出/杂质、轮换建议与取消过期计算。\n- 单个后台执行器运行求解；输入变化取消或丢弃过期 generation，界面最多保留 10 个方案。\n\n## 隐私与本地数据\n\nMurphyPotato 制作的非官方玩家工具；与 simMC、Mojang、Microsoft 无官方关联。\n\n运行时不收集、上传或向作者传输个人信息、配方选择或设备标识，不主动连接本地或非本地服务器。配置只保存排除材料与必要 UI 设置，不保存玩家名、UUID、服务器地址、聊天、物品栏、NBT 或设备标识。源码构建可能联网下载公开依赖。\n\nIssues：<https://github.com/MurphyPotato/simmc-arcane-scroll-calculator/issues>。只有玩家主动点击“问题反馈”时才交给系统打开链接。\n\n## 自动验证\n\n- `npm test`：网页求解器与共享 parity fixture。\n- `npm run build`、`npm run build:android`：既有 Web/Android Web 回归。\n- Loader 0.17.3 与 0.19.3：分别执行 `clean test build auditJar`。\n- JUnit：等价性、配置往返与损坏保护、O 键、命令名、纯客户端元数据。\n- JAR 审计：仅客户端入口、零 Mixin、无网络/遥测运行时类。\n\n真实 Minecraft/simMC 客户端交互不在自动测试中；RC1 发布后，玩家已完成 GUI Scale、窄窗口、中文字体、控制页面改绑、命令入口和实际功能验证，未发现 bug 或功能性问题。\n\n## 本地实测性能\n\n测量环境：Windows、Microsoft OpenJDK 21.0.3、12 个可用处理器；数据是本机真实运行结果，不代表所有玩家设备。\n\n- Loader 0.17.3 最终 `clean test build auditJar benchmarkSolver`：62 秒。\n- Loader 0.19.3 最终 `clean test build auditJar`：25 秒。\n- 最终 JAR：72,917 字节。\n- 典型求解（跳跃术卷轴，3 个方案）：中位数 230.645 ms，最大值 527.618 ms。\n- 复杂求解（雷击卷轴，10 个方案）：中位数 396.251 ms，最大值 457.501 ms。\n- 单次复杂求解采样堆峰值增量：184,070,400 字节（约 175.5 MiB）。\n- GC 后保留增量：54,224 字节（约 53 KiB），未观察到连续求解结果持续滞留。\n\n求解运行在单个后台执行器中，不阻塞渲染线程。输入变化会中断或淘汰旧任务，界面只保留最多 10 个方案；峰值主要来自 beam 搜索的短生命周期状态。\n"
+		},
+		{
+			"path": "docs/MOD_PLATFORM_CHECKLIST.md",
+			"title": "CurseForge / Modrinth 发布准备清单",
+			"text": "# CurseForge / Modrinth 发布准备清单\n\nFabric v2 已完成 GitHub 正式发布准备。是否上传 CurseForge 或 Modrinth 仍需单独决定；上传前检查：\n\n- 确认 Minecraft 1.21.8、Java 21、Loader/Fabric API 依赖范围。\n- 保留玩家已经完成的 O 键、`/aoshuscroll`、GUI Scale、窄窗口、中文字体和真实 simMC 场景实测结论。\n- 准备 1:1 图标、原生界面截图、简短描述、完整隐私声明与非官方关联声明。\n- 将 GitHub Release JAR 与 SHA-256 作为唯一上游产物，不在平台重新构建不同二进制。\n- 标注仅客户端、无需服务端安装、无网络请求、配置文件路径和问题反馈链接。\n- 平台版本必须指向 `v2-fabric-mc1.21.8` 的原始 JAR，不覆盖 GitHub 正式版或 RC1。\n- 发布前再次核对平台条款、Minecraft 版本、依赖声明和下载文件摘要。\n"
+		},
+		{
+			"path": "docs/RELEASE_HISTORY.md",
+			"title": "版本历史",
+			"text": "# 版本历史\n\n- `v2-fabric-mc1.21.8`：当前推荐正式版，嵌入版本 `2.0.0-fabric`；RC1 经玩家实机确认无 bug 和功能性问题后正式化，仅支持 Minecraft 1.21.8 Fabric 客户端。\n- `v1.1.0`：Windows 离线包与 Android debug APK 的当前兼容版本，既有 Release、资产和哈希保持不变。\n- `v1.1.1` Web 内部候选：关于/隐私声明、安全头、本地设置重置与材料全局排除；未提升为稳定 Release。\n- `v1.1.1-fabric-mc1.21.8-rc1`：Minecraft 1.21.8 原生客户端模组首个候选版；分支、标签、Prerelease 和资产永久保留。\n\n后续 Fabric 版本继续使用新分支、标签和资产名称，不覆盖或删除既有正式版或 RC。\n"
+		}
+	]
+}

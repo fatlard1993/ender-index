@@ -1,0 +1,121 @@
+{
+	"repo": "LevelsFR/createadvancedoptimization-1.21.1",
+	"host": "github",
+	"description": "Create Advanced Optimization - 1.21.1",
+	"stars": 1,
+	"archived": false,
+	"license": "MPL-2.0",
+	"created": "2026-08-06T00:31:11Z",
+	"pushed": "2026-12-30T13:14:22Z",
+	"releases": [
+		{
+			"tag": "v1.7",
+			"published": "2026-12-03T23:24:21Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 829539898,
+					"name": "createadvancedoptimization-1.7.jar",
+					"url": "https://github.com/LevelsFR/createadvancedoptimization-1.21.1/releases/download/v1.7/createadvancedoptimization-1.7.jar",
+					"size": 819071,
+					"downloads": 7,
+					"inspection": 2,
+					"sha256": "b06523ae3f565776e95ad60dd33d513bcad34200158ed72d8a214c0b33ee9031",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "createadvancedoptimization",
+							"version": "1.7",
+							"name": "Create: Advanced Optimization",
+							"description": "A server-focused optimization and diagnostics mod for Create on NeoForge.\n\nAvoids redundant work in belts, funnels, deployers, spout recipe lookups, and Diving Boots checks.\n\nProfiles machine ticks, package traffic, trains, and contraptions with TXT, HTML, and JSON exports.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"create"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.233,)",
+								"minecraft": "[1.21.1]",
+								"create": "[6.0.10]"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 66,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Create: Advanced Optimization v1.7\n\n## New\n\n* Added profiler sections for **Basin recipe selection**, **Mechanical Crafter recipe lookup**, train movement, and contraption collisions.\n* Added package age and busiest-chunk snapshots to exported diagnostics, collected in one pass.\n\n## Changes\n\n### Performance improvements\n\n* **Mechanical Crafters** prefilter only standard `ShapedRecipe` candidates by the current grid dimensions. Vanilla matching still decides the result; addon subclasses, shapeless and special recipes retain native evaluation and ordering. The candidate lists are tied to the active recipe catalogue and rebuilt when it changes. No recipe results are memoized.\n* Replaced the Basin and Mechanical Crafter result memoization, and the Spout result cache, with live recipe checks and a bounded per-spout cache of standard Spout filling candidates by item. Sequenced assembly, fluid predicates, custom ingredients and capability-based behavior are checked live through Create's normal logic.\n* **Belts** skip empty transported-item traversal only after Create has applied pending insertions and direction changes. Active server belt segments reuse their block entity's current state instead of repeating an equivalent world lookup; empty passenger cleanup is also skipped when there is no passenger to remove.\n* **Belt funnels** avoid a redundant stack copy when an exact oversized insertion is already known to be blocked.\n* **Deployers** avoid redundant stack-copy work only when the hand has exactly zero remaining capacity. Oversized stacks continue through Create's native insertion path.\n* **Diving Boots** avoid creating persistent data for entities that have none while preserving Create's marker cleanup when data exists.\n* Basin and Mechanical Crafter checks now run against live inputs, filters, output capacity and addon recipes instead of reusing memoized results.\n\n### Profiler and diagnostics\n\n* Reports separate hotspot **self time** from inclusive time and identify the largest measured contributor on the slowest tick.\n* Session comparisons use two completed sessions and per-tick values; incompatible sample counts or thresholds are reported instead of producing misleading lag-spike comparisons.\n* Package totals, ages and busiest chunks are collected together for reports. Belt scans remain on-demand and do not create empty inventories.\n\n### Compatibility\n\n* Targets Minecraft `1.21.1`, NeoForge `21.1.233` or later, Java `21`, and Create `6.0.10` exactly. The release metadata keeps the existing required dependency constraints.\n\n### Synthetic benchmark results\n\nThe final dedicated-server synthetic campaign measured these median server tick times with the CAO profiler disabled:\n\n| Workload | Create without CAO | CAO 1.7 | Median reduction |\n| --- | ---: | ---: | ---: |\n| Repetitive | 2.305 ms | 1.058 ms | 54.1% |\n| Mixed | 6.049 ms | 3.254 ms | 46.2% |\n| Logistics | 1.063 ms | 0.505 ms | 52.5% |\n\nThese are controlled synthetic workloads, not measurements of production TPS, a real factory's throughput, or FPS. The repetitive and mixed workloads are slower on 1.7 than on 1.6 because 1.7 restores native recipe behavior that the older result caches could change. With the profiler active, the observed median tick-time differences were +0.383 ms, +1.512 ms and +0.246 ms for the three workloads; fixed run order and synthetic load mean these differences are not an exact causal estimate. See [the final QA report](https://github.com/LevelsFR/createadvancedoptimization-1.21.1/blob/master/docs/qa-execution-2026-12-03.md) for the full protocol, percentiles and limitations.\n\n## Fixes\n\n* Fixed stale recipe results after same-tick changes to Basin filters or output capacity, and after Mechanical Crafter addon recipes change their result or conditions.\n* Fixed Spout lookups to reevaluate sequenced assembly, custom ingredients and fluid requirements while retaining candidate filtering for standard recipes.\n\n..."
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"docs": [
+		{
+			"path": "docs/qa-execution-2026-12-03.md",
+			"title": "Exécution QA finale de Create: Advanced Optimization 1.7"
+		},
+		{
+			"path": "docs/PROJECT_GUIDE.md",
+			"title": "Create: Advanced Optimization — project guide"
+		},
+		{
+			"path": "docs/commands.md",
+			"title": "Commands"
+		},
+		{
+			"path": "docs/configuration.md",
+			"title": "Configuration"
+		},
+		{
+			"path": "docs/cpu-1.7.md",
+			"title": "Répartition CPU de Create: Advanced Optimization 1.7"
+		},
+		{
+			"path": "docs/qa-final-1.7.md",
+			"title": "Préparation QA finale 1.7"
+		},
+		{
+			"path": "docs/validation-1.7.md",
+			"title": "Validation locale de Create: Advanced Optimization 1.7"
+		},
+		{
+			"path": "docs/audits/maintenance-1.6.md",
+			"title": "Audit de maintenance de Create: Advanced Optimization 1.6"
+		},
+		{
+			"path": "CHANGELOG.md",
+			"title": "Create: Advanced Optimization v1.7"
+		}
+	],
+	"contributors": {
+		"commits": 25,
+		"more": 0,
+		"people": [
+			{
+				"login": "LevelsFR",
+				"commits": 25,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

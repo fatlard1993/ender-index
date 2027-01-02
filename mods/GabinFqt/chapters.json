@@ -1,0 +1,1153 @@
+{
+	"repo": "GabinFqt/chapters",
+	"host": "github",
+	"stars": 3,
+	"archived": false,
+	"license": "MIT",
+	"created": "2026-05-08T17:46:12Z",
+	"pushed": "2026-12-30T17:36:00Z",
+	"releases": [
+		{
+			"tag": "v2.10",
+			"published": "2026-12-29T19:49:56Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 967137299,
+					"name": "chapters-2.10.jar",
+					"url": "https://github.com/GabinFqt/chapters/releases/download/v2.10/chapters-2.10.jar",
+					"size": 953963,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "7b92310999f0bb4573db42b1912b89308f2e5344463da10bdbf4a920b5c037f0",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "chapters",
+							"version": "2.10",
+							"name": "Chapters",
+							"description": "Game stages for modpack progression on NeoForge. Lock items, recipes, fluids, and dimensions behind named stages. Works with KubeJS, FTB Quests, FTB Teams, JEI, and REI.",
+							"minecraft": "[26.1.2]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[26.1.2.84,)",
+								"minecraft": "[26.1.2]"
+							},
+							"suggests": [
+								"kubejs",
+								"jei",
+								"roughlyenoughitems",
+								"jade",
+								"ae2",
+								"curios",
+								"ftblibrary",
+								"ftbteams",
+								"ftbquests"
+							],
+							"conflicts": [
+								"kubejs",
+								"jei",
+								"roughlyenoughitems",
+								"jade",
+								"ae2",
+								"curios",
+								"ftblibrary",
+								"ftbteams",
+								"ftbquests"
+							],
+							"conflictsVersions": {
+								"kubejs": "(,26.1.2-8.0.3),[26.2,)",
+								"jei": "(,29.21.0),[30,)",
+								"roughlyenoughitems": "(,26.1.818),[27,)",
+								"jade": "(,26.1.1),[27,)",
+								"ae2": "(,26.1.10-beta),[27,)",
+								"curios": "(,15.0.0),[16,)",
+								"ftblibrary": "(,26.1.2.6),[26.2,)",
+								"ftbteams": "(,26.1.2.4),[26.2,)",
+								"ftbquests": "(,26.1.2.1),[26.2,)"
+							}
+						}
+					],
+					"icon": "15d8840020ce11dbdb61e3a65977849440d339e1ee5164b2a3edaa296b87c84d.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 384,
+						"jars": [
+							"META-INF/jarjar/better-advanced-tooltips-2601.1.0-build.9.jar"
+						],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"raw.githubusercontent.com": [
+								"com/gabinx/chapters/logic/StageFile.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Chapters 2.10\n\nClient and server need this same version: the lock list is sent in a new way. There is no 2.9: this version has all that 1.9 and 1.10 brought to Minecraft 1.21, except what needs a mod that has no build for Minecraft 26.1.2: Mekanism, Create, EMI and Accessories.\n\n## Stages\n- **Stages in order**: `requires` on a stage refuses it until the player or their FTB team has the stages you name. `/chapters add` says which ones are missing. This holds for every way to give a stage: a command, a quest, a script or another mod, to a player, a team or the server.\n- **Several stages together**: `withStages` on an entry unlocks it only when the player has all of them, not any one.\n- **One potion, one enchanted book**: an entry with `components` or `predicates` locks only the stacks that match.\n- **Leave something out**: `!othermod:wrench` next to `@othermod` or a `#tag` keeps that item free.\n- **Blocks**: `block:minecraft:anvil`, or `blocks` in a stage file. A player cannot place, break or click a locked block. Flags choose which: `preventPlace`, `preventBreak`, `preventInteract`. The item stays free unless you lock it too.\n- **Screens**: `screen:minecraft:anvil`, or `screens` in a stage file. The container screen does not open, whatever opens it. This locks a machine of any mod, for the player. New flag `preventOpen`. `/chapters why screen` completes the ids.\n- **Structures**: `structure:minecraft:desert_pyramid`, or `structures` in a stage file, with `#tags`, `@mod` and `!`. Nothing inside is broken, placed, clicked or opened, and with `preventLoot` its chests give nothing. Players can still walk in, unless you set `preventEnter: true`: who does is put back to where they last stood outside, within a second.\n- **Stages that the game gives**: `grantedBy` on a stage names advancements, `kills`, `dimensions` or `items`, and any one of them gives it, without a quest mod or a script. With FTB Teams the party gets it. When the stage `requires` another one, it waits for that one and is not lost.\n- **Stages for the whole server**: `global: true`. Once somebody gets the stage, every player and team has it, those who join later too. `/chapters add @server <stage>`, `remove @server` and `list @server`.\n- **Enchantments**: `enchantment:minecraft:mending`, or `enchantments` in a stage file, with `#tags`, `@mod` and `!`. The enchanting table does not offer it, the anvil does not add it, and a book or an item that carries it is a locked item. JEI and REI hide the books.\n- **Everything of a mod**: `mod:@othermod`, or `\"mods\": [\"othermod\"]` in a stage file, locks its items, fluids, recipes, blocks, entities, screens, enchantments and the rest in one line. `@othermod` still means its items and fluids.\n- **Recipes by mod or type**: `recipe:@othermod` and `recipe_type:minecraft:smelting`, or `recipe_types` in a stage file.\n- All of this works in stage files and in KubeJS. The log names the mistakes, and messages, tooltips, `/chapters why` and `/chapters info` explain the result.\n\n## Mobs and loot\n- **Entities**: `entity:minecraft:villager` in a script, or `entities` in a stage file, with `#tags`, `@mod` and `!`. Until the stage is there, the player cannot hurt the mob (`preventAttack`, projectiles and pets included) or right click it (`preventInteract`), and it does not spawn while the nearest player lacks the stage (`preventSpawn`): naturally, from a spawner or a trial spawner, or with a patrol or a raid. Mobs that come with new terrain or a structure are free. An item `@mod` line does not cover the mobs of the mod.\n- **Loot**: `preventLoot: true` on a stage or an entry takes a locked item out of chests, mob drops, fishing and ores. It is off by default, because the item is lost: packs that do not write it keep the loot they had.\n- **Something else instead**: `lootReplacement: \"minecraft:coal\"` on an entry or a stage gives that item in place of the locked one, in chests, mob drops, fishing, ores and piglin barter.\n\n..."
+		},
+		{
+			"tag": "v1.10",
+			"published": "2026-12-29T16:11:12Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 966090691,
+					"name": "chapters-1.10.jar",
+					"url": "https://github.com/GabinFqt/chapters/releases/download/v1.10/chapters-1.10.jar",
+					"size": 996064,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "acd7017c73bde9f1bf1d2918a912299231200a6a72a805c191120ebf46935f82",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "chapters",
+							"version": "1.10",
+							"name": "Chapters",
+							"description": "Game stages for modpack progression on NeoForge. Lock items, recipes, fluids, and dimensions behind named stages. Works with KubeJS, FTB Quests, FTB Teams, JEI, EMI, and REI.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.166,)",
+								"minecraft": "[1.21.1]"
+							},
+							"suggests": [
+								"kubejs",
+								"jei",
+								"emi",
+								"roughlyenoughitems",
+								"jade",
+								"mekanism",
+								"create",
+								"ae2",
+								"curios",
+								"accessories",
+								"ftblibrary",
+								"ftbteams",
+								"ftbquests"
+							],
+							"conflicts": [
+								"kubejs",
+								"jei",
+								"emi",
+								"roughlyenoughitems",
+								"jade",
+								"mekanism",
+								"create",
+								"ae2",
+								"curios",
+								"accessories",
+								"ftblibrary",
+								"ftbteams",
+								"ftbquests"
+							],
+							"conflictsVersions": {
+								"kubejs": "(,2101.7.2),[2102,)",
+								"jei": "(,19.19),[20,)",
+								"emi": "(,1.1.13),[2,)",
+								"roughlyenoughitems": "(,16.0.754),[17,)",
+								"jade": "(,15.10.0),[16,)",
+								"mekanism": "(,10.7.15),[10.8,)",
+								"create": "(,6.0.8),[6.1,)",
+								"ae2": "(,19.2.4),[20,)",
+								"curios": "(,9.2.0),[10,)",
+								"accessories": "(,1.1.0-beta.24),[1.2,)",
+								"ftblibrary": "(,2101.1.25),[2102,)",
+								"ftbteams": "(,2101.1.8),[2102,)",
+								"ftbquests": "(,2101.1.17),[2102,)"
+							}
+						}
+					],
+					"icon": "15d8840020ce11dbdb61e3a65977849440d339e1ee5164b2a3edaa296b87c84d.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 419,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"raw.githubusercontent.com": [
+								"com/gabinx/chapters/logic/StageFile.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Chapters 1.10\n\nClient and server need this same version: the lock list is sent in a new way.\n\n## Stages\n- **Stages in order**: `requires` on a stage refuses it until the player or their FTB team has the stages you name. `/chapters add` says which ones are missing. This holds for every way to give a stage: a command, a quest, a script or another mod, to a player, a team or the server.\n- **Several stages together**: `withStages` on an entry unlocks it only when the player has all of them, not any one.\n- **One potion, one enchanted book**: an entry with `components` or `predicates` locks only the stacks that match.\n- **Leave something out**: `!create:wrench` next to `@create` or a `#tag` keeps that item free.\n- **Blocks**: `block:minecraft:anvil`, or `blocks` in a stage file. A player cannot place, break or click a locked block. Flags choose which: `preventPlace`, `preventBreak`, `preventInteract`. The item stays free unless you lock it too.\n- **Screens**: `screen:mekanism:enrichment_chamber`, or `screens` in a stage file. The container screen does not open, whatever opens it. This locks a machine of any mod, for the player. New flag `preventOpen`. `/chapters why screen` completes the ids.\n- **Structures**: `structure:minecraft:desert_pyramid`, or `structures` in a stage file, with `#tags`, `@mod` and `!`. Nothing inside is broken, placed, clicked or opened, and with `preventLoot` its chests give nothing. Players can still walk in, unless you set `preventEnter: true`: who does is put back to where they last stood outside, within a second.\n- **Stages that the game gives**: `grantedBy` on a stage names advancements, `kills`, `dimensions` or `items`, and any one of them gives it, without a quest mod or a script. With FTB Teams the party gets it. When the stage `requires` another one, it waits for that one and is not lost.\n- **Stages for the whole server**: `global: true`. Once somebody gets the stage, every player and team has it, those who join later too. `/chapters add @server <stage>`, `remove @server` and `list @server`.\n- **Enchantments**: `enchantment:minecraft:mending`, or `enchantments` in a stage file, with `#tags`, `@mod` and `!`. The enchanting table does not offer it, the anvil does not add it, and a book or an item that carries it is a locked item. JEI, EMI and REI hide the books.\n- **Everything of a mod**: `mod:@create`, or `\"mods\": [\"create\"]` in a stage file, locks its items, fluids, recipes, blocks, entities, screens, enchantments and the rest in one line. `@create` still means its items, fluids and chemicals.\n- **Recipes by mod or type**: `recipe:@create` and `recipe_type:create:crushing`, or `recipe_types` in a stage file.\n- All of this works in stage files and in KubeJS. The log names the mistakes, and messages, tooltips, `/chapters why` and `/chapters info` explain the result.\n\n## Mobs and loot\n- **Entities**: `entity:minecraft:villager` in a script, or `entities` in a stage file, with `#tags`, `@mod` and `!`. Until the stage is there, the player cannot hurt the mob (`preventAttack`, projectiles and pets included) or right click it (`preventInteract`), and it does not spawn while the nearest player lacks the stage (`preventSpawn`): naturally, from a spawner or a trial spawner, or with a patrol or a raid. Mobs that come with new terrain or a structure are free. An item `@mod` line does not cover the mobs of the mod.\n- **Loot**: `preventLoot: true` on a stage or an entry takes a locked item out of chests, mob drops, fishing and ores. It is off by default, because the item is lost: packs that do not write it keep the loot they had.\n- **Something else instead**: `lootReplacement: \"minecraft:coal\"` on an entry or a stage gives that item in place of the locked one, in chests, mob drops, fishing, ores and piglin barter.\n\n..."
+		},
+		{
+			"tag": "v1.8",
+			"published": "2026-12-28T17:51:30Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 959973966,
+					"name": "chapters-1.8.jar",
+					"url": "https://github.com/GabinFqt/chapters/releases/download/v1.8/chapters-1.8.jar",
+					"size": 283937,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "1b706d789f6efd9d98d1377d54ed8f84d108c1c6aa4613258444a3bf9e30e84f",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "chapters",
+							"version": "1.8",
+							"name": "Chapters",
+							"description": "Game stages for modpack progression on NeoForge. Lock items, recipes, fluids, and dimensions behind named stages. Works with KubeJS, FTB Quests, FTB Teams, JEI, and EMI.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.264,)",
+								"minecraft": "[1.21.1]"
+							},
+							"suggests": [
+								"kubejs",
+								"jei",
+								"emi",
+								"mekanism",
+								"ftblibrary",
+								"ftbteams",
+								"ftbquests"
+							]
+						}
+					],
+					"icon": "15d8840020ce11dbdb61e3a65977849440d339e1ee5164b2a3edaa296b87c84d.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 107,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Chapters 1.8\n\nClient and server need this same version: the lock list sent to the client has a new part.\n\n## New locks\n- **Use and wearing**: a locked item can no longer be used, placed, worn, kept in the offhand, or used to hit or break. Before, it only fell out of the inventory up to a second later. New flag `preventUse`, on by default. If a stage lets players hold an item (`dropFromInventory: false`) and they should also use it, add `preventUse: false`.\n- **Menus**: a locked stack can no longer be taken out of a chest or a machine, and the stack on the cursor is checked like the inventory.\n- **Smithing table, stonecutter, furnaces, Crafter**: craft locks now cover them. A furnace or a Crafter follows the stages of the player who placed it, or of that player's FTB team, also while they are offline. Blocks placed before this version are not locked. New flag `preventStationCraft`, new option `lockMachinesByOwner`, both on by default.\n- Creative players and spectators skip the use, wearing, and menu locks. Machines that act as a player skip every lock.\n\n## Recipe viewers\n- **EMI** (1.1.13 or later): locked items, fluids, buckets, chemicals, and recipes are hidden, following `hideInJei`. A stage change shows at once, without an EMI reload. JEI and EMI can be installed together.\n- **JEI** hides every recipe that outputs locked content, machine recipes and by-products included. Before, only recipes with one fixed result were hidden.\n- **JEI**: unlocking no longer reveals recipes that KubeJS or another mod had hidden.\n- **JEI**: recipe hiding is spread over several ticks instead of one freeze on large packs.\n\n## For scripts and mods\n- **Events**: KubeJS scripts (`ChaptersEvents.stageAdded`, `stageRemoved`) and mods (`StageEvent`) can react when a player gains or loses a stage, and mods can refuse a change.\n- **Lock queries**: ask whether an item, fluid, recipe, or dimension is locked for a player, and which stages unlock it.\n- **Team grants**: `ChaptersAPI.addTeamStage` gives a stage to an FTB team, even with nobody online.\n- **Client API**: `ChaptersClientAPI` answers what the local player has and what is locked, for mods that draw on the client.\n- `/chapters add` and `remove` accept several players, such as `@a`, and fail when nothing changed.\n- Stages defined at the top of a server script follow `/reload`, deletions included. Do not wrap `defineStage` in `ServerEvents.loaded`: KubeJS runs it only when the server starts.\n\n## Fixes\n- **Tags without KubeJS**: item and fluid `#tags` in datapack stages now lock from the first server start. Before, they locked nothing until the first `/reload` when KubeJS was absent.\n- **Bad stage files**: one wrongly shaped file no longer fails the whole reload. It is skipped, and the log names the file and the key. On `/reload`, its stage keeps the previous definition, so a typo on a live server no longer opens the locks.\n- **Mistakes are reported**: the log lists ids that do not parse or match nothing, empty tags, flags of the wrong type, and unknown keys such as `hideInJEI`, grouped by stage.\n- **Machines that act as a player** (fake players) can move locked fluids, and pick up and craft locked items. Before, they stayed blocked even after everybody had the stage.\n- **Ghost bucket**: a refused bucket no longer looks filled or emptied on the client.\n- **Lost items**: a locked stack is no longer deleted when another mod forbids throwing items. It lands on the ground, or stays in its slot.\n- **Crafting**: a result that became locked while the grid was open can no longer be taken, and its ingredients stay. An equal item the player already owned is no longer removed.\n- **FTB Teams**: joining or leaving a party no longer drops items the player had unlocked, and Stage Rewards set as team rewards now work.\n- Items with `preventPickup: false` no longer drop and come back forever.\n- The lock list is no longer sent again at each respawn, and a `/reload` with script stages sends it once instead of twice.\n\n\n..."
+		},
+		{
+			"tag": "v2.8",
+			"published": "2026-12-28T17:47:34Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 959955238,
+					"name": "chapters-2.8.jar",
+					"url": "https://github.com/GabinFqt/chapters/releases/download/v2.8/chapters-2.8.jar",
+					"size": 294625,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "f49aebbf5a23cd219b2e72db044d040131f5809379305e57778c103444cdf4f0",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "chapters",
+							"version": "2.8",
+							"name": "Chapters",
+							"description": "GameStages-style chapter progression for NeoForge. Lock items, fluids, recipes, dimensions, and more behind named stages. For Minecraft 1.21 and 26.",
+							"minecraft": "[26.1.2]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[26.1.2.94,)",
+								"minecraft": "[26.1.2]"
+							},
+							"suggests": [
+								"kubejs",
+								"jei",
+								"mekanism",
+								"ftblibrary",
+								"ftbteams",
+								"ftbquests"
+							]
+						}
+					],
+					"icon": "15d8840020ce11dbdb61e3a65977849440d339e1ee5164b2a3edaa296b87c84d.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 109,
+						"jars": [
+							"META-INF/jarjar/better-advanced-tooltips-2601.1.0-build.9.jar"
+						],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Chapters 2.8\n\nClient and server need this same version: the lock list sent to the client has a new part.\n\n## New locks\n- **Use and wearing**: a locked item can no longer be used, placed, worn, kept in the offhand, or used to hit or break. Before, it only fell out of the inventory up to a second later. New flag `preventUse`, on by default. If a stage lets players hold an item (`dropFromInventory: false`) and they should also use it, add `preventUse: false`.\n- **Spears**: stabbing with a locked spear is refused too.\n- **Menus**: a locked stack can no longer be taken out of a chest or a machine, and the stack on the cursor is checked like the inventory.\n- **Smithing table, stonecutter, furnaces, Crafter**: craft locks now cover them. A furnace or a Crafter follows the stages of the player who placed it, or of that player's FTB team, also while they are offline. Blocks placed before this version are not locked. New flag `preventStationCraft`, new option `lockMachinesByOwner`, both on by default.\n- Creative players and spectators skip the use, wearing, and menu locks. Machines that act as a player skip every lock.\n\n## JEI\n- Every recipe that outputs locked content is hidden, machine recipes and by-products included. Before, machine recipes that are not ordinary Minecraft recipes stayed visible.\n- Unlocking no longer reveals recipes that KubeJS or another mod had hidden.\n- Recipe hiding is spread over several ticks instead of one freeze on large packs.\n\n## For scripts and mods\n- **Events**: KubeJS scripts (`ChaptersEvents.stageAdded`, `stageRemoved`) and mods (`StageEvent`) can react when a player gains or loses a stage, and mods can refuse a change.\n- **Lock queries**: ask whether an item, fluid, recipe, or dimension is locked for a player, and which stages unlock it.\n- **Team grants**: `ChaptersAPI.addTeamStage` gives a stage to an FTB team, even with nobody online.\n- **Client API**: `ChaptersClientAPI` answers what the local player has and what is locked, for mods that draw on the client.\n- `/chapters add` and `remove` accept several players, such as `@a`, and fail when nothing changed.\n- Stages defined at the top of a server script follow `/reload`, deletions included. Do not wrap `defineStage` in `ServerEvents.loaded`: KubeJS runs it only when the server starts.\n\n## Fixes\n- **Tags without KubeJS**: item and fluid `#tags` in datapack stages now lock from the first server start. Before, they locked nothing until the first `/reload` when KubeJS was absent.\n- **Bad stage files**: one wrongly shaped file no longer fails the whole reload. It is skipped, and the log names the file and the key. On `/reload`, its stage keeps the previous definition, so a typo on a live server no longer opens the locks.\n- **Mistakes are reported**: the log lists ids that do not parse or match nothing, empty tags, flags of the wrong type, and unknown keys such as `hideInJEI`, grouped by stage.\n- **Machines that act as a player** (fake players) can move locked fluids, and pick up and craft locked items. Before, they stayed blocked even after everybody had the stage.\n- **Lost items**: a locked stack is no longer deleted when another mod forbids throwing items. It lands on the ground, or stays in its slot.\n- **Crafting**: a result that became locked while the grid was open can no longer be taken, and its ingredients stay. An equal item the player already owned is no longer removed.\n- **FTB Teams**: joining or leaving a party no longer drops items the player had unlocked, and Stage Rewards set as team rewards now work.\n- Items with `preventPickup: false` no longer drop and come back forever.\n- The lock list is no longer sent again at each respawn, and a `/reload` with script stages sends it once instead of twice.\n- The jar is lighter: the logo inside it went from 252 KB to 64 KB.\n\n## Known limit\n- **Dimension tags** still lock nothing until the first `/reload` on Minecraft 26. The log now says so at the first start. Use dimension ids instead.\n\n---\n\n\n..."
+		},
+		{
+			"tag": "v2.7",
+			"published": "2026-12-27T12:45:22Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 952209700,
+					"name": "chapters-2.7.jar",
+					"url": "https://github.com/GabinFqt/chapters/releases/download/v2.7/chapters-2.7.jar",
+					"size": 413790,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "5bd4f4b6b76a6bb03ac748c162bfb3f247e3df1d130c2ecbdea76a4a19b6f0fd",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "chapters",
+							"version": "2.7",
+							"name": "Chapters",
+							"description": "GameStages-style chapter progression for NeoForge. Lock items, fluids, recipes, dimensions, and more behind named stages. For Minecraft 1.21 and 26.",
+							"minecraft": "[26.1.2]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[26.1.2.94,)",
+								"minecraft": "[26.1.2]"
+							},
+							"suggests": [
+								"kubejs",
+								"jei",
+								"mekanism",
+								"ftblibrary",
+								"ftbteams",
+								"ftbquests"
+							]
+						}
+					],
+					"icon": "cd681bdc104e6a091a8df7e9c85fa9b60e2dad22228cbe5ff9c1899091d228a4.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 75,
+						"jars": [
+							"META-INF/jarjar/better-advanced-tooltips-2601.1.0-build.9.jar"
+						],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Chapters 2.7\n\n## Changes\n- **Dimension namespaces**: a stage that locks a whole namespace of dimensions now applies from the first server start. Before, it only applied after the first `/reload`.\n- **FTB Teams traffic**: a team stage change, a party join or leave, and the FTB login send only the stage set, not the whole index. The migration of old player files writes the team once.\n- **Large packs**: lock checks read a snapshot of the index, rebuilds remember tag and namespace lookups, and the inventory audit checks each item once.\n- **`/chapters remove`**: accepts a stage the player kept after it left the datapack.\n\n---\n\n# Chapters 2.6\n\n## Changes\n- **FTB Teams, removed stages**: a stage removed with `/chapters remove`, FTB Quests, or KubeJS no longer comes back after leaving and rejoining the world. Stages left in the player file from before team sync handled them were copied back onto the team at every login. That copy is now cleared once it is on the team (at login or on party join), and a remove also drops it. In a world that already hit this, the old stages come back one last time on the first login with this version: remove them once more and they stay gone.\n- **KubeJS `stages.remove`**: with team sync on, it returns `true` only when the team actually had the stage.\n\n---\n\n# Chapters 2.5\n\n## Changes\n- **Large packs**: lock checks, JEI hides and reveals, crafting, and stage sync are faster. The stage index sent to the client is a smaller namespace-grouped payload, so the client and server need this same version.\n\n---\n\n# Chapters 2.3\n\n## Changes\n- **JEI after respawn**: unlocked items and recipes stay visible after death, including when leaving the End. Stage sync now runs once the new player exists, instead of racing the death copy and sending an empty stage set (which re-hid everything and stalled the client).\n- **JEI runtime updates**: hides and reveals in the same tick are applied once. Each ingredient type is added or removed in a single JEI call, and unlocking a large stage reveals its recipes in one pass. `/reload` and rejoining log one line per type instead of one line per item.\n\n---\n\n# Chapters 2.2\n\n## Changes\n- **Restriction flags**: optional `restrictions` object and per-entry overrides (`hideInJei`, `preventPickup`, `dropFromInventory`, `preventCraft`, `preventTransfer`, `preventTravel`) on datapack / KubeJS stages. Defaults stay fully enforced for legacy JSON.\n- **FTB Teams config**: `config/chapters-common.toml` → `syncWithFtbTeams` (default `true`); set `false` for standalone per-player stages while FTB Teams is installed.\n\n---\n\n# Chapters 2.1\n\n## Changes\n- **Dimension locks**: datapack `dimensions` / KubeJS `dimension:…` gate travel into named dimensions; players already inside are returned to the Overworld when a stage is lost or definitions reload.\n\n## Requirements\n- Minecraft 26.1.2\n- NeoForge 26.1.x\n- Java 25\n- JEI (optional, to hide locked recipes/items client-side)\n- KubeJS (optional)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n- Mekanism (optional; not available for 26.1 in this release)\n\n---\n\n# Chapters 2.0\n\nMajor port to **Minecraft / NeoForge 26.1.2** (Java **25**).\n\n## Changes\n- Full API port for NeoForge 26.1 (`Identifier`, networking, attachments, FTB/JEI/KubeJS adaptations).\n- Vanilla bucket pickup/place and cauldron interactions are gated when fluids are locked (replaces the removed fill-bucket event path).\n- Mekanism chemical compat is compiled out until a 26.1 Mekanism release exists (`enable_mekanism=false`).\n- Works around KubeJS embedding a broken Better Advanced Tooltips build.8 by Jar-in-Jaring BAT **2601.1.0-build.9+** so NeoForge selects the fixed jar at runtime.\n- Dev runs: Alice (`runClient`) and Bob (`runClientBob`) plus shared root `kubejs/` linking for dual-client testing.\n\n## Requirements\n- Minecraft 26.1.2\n- NeoForge 26.1.x\n- Java 25\n- JEI (optional, to hide locked recipes/items client-side)\n- KubeJS (optional)\n\n..."
+		},
+		{
+			"tag": "v1.7",
+			"published": "2026-12-27T12:41:00Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 952190792,
+					"name": "chapters-1.7.jar",
+					"url": "https://github.com/GabinFqt/chapters/releases/download/v1.7/chapters-1.7.jar",
+					"size": 391120,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "e6aae9a60bd14c0fc9a84185f38b22c9878a98ac974ed1f9d1ec9dae6c6633f6",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "chapters",
+							"version": "1.7",
+							"name": "Chapters",
+							"description": "GameStages-style chapter progression for NeoForge 1.21. Lock items, fluids, recipes, dimensions, and more behind named stages.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.264,)",
+								"minecraft": "[1.21.1]"
+							},
+							"suggests": [
+								"kubejs",
+								"jei",
+								"mekanism",
+								"ftblibrary",
+								"ftbteams",
+								"ftbquests"
+							]
+						}
+					],
+					"icon": "cd681bdc104e6a091a8df7e9c85fa9b60e2dad22228cbe5ff9c1899091d228a4.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 68,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Chapters 1.7\n\n## Changes\n- **Dimension tags and namespaces**: a stage that locks a dimension tag or a whole namespace now applies from the first server start. Before, it only applied after the first `/reload`.\n- **Cauldrons**: filling or emptying a cauldron with a bucket is cancelled when that fluid has `preventTransfer` on.\n- **FTB Teams traffic**: a team stage change, a party join or leave, and the FTB login send only the stage set, not the whole index. The migration of old player files writes the team once.\n- **Large packs**: lock checks read a snapshot of the index, rebuilds remember tag and namespace lookups, and the inventory audit checks each item once.\n- **`/chapters remove`**: accepts a stage the player kept after it left the datapack.\n\n---\n\n# Chapters 1.6\n\n## Changes\n- **FTB Teams, removed stages**: a stage removed with `/chapters remove`, FTB Quests, or KubeJS no longer comes back after leaving and rejoining the world. Stages left in the player file from before team sync handled them were copied back onto the team at every login. That copy is now cleared once it is on the team (at login or on party join), and a remove also drops it. In a world that already hit this, the old stages come back one last time on the first login with this version: remove them once more and they stay gone.\n- **KubeJS `stages.remove`**: with team sync on, it returns `true` only when the team actually had the stage.\n\n---\n\n# Chapters 1.5\n\n## Changes\n- **Large packs**: lock checks, JEI hides and reveals, crafting, and stage sync are faster. The stage index sent to the client is a smaller namespace-grouped payload, so the client and server need this same version.\n- **Vanilla buckets**: filling or emptying a bucket is now cancelled when that fluid has `preventTransfer` on. Previously only tank and `FluidUtil` transfers were gated, so a normal bucket click could still move a locked fluid until the inventory audit dropped the bucket.\n\n---\n\n# Chapters 1.4\n\n## Changes\n- **JEI after respawn**: unlocked items and recipes stay visible after death, including when leaving the End. Stage sync now runs once the new player exists, instead of racing the death copy and sending an empty stage set (which re-hid everything and stalled the client).\n- **JEI runtime updates**: hides and reveals in the same tick are applied once. Items, fluids, and chemicals are added or removed in a single JEI call per type, and unlocking a large stage reveals its recipes in one pass. `/reload` and rejoining log one line per type instead of one line per item.\n\n---\n\n# Chapters 1.3\n\n## Changes\n- **Restriction flags**: optional `restrictions` object and per-entry overrides (`hideInJei`, `preventPickup`, `dropFromInventory`, `preventCraft`, `preventTransfer`, `preventTravel`) on datapack / KubeJS stages. Defaults stay fully enforced for legacy JSON.\n- **FTB Teams config**: `config/chapters-common.toml` → `syncWithFtbTeams` (default `true`); set `false` for standalone per-player stages while FTB Teams is installed.\n\n---\n\n# Chapters 1.2\n\n## Changes\n- **Dimension locks**: datapack `dimensions` / KubeJS `dimension:…` gate travel into named dimensions; players already inside are returned to the Overworld when a stage is lost or definitions reload.\n\n## Requirements\n- Minecraft 1.21.1\n- NeoForge 21.1.x\n- Java 21\n- Mekanism (optional, for chemical gating)\n- JEI (optional, to hide locked recipes/items client-side)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n\n---\n\n# Chapters 1.1\n\nFTB Library / FTB Teams / FTB Quests integration.\n\n## Changes\n- Chapters now registers itself as FTB Library's active stage provider when `ftblibrary` is installed; FTB Quests' built-in **Stage Reward**, **Stage Task**, and \"Stage Required\" field all use chapter ids out of the box — no extra setup required.\n\n..."
+		},
+		{
+			"tag": "v1.6",
+			"published": "2026-11-22T15:05:54Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 779435556,
+					"name": "chapters-1.6.jar",
+					"url": "https://github.com/GabinFqt/chapters/releases/download/v1.6/chapters-1.6.jar",
+					"size": 390930,
+					"downloads": 4,
+					"inspection": 2,
+					"sha256": "3ee6d99f5ecde0145317f370d21de4886050d31171e5ee622f384b23a95e0723",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "chapters",
+							"version": "1.6",
+							"name": "Chapters",
+							"description": "GameStages-style chapter progression for NeoForge 1.21. Lock items, fluids, recipes, dimensions, and more behind named stages.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"suggests": [
+								"kubejs",
+								"jei",
+								"mekanism",
+								"ftblibrary",
+								"ftbteams",
+								"ftbquests"
+							]
+						}
+					],
+					"icon": "cd681bdc104e6a091a8df7e9c85fa9b60e2dad22228cbe5ff9c1899091d228a4.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 67,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Chapters 1.6\n\n## Changes\n- **FTB Teams, removed stages**: a stage removed with `/chapters remove`, FTB Quests, or KubeJS no longer comes back after leaving and rejoining the world. Stages left in the player file from before team sync handled them were copied back onto the team at every login. That copy is now cleared once it is on the team (at login or on party join), and a remove also drops it. In a world that already hit this, the old stages come back one last time on the first login with this version: remove them once more and they stay gone.\n- **KubeJS `stages.remove`**: with team sync on, it returns `true` only when the team actually had the stage.\n\n---\n\n# Chapters 1.5\n\n## Changes\n- **Large packs**: lock checks, JEI hides and reveals, crafting, and stage sync are faster. The stage index sent to the client is a smaller namespace-grouped payload, so the client and server need this same version.\n- **Vanilla buckets**: filling or emptying a bucket is now cancelled when that fluid has `preventTransfer` on. Previously only tank and `FluidUtil` transfers were gated, so a normal bucket click could still move a locked fluid until the inventory audit dropped the bucket.\n\n---\n\n# Chapters 1.4\n\n## Changes\n- **JEI after respawn**: unlocked items and recipes stay visible after death, including when leaving the End. Stage sync now runs once the new player exists, instead of racing the death copy and sending an empty stage set (which re-hid everything and stalled the client).\n- **JEI runtime updates**: hides and reveals in the same tick are applied once. Items, fluids, and chemicals are added or removed in a single JEI call per type, and unlocking a large stage reveals its recipes in one pass. `/reload` and rejoining log one line per type instead of one line per item.\n\n---\n\n# Chapters 1.3\n\n## Changes\n- **Restriction flags**: optional `restrictions` object and per-entry overrides (`hideInJei`, `preventPickup`, `dropFromInventory`, `preventCraft`, `preventTransfer`, `preventTravel`) on datapack / KubeJS stages. Defaults stay fully enforced for legacy JSON.\n- **FTB Teams config**: `config/chapters-common.toml` → `syncWithFtbTeams` (default `true`); set `false` for standalone per-player stages while FTB Teams is installed.\n\n---\n\n# Chapters 1.2\n\n## Changes\n- **Dimension locks**: datapack `dimensions` / KubeJS `dimension:…` gate travel into named dimensions; players already inside are returned to the Overworld when a stage is lost or definitions reload.\n\n## Requirements\n- Minecraft 1.21.1\n- NeoForge 21.1.x\n- Java 21\n- Mekanism (optional, for chemical gating)\n- JEI (optional, to hide locked recipes/items client-side)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n\n---\n\n# Chapters 1.1\n\nFTB Library / FTB Teams / FTB Quests integration.\n\n## Changes\n- Chapters now registers itself as FTB Library's active stage provider when `ftblibrary` is installed; FTB Quests' built-in **Stage Reward**, **Stage Task**, and \"Stage Required\" field all use chapter ids out of the box — no extra setup required.\n- When `ftbteams` is also installed, chapter unlocks are **team-scoped** through FTB Teams' `TEAM_STAGES` property: every party member instantly shares unlocks, the inventory auditor and JEI hide/reveal run for all online members, and `/chapters add/remove`, KubeJS `PlayerStages.of(player)`, and FTB Quests Stage Reward all converge on the same team-wide store.\n- One-time migration on first login: pre-existing per-player attachment unlocks on a player's personal team are copied into `TEAM_STAGES` (party teams are skipped to avoid leaking personal unlocks).\n- New `examples/kubejs/server_scripts/ftbquests_chapter_reward.js` sample showing the FTB Quests **Custom Reward** path for conditional chapter grants.\n- New optional dependencies declared in `neoforge.mods.toml` and advertised on Modrinth/CurseForge: `ftb-library`, `ftb-teams`, `ftb-quests`.\n\n..."
+		},
+		{
+			"tag": "v2.6",
+			"published": "2026-11-22T15:04:06Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 779429923,
+					"name": "chapters-2.6.jar",
+					"url": "https://github.com/GabinFqt/chapters/releases/download/v2.6/chapters-2.6.jar",
+					"size": 415180,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "c21f88ebdc9d1b4d38ddd04e33337df9ce61e5e39832ba80cae9e1d87a0106b3",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "chapters",
+							"version": "2.6",
+							"name": "Chapters",
+							"description": "GameStages-style chapter progression for NeoForge. Lock items, fluids, recipes, dimensions, and more behind named stages. For Minecraft 1.21 and 26.",
+							"minecraft": "[26.1.2]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"suggests": [
+								"kubejs",
+								"jei",
+								"mekanism",
+								"ftblibrary",
+								"ftbteams",
+								"ftbquests"
+							]
+						}
+					],
+					"icon": "cd681bdc104e6a091a8df7e9c85fa9b60e2dad22228cbe5ff9c1899091d228a4.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 75,
+						"jars": [
+							"META-INF/jarjar/better-advanced-tooltips-2601.1.0-build.9.jar"
+						],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Chapters 2.6\n\n## Changes\n- **FTB Teams, removed stages**: a stage removed with `/chapters remove`, FTB Quests, or KubeJS no longer comes back after leaving and rejoining the world. Stages left in the player file from before team sync handled them were copied back onto the team at every login. That copy is now cleared once it is on the team (at login or on party join), and a remove also drops it. In a world that already hit this, the old stages come back one last time on the first login with this version: remove them once more and they stay gone.\n- **KubeJS `stages.remove`**: with team sync on, it returns `true` only when the team actually had the stage.\n\n---\n\n# Chapters 2.5\n\n## Changes\n- **Large packs**: lock checks, JEI hides and reveals, crafting, and stage sync are faster. The stage index sent to the client is a smaller namespace-grouped payload, so the client and server need this same version.\n\n---\n\n# Chapters 2.3\n\n## Changes\n- **JEI after respawn**: unlocked items and recipes stay visible after death, including when leaving the End. Stage sync now runs once the new player exists, instead of racing the death copy and sending an empty stage set (which re-hid everything and stalled the client).\n- **JEI runtime updates**: hides and reveals in the same tick are applied once. Each ingredient type is added or removed in a single JEI call, and unlocking a large stage reveals its recipes in one pass. `/reload` and rejoining log one line per type instead of one line per item.\n\n---\n\n# Chapters 2.2\n\n## Changes\n- **Restriction flags**: optional `restrictions` object and per-entry overrides (`hideInJei`, `preventPickup`, `dropFromInventory`, `preventCraft`, `preventTransfer`, `preventTravel`) on datapack / KubeJS stages. Defaults stay fully enforced for legacy JSON.\n- **FTB Teams config**: `config/chapters-common.toml` → `syncWithFtbTeams` (default `true`); set `false` for standalone per-player stages while FTB Teams is installed.\n\n---\n\n# Chapters 2.1\n\n## Changes\n- **Dimension locks**: datapack `dimensions` / KubeJS `dimension:…` gate travel into named dimensions; players already inside are returned to the Overworld when a stage is lost or definitions reload.\n\n## Requirements\n- Minecraft 26.1.2\n- NeoForge 26.1.x\n- Java 25\n- JEI (optional, to hide locked recipes/items client-side)\n- KubeJS (optional)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n- Mekanism (optional; not available for 26.1 in this release)\n\n---\n\n# Chapters 2.0\n\nMajor port to **Minecraft / NeoForge 26.1.2** (Java **25**).\n\n## Changes\n- Full API port for NeoForge 26.1 (`Identifier`, networking, attachments, FTB/JEI/KubeJS adaptations).\n- Vanilla bucket pickup/place and cauldron interactions are gated when fluids are locked (replaces the removed fill-bucket event path).\n- Mekanism chemical compat is compiled out until a 26.1 Mekanism release exists (`enable_mekanism=false`).\n- Works around KubeJS embedding a broken Better Advanced Tooltips build.8 by Jar-in-Jaring BAT **2601.1.0-build.9+** so NeoForge selects the fixed jar at runtime.\n- Dev runs: Alice (`runClient`) and Bob (`runClientBob`) plus shared root `kubejs/` linking for dual-client testing.\n\n## Requirements\n- Minecraft 26.1.2\n- NeoForge 26.1.x\n- Java 25\n- JEI (optional, to hide locked recipes/items client-side)\n- KubeJS (optional)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n- Mekanism (optional; not available for 26.1 in this release)\n\n---\n\n# Chapters 1.1\n\nFTB Library / FTB Teams / FTB Quests integration.\n\n## Changes\n- Chapters now registers itself as FTB Library's active stage provider when `ftblibrary` is installed; FTB Quests' built-in **Stage Reward**, **Stage Task**, and \"Stage Required\" field all use chapter ids out of the box — no extra setup required.\n\n..."
+		},
+		{
+			"tag": "v1.5",
+			"published": "2026-11-22T10:12:28Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 778642553,
+					"name": "chapters-1.5.jar",
+					"url": "https://github.com/GabinFqt/chapters/releases/download/v1.5/chapters-1.5.jar",
+					"size": 390666,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "4b38e526526cac4cc0bc3a3827513946722e1a2078ca2eb14048edd393e5f735",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "chapters",
+							"version": "1.5",
+							"name": "Chapters",
+							"description": "GameStages-style chapter progression for NeoForge 1.21. Lock items, fluids, recipes, dimensions, and more behind named stages.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"suggests": [
+								"kubejs",
+								"jei",
+								"mekanism",
+								"ftblibrary",
+								"ftbteams",
+								"ftbquests"
+							]
+						}
+					],
+					"icon": "cd681bdc104e6a091a8df7e9c85fa9b60e2dad22228cbe5ff9c1899091d228a4.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 67,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Chapters 1.5\n\n## Changes\n- **Large packs**: lock checks, JEI hides and reveals, crafting, and stage sync are faster. The stage index sent to the client is a smaller namespace-grouped payload, so the client and server need this same version.\n- **Vanilla buckets**: filling or emptying a bucket is now cancelled when that fluid has `preventTransfer` on. Previously only tank and `FluidUtil` transfers were gated, so a normal bucket click could still move a locked fluid until the inventory audit dropped the bucket.\n\n---\n\n# Chapters 1.4\n\n## Changes\n- **JEI after respawn**: unlocked items and recipes stay visible after death, including when leaving the End. Stage sync now runs once the new player exists, instead of racing the death copy and sending an empty stage set (which re-hid everything and stalled the client).\n- **JEI runtime updates**: hides and reveals in the same tick are applied once. Items, fluids, and chemicals are added or removed in a single JEI call per type, and unlocking a large stage reveals its recipes in one pass. `/reload` and rejoining log one line per type instead of one line per item.\n\n---\n\n# Chapters 1.3\n\n## Changes\n- **Restriction flags**: optional `restrictions` object and per-entry overrides (`hideInJei`, `preventPickup`, `dropFromInventory`, `preventCraft`, `preventTransfer`, `preventTravel`) on datapack / KubeJS stages. Defaults stay fully enforced for legacy JSON.\n- **FTB Teams config**: `config/chapters-common.toml` → `syncWithFtbTeams` (default `true`); set `false` for standalone per-player stages while FTB Teams is installed.\n\n---\n\n# Chapters 1.2\n\n## Changes\n- **Dimension locks**: datapack `dimensions` / KubeJS `dimension:…` gate travel into named dimensions; players already inside are returned to the Overworld when a stage is lost or definitions reload.\n\n## Requirements\n- Minecraft 1.21.1\n- NeoForge 21.1.x\n- Java 21\n- Mekanism (optional, for chemical gating)\n- JEI (optional, to hide locked recipes/items client-side)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n\n---\n\n# Chapters 1.1\n\nFTB Library / FTB Teams / FTB Quests integration.\n\n## Changes\n- Chapters now registers itself as FTB Library's active stage provider when `ftblibrary` is installed; FTB Quests' built-in **Stage Reward**, **Stage Task**, and \"Stage Required\" field all use chapter ids out of the box — no extra setup required.\n- When `ftbteams` is also installed, chapter unlocks are **team-scoped** through FTB Teams' `TEAM_STAGES` property: every party member instantly shares unlocks, the inventory auditor and JEI hide/reveal run for all online members, and `/chapters add/remove`, KubeJS `PlayerStages.of(player)`, and FTB Quests Stage Reward all converge on the same team-wide store.\n- One-time migration on first login: pre-existing per-player attachment unlocks on a player's personal team are copied into `TEAM_STAGES` (party teams are skipped to avoid leaking personal unlocks).\n- New `examples/kubejs/server_scripts/ftbquests_chapter_reward.js` sample showing the FTB Quests **Custom Reward** path for conditional chapter grants.\n- New optional dependencies declared in `neoforge.mods.toml` and advertised on Modrinth/CurseForge: `ftb-library`, `ftb-teams`, `ftb-quests`.\n- Workaround for an upstream FTB Teams `TEAM_STAGES` aliasing bug: `TeamProperties.TEAM_STAGES` ships with a single shared `HashSet` as its default value, and `TeamStagesHelper.updateStages` mutates that instance in place — meaning a stage write on team A leaks into every other team's first read of the property. Chapters now bypasses `TeamStagesHelper`, copies the current value into a fresh `HashSet` before mutating, and treats the shared default as empty on read, so each FTB team keeps its own isolated stage set.\n\n## Requirements\n- Minecraft 1.21.1\n- NeoForge 21.1.x\n- Java 21\n- Mekanism (optional, for chemical gating)\n- JEI (optional, to hide locked recipes/items client-side)\n\n..."
+		},
+		{
+			"tag": "v2.5",
+			"published": "2026-11-22T10:11:33Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 778716757,
+					"name": "chapters-2.5.jar",
+					"url": "https://github.com/GabinFqt/chapters/releases/download/v2.5/chapters-2.5.jar",
+					"size": 414912,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "3416366a6d09b31a3bc8e10c62292e0a6ae3b00095d2ddc7c7bc718ec63817bd",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "chapters",
+							"version": "2.5",
+							"name": "Chapters",
+							"description": "GameStages-style chapter progression for NeoForge. Lock items, fluids, recipes, dimensions, and more behind named stages. For Minecraft 1.21 and 26.",
+							"minecraft": "[26.1.2]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"suggests": [
+								"kubejs",
+								"jei",
+								"mekanism",
+								"ftblibrary",
+								"ftbteams",
+								"ftbquests"
+							]
+						}
+					],
+					"icon": "cd681bdc104e6a091a8df7e9c85fa9b60e2dad22228cbe5ff9c1899091d228a4.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 75,
+						"jars": [
+							"META-INF/jarjar/better-advanced-tooltips-2601.1.0-build.9.jar"
+						],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Chapters 2.5\n\n## Changes\n- **Large packs**: lock checks, JEI hides and reveals, crafting, and stage sync are faster. The stage index sent to the client is a smaller namespace-grouped payload, so the client and server need this same version.\n\n---\n\n# Chapters 2.3\n\n## Changes\n- **JEI after respawn**: unlocked items and recipes stay visible after death, including when leaving the End. Stage sync now runs once the new player exists, instead of racing the death copy and sending an empty stage set (which re-hid everything and stalled the client).\n- **JEI runtime updates**: hides and reveals in the same tick are applied once. Each ingredient type is added or removed in a single JEI call, and unlocking a large stage reveals its recipes in one pass. `/reload` and rejoining log one line per type instead of one line per item.\n\n---\n\n# Chapters 2.2\n\n## Changes\n- **Restriction flags**: optional `restrictions` object and per-entry overrides (`hideInJei`, `preventPickup`, `dropFromInventory`, `preventCraft`, `preventTransfer`, `preventTravel`) on datapack / KubeJS stages. Defaults stay fully enforced for legacy JSON.\n- **FTB Teams config**: `config/chapters-common.toml` → `syncWithFtbTeams` (default `true`); set `false` for standalone per-player stages while FTB Teams is installed.\n\n---\n\n# Chapters 2.1\n\n## Changes\n- **Dimension locks**: datapack `dimensions` / KubeJS `dimension:…` gate travel into named dimensions; players already inside are returned to the Overworld when a stage is lost or definitions reload.\n\n## Requirements\n- Minecraft 26.1.2\n- NeoForge 26.1.x\n- Java 25\n- JEI (optional, to hide locked recipes/items client-side)\n- KubeJS (optional)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n- Mekanism (optional; not available for 26.1 in this release)\n\n---\n\n# Chapters 2.0\n\nMajor port to **Minecraft / NeoForge 26.1.2** (Java **25**).\n\n## Changes\n- Full API port for NeoForge 26.1 (`Identifier`, networking, attachments, FTB/JEI/KubeJS adaptations).\n- Vanilla bucket pickup/place and cauldron interactions are gated when fluids are locked (replaces the removed fill-bucket event path).\n- Mekanism chemical compat is compiled out until a 26.1 Mekanism release exists (`enable_mekanism=false`).\n- Works around KubeJS embedding a broken Better Advanced Tooltips build.8 by Jar-in-Jaring BAT **2601.1.0-build.9+** so NeoForge selects the fixed jar at runtime.\n- Dev runs: Alice (`runClient`) and Bob (`runClientBob`) plus shared root `kubejs/` linking for dual-client testing.\n\n## Requirements\n- Minecraft 26.1.2\n- NeoForge 26.1.x\n- Java 25\n- JEI (optional, to hide locked recipes/items client-side)\n- KubeJS (optional)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n- Mekanism (optional; not available for 26.1 in this release)\n\n---\n\n# Chapters 1.1\n\nFTB Library / FTB Teams / FTB Quests integration.\n\n## Changes\n- Chapters now registers itself as FTB Library's active stage provider when `ftblibrary` is installed; FTB Quests' built-in **Stage Reward**, **Stage Task**, and \"Stage Required\" field all use chapter ids out of the box — no extra setup required.\n- When `ftbteams` is also installed, chapter unlocks are **team-scoped** through FTB Teams' `TEAM_STAGES` property: every party member instantly shares unlocks, the inventory auditor and JEI hide/reveal run for all online members, and `/chapters add/remove`, KubeJS `PlayerStages.of(player)`, and FTB Quests Stage Reward all converge on the same team-wide store.\n- One-time migration on first login: pre-existing per-player attachment unlocks on a player's personal team are copied into `TEAM_STAGES` (party teams are skipped to avoid leaking personal unlocks).\n- New `examples/kubejs/server_scripts/ftbquests_chapter_reward.js` sample showing the FTB Quests **Custom Reward** path for conditional chapter grants.\n- New optional dependencies declared in `neoforge.mods.toml` and advertised on Modrinth/CurseForge: `ftb-library`, `ftb-teams`, `ftb-quests`.\n\n\n..."
+		},
+		{
+			"tag": "v1.4",
+			"published": "2026-11-21T09:08:27Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 775018205,
+					"name": "chapters-1.4.jar",
+					"url": "https://github.com/GabinFqt/chapters/releases/download/v1.4/chapters-1.4.jar",
+					"size": 383360,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "9c687b8b2fc161e1ac6ecf14f81e2ee4faa4c6fa1167eeb5f6e80b631fc30e8e",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "chapters",
+							"version": "1.4",
+							"name": "Chapters",
+							"description": "GameStages-style chapter progression for NeoForge 1.21. Lock items, fluids, recipes, dimensions, and more behind named stages.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"suggests": [
+								"kubejs",
+								"jei",
+								"mekanism",
+								"ftblibrary",
+								"ftbteams",
+								"ftbquests"
+							]
+						}
+					],
+					"icon": "cd681bdc104e6a091a8df7e9c85fa9b60e2dad22228cbe5ff9c1899091d228a4.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 63,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Chapters 1.4\n\n## Changes\n- **JEI after respawn**: unlocked items and recipes stay visible after death, including when leaving the End. Stage sync now runs once the new player exists, instead of racing the death copy and sending an empty stage set (which re-hid everything and stalled the client).\n- **JEI runtime updates**: hides and reveals in the same tick are applied once. Items, fluids, and chemicals are added or removed in a single JEI call per type, and unlocking a large stage reveals its recipes in one pass. `/reload` and rejoining log one line per type instead of one line per item.\n\n---\n\n# Chapters 1.3\n\n## Changes\n- **Restriction flags**: optional `restrictions` object and per-entry overrides (`hideInJei`, `preventPickup`, `dropFromInventory`, `preventCraft`, `preventTransfer`, `preventTravel`) on datapack / KubeJS stages. Defaults stay fully enforced for legacy JSON.\n- **FTB Teams config**: `config/chapters-common.toml` → `syncWithFtbTeams` (default `true`); set `false` for standalone per-player stages while FTB Teams is installed.\n\n---\n\n# Chapters 1.2\n\n## Changes\n- **Dimension locks**: datapack `dimensions` / KubeJS `dimension:…` gate travel into named dimensions; players already inside are returned to the Overworld when a stage is lost or definitions reload.\n\n## Requirements\n- Minecraft 1.21.1\n- NeoForge 21.1.x\n- Java 21\n- Mekanism (optional, for chemical gating)\n- JEI (optional, to hide locked recipes/items client-side)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n\n---\n\n# Chapters 1.1\n\nFTB Library / FTB Teams / FTB Quests integration.\n\n## Changes\n- Chapters now registers itself as FTB Library's active stage provider when `ftblibrary` is installed; FTB Quests' built-in **Stage Reward**, **Stage Task**, and \"Stage Required\" field all use chapter ids out of the box — no extra setup required.\n- When `ftbteams` is also installed, chapter unlocks are **team-scoped** through FTB Teams' `TEAM_STAGES` property: every party member instantly shares unlocks, the inventory auditor and JEI hide/reveal run for all online members, and `/chapters add/remove`, KubeJS `PlayerStages.of(player)`, and FTB Quests Stage Reward all converge on the same team-wide store.\n- One-time migration on first login: pre-existing per-player attachment unlocks on a player's personal team are copied into `TEAM_STAGES` (party teams are skipped to avoid leaking personal unlocks).\n- New `examples/kubejs/server_scripts/ftbquests_chapter_reward.js` sample showing the FTB Quests **Custom Reward** path for conditional chapter grants.\n- New optional dependencies declared in `neoforge.mods.toml` and advertised on Modrinth/CurseForge: `ftb-library`, `ftb-teams`, `ftb-quests`.\n- Workaround for an upstream FTB Teams `TEAM_STAGES` aliasing bug: `TeamProperties.TEAM_STAGES` ships with a single shared `HashSet` as its default value, and `TeamStagesHelper.updateStages` mutates that instance in place — meaning a stage write on team A leaks into every other team's first read of the property. Chapters now bypasses `TeamStagesHelper`, copies the current value into a fresh `HashSet` before mutating, and treats the shared default as empty on read, so each FTB team keeps its own isolated stage set.\n\n## Requirements\n- Minecraft 1.21.1\n- NeoForge 21.1.x\n- Java 21\n- Mekanism (optional, for chemical gating)\n- JEI (optional, to hide locked recipes/items client-side)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n\n---\n\n# Chapters 1.0\n\nFirst release under the new name **Chapters** (formerly Stagecraft).\n\n## Changes\n- Full mod rename: `stagecraft` → `chapters` (mod id, Java package, asset namespace, mixins, KubeJS bindings)\n- Bumped `mod_version` to `1.0`\n- KubeJS API: `ChaptersEvents` (formerly `StagecraftEvents`)\n- New `chapters_logo.png`\n\n## Requirements\n- Minecraft 1.21.1\n- NeoForge 21.1.x\n- Java 21\n- Mekanism (optional, for chemical gating)\n- JEI (optional, to hide locked recipes/items client-side)\n\n\n\n..."
+		},
+		{
+			"tag": "v2.3",
+			"published": "2026-11-21T09:06:07Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 778716648,
+					"name": "chapters-2.3.jar",
+					"url": "https://github.com/GabinFqt/chapters/releases/download/v2.3/chapters-2.3.jar",
+					"size": 409533,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "6182de06c5e6df795815050baa6ff15f15bbafc8b5ebef587c06a861b364eb74",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "chapters",
+							"version": "2.3",
+							"name": "Chapters",
+							"description": "GameStages-style chapter progression for NeoForge. Lock items, fluids, recipes, dimensions, and more behind named stages. For Minecraft 1.21 and 26.",
+							"minecraft": "[26.1.2]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"suggests": [
+								"kubejs",
+								"jei",
+								"mekanism",
+								"ftblibrary",
+								"ftbteams",
+								"ftbquests"
+							]
+						}
+					],
+					"icon": "cd681bdc104e6a091a8df7e9c85fa9b60e2dad22228cbe5ff9c1899091d228a4.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 3,
+						"classes": 72,
+						"jars": [
+							"META-INF/jarjar/better-advanced-tooltips-2601.1.0-build.9.jar"
+						],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Chapters 2.3\n\n## Changes\n- **JEI after respawn**: unlocked items and recipes stay visible after death, including when leaving the End. Stage sync now runs once the new player exists, instead of racing the death copy and sending an empty stage set (which re-hid everything and stalled the client).\n- **JEI runtime updates**: hides and reveals in the same tick are applied once. Each ingredient type is added or removed in a single JEI call, and unlocking a large stage reveals its recipes in one pass. `/reload` and rejoining log one line per type instead of one line per item.\n\n---\n\n# Chapters 2.2\n\n## Changes\n- **Restriction flags**: optional `restrictions` object and per-entry overrides (`hideInJei`, `preventPickup`, `dropFromInventory`, `preventCraft`, `preventTransfer`, `preventTravel`) on datapack / KubeJS stages. Defaults stay fully enforced for legacy JSON.\n- **FTB Teams config**: `config/chapters-common.toml` → `syncWithFtbTeams` (default `true`); set `false` for standalone per-player stages while FTB Teams is installed.\n\n---\n\n# Chapters 2.1\n\n## Changes\n- **Dimension locks**: datapack `dimensions` / KubeJS `dimension:…` gate travel into named dimensions; players already inside are returned to the Overworld when a stage is lost or definitions reload.\n\n## Requirements\n- Minecraft 26.1.2\n- NeoForge 26.1.x\n- Java 25\n- JEI (optional, to hide locked recipes/items client-side)\n- KubeJS (optional)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n- Mekanism (optional; not available for 26.1 in this release)\n\n---\n\n# Chapters 2.0\n\nMajor port to **Minecraft / NeoForge 26.1.2** (Java **25**).\n\n## Changes\n- Full API port for NeoForge 26.1 (`Identifier`, networking, attachments, FTB/JEI/KubeJS adaptations).\n- Vanilla bucket pickup/place and cauldron interactions are gated when fluids are locked (replaces the removed fill-bucket event path).\n- Mekanism chemical compat is compiled out until a 26.1 Mekanism release exists (`enable_mekanism=false`).\n- Works around KubeJS embedding a broken Better Advanced Tooltips build.8 by Jar-in-Jaring BAT **2601.1.0-build.9+** so NeoForge selects the fixed jar at runtime.\n- Dev runs: Alice (`runClient`) and Bob (`runClientBob`) plus shared root `kubejs/` linking for dual-client testing.\n\n## Requirements\n- Minecraft 26.1.2\n- NeoForge 26.1.x\n- Java 25\n- JEI (optional, to hide locked recipes/items client-side)\n- KubeJS (optional)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n- Mekanism (optional; not available for 26.1 in this release)\n\n---\n\n# Chapters 1.1\n\nFTB Library / FTB Teams / FTB Quests integration.\n\n## Changes\n- Chapters now registers itself as FTB Library's active stage provider when `ftblibrary` is installed; FTB Quests' built-in **Stage Reward**, **Stage Task**, and \"Stage Required\" field all use chapter ids out of the box — no extra setup required.\n- When `ftbteams` is also installed, chapter unlocks are **team-scoped** through FTB Teams' `TEAM_STAGES` property: every party member instantly shares unlocks, the inventory auditor and JEI hide/reveal run for all online members, and `/chapters add/remove`, KubeJS `PlayerStages.of(player)`, and FTB Quests Stage Reward all converge on the same team-wide store.\n- One-time migration on first login: pre-existing per-player attachment unlocks on a player's personal team are copied into `TEAM_STAGES` (party teams are skipped to avoid leaking personal unlocks).\n- New `examples/kubejs/server_scripts/ftbquests_chapter_reward.js` sample showing the FTB Quests **Custom Reward** path for conditional chapter grants.\n- New optional dependencies declared in `neoforge.mods.toml` and advertised on Modrinth/CurseForge: `ftb-library`, `ftb-teams`, `ftb-quests`.\n\n..."
+		},
+		{
+			"tag": "v2.2",
+			"published": "2026-10-24T08:58:56Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 671772183,
+					"name": "chapters-2.2.jar",
+					"url": "https://github.com/GabinFqt/chapters/releases/download/v2.2/chapters-2.2.jar",
+					"size": 405645,
+					"downloads": 5,
+					"inspection": 2,
+					"sha256": "b64242a1ec3d6860ff6d3cddfc188805766cae1e8dea18afe00bcc81f2289fde",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "chapters",
+							"version": "2.2",
+							"name": "Chapters",
+							"description": "GameStages-style chapter progression for NeoForge. Lock items, fluids, recipes, dimensions, and more behind named stages. For Minecraft 1.21 and 26.",
+							"minecraft": "[26.1.2]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"suggests": [
+								"kubejs",
+								"jei",
+								"mekanism",
+								"ftblibrary",
+								"ftbteams",
+								"ftbquests"
+							]
+						}
+					],
+					"icon": "cd681bdc104e6a091a8df7e9c85fa9b60e2dad22228cbe5ff9c1899091d228a4.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 70,
+						"jars": [
+							"META-INF/jarjar/better-advanced-tooltips-2601.1.0-build.9.jar"
+						],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Chapters 2.2\n\n## Changes\n- **Restriction flags**: optional `restrictions` object and per-entry overrides (`hideInJei`, `preventPickup`, `dropFromInventory`, `preventCraft`, `preventTransfer`, `preventTravel`) on datapack / KubeJS stages. Defaults stay fully enforced for legacy JSON.\n- **FTB Teams config**: `config/chapters-common.toml` → `syncWithFtbTeams` (default `true`); set `false` for standalone per-player stages while FTB Teams is installed.\n\n---\n\n# Chapters 2.1\n\n## Changes\n- **Dimension locks**: datapack `dimensions` / KubeJS `dimension:…` gate travel into named dimensions; players already inside are returned to the Overworld when a stage is lost or definitions reload.\n\n## Requirements\n- Minecraft 26.1.2\n- NeoForge 26.1.x\n- Java 25\n- JEI (optional, to hide locked recipes/items client-side)\n- KubeJS (optional)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n- Mekanism (optional; not available for 26.1 in this release)\n\n---\n\n# Chapters 2.0\n\nMajor port to **Minecraft / NeoForge 26.1.2** (Java **25**).\n\n## Changes\n- Full API port for NeoForge 26.1 (`Identifier`, networking, attachments, FTB/JEI/KubeJS adaptations).\n- Vanilla bucket pickup/place and cauldron interactions are gated when fluids are locked (replaces the removed fill-bucket event path).\n- Mekanism chemical compat is compiled out until a 26.1 Mekanism release exists (`enable_mekanism=false`).\n- Works around KubeJS embedding a broken Better Advanced Tooltips build.8 by Jar-in-Jaring BAT **2601.1.0-build.9+** so NeoForge selects the fixed jar at runtime.\n- Dev runs: Alice (`runClient`) and Bob (`runClientBob`) plus shared root `kubejs/` linking for dual-client testing.\n\n## Requirements\n- Minecraft 26.1.2\n- NeoForge 26.1.x\n- Java 25\n- JEI (optional, to hide locked recipes/items client-side)\n- KubeJS (optional)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n- Mekanism (optional; not available for 26.1 in this release)\n\n---\n\n# Chapters 1.1\n\nFTB Library / FTB Teams / FTB Quests integration.\n\n## Changes\n- Chapters now registers itself as FTB Library's active stage provider when `ftblibrary` is installed; FTB Quests' built-in **Stage Reward**, **Stage Task**, and \"Stage Required\" field all use chapter ids out of the box — no extra setup required.\n- When `ftbteams` is also installed, chapter unlocks are **team-scoped** through FTB Teams' `TEAM_STAGES` property: every party member instantly shares unlocks, the inventory auditor and JEI hide/reveal run for all online members, and `/chapters add/remove`, KubeJS `PlayerStages.of(player)`, and FTB Quests Stage Reward all converge on the same team-wide store.\n- One-time migration on first login: pre-existing per-player attachment unlocks on a player's personal team are copied into `TEAM_STAGES` (party teams are skipped to avoid leaking personal unlocks).\n- New `examples/kubejs/server_scripts/ftbquests_chapter_reward.js` sample showing the FTB Quests **Custom Reward** path for conditional chapter grants.\n- New optional dependencies declared in `neoforge.mods.toml` and advertised on Modrinth/CurseForge: `ftb-library`, `ftb-teams`, `ftb-quests`.\n- Workaround for an upstream FTB Teams `TEAM_STAGES` aliasing bug: `TeamProperties.TEAM_STAGES` ships with a single shared `HashSet` as its default value, and `TeamStagesHelper.updateStages` mutates that instance in place — meaning a stage write on team A leaks into every other team's first read of the property. Chapters now bypasses `TeamStagesHelper`, copies the current value into a fresh `HashSet` before mutating, and treats the shared default as empty on read, so each FTB team keeps its own isolated stage set.\n\n## Requirements\n- Minecraft 1.21.1\n- NeoForge 21.1.x\n- Java 21\n- Mekanism (optional, for chemical gating)\n- JEI (optional, to hide locked recipes/items client-side)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n\n---\n\n# Chapters 1.0\n\n\n..."
+		},
+		{
+			"tag": "v1.3",
+			"published": "2026-10-24T08:56:55Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 671767577,
+					"name": "chapters-1.3.jar",
+					"url": "https://github.com/GabinFqt/chapters/releases/download/v1.3/chapters-1.3.jar",
+					"size": 379401,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "2f93b6552221ac69af523bfa73d5592c11abc8df3d35262b52f5cf5a9abbd0a2",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "chapters",
+							"version": "1.3",
+							"name": "Chapters",
+							"description": "GameStages-style chapter progression for NeoForge 1.21. Lock items, fluids, recipes, dimensions, and more behind named stages.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"suggests": [
+								"kubejs",
+								"jei",
+								"mekanism",
+								"ftblibrary",
+								"ftbteams",
+								"ftbquests"
+							]
+						}
+					],
+					"icon": "cd681bdc104e6a091a8df7e9c85fa9b60e2dad22228cbe5ff9c1899091d228a4.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 61,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Chapters 1.3\n\n## Changes\n- **Restriction flags**: optional `restrictions` object and per-entry overrides (`hideInJei`, `preventPickup`, `dropFromInventory`, `preventCraft`, `preventTransfer`, `preventTravel`) on datapack / KubeJS stages. Defaults stay fully enforced for legacy JSON.\n- **FTB Teams config**: `config/chapters-common.toml` → `syncWithFtbTeams` (default `true`); set `false` for standalone per-player stages while FTB Teams is installed.\n\n---\n\n# Chapters 1.2\n\n## Changes\n- **Dimension locks**: datapack `dimensions` / KubeJS `dimension:…` gate travel into named dimensions; players already inside are returned to the Overworld when a stage is lost or definitions reload.\n\n## Requirements\n- Minecraft 1.21.1\n- NeoForge 21.1.x\n- Java 21\n- Mekanism (optional, for chemical gating)\n- JEI (optional, to hide locked recipes/items client-side)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n\n---\n\n# Chapters 1.1\n\nFTB Library / FTB Teams / FTB Quests integration.\n\n## Changes\n- Chapters now registers itself as FTB Library's active stage provider when `ftblibrary` is installed; FTB Quests' built-in **Stage Reward**, **Stage Task**, and \"Stage Required\" field all use chapter ids out of the box — no extra setup required.\n- When `ftbteams` is also installed, chapter unlocks are **team-scoped** through FTB Teams' `TEAM_STAGES` property: every party member instantly shares unlocks, the inventory auditor and JEI hide/reveal run for all online members, and `/chapters add/remove`, KubeJS `PlayerStages.of(player)`, and FTB Quests Stage Reward all converge on the same team-wide store.\n- One-time migration on first login: pre-existing per-player attachment unlocks on a player's personal team are copied into `TEAM_STAGES` (party teams are skipped to avoid leaking personal unlocks).\n- New `examples/kubejs/server_scripts/ftbquests_chapter_reward.js` sample showing the FTB Quests **Custom Reward** path for conditional chapter grants.\n- New optional dependencies declared in `neoforge.mods.toml` and advertised on Modrinth/CurseForge: `ftb-library`, `ftb-teams`, `ftb-quests`.\n- Workaround for an upstream FTB Teams `TEAM_STAGES` aliasing bug: `TeamProperties.TEAM_STAGES` ships with a single shared `HashSet` as its default value, and `TeamStagesHelper.updateStages` mutates that instance in place — meaning a stage write on team A leaks into every other team's first read of the property. Chapters now bypasses `TeamStagesHelper`, copies the current value into a fresh `HashSet` before mutating, and treats the shared default as empty on read, so each FTB team keeps its own isolated stage set.\n\n## Requirements\n- Minecraft 1.21.1\n- NeoForge 21.1.x\n- Java 21\n- Mekanism (optional, for chemical gating)\n- JEI (optional, to hide locked recipes/items client-side)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n\n---\n\n# Chapters 1.0\n\nFirst release under the new name **Chapters** (formerly Stagecraft).\n\n## Changes\n- Full mod rename: `stagecraft` → `chapters` (mod id, Java package, asset namespace, mixins, KubeJS bindings)\n- Bumped `mod_version` to `1.0`\n- KubeJS API: `ChaptersEvents` (formerly `StagecraftEvents`)\n- New `chapters_logo.png`\n\n## Requirements\n- Minecraft 1.21.1\n- NeoForge 21.1.x\n- Java 21\n- Mekanism (optional, for chemical gating)\n- JEI (optional, to hide locked recipes/items client-side)"
+		},
+		{
+			"tag": "v1.2",
+			"published": "2026-09-26T09:24:19Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 590348301,
+					"name": "chapters-1.2.jar",
+					"url": "https://github.com/GabinFqt/chapters/releases/download/v1.2/chapters-1.2.jar",
+					"size": 363614,
+					"downloads": 5,
+					"inspection": 2,
+					"sha256": "309db9f377ae6920e65c3acbea952a295d431ceb45dfbfba2d313236fc307374",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "chapters",
+							"version": "1.2",
+							"name": "Chapters",
+							"description": "GameStages-style chapter progression for NeoForge 1.21. Lock items, fluids, recipes, dimensions, and more behind named stages.",
+							"minecraft": "[1.21.1]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"suggests": [
+								"kubejs",
+								"jei",
+								"mekanism",
+								"ftblibrary",
+								"ftbteams",
+								"ftbquests"
+							]
+						}
+					],
+					"icon": "cd681bdc104e6a091a8df7e9c85fa9b60e2dad22228cbe5ff9c1899091d228a4.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 56,
+						"jars": [],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Chapters 1.2\n\n## Changes\n- **Dimension locks**: datapack `dimensions` / KubeJS `dimension:…` gate travel into named dimensions; players already inside are returned to the Overworld when a stage is lost or definitions reload.\n\n## Requirements\n- Minecraft 1.21.1\n- NeoForge 21.1.x\n- Java 21\n- Mekanism (optional, for chemical gating)\n- JEI (optional, to hide locked recipes/items client-side)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n\n---\n\n# Chapters 1.1\n\nFTB Library / FTB Teams / FTB Quests integration.\n\n## Changes\n- Chapters now registers itself as FTB Library's active stage provider when `ftblibrary` is installed; FTB Quests' built-in **Stage Reward**, **Stage Task**, and \"Stage Required\" field all use chapter ids out of the box — no extra setup required.\n- When `ftbteams` is also installed, chapter unlocks are **team-scoped** through FTB Teams' `TEAM_STAGES` property: every party member instantly shares unlocks, the inventory auditor and JEI hide/reveal run for all online members, and `/chapters add/remove`, KubeJS `PlayerStages.of(player)`, and FTB Quests Stage Reward all converge on the same team-wide store.\n- One-time migration on first login: pre-existing per-player attachment unlocks on a player's personal team are copied into `TEAM_STAGES` (party teams are skipped to avoid leaking personal unlocks).\n- New `examples/kubejs/server_scripts/ftbquests_chapter_reward.js` sample showing the FTB Quests **Custom Reward** path for conditional chapter grants.\n- New optional dependencies declared in `neoforge.mods.toml` and advertised on Modrinth/CurseForge: `ftb-library`, `ftb-teams`, `ftb-quests`.\n- Workaround for an upstream FTB Teams `TEAM_STAGES` aliasing bug: `TeamProperties.TEAM_STAGES` ships with a single shared `HashSet` as its default value, and `TeamStagesHelper.updateStages` mutates that instance in place — meaning a stage write on team A leaks into every other team's first read of the property. Chapters now bypasses `TeamStagesHelper`, copies the current value into a fresh `HashSet` before mutating, and treats the shared default as empty on read, so each FTB team keeps its own isolated stage set.\n\n## Requirements\n- Minecraft 1.21.1\n- NeoForge 21.1.x\n- Java 21\n- Mekanism (optional, for chemical gating)\n- JEI (optional, to hide locked recipes/items client-side)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n\n---\n\n# Chapters 1.0\n\nFirst release under the new name **Chapters** (formerly Stagecraft).\n\n## Changes\n- Full mod rename: `stagecraft` → `chapters` (mod id, Java package, asset namespace, mixins, KubeJS bindings)\n- Bumped `mod_version` to `1.0`\n- KubeJS API: `ChaptersEvents` (formerly `StagecraftEvents`)\n- New `chapters_logo.png`\n\n## Requirements\n- Minecraft 1.21.1\n- NeoForge 21.1.x\n- Java 21\n- Mekanism (optional, for chemical gating)\n- JEI (optional, to hide locked recipes/items client-side)"
+		},
+		{
+			"tag": "v2.1",
+			"published": "2026-09-26T09:21:55Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 590344355,
+					"name": "chapters-2.1.jar",
+					"url": "https://github.com/GabinFqt/chapters/releases/download/v2.1/chapters-2.1.jar",
+					"size": 391751,
+					"downloads": 3,
+					"inspection": 2,
+					"sha256": "a0d0c960245ffb0331e8395b5242c9552ac0669234ffce3748665c305026b6d1",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "chapters",
+							"version": "2.1",
+							"name": "Chapters",
+							"description": "GameStages-style chapter progression for NeoForge. Lock items, fluids, recipes, dimensions, and more behind named stages. For Minecraft 1.21 and 26.",
+							"minecraft": "[26.1.2]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"suggests": [
+								"kubejs",
+								"jei",
+								"mekanism",
+								"ftblibrary",
+								"ftbteams",
+								"ftbquests"
+							]
+						}
+					],
+					"icon": "cd681bdc104e6a091a8df7e9c85fa9b60e2dad22228cbe5ff9c1899091d228a4.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 65,
+						"jars": [
+							"META-INF/jarjar/better-advanced-tooltips-2601.1.0-build.9.jar"
+						],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Chapters 2.1\n\n## Changes\n- **Dimension locks**: datapack `dimensions` / KubeJS `dimension:…` gate travel into named dimensions; players already inside are returned to the Overworld when a stage is lost or definitions reload.\n\n## Requirements\n- Minecraft 26.1.2\n- NeoForge 26.1.x\n- Java 25\n- JEI (optional, to hide locked recipes/items client-side)\n- KubeJS (optional)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n- Mekanism (optional; not available for 26.1 in this release)\n\n---\n\n# Chapters 2.0\n\nMajor port to **Minecraft / NeoForge 26.1.2** (Java **25**).\n\n## Changes\n- Full API port for NeoForge 26.1 (`Identifier`, networking, attachments, FTB/JEI/KubeJS adaptations).\n- Vanilla bucket pickup/place and cauldron interactions are gated when fluids are locked (replaces the removed fill-bucket event path).\n- Mekanism chemical compat is compiled out until a 26.1 Mekanism release exists (`enable_mekanism=false`).\n- Works around KubeJS embedding a broken Better Advanced Tooltips build.8 by Jar-in-Jaring BAT **2601.1.0-build.9+** so NeoForge selects the fixed jar at runtime.\n- Dev runs: Alice (`runClient`) and Bob (`runClientBob`) plus shared root `kubejs/` linking for dual-client testing.\n\n## Requirements\n- Minecraft 26.1.2\n- NeoForge 26.1.x\n- Java 25\n- JEI (optional, to hide locked recipes/items client-side)\n- KubeJS (optional)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n- Mekanism (optional; not available for 26.1 in this release)\n\n---\n\n# Chapters 1.1\n\nFTB Library / FTB Teams / FTB Quests integration.\n\n## Changes\n- Chapters now registers itself as FTB Library's active stage provider when `ftblibrary` is installed; FTB Quests' built-in **Stage Reward**, **Stage Task**, and \"Stage Required\" field all use chapter ids out of the box — no extra setup required.\n- When `ftbteams` is also installed, chapter unlocks are **team-scoped** through FTB Teams' `TEAM_STAGES` property: every party member instantly shares unlocks, the inventory auditor and JEI hide/reveal run for all online members, and `/chapters add/remove`, KubeJS `PlayerStages.of(player)`, and FTB Quests Stage Reward all converge on the same team-wide store.\n- One-time migration on first login: pre-existing per-player attachment unlocks on a player's personal team are copied into `TEAM_STAGES` (party teams are skipped to avoid leaking personal unlocks).\n- New `examples/kubejs/server_scripts/ftbquests_chapter_reward.js` sample showing the FTB Quests **Custom Reward** path for conditional chapter grants.\n- New optional dependencies declared in `neoforge.mods.toml` and advertised on Modrinth/CurseForge: `ftb-library`, `ftb-teams`, `ftb-quests`.\n- Workaround for an upstream FTB Teams `TEAM_STAGES` aliasing bug: `TeamProperties.TEAM_STAGES` ships with a single shared `HashSet` as its default value, and `TeamStagesHelper.updateStages` mutates that instance in place — meaning a stage write on team A leaks into every other team's first read of the property. Chapters now bypasses `TeamStagesHelper`, copies the current value into a fresh `HashSet` before mutating, and treats the shared default as empty on read, so each FTB team keeps its own isolated stage set.\n\n## Requirements\n- Minecraft 1.21.1\n- NeoForge 21.1.x\n- Java 21\n- Mekanism (optional, for chemical gating)\n- JEI (optional, to hide locked recipes/items client-side)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n\n---\n\n# Chapters 1.0\n\nFirst release under the new name **Chapters** (formerly Stagecraft).\n\n## Changes\n- Full mod rename: `stagecraft` → `chapters` (mod id, Java package, asset namespace, mixins, KubeJS bindings)\n- Bumped `mod_version` to `1.0`\n- KubeJS API: `ChaptersEvents` (formerly `StagecraftEvents`)\n- New `chapters_logo.png`\n\n## Requirements\n- Minecraft 1.21.1\n- NeoForge 21.1.x\n- Java 21\n- Mekanism (optional, for chemical gating)\n- JEI (optional, to hide locked recipes/items client-side)\n\n\n\n..."
+		},
+		{
+			"tag": "v2.0",
+			"published": "2026-08-02T10:10:48Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 590340945,
+					"name": "chapters-2.0.jar",
+					"url": "https://github.com/GabinFqt/chapters/releases/download/v2.0/chapters-2.0.jar",
+					"size": 367277,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "ba6f2f4e50226b082026adb6a9595caf8a8f2a1540282a50f98ca5e2b866ffa1",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "chapters",
+							"version": "2.0",
+							"name": "Chapters",
+							"description": "Chapters to gate items and fluids for NeoForge 26.1.2.",
+							"minecraft": "[26.1.2]",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"suggests": [
+								"kubejs",
+								"jei",
+								"mekanism",
+								"ftblibrary",
+								"ftbteams",
+								"ftbquests"
+							]
+						}
+					],
+					"icon": "cd681bdc104e6a091a8df7e9c85fa9b60e2dad22228cbe5ff9c1899091d228a4.webp",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"classes": 49,
+						"jars": [
+							"META-INF/jarjar/better-advanced-tooltips-2601.1.0-build.9.jar"
+						],
+						"capabilities": {},
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# Chapters 2.0\n\nMajor port to **Minecraft / NeoForge 26.1.2** (Java **25**).\n\n## Changes\n- Full API port for NeoForge 26.1 (`Identifier`, networking, attachments, FTB/JEI/KubeJS adaptations).\n- Vanilla bucket pickup/place and cauldron interactions are gated when fluids are locked (replaces the removed fill-bucket event path).\n- Mekanism chemical compat is compiled out until a 26.1 Mekanism release exists (`enable_mekanism=false`).\n- Works around KubeJS embedding a broken Better Advanced Tooltips build.8 by Jar-in-Jaring BAT **2601.1.0-build.9+** so NeoForge selects the fixed jar at runtime.\n- Dev runs: Alice (`runClient`) and Bob (`runClientBob`) plus shared root `kubejs/` linking for dual-client testing.\n\n## Requirements\n- Minecraft 26.1.2\n- NeoForge 26.1.x\n- Java 25\n- JEI (optional, to hide locked recipes/items client-side)\n- KubeJS (optional)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n- Mekanism (optional; not available for 26.1 in this release)\n\n---\n\n# Chapters 1.1\n\nFTB Library / FTB Teams / FTB Quests integration.\n\n## Changes\n- Chapters now registers itself as FTB Library's active stage provider when `ftblibrary` is installed; FTB Quests' built-in **Stage Reward**, **Stage Task**, and \"Stage Required\" field all use chapter ids out of the box — no extra setup required.\n- When `ftbteams` is also installed, chapter unlocks are **team-scoped** through FTB Teams' `TEAM_STAGES` property: every party member instantly shares unlocks, the inventory auditor and JEI hide/reveal run for all online members, and `/chapters add/remove`, KubeJS `PlayerStages.of(player)`, and FTB Quests Stage Reward all converge on the same team-wide store.\n- One-time migration on first login: pre-existing per-player attachment unlocks on a player's personal team are copied into `TEAM_STAGES` (party teams are skipped to avoid leaking personal unlocks).\n- New `examples/kubejs/server_scripts/ftbquests_chapter_reward.js` sample showing the FTB Quests **Custom Reward** path for conditional chapter grants.\n- New optional dependencies declared in `neoforge.mods.toml` and advertised on Modrinth/CurseForge: `ftb-library`, `ftb-teams`, `ftb-quests`.\n- Workaround for an upstream FTB Teams `TEAM_STAGES` aliasing bug: `TeamProperties.TEAM_STAGES` ships with a single shared `HashSet` as its default value, and `TeamStagesHelper.updateStages` mutates that instance in place — meaning a stage write on team A leaks into every other team's first read of the property. Chapters now bypasses `TeamStagesHelper`, copies the current value into a fresh `HashSet` before mutating, and treats the shared default as empty on read, so each FTB team keeps its own isolated stage set.\n\n## Requirements\n- Minecraft 1.21.1\n- NeoForge 21.1.x\n- Java 21\n- Mekanism (optional, for chemical gating)\n- JEI (optional, to hide locked recipes/items client-side)\n- FTB Library / FTB Teams / FTB Quests (all optional; auto-detected at runtime)\n\n---\n\n# Chapters 1.0\n\nFirst release under the new name **Chapters** (formerly Stagecraft).\n\n## Changes\n- Full mod rename: `stagecraft` → `chapters` (mod id, Java package, asset namespace, mixins, KubeJS bindings)\n- Bumped `mod_version` to `1.0`\n- KubeJS API: `ChaptersEvents` (formerly `StagecraftEvents`)\n- New `chapters_logo.png`\n\n## Requirements\n- Minecraft 1.21.1\n- NeoForge 21.1.x\n- Java 21\n- Mekanism (optional, for chemical gating)\n- JEI (optional, to hide locked recipes/items client-side)\n\n\n**Full Changelog**: https://github.com/GabinFqt/chapters/compare/v1.1...v2.0"
+		}
+	],
+	"readme": "README.md",
+	"readmeSummary": "Chapters locks items, fluids, recipes, and dimensions behind stages until you grant them.",
+	"funding": [],
+	"pictures": [],
+	"docs": [
+		{
+			"path": "CHANGELOG.md",
+			"title": "Chapters 1.7"
+		},
+		{
+			"path": "DESCRIPTION.md",
+			"title": "Description"
+		},
+		{
+			"path": "wiki/Examples.md",
+			"title": "Examples"
+		},
+		{
+			"path": "wiki/FTB-integration.md",
+			"title": "FTB Quests and FTB Teams"
+		},
+		{
+			"path": "wiki/Home.md",
+			"title": "Home"
+		},
+		{
+			"path": "wiki/JEI-and-limitations.md",
+			"title": "JEI and limitations"
+		},
+		{
+			"path": "wiki/KubeJS.md",
+			"title": "KubeJS"
+		},
+		{
+			"path": "wiki/Limits.md",
+			"title": "Limits"
+		},
+		{
+			"path": "wiki/Restriction-flags.md",
+			"title": "Restriction flags"
+		},
+		{
+			"path": "wiki/Stages-datapack.md",
+			"title": "Datapack stages"
+		},
+		{
+			"path": "wiki/Troubleshooting.md",
+			"title": "Troubleshooting"
+		},
+		{
+			"path": "examples/README.md",
+			"title": "Chapters examples"
+		}
+	],
+	"contributors": {
+		"commits": 46,
+		"more": 0,
+		"people": [
+			{
+				"login": "GabinFqt",
+				"commits": 46,
+				"name": "Gabin Fouquet",
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

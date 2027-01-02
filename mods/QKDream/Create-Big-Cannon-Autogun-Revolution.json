@@ -1,0 +1,155 @@
+{
+	"repo": "QKDream/Create-Big-Cannon-Autogun-Revolution",
+	"host": "github",
+	"description": "机械动力火炮：机炮革命开发库",
+	"stars": 1,
+	"archived": false,
+	"license": "MIT",
+	"created": "2026-08-07T17:09:14Z",
+	"pushed": "2026-12-14T12:24:34Z",
+	"releases": [
+		{
+			"tag": "v2.8fix6",
+			"published": "2026-12-12T13:11:08Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 879558912,
+					"name": "Create-Big-Cannon-Autogun-Revolution-2.8fix6.jar",
+					"url": "https://github.com/QKDream/Create-Big-Cannon-Autogun-Revolution/releases/download/v2.8fix6/Create-Big-Cannon-Autogun-Revolution-2.8fix6.jar",
+					"size": 1796044,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "855467cfa5ad4f71584fbbbb452c19c485a8386b45971731212283b1f8df2d78",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "cbcaddon",
+							"version": "2.8fix6",
+							"name": "Create Big Cannons: Autocannon Revolution",
+							"description": "Adds APFSDS, APHE, SAP, Shrapnel, Thermite, Multi-Purpose HEAT, Frag Grenade, Smoke/Potion and Heavy Explosive autocannon rounds, High-Velocity Cartridge, and Soul Fire Device.",
+							"minecraft": "[1.21.1,1.22)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"createbigcannons",
+								"cbcmodernwarfare"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1,)",
+								"minecraft": "[1.21.1,1.22)",
+								"createbigcannons": "[5.11,6.0)",
+								"cbcmodernwarfare": "[0.0.6,)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 44,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "机炮革命 2.8fix6 更新日志（群用 · 面向玩家）\n================================================================\n\n【一句话】\n   进服不再被踢；二倍速弹速度×2、穿透也×2；二倍速弹终于能装进所有附属\n   机炮和弹药盒（包括火控下的面包机炮）。\n\n【版本说明】\n   本版是对外发布版，把之前几轮修的机炮问题合并在一起。\n   如果你手上是 2.8fix4 / 2.8fix5，那是过程中的内部测试编号，内容与本版相同，\n   直接换成 2.8fix6 即可，存档和物品都兼容。\n\n----------------------------------------------------------------\n一、修了什么\n----------------------------------------------------------------\n\n1) 进世界 / 进服务器几秒后被踢\n   客户端报 \"Internal Exception: java.lang.NullPointerException: ...\n   p_132520_ is null\"。\n   已修。以前是概率触发（取决于实体移动包和登录包谁先到），现在不会再出现。\n\n2) 船上炮弹\"螺旋飞 / 横向飞 / 冻结 / 区块卸载后残留\"\n   这类问题以前其实一直存在，因为之前那套判定代码根本没生效。\n   现在 20 秒空中自毁、飞出已加载区块立即清除、SABLE 船上不再被船体\n   姿态二次旋转，全部真正生效了。\n\n3) 二倍速弹装不进其它附属的机炮 / 弹药盒\n   症状：右键装盒没反应、漏斗和机械臂被退回、塞进去也不发射。\n   原因不在 CBC：部分附属（例如「机械动力：先进火控」里的面包机炮）\n   只认物品 id 以 createbigcannons 开头的弹药，我们自己的弹壳被硬挡了。\n   现在两种做法都能用：\n     · 老的高速弹壳（高速机炮弹药）可以直接装 —— 火控在场时自动放行；\n     · 或者用 CBC 原版「机炮弹药」装我们的弹头，再加火药升级。\n   后者兼容性最好，任何只认原版 CBC 弹药的机炮都能用。\n\n4) 重爆弹的两个小问题\n   · 以前高速弹壳里装重爆弹不会加速/加穿透（判断链漏了它），已修；\n   · 重爆弹没登记进 RPL 的精确运动标签，客户端位置同步会抖，已补。\n\n----------------------------------------------------------------\n二、改了什么（注意数值变化）\n----------------------------------------------------------------\n\n★ 高速弹现在「速度×2 + 穿透×2」\n   以前只有初速翻倍，穿深不变。现在装进高速机炮弹药后：\n     APFSDS 9 → 18\n     APHE   7 → 14\n     SAP    6 → 12\n     重爆弹  最终有效穿透（基础 6 + 飞行距离加成）翻倍\n   威力提升明显，服务器平衡请留意；觉得太狠可以只调\n   data/cbcaddon/munition_properties/projectiles 里的基础值。\n\n★ 高速弹的提示\n   弹头/弹壳的悬浮提示会显示「高速弹药 - 初速2倍 · 穿透2倍」，\n   不用再凭记忆分辨哪盒是高速弹。\n\n----------------------------------------------------------------\n三、怎么做高速弹（两种都行）\n----------------------------------------------------------------\n\n做法 A（老式，兼容 CBC 自家机炮 + 火控面包炮）：\n   机炮弹壳（已装药） + 火药 ×2   → 高速机炮弹药（空壳）\n   高速机炮弹药（空壳） + 弹头    → 高速机炮弹药\n\n做法 B（推荐，兼容性最好，外层物品仍是 CBC 的）：\n   1. 按 CBC 正常流程把我们的弹头装进「机炮弹药」；\n   2. 这枚已装弹的「机炮弹药」+ 火药 → 升级为高速弹（弹壳不变）。\n   注意：破片榴弹不能做高速弹；已经升级过的弹不能再加火药（不会白浪费）。\n\n----------------------------------------------------------------\n四、两个常见疑问\n----------------------------------------------------------------\n\nQ: 炮弹看起来\"发射后方向偏\"？\n   A: 先检查蓝图/结构本身。已确认存在个别蓝图会导致这种偏差，\n      不是弹药代码问题，换蓝图即可复现/排除。\n\nQ: 火控面包炮还是装不进？\n   A: 1) 确认「机械动力：先进火控」已安装；\n      2) 老弹壳需要 2.8fix6 及以上；\n      3) 若仍无效，用「做法 B」的 CBC 原版弹壳一定可以。\n\nQ: 从旧版本升级上来要注意什么？\n   A: 不用换物品，也不用改配方。旧的 cbcaddon 高速弹壳继续可用；\n      已经装在弹药盒里的弹也不会坏。\n\n----------------------------------------------------------------\n五、版本\n----------------------------------------------------------------\n   2.8fix6（物品 id 与存档兼容；旧的 cbcaddon 高速弹壳继续可用）"
+		},
+		{
+			"tag": "v2.8fix5",
+			"published": "2026-12-12T10:59:46Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 869723869,
+					"name": "Create-Big-Cannon-Autogun-Revolution-2.8fix5.jar",
+					"url": "https://github.com/QKDream/Create-Big-Cannon-Autogun-Revolution/releases/download/v2.8fix5/Create-Big-Cannon-Autogun-Revolution-2.8fix5.jar",
+					"size": 1796044,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "dbf67704a1c5e7d6a5b7289f424966ee53c740af1ac8c68ac4219c51180ca77f",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "cbcaddon",
+							"version": "2.8fix5",
+							"name": "Create Big Cannons: Autocannon Revolution",
+							"description": "Adds APFSDS, APHE, SAP, Shrapnel, Thermite, Multi-Purpose HEAT, Frag Grenade, Smoke/Potion and Heavy Explosive autocannon rounds, High-Velocity Cartridge, and Soul Fire Device.",
+							"minecraft": "[1.21.1,1.22)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft",
+								"createbigcannons",
+								"cbcmodernwarfare"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1,)",
+								"minecraft": "[1.21.1,1.22)",
+								"createbigcannons": "[5.11,6.0)",
+								"cbcmodernwarfare": "[0.0.6,)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [
+							"recipe"
+						],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 44,
+						"jars": [],
+						"capabilities": {},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "【内部测试版本，请使用 v2.8fix6】\n\n机炮革命 2.8fix5 更新日志（群用 · 面向玩家）\n================================================================\n\n【一句话】\n   进服不再被踢；二倍速弹现在速度×2、穿透也×2；二倍速弹终于能装进\n   所有附属机炮和弹药盒（包括火控下的面包机炮）。\n\n----------------------------------------------------------------\n一、修了什么\n----------------------------------------------------------------\n\n1) 进世界 / 进服务器几秒后被踢\n   客户端报 \"Internal Exception: java.lang.NullPointerException: ...\n   p_132520_ is null\"。\n   已修。以前是概率触发（取决于实体移动包和登录包谁先到），现在不会再出现。\n\n2) 船上炮弹\"螺旋飞 / 横向飞 / 冻结 / 区块卸载后残留\"\n   这类问题以前其实一直存在，因为之前那套判定代码根本没生效。\n   现在 20 秒空中自毁、飞出已加载区块立即清除、SABLE 船上不再被船体\n   姿态二次旋转，全部真正生效了。\n\n3) 二倍速弹装不进其它附属的机炮 / 弹药盒\n   症状：右键装盒没反应、漏斗和机械臂被退回、塞进去也不发射。\n   原因不在 CBC：部分附属（例如「机械动力：先进火控」里的面包机炮）\n   只认物品 id 以 createbigcannons 开头的弹药，我们自己的弹壳被硬挡了。\n   现在两种做法都能用：\n     · 老的高速弹壳（高速机炮弹药）可以直接装 —— 火控在场时自动放行；\n     · 或者用 CBC 原版「机炮弹药」装我们的弹头，再加火药升级。\n   后者兼容性最好，任何只认原版 CBC 弹药的机炮都能用。\n\n4) 重爆弹的两个小问题\n   · 以前高速弹壳里装重爆弹不会加速/加穿透（判断链漏了它），已修；\n   · 重爆弹没登记进 RPL 的精确运动标签，客户端位置同步会抖，已补。\n\n----------------------------------------------------------------\n二、改了什么（注意数值变化）\n----------------------------------------------------------------\n\n★ 高速弹现在「速度×2 + 穿透×2」\n   以前只有初速翻倍，穿深不变。现在装进高速机炮弹药后：\n     APFSDS 9 → 18\n     APHE   7 → 14\n     SAP    6 → 12\n     重爆弹  最终有效穿透（基础 6 + 飞行距离加成）翻倍\n   威力提升明显，服务器平衡请留意；觉得太狠可以只调\n   data/cbcaddon/munition_properties/projectiles 里的基础值。\n\n★ 高速弹的提示\n   弹头/弹壳的悬浮提示会显示「高速弹药 - 初速2倍 · 穿透2倍」，\n   不用再凭记忆分辨哪盒是高速弹。\n\n----------------------------------------------------------------\n三、怎么做高速弹（两种都行）\n----------------------------------------------------------------\n\n做法 A（老式，兼容 CBC 自家机炮 + 火控面包炮）：\n   机炮弹壳（已装药） + 火药 ×2   → 高速机炮弹药（空壳）\n   高速机炮弹药（空壳） + 弹头    → 高速机炮弹药\n\n做法 B（推荐，兼容性最好，外层物品仍是 CBC 的）：\n   1. 按 CBC 正常流程把我们的弹头装进「机炮弹药」；\n   2. 这枚已装弹的「机炮弹药」+ 火药 → 升级为高速弹（弹壳不变）。\n   注意：破片榴弹不能做高速弹；已经升级过的弹不能再加火药（不会白浪费）。\n\n----------------------------------------------------------------\n四、两个常见疑问\n----------------------------------------------------------------\n\nQ: 炮弹看起来\"发射后方向偏\"？\n   A: 先检查蓝图/结构本身。已确认存在个别蓝图会导致这种偏差，\n      不是弹药代码问题，换蓝图即可复现/排除。\n\nQ: 火控面包炮还是装不进？\n   A: 1) 确认「机械动力：先进火控」已安装；\n      2) 老弹壳需要 2.8fix5 及以上；\n      3) 若仍无效，用「做法 B」的 CBC 原版弹壳一定可以。\n\n----------------------------------------------------------------\n五、版本\n----------------------------------------------------------------\n   2.8fix5（物品 id 与存档兼容，旧的 cbcaddon 高速弹壳继续可用）"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [
+		"images/endpic.jpg"
+	],
+	"docs": [
+		{
+			"path": "CHANGELOG.md",
+			"title": "Changelog / 更新日志"
+		}
+	],
+	"contributors": {
+		"commits": 140,
+		"more": 0,
+		"people": [
+			{
+				"login": "QKDream",
+				"commits": 140,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

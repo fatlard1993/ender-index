@@ -1,0 +1,297 @@
+{
+	"repo": "Minecraft-Spectra-dev/VoxLumen",
+	"host": "github",
+	"description": "Minecraft Java 26.4.x 的 Vulkan 硬件路径追踪模组，支持 NVIDIA DLSS 和 DLAA。",
+	"stars": 12,
+	"archived": false,
+	"created": "2026-12-26T06:33:28Z",
+	"pushed": "2027-01-01T03:10:07Z",
+	"issues": {
+		"open": 0,
+		"pulls": 0
+	},
+	"releases": [
+		{
+			"tag": "v0.0.4",
+			"published": "2026-12-28T06:47:19Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 956749818,
+					"name": "voxlumen-fabric-mc26.4-0.0.4.jar",
+					"url": "https://github.com/Minecraft-Spectra-dev/VoxLumen/releases/download/v0.0.4/voxlumen-fabric-mc26.4-0.0.4.jar",
+					"size": 33694425,
+					"downloads": 60,
+					"inspection": 2,
+					"sha256": "b1fda8e6f8d767505578874e03df5f2cb89371aed2c6b963a6cc3d8fe75414c6",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "voxlumen",
+							"version": "0.0.4",
+							"name": "VoxLumen",
+							"description": "Vulkan ray-query world renderer for Minecraft Java 26.4.x. NVIDIA DLSS Super Resolution via NVIDIA NGX on compatible Windows x64 systems.",
+							"minecraft": "26.4.x",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "26.4.x",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "7b21b8d6bee3c50401c3ac9ecc1f1821027a9d3ee249bb58b76c6350f5b5b584.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 205,
+						"jars": [],
+						"capabilities": {
+							"native": {
+								"dev/voxlumen/Ffx.class": [
+									"java/lang/System.load in ensureBridgeLoaded"
+								],
+								"dev/voxlumen/Ngx.class": [
+									"java/lang/System.load in ensureBridgeLoaded"
+								]
+							},
+							"network": {
+								"dev/voxlumen/NgxLatestProvider.class": [
+									"java/net/URL.openConnection in httpGet"
+								],
+								"dev/voxlumen/RuntimeLibraries.class": [
+									"java/net/URL.openConnection in openFollowingRedirects"
+								]
+							},
+							"exec": {
+								"dev/voxlumen/RuntimeLibraries.class": [
+									"java/lang/ProcessBuilder.<init> in openDirectory",
+									"java/lang/ProcessBuilder.start in openDirectory"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"ngx.download.nvidia.com": [
+								"dev/voxlumen/NgxLatestProvider.class"
+							],
+							"api.fuukir.cn": [
+								"dev/voxlumen/RuntimeLibraries$Pack.class"
+							],
+							"raw.githubusercontent.com": [
+								"dev/voxlumen/RuntimeLibraries$Pack.class"
+							],
+							"cnb.cool": [
+								"dev/voxlumen/RuntimeLibraries$Pack.class"
+							],
+							"ghfast.top": [
+								"dev/voxlumen/RuntimeLibraries$Pack.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "**新配置默认使用原生分辨率、每像素 2 次采样和强降噪，关闭超分、插帧与 Reflex。** 升级会保留已有配置。\n\n### 渲染与性能\n\n- 新增持续累积渲染。固定机位时按当前分辨率逐帧累积间接光，移动视角或场景变化后重新累积。\n- 优化原生分辨率下的光照复用、移动视角、单层水面和水下追踪，减少重复的区块重建与阴影查询。\n- 新增可选的树叶相邻面剔除，默认关闭。可独立调整自适应采样、地形显存预算和动态面数，并查看各渲染阶段的 GPU 耗时。\n\n### 光照与场景\n\n- 提高双层体积云的清晰度，新增云层分辨率调节。空气浓度会影响天空、雾与体积光，另可调节太阳光晕、镜头炫光、泛光和夜间亮度。\n- 改善洞穴补光，减少进存档时的漏光、洞内水下噪点和下界熔岩噪点。修复旁观模式下的洞穴视野与天空显示。\n- 染色玻璃可为日月光和局部光源染色。矿脉按纹理发光，部分粒子也会发光。修复末地传送门画面并调整下界门光色。\n- 细化末地星环中的陨石轮廓、凹坑和岩层纹理。龙战期间主岛和天空变暗，末影龙死亡时逐渐恢复亮度。\n- 修复旗帜图案、染色和告示牌双面文字、发光描边的显示问题。\n\n### 配置与兼容性\n\n可在设置首页导入、导出配置，也可将单个 `.properties` 文件拖入设置页。导入后选择「应用并返回」保存。\n\n**与钠（Sodium）不兼容。** 共装时游戏仍可启动，主菜单会提示 VoxLumen 光追已停用。请移除钠并重启游戏以启用光追。\n\n适用于 Minecraft Java 26.4.x、Fabric Loader 0.20.1+ 和 Java 25+，需要支持 Vulkan 硬件光追的显卡。下载下方的 `.jar` 文件替换旧版即可。Windows x64 上可按游戏提示下载或导入所需的可选运行库。"
+		},
+		{
+			"tag": "v0.0.3",
+			"published": "2026-12-27T07:58:29Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 951038874,
+					"name": "voxlumen-fabric-mc26.4-0.0.3.jar",
+					"url": "https://github.com/Minecraft-Spectra-dev/VoxLumen/releases/download/v0.0.3/voxlumen-fabric-mc26.4-0.0.3.jar",
+					"size": 32486341,
+					"downloads": 5,
+					"inspection": 2,
+					"sha256": "565705a42e3b41d36eec557120fbb3fb5f834529b1fca7870e4a44aceab5470a",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "voxlumen",
+							"version": "0.0.3",
+							"name": "VoxLumen",
+							"description": "Vulkan ray-query world renderer for Minecraft Java 26.4.x. NVIDIA DLSS Super Resolution via NVIDIA NGX on compatible Windows x64 systems.",
+							"minecraft": "26.4.x",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "26.4.x",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "7b21b8d6bee3c50401c3ac9ecc1f1821027a9d3ee249bb58b76c6350f5b5b584.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 186,
+						"jars": [],
+						"capabilities": {
+							"native": {
+								"dev/voxlumen/Ffx.class": [
+									"java/lang/System.load in ensureBridgeLoaded"
+								],
+								"dev/voxlumen/Ngx.class": [
+									"java/lang/System.load in ensureBridgeLoaded"
+								]
+							},
+							"network": {
+								"dev/voxlumen/NgxLatestProvider.class": [
+									"java/net/URL.openConnection in httpGet"
+								],
+								"dev/voxlumen/RuntimeLibraries.class": [
+									"java/net/URL.openConnection in openFollowingRedirects"
+								]
+							},
+							"exec": {
+								"dev/voxlumen/RuntimeLibraries.class": [
+									"java/lang/ProcessBuilder.<init> in openDirectory",
+									"java/lang/ProcessBuilder.start in openDirectory"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {
+							"ngx.download.nvidia.com": [
+								"dev/voxlumen/NgxLatestProvider.class"
+							],
+							"api.fuukir.cn": [
+								"dev/voxlumen/RuntimeLibraries$Pack.class"
+							],
+							"raw.githubusercontent.com": [
+								"dev/voxlumen/RuntimeLibraries$Pack.class"
+							],
+							"cnb.cool": [
+								"dev/voxlumen/RuntimeLibraries$Pack.class"
+							],
+							"ghfast.top": [
+								"dev/voxlumen/RuntimeLibraries$Pack.class"
+							]
+						},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "- 支持 AMD FSR、DLSS 光线重构、DLSS 与 FSR 帧生成，以及 NVIDIA Reflex。\n- 新增动态水波、雨雪雷暴、体积光、体积火焰和动态熔岩，提供五种自动曝光模式。\n- 改善水面反射与降噪，修复冰水交界和实体特效的显示问题。\n\n适用于 Minecraft Java 26.4.x、Fabric Loader 0.20.1+ 和 Java 25+，需支持 Vulkan 硬件光追。Windows x64 版可在游戏内下载或导入 FSR、光线重构和帧生成所需的运行库。"
+		},
+		{
+			"tag": "v0.0.2",
+			"published": "2026-12-26T22:38:41Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 947421893,
+					"name": "VoxLumen-26.4-0.0.2-DLSS.jar",
+					"url": "https://github.com/Minecraft-Spectra-dev/VoxLumen/releases/download/v0.0.2/VoxLumen-26.4-0.0.2-DLSS.jar",
+					"size": 31654454,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "8ba632ed335592d78dccf184a75968b79c566131e5fed7a6094ecff867d34aae",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "voxlumen",
+							"version": "0.1.8",
+							"name": "VoxLumen",
+							"description": "Vulkan ray-query world renderer for Minecraft Java 26.4.x. NVIDIA DLSS Super Resolution via NVIDIA NGX on compatible Windows x64 systems.",
+							"minecraft": "26.4.x",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"minecraft",
+								"java"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.20.1",
+								"minecraft": "26.4.x",
+								"java": ">=25"
+							},
+							"provides": []
+						}
+					],
+					"icon": "7b21b8d6bee3c50401c3ac9ecc1f1821027a9d3ee249bb58b76c6350f5b5b584.png",
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 84,
+						"jars": [],
+						"capabilities": {
+							"native": {
+								"dev/voxlumen/Ngx.class": [
+									"java/lang/System.load in load"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "适用于 Minecraft Java 26.4.x、Fabric Loader 0.20.1 及以上版本和 Java 25。仅需在客户端安装。\n\n## 兼容性与校验\n\n需要支持 Vulkan 硬件光追查询的显卡。JAR 内含 Windows x64 的 NVIDIA DLSS 运行库和 JNI 桥接组件，DLSS 和 DLAA 需要兼容的 NVIDIA RTX 显卡。AMD 显卡可尝试原生模式，目前尚未在 AMD 硬件上验证。NVIDIA 组件适用包内 `voxlumen/win64/NVIDIA-RTX-SDK-LICENSE.txt` 的许可条款。"
+		}
+	],
+	"readme": "README.md",
+	"funding": [],
+	"pictures": [],
+	"docs": [],
+	"contributors": {
+		"commits": 283,
+		"more": 0,
+		"people": [
+			{
+				"login": "ReallyChooseC",
+				"commits": 195,
+				"name": "这道题真的选C",
+				"funding": []
+			},
+			{
+				"login": "G2F1SH",
+				"commits": 87,
+				"funding": []
+			},
+			{
+				"login": "icemyheart365-prog",
+				"commits": 1,
+				"funding": []
+			}
+		]
+	},
+	"history": 1
+}

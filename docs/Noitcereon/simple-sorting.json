@@ -1,0 +1,24 @@
+{
+	"docs": [
+		{
+			"path": "docs/dev-documentation/design-decisions.md",
+			"title": "Design Decisions",
+			"text": "# Design Decisions\n\nThis file will contain brief overview of design decisions made, that should be heeded when continuing development of this mod.\n\n## Keep it Simple\nThis mod should only be used to provide ONE simple sort mechanism with limited configuration. This is to make it easy\nto migrate to new versions in case of breaking API changes, in addition to making it easy to maintain in general.\n\n## Identifier Location\n\nAll identifiers (instances of the `Identifier` class) should either be in the class SimpleSortingMod or SimpleSortingModClient, depending\non whether the identifier is only client side or used both on both server and client. This makes it easy to get an\noverview of which ids exist and helps with understanding where they're supposed to be used.\n\nBelow is an example from `SimpleSortingMod.java`:\n\n```java\npublic static final Identifier INVENTORY_SORT_REQUEST_ID = Identifier.of(ModInfo.MOD_ID, \"inventory-sort-request\");\n```\n\n## Versioning\n\nThe mod uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html) and appends Minecraft version at the end in the format:\n\n`Major.Minor.Patch+MinecraftVersion`\n\nExample: `0.7.0+1.20.1` is version 0.7.0 of the mod, which targets Minecraft version 1.20.1\n\nThe public API is defined as:\n- Configuration options displayed to the user.\n- Sort button defaults\n- The sorting algorithm\n\nExamples of breaking change:\n- Removing a configuration option.\n- Changing the way the sort button sorts inventory.\n"
+		},
+		{
+			"path": "docs/README.md",
+			"title": "Documentation for Simple Sorting",
+			"text": "# Documentation for Simple Sorting\n\nThe docs folder (where this README.md is located) is meant for\nany documentation I believe is relevant to either developing this\nmod or using the mod.\n"
+		},
+		{
+			"path": "docs/dev-documentation/how-to-test.md",
+			"title": "Testing",
+			"text": "# Testing\n\nThere are two ways to test this project that I am aware of:\n\n1. Manual testing, by launching the client and trying out features.\n2. Automatic tests with JUnit.\n\n\n## Manual testing\nTo perform manual testing, simply run the gradle task `runClient`.\n\n1. Navigate to the root folder of the project with your CLI.\n2. Run the following command:\n\n    ```\n    ./gradlew runClient\n    ```\nAlternatively you can do this via your IDE, if it supports Gradle.\n\n## Automatic testing\nRun the Gradle task `test`.\n\nSame steps as above but with `test`.\n\n1. Navigate to the root folder of the project with your CLI.\n2. Run the following command:\n    ```\n    ./gradlew test\n    ```\n\n### What Makes JUnit Testing Possible\n\nIt is the following three things in grade.build that allows JUnit testing:\n\n```Groovy\n   test{\n        useJUnitPlatform()\n   }\n\t// Test Dependencies\n\ttestImplementation 'org.junit.jupiter:junit-jupiter:5.8.1'\n\ttestImplementation \"net.fabricmc:fabric-loader-junit:${project.loader_version}\"\n```\n\nAdditionally, when you make a unit test class, you must add the following to use Minecraft functionality.\n```Java\n    @BeforeAll\n    public static void setup(){\n        SharedConstants.createGameVersion();\n        Bootstrap.initialize();\n    }\n```\n"
+		},
+		{
+			"path": "docs/dev-documentation/update-to-new-minecraft-version.md",
+			"title": "Updating to New Minecraft Version",
+			"text": "# Updating to New Minecraft Version\n\nTo update to a new Minecraft version you must do the following:\n\n1. Update dependencies (files: `gradle.properties`, `fabric.mod.json`), e.g.\n   * YetAnotherConfigLib (https://github.com/isXander/YetAnotherConfigLib)\n   * Fabric (check these on https://fabricmc.net/develop)\n2. Check Minecraft patch notes to see if there is anything that affects this mod. E.g. Java version upgrade.\n3. Test if sorting still works (`gradlew.bat clean build runClient`)\n4. Fix bugs, if any (and go back to step 3)\n5. Release new version (both on GitHub and CurseForge)\n"
+		}
+	]
+}
