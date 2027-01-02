@@ -9,6 +9,361 @@
 	"pushed": "2027-01-01T09:28:30Z",
 	"releases": [
 		{
+			"tag": "v0.1.2-alpha-11",
+			"published": "2027-01-02T19:51:27Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 991684317,
+					"name": "dlss-frame-generation-0.1.2-alpha-11.jar",
+					"url": "https://github.com/Malionaro/dlss-frame-generation/releases/download/v0.1.2-alpha-11/dlss-frame-generation-0.1.2-alpha-11.jar",
+					"size": 147931776,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "be269608a468f14aa23760bdca0c48693c174411c1fcb3476b774ed8d4582f57",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "dlss_fg",
+							"version": "0.1.2-alpha-11",
+							"name": "Vulkan Frame Generation Integration",
+							"description": "Experimental, capability-gated Vulkan integration for NVIDIA Streamline, AMD FidelityFX, Intel/FSR compatibility, OptiScaler and hybrid hardware ray queries.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"fabric-api": ">=0.163.0+26.3",
+								"minecraft": "26.3"
+							},
+							"provides": [],
+							"suggests": [
+								"sodium",
+								"iris",
+								"modmenu"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 4,
+						"classes": 218,
+						"jars": [],
+						"capabilities": {
+							"native": {
+								"org/malionaro/dlss_frame_generation/client/interop/NativeLoader.class": [
+									"java/lang/System.load in earlyLoadInterposer, load"
+								],
+								"org/malionaro/dlss_frame_generation/client/interop/OptiScalerIntegration.class": [
+									"java/lang/System.load in loadConfigured"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# v0.1.2-alpha-11\n\nPrerelease build upgrading motion vectors to sub-pixel DLSS precision, improving shadow history responsiveness, rain visuals, and block-break update priority on Minecraft 26.3.\n\n## Fixes & Improvements\n\n- **Sub-pixel motion vectors for static blocks (`frame_generation_motion.comp`)**:\n  - Emit exact floating-point camera reprojection (`predictedPreviousPixel - vec2(pixel) - jitterDeltaPixels`) instead of rounding static block vectors to integer pixels.\n  - Only invoke optical flow when depth actually disagrees (`depthMismatch > 0.002`), preventing shadows, rain, and lighting changes from shifting or dragging background blocks in DLSS / Frame Generation.\n- **Responsive shadow & block-change history (`hybrid_ray_query.comp`)**:\n  - Adapt temporal accumulation alpha upward (`0.16 -> 0.65`) when surface luminance changes sharply so broken blocks and moving shadows don't linger in history.\n- **Better rain streaks (`hybrid_ray_query.comp`)**:\n  - Upgraded `rainStreaks()` to 5 depth-layered, slightly slanted world-anchored streaks with smooth distance falloff and sky-tinted color.\n- **Priority block-edit rebuilds (`SectionScene`)**:\n  - Urgent invalidations (broken/placed blocks) now promote already-queued sections straight to the front of `captureQueue`.\n\n\n**Full Changelog**: https://github.com/Malionaro/dlss-frame-generation/compare/v0.1.2-alpha-10...v0.1.2-alpha-11"
+		},
+		{
+			"tag": "v0.1.2-alpha-10",
+			"published": "2027-01-02T19:49:37Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 991676265,
+					"name": "dlss-frame-generation-0.1.2-alpha-10.jar",
+					"url": "https://github.com/Malionaro/dlss-frame-generation/releases/download/v0.1.2-alpha-10/dlss-frame-generation-0.1.2-alpha-10.jar",
+					"size": 147930604,
+					"downloads": 0,
+					"inspection": 2,
+					"sha256": "f828322eb1f4d59fc13ba887bbd5f4417b27eadd7a1eeb575b3c22038ef85886",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "dlss_fg",
+							"version": "0.1.2-alpha-10",
+							"name": "Vulkan Frame Generation Integration",
+							"description": "Experimental, capability-gated Vulkan integration for NVIDIA Streamline, AMD FidelityFX, Intel/FSR compatibility, OptiScaler and hybrid hardware ray queries.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"fabric-api": ">=0.163.0+26.3",
+								"minecraft": "26.3"
+							},
+							"provides": [],
+							"suggests": [
+								"sodium",
+								"iris",
+								"modmenu"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 4,
+						"classes": 218,
+						"jars": [],
+						"capabilities": {
+							"native": {
+								"org/malionaro/dlss_frame_generation/client/interop/NativeLoader.class": [
+									"java/lang/System.load in earlyLoadInterposer, load"
+								],
+								"org/malionaro/dlss_frame_generation/client/interop/OptiScalerIntegration.class": [
+									"java/lang/System.load in loadConfigured"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# v0.1.2-alpha-10\n\nPrerelease build fixing the broken internal water walls/grid artifacts in hardware ray tracing on Minecraft 26.3.\n\n## Fixes\n\n- **Seamless water surface meshing (`SectionMesher`)**:\n  - Replaced per-block 3D fluid AABBs (which created internal vertical walls and 0.111-block horizontal gaps inside oceans/rivers) with exterior-only fluid triangles (`appendFluidFaces`).\n  - Faces shared with adjacent fluid blocks or solid render blocks are culled, and fluid blocks with fluid above them use full height `1.0f`.\n  - Dramatically reduces BVH primitive count in water biomes and eliminates blue grid walls and diagonal artifacts.\n- **Vertical water face normals (`hybrid_ray_query.comp`)**:\n  - Only apply animated horizontal wave normals (`waterNormal`) to upward-facing water surfaces (`primary.normal.y > 0.5`) so vertical waterfall faces keep their real normal.\n\n\n**Full Changelog**: https://github.com/Malionaro/dlss-frame-generation/compare/v0.1.2-alpha-9...v0.1.2-alpha-10"
+		},
+		{
+			"tag": "v0.1.2-alpha-9",
+			"published": "2027-01-02T19:40:51Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 991634917,
+					"name": "dlss-frame-generation-0.1.2-alpha-9.jar",
+					"url": "https://github.com/Malionaro/dlss-frame-generation/releases/download/v0.1.2-alpha-9/dlss-frame-generation-0.1.2-alpha-9.jar",
+					"size": 147929727,
+					"downloads": 2,
+					"inspection": 2,
+					"sha256": "5727d35b71fb394c24f75d426d40de929cf70a61605ae7cabd92aba1cbe2409c",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "dlss_fg",
+							"version": "0.1.2-alpha-9",
+							"name": "Vulkan Frame Generation Integration",
+							"description": "Experimental, capability-gated Vulkan integration for NVIDIA Streamline, AMD FidelityFX, Intel/FSR compatibility, OptiScaler and hybrid hardware ray queries.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"fabric-api": ">=0.163.0+26.3",
+								"minecraft": "26.3"
+							},
+							"provides": [],
+							"suggests": [
+								"sodium",
+								"iris",
+								"modmenu"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 4,
+						"classes": 218,
+						"jars": [],
+						"capabilities": {
+							"native": {
+								"org/malionaro/dlss_frame_generation/client/interop/NativeLoader.class": [
+									"java/lang/System.load in earlyLoadInterposer, load"
+								],
+								"org/malionaro/dlss_frame_generation/client/interop/OptiScalerIntegration.class": [
+									"java/lang/System.load in loadConfigured"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# v0.1.2-alpha-9\n\nPrerelease build moving RT lookup/instance buffers into device-local GPU VRAM and scaling streaming/meshing throughput for long RT render distances on Minecraft 26.3.\n\n## Fixes & Optimizations\n\n- **GPU VRAM for TLAS instance & section lookup tables (`VulkanRayQueryRenderer`)**:\n  - Allocate `slotScene.instances` and `slotScene.sectionTable` with `createHostVisibleBuffer(...)` so they reside in fast device-local GPU VRAM (Resizable BAR) instead of system RAM over PCIe, matching the geometry buffers.\n  - Wrapped each section build inside `recordSectionBuilds` in its own `MemoryStack.stackPush()` scope so batch uploads never exhaust the 64 KiB thread stack.\n  - Raised `SECTION_UPLOADS_PER_FRAME` from `16` to `32`.\n- **Higher RT streaming & detail budgets (`SectionScene`)**:\n  - Scaled mesher worker threads to `Math.max(2, Math.min(8, availableProcessors / 2))` instead of hardcoding `2`.\n  - Raised `DETAIL_RANGE` from `128` to `256`, `CAPTURES_PER_FRAME` from `48` to `96`, `CAPTURE_BUDGET_NANOS` from `1.5 ms` to `3 ms`, and `MAX_IN_FLIGHT` from `128` to `256`.\n\n\n**Full Changelog**: https://github.com/Malionaro/dlss-frame-generation/compare/v0.1.2-alpha-8...v0.1.2-alpha-9"
+		},
+		{
+			"tag": "v0.1.2-alpha-8",
+			"published": "2027-01-02T19:39:57Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 991630470,
+					"name": "dlss-frame-generation-0.1.2-alpha-8.jar",
+					"url": "https://github.com/Malionaro/dlss-frame-generation/releases/download/v0.1.2-alpha-8/dlss-frame-generation-0.1.2-alpha-8.jar",
+					"size": 147929539,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "72aceb72db4ba57692852027734182c4633767e11bab49b99517889be6c49f3f",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "dlss_fg",
+							"version": "0.1.2-alpha-8",
+							"name": "Vulkan Frame Generation Integration",
+							"description": "Experimental, capability-gated Vulkan integration for NVIDIA Streamline, AMD FidelityFX, Intel/FSR compatibility, OptiScaler and hybrid hardware ray queries.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"fabric-api": ">=0.163.0+26.3",
+								"minecraft": "26.3"
+							},
+							"provides": [],
+							"suggests": [
+								"sodium",
+								"iris",
+								"modmenu"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 4,
+						"classes": 218,
+						"jars": [],
+						"capabilities": {
+							"native": {
+								"org/malionaro/dlss_frame_generation/client/interop/NativeLoader.class": [
+									"java/lang/System.load in earlyLoadInterposer, load"
+								],
+								"org/malionaro/dlss_frame_generation/client/interop/OptiScalerIntegration.class": [
+									"java/lang/System.load in loadConfigured"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# v0.1.2-alpha-8\n\nPrerelease build fixing the `MemoryStack` crash at high RT section counts and optimizing `SectionScene` selection for Minecraft 26.3.\n\n## Fixes & Optimizations\n\n- **Fixed `OutOfMemoryError: Out of stack space` in `rebuildSlotTlas` (`VulkanRayQueryRenderer`)**:\n  - `writeInstance` previously called `stack.floats(12)` on LWJGL's 64 KiB `MemoryStack` for every TLAS instance, crashing the RT renderer once the scene reached ~1,300 instances (around `distance=96`+ or high view heights).\n  - Rewrote `writeInstance` to write the 64-byte `VkAccelerationStructureInstanceKHR` directly via `MemoryUtil` with **zero** stack or Java wrapper allocations.\n- **Optimized `SectionScene.reselect()`**:\n  - Hoisted horizontal distance, radius culling, and LOD checks out of the vertical section loop so chunk boundary crossings do up to 24× less math at large RT render distances.\n\n\n**Full Changelog**: https://github.com/Malionaro/dlss-frame-generation/compare/v0.1.2-alpha-7...v0.1.2-alpha-8"
+		},
+		{
+			"tag": "v0.1.2-alpha-7",
+			"published": "2027-01-02T19:39:38Z",
+			"prerelease": true,
+			"assets": [
+				{
+					"id": 991628715,
+					"name": "dlss-frame-generation-0.1.2-alpha-7.jar",
+					"url": "https://github.com/Malionaro/dlss-frame-generation/releases/download/v0.1.2-alpha-7/dlss-frame-generation-0.1.2-alpha-7.jar",
+					"size": 147929558,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "99dfddc404f3221e8cc66be19b6343c10fae07567fdf1912c6d04f7103f5dfe9",
+					"mods": [
+						{
+							"loader": "fabric",
+							"id": "dlss_fg",
+							"version": "0.1.2-alpha-7",
+							"name": "Vulkan Frame Generation Integration",
+							"description": "Experimental, capability-gated Vulkan integration for NVIDIA Streamline, AMD FidelityFX, Intel/FSR compatibility, OptiScaler and hybrid hardware ray queries.",
+							"minecraft": "26.3",
+							"environment": "client",
+							"depends": [
+								"fabricloader",
+								"fabric-api",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"fabricloader": ">=0.19.5",
+								"fabric-api": ">=0.163.0+26.3",
+								"minecraft": "26.3"
+							},
+							"provides": [],
+							"suggests": [
+								"sodium",
+								"iris",
+								"modmenu"
+							]
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": true
+					},
+					"scan": {
+						"version": 4,
+						"classes": 218,
+						"jars": [],
+						"capabilities": {
+							"native": {
+								"org/malionaro/dlss_frame_generation/client/interop/NativeLoader.class": [
+									"java/lang/System.load in earlyLoadInterposer, load"
+								],
+								"org/malionaro/dlss_frame_generation/client/interop/OptiScalerIntegration.class": [
+									"java/lang/System.load in loadConfigured"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "# v0.1.2-alpha-7\n\nPrerelease build increasing maximum ray tracing distance up to 512 blocks (32 chunks) and fixing distant water shimmering on Minecraft 26.3.\n\n## Fixes\n\n- **Extended RT render distance (`FrameGenConfig`, `SectionScene`, `VulkanRayQueryRenderer`)**:\n  - Raised `MAX_RAY_TRACING_DISTANCE` from `96` to `512` blocks (matching 32 chunks) and `DEFAULT_RAY_TRACING_DISTANCE` from `48` to `128`.\n  - Raised `DETAIL_RANGE` from `48` to `128` blocks so nearby and mid-range terrain keeps full baked model quads without LOD popping.\n  - Increased section streaming throughput (`CAPTURES_PER_FRAME: 24 -> 48`, `MAX_IN_FLIGHT: 64 -> 128`, `SECTION_UPLOADS_PER_FRAME: 8 -> 16`).\n- **Distant water shimmering (`hybrid_ray_query.comp`)**:\n  - Smoothly fade animated water wave normals out between `24` and `96` blocks to stop distant moiré and movement aliasing.\n\n\n**Full Changelog**: https://github.com/Malionaro/dlss-frame-generation/compare/v0.1.2-alpha-5...v0.1.2-alpha-7"
+		},
+		{
 			"tag": "nightly-2027-01-02",
 			"published": "2027-01-02T08:53:54Z",
 			"prerelease": true,
