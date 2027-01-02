@@ -9,6 +9,66 @@
 	"pushed": "2027-01-02T03:46:44Z",
 	"releases": [
 		{
+			"tag": "v2.5.0",
+			"published": "2027-01-02T16:42:05Z",
+			"prerelease": false,
+			"assets": [
+				{
+					"id": 990765588,
+					"name": "createtrain_optimization-2.5.0-1.21.1.jar",
+					"url": "https://github.com/lango578/create-train-optimization-mod/releases/download/v2.5.0/createtrain_optimization-2.5.0-1.21.1.jar",
+					"size": 87445,
+					"downloads": 1,
+					"inspection": 2,
+					"sha256": "241445187af260f4842509feb9e8211e4f3f72f3cc82f2ad4b82d33a252031e5",
+					"mods": [
+						{
+							"loader": "neoforge",
+							"id": "createtrain_optimization",
+							"version": "2.5.0-1.21.1",
+							"name": "Create Train Optimization Engine",
+							"description": "Dedicated NeoForge 1.21.1 stability & performance optimization mod for Create Train Neo.\nv2.5.0:\n- Opt-4 区域冻结（/ctopt freeze here|rect|remove|clear）：手动圈选闲置矩形区块，区内 Mob/物品实体与 Create 系 Smart BE 每刻 0 tick；火车链（trains.* BE、骑乘/坐骑）、Boss/Warden、命名/发光与黑名单实体永久豁免；单区限 128 区块边长与世界边界保护，区域持久化。\n- 全量安全与稳定性加固：修复 PDH 关机句柄竞态与泄漏、帧遥测并发数组竞态与渲染线程异步写盘、坐骑 isVehicle 豁免、旁观者忽略、配置清空/NaN/特殊字符防护、/ctopt bench OP 权限、/ctopt reload 全处理器刷新、客户端扩展保留首个实例与专用服务端跨端隔离。\n\nv2.4.x:\n- Opt-2b: far-mob goal-selector & push throttling inside Opt-1 pass ticks (separate goal/push counters & mixin telemetry, /ctopt status Throttle=en/mixin split).\nv2.3.0:\n- Opt-3 (EXPERIMENTAL, default OFF): far visual-only block-entity tick throttle (SmartBlockEntityTicker gate, exact-class whitelist of relay/gauge kinetic BEs).\nv2.2.0:\n- Opt-2: far fluid-state refresh interval throttle and far item-entity tick throttle.\nv2.0.0:\n- Struts CME fix, distance-aware particle burst guard, far entity blob-shadow culling, off-thread hardware monitor & zero-allocation frame telemetry.",
+							"minecraft": "[1.21.1,1.22)",
+							"environment": "*",
+							"depends": [
+								"neoforge",
+								"minecraft"
+							],
+							"dependsVersions": {
+								"neoforge": "[21.1.0,)",
+								"minecraft": "[1.21.1,1.22)"
+							}
+						}
+					],
+					"icon": null,
+					"funding": [],
+					"content": {
+						"names": {},
+						"data": [],
+						"shaders": false
+					},
+					"scan": {
+						"version": 4,
+						"classes": 27,
+						"jars": [],
+						"capabilities": {
+							"native": {
+								"com/createtrain/optimization/monitor/AsyncHardwareMonitor$Pdh.class": [
+									"com/sun/jna/Native.load in <clinit>"
+								]
+							}
+						},
+						"signals": {},
+						"secrets": {},
+						"hidden": [],
+						"hosts": {},
+						"unreadable": []
+					}
+				}
+			],
+			"notes": "### v2.5.0-1.21.1 — Opt-4 区域冻结 + 15 项审计修复（双端验证定版）\n\n**新增 Opt-4 区域冻结**（借鉴\"冻结区块\"优化方向，纯自研实现，零新增 mixin）：\n- `/ctopt freeze here <半径1-32> | rect <x1> <z1> <x2> <z2> | remove <序号> | clear | on | off | status`\n- 圈定矩形区块（≤16 区、单区边长 ≤128 区块、坐标钳制 ±30,000,000、自动去重），区内 Mob/物品实体**每刻整刻取消**、Create 系方块实体全部停摆——适合挂机前卸载闲置厂区/副基地\n- 区域写盘持久化，重启不丢；`freeze clear` 立即全部解冻\n- 硬豁免（防误伤）：骑乘/被骑乘（含坐骑本体）、命名、发光、Boss/Warden、黑名单命名空间实体；`create.content.trains.*` 车站/轨道 BE 永不冻——途经火车不受影响\n- 已知边界：随机刻与红石计划刻不覆盖（NeoForge 21.1 无公开可取消事件）\n\n**审计修复 15 项**：PDH 跨线程关机竞态与句柄泄漏、帧遥测并发竞态与渲染线程同步写盘、冻结区边界/溢出/并发锁、`/ctopt bench` 权限、客户端扩展守卫判重顺序、`isVehicle()` 坐骑保护、冻结区物品独立性、旁观者豁免、reload 全处理器刷新、配置空列表/NaN/特殊字符防护、版本链统一、goal/push 计数拆分、HUD 屏内钳制、冻结热路径零字符串分配、GUI 新开关与专用服务端跨端隔离。\n\n**实测（同母版零建造存档，实机 A-B-A）**：\n| 阶段 | 服务端 MSPT | 说明 |\n| --- | --- | --- |\n| 全关基线 | 6.00 ms | 所有节流关闭 |\n| v2.5.0 默认 | 4.59 ms | −23.5% |\n| + Opt-4 冻结远区 | 4.23 ms | 较全关 −29.5%，较默认再 −7.8% |\n| 解冻回检 | 4.37 ms | 冻结计数立即归零，零残留 |\n\n冻结速率对账：实体 2,405.4/s（理论 2,400，吻合 99.8%）、Create BE 1,310.3/s（理论 1,320，吻合 99.3%）；全程 0 次 Full GC。\n专用服务端无头 RCON 冒烟 18/18 通过（边界拒收、持久化、计数分流、旧命令回归）。\n\n**附件校验**：`createtrain_optimization-2.5.0-1.21.1.jar`（87,445 B）\nSHA-256: `241445187AF260F4842509FEB9E8211E4F3F72F3CC82F2AD4B82D33A252031E5`\n\n**安装**：放入 `mods/`（NeoForge 1.21.1，Java 21+）。**回滚**：删除本 jar 放回旧版即可，配置键向后兼容。\n详情：CHANGELOG.md / docs/PERF_FINDINGS.md 第七轮 / docs/指令速查表.md"
+		},
+		{
 			"tag": "v2.4.2",
 			"published": "2027-01-02T03:46:48Z",
 			"prerelease": false,
